@@ -18,6 +18,7 @@ from nebula_bar.facts import facts
 log = logging.getLogger("nebula")
 high = 0  # how much of the screen the bar takes, for whoever has to stay above it
 bars: list["Bar"] = []
+all_bars: Any = None  # the one Bars there is
 # The order in which parts leave when the screen is too narrow
 LEAVE = ("drives", "traffic", "wallpapers", "bin", "visualizer", "weather", "todo", "notes", "focus", "gpu", "windows", "media", "updates", "snip", "microphone", "bluetooth", "memory", "cpu")
 
@@ -40,9 +41,17 @@ def each(call: Callable[["Bar"], Any]) -> None:
             pass
 
 
+def away() -> bool:
+    """Waybar is the bar here, and only our apps, popups and shortcuts are used."""
+    from nebula_bar import waybar
+
+    return waybar.alone()
+
+
 class Bar(QWidget):
     def __init__(self, screen: QScreen, config: dict[str, Any]):
-        super().__init__(None, Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowDoesNotAcceptFocus)
+        flags = Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowDoesNotAcceptFocus
+        super().__init__(None, flags | Qt.WindowType.BypassWindowManagerHint if desk().loose else flags)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.setAttribute(Qt.WidgetAttribute.WA_X11NetWmWindowTypeDock)
@@ -99,11 +108,10 @@ class Bar(QWidget):
         room = self.on.geometry()
         much = self.on.devicePixelRatio()
         whole = desks.far(room)
-        low = desk().others_below({int(b.winId()) for b in bars}, whole[0], whole[0] + whole[2] - 1)
-        gap = round(low / much)
+        gap = self.gap()
         self.setGeometry(room.x(), room.bottom() + 1 - self.tall - gap, room.width(), self.tall)
         self.back.setGeometry(0, 0, room.width(), self.tall)
-        high = max(b.tall for b in [*bars, self])
+        high = 0 if away() else max(b.tall + b.gap() for b in [*bars, self]) if desk().loose else max(b.tall for b in [*bars, self])
         # Counted from the bottom of all screens together
         lowest = max(desks.far(s.geometry())[1] + desks.far(s.geometry())[3] for s in QGuiApplication.screens())
         edge = lowest - (whole[1] + whole[3]) + round((self.tall + gap) * much)
@@ -112,7 +120,20 @@ class Bar(QWidget):
             desk().dock(int(self.winId()), *self._dock)
         self.fit()
 
+    def gap(self) -> int:
+        """How far from the edge of the screen it sits: above other panels, and as much higher as you want."""
+        lift = int(win.reg_get(win.OWN_KEY, "BarUp", 0) or 0)
+        here = desk()
+        if here.loose:
+            return lift + round(here.below(self.on.name()) / self.on.devicePixelRatio())
+        whole = desks.far(self.on.geometry())
+        return lift + round(here.others_below({int(b.winId()) for b in bars}, whole[0], whole[0] + whole[2] - 1) / self.on.devicePixelRatio())
+
     def showEvent(self, a0: Any) -> None:
+        if desk().loose and (side := getattr(desk(), "x", None)):
+            # So that rules of the desktop can be about the bar and nothing else
+            QGuiApplication.sync()
+            side.name_it(int(self.winId()), desks.OURS + "-bar")
         super().showEvent(a0)
         QTimer.singleShot(0, lambda: desk().dock(int(self.winId()), *self._dock))
         self.fit_soon()
@@ -187,10 +208,13 @@ class Bar(QWidget):
 
     def _look(self) -> None:
         front = desk().front()
-        whole = bool(front and front.whole and desks.near(front.box).intersects(self.on.geometry()))
+        named = front is not None and front.out in {b.on.name() for b in bars}
+        whole = bool(front and front.whole and (front.out == self.on.name() if named else desks.near(front.box).intersects(self.on.geometry()) or not front.box[2]))
         if whole != self._whole:
             self._whole = whole
-            if whole:
+            if desk().loose:  # nobody would put it behind the game
+                self.setVisible(not whole and not away())
+            elif whole:
                 self.lower()
             else:
                 self.raise_()
@@ -236,6 +260,12 @@ class Bar(QWidget):
         if part is not None and part.isVisible():
             return QRect(part.mapToGlobal(QPoint(0, 0)), part.size())
         room = self.geometry()
+        if away():  # Waybar is the bar, and the click was on it
+            from nebula_bar import popups
+
+            spot = desk().pointer()
+            x = spot.x() if spot is not None else {"left": room.left() + 40, "right": room.right() - 40}.get(popups.side, room.center().x())
+            return QRect(x, room.y(), 2, room.height())
         return QRect(room.center().x() - 1, room.y(), 2, room.height())
 
     def mouseReleaseEvent(self, a0: Any) -> None:
@@ -378,7 +408,22 @@ class Bars:
         for screen in screens:
             one = Bar(screen, self.config)
             bars.append(one)
-            one.show()
+            if not away():
+                one.show()
+        self.keep_room()
+
+    def keep_room(self) -> None:
+        """Where the desktop does not know that our bar is one, it hears it in another way."""
+        here = desk()
+        if here.loose:
+            lift = int(win.reg_get(win.OWN_KEY, "BarUp", 0) or 0)
+            here.room({} if away() else {b.on.name(): round((b.tall + lift) * b.on.devicePixelRatio()) for b in bars})
+            QTimer.singleShot(500, self._room)
+
+    def again(self) -> None:
+        """After you chose another place for it, or Waybar instead of it."""
+        self._screens = []
+        self.make()
 
     def _room(self) -> None:
         """The screen has another size, or the panel of the desktop came or went."""
@@ -388,9 +433,7 @@ class Bars:
             return
         for one in bars:
             before = one.geometry()
-            whole = desks.far(one.on.geometry())
-            low = desk().others_below({int(b.winId()) for b in bars}, whole[0], whole[0] + whole[2] - 1)
-            if before.y() != one.on.geometry().bottom() + 1 - one.tall - round(low / one.on.devicePixelRatio()):
+            if before.y() != one.on.geometry().bottom() + 1 - one.tall - one.gap():
                 one.place()
 
     def look(self) -> None:
@@ -419,5 +462,8 @@ def here() -> Bar | None:
 
     if not bars:
         return None
+    if name := desk().out:
+        if found := next((b for b in bars if b.on.name() == name), None):
+            return found
     screen = QGuiApplication.screenAt(QCursor.pos())
     return next((b for b in bars if b.on is screen), bars[0])

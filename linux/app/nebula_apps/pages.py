@@ -297,6 +297,8 @@ def ours() -> list[Page]:
                 head("Calm sounds"),
                 Row("Play", "For work, reading or sleep. It is made on this PC and goes on until you stop it.", "choice", calm.now, lambda kind: win.in_background(lambda: calm.play(kind)), [("Off", ""), *((name, kind) for kind, name in calm.KINDS.items())], "rain waves noise white brown sleep focus relax ambient"),
                 Row("How loud", "", "slider", calm.volume, lambda v: win.in_background(lambda: calm.set_volume(int(v))), (5, 100, "%"), "rain waves volume"),
+                head("You"),
+                Row("Rest your eyes", "A small card tells you to look away, when you have been at the screen that long. Never during a game or video.", "choice", lambda: int(win.reg_get(win.OWN_KEY, "Eyes", 0) or 0), lambda v: win.reg_set(win.OWN_KEY, "Eyes", int(v)), [("Never", 0), ("Every 20 minutes", 20), ("Every 40 minutes", 40), ("Every hour", 60)], "break health pause remind stretch 20-20-20"),
                 head("Keys and windows"),
                 _own("AltTab", "Our own Alt+Tab menu", "Off gives you the normal one back.", words="alt tab window switcher"),
                 _own("AltTabAll", "Alt+Tab shows all desktops", "Off shows only the windows of the desktop you are on.", words="alt tab window switcher virtual desktop everything"),

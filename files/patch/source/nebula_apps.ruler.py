@@ -40,7 +40,7 @@ class Ruler(QWidget):
     """One screen, frozen."""
 
     def __init__(self, screen: Any, whole: QPixmap):
-        super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool | Qt.WindowType.WindowStaysOnTopHint)
+        super().__init__(None, Qt.WindowType.FramelessWindowHint | win.TOOL | Qt.WindowType.WindowStaysOnTopHint)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setWindowTitle("NebulaMapper ruler")
         self.whole, self.image, self.dpr = whole, whole.toImage().convertToFormat(QImage.Format.Format_RGB32), whole.devicePixelRatio()

@@ -13,6 +13,8 @@ from urllib.parse import quote
 from PyQt6.QtCore import QObject, Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QHBoxLayout, QProgressBar, QVBoxLayout, QWidget
 
+from nebula_apps import win
+
 log = logging.getLogger("nebula")
 
 
@@ -241,7 +243,7 @@ class Window(QWidget):
     """Copying 3 of 10, with a cross."""
 
     def __init__(self, job: Job):
-        super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool)
+        super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | win.TOOL)
         from nebula_apps.look import button, label, style
 
         self.job = job

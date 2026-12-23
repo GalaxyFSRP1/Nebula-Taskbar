@@ -189,7 +189,7 @@ SEARCH
                    desktop icons, restart the bar, clean up, screenshot, desktop cards,
                    clipboard, the wheel, your time, numbers in the corner,
                    clock, new timer, shelf, QR code, phone, ruler, calm sounds, shortcuts,
-                   and the names of your routines
+                   emoji, draw on the screen, new password, and the names of your routines
   Start with one of these, then a space, for more:
     /  files          win  open windows     cb  clipboard history
     :  emoji          bm   bookmarks        !   close a stuck program
@@ -227,7 +227,7 @@ SHORTCUTS, with Ctrl+Alt (press Ctrl+Alt+/ to see them on screen)
   With Shift too:
   V  clipboard        O  numbers           M  mini window      L  spotlight
   T  clock            S  shelf             Q  QR code          P  phone
-  R  ruler            C  calm sounds
+  R  ruler            C  calm sounds       E  emoji and signs  D  draw on the screen
   Change any of them in Settings > Shortcuts, or add your own for apps, folders, websites,
   or a text to type for you. They work at once.
 

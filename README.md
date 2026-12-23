@@ -28,7 +28,15 @@ It is the same bar with the same apps, and only for your own account. You need P
 | --- | --- |
 | Any desktop on X11: Xfce, Cinnamon, MATE, KDE, GNOME on Xorg | Everything works |
 | KDE Plasma on Wayland, GNOME 45 to 49 on Wayland | Almost everything. On GNOME, sign out and in once after installing |
-| Hyprland, Sway and other Wayland desktops | Only a part: they don't show other programs which windows are open |
+| Hyprland, Sway | Almost everything, shortcuts too |
+| labwc, river, Wayfire, COSMIC | The bar, windows, apps and popups. For the shortcuts, `nebula keys` shows lines for the settings of your desktop |
+| niri | Our apps, popups and buttons, with Waybar as the bar |
+
+Hyprland, Sway, niri, labwc, river, Wayfire and COSMIC are new in 10.1 and have not been tried on real PCs yet. Please [say so](https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues) if something is wrong.
+
+**Waybar:** when it is installed, both bars live together without lying over each other. `nebula waybar add` puts our star menu, music, weather, focus timer and messages on it, after making a copy of your settings, and `nebula waybar remove` takes them away. In **Settings > The bar** you can also use only Waybar, with our apps and popups behind it.
+
+The installer knows Ubuntu, Debian, Mint, Fedora, Arch, openSUSE, Alpine, Void, Gentoo, Solus and Mageia, and all that are made from those, like Pop!_OS, Zorin, Nobara, Manjaro, EndeavourOS and CachyOS. Bazzite, Silverblue and SteamOS get everything in a folder of their own. On NixOS it shows the command to use.
 
 More about it: [README-LINUX.txt](linux/README-LINUX.txt)
 
@@ -55,6 +63,8 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Settings > Shortcuts: every shortcut in one list. Click it, press other keys, or add your own
 - Phone: scan a code and send files, photos and text both ways, with no app and no account
 - Take your whole setup to another PC, also between Windows and Linux
+- Emoji and signs: type a word, press Enter, pasted
+- Draw on the screen, or use it as a board
 - Ruler, and calm sounds: rain, waves, space or a fan
 - Clock with other cities, timers, stopwatch and alarms
 - A shelf for files, links and text on their way to somewhere else

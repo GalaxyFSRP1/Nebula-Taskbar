@@ -114,7 +114,7 @@ class Shade(QWidget):
     """One screen, frozen. Drag for a part of it, click for a window."""
 
     def __init__(self, session: "Session", screen: Any, whole: QPixmap, boxes: list[QRectF]):
-        super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool | Qt.WindowType.WindowStaysOnTopHint)
+        super().__init__(None, Qt.WindowType.FramelessWindowHint | win.TOOL | Qt.WindowType.WindowStaysOnTopHint)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setWindowTitle("NebulaMapper screenshot")
         self.setStyleSheet(style())
@@ -441,7 +441,7 @@ class Pin(QWidget):
     RIM = 3
 
     def __init__(self, image: QImage, dpr: float):
-        super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool | Qt.WindowType.WindowStaysOnTopHint)
+        super().__init__(None, Qt.WindowType.FramelessWindowHint | win.TOOL | Qt.WindowType.WindowStaysOnTopHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setWindowTitle("NebulaMapper pin")
@@ -537,7 +537,7 @@ class _Edge(QWidget):
     """The line around what is recorded. The mouse goes through it."""
 
     def __init__(self, room: QRect):
-        super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowTransparentForInput | Qt.WindowType.WindowDoesNotAcceptFocus)
+        super().__init__(None, Qt.WindowType.FramelessWindowHint | win.TOOL | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowTransparentForInput | Qt.WindowType.WindowDoesNotAcceptFocus)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.setGeometry(room.adjusted(-4, -4, 4, 4))
@@ -553,7 +553,7 @@ class Recorder(QWidget):
     ready = pyqtSignal(str)
 
     def __init__(self, room: QRect):
-        super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowDoesNotAcceptFocus)
+        super().__init__(None, Qt.WindowType.FramelessWindowHint | win.TOOL | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowDoesNotAcceptFocus)
         if Recorder.now:
             Recorder.now.stop()
         Recorder.now = self

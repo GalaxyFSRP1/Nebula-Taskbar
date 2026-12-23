@@ -52,6 +52,8 @@ ctrl+alt+shift+q = nebula:qr   # QR code of what you copied
 ctrl+alt+shift+p = nebula:phone   # Phone: send and get files
 ctrl+alt+shift+r = nebula:ruler   # Ruler
 ctrl+alt+shift+c = nebula:do calm   # Calm sounds
+ctrl+alt+shift+e = nebula:emoji   # Emoji and signs
+ctrl+alt+shift+d = nebula:draw   # Draw on the screen
 
 # Take the # away from one of these, or add your own
 # ctrl+alt+minus = nebula:shot gif   # Record a GIF

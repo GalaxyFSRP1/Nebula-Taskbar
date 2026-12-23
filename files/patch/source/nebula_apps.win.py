@@ -10,6 +10,8 @@ from collections.abc import Callable
 from ctypes import wintypes
 from typing import Any
 
+from PyQt6.QtCore import Qt
+
 log = logging.getLogger("nebula")
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -37,6 +39,7 @@ user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
 user32.GetSystemMetrics.argtypes = [ctypes.c_int]
 
 LINUX, SYSTEM, BIN, UPDATER = False, "Windows", "Recycle bin", "Update.bat"  # the version for Linux has the same names in it
+TOOL = Qt.WindowType.Tool  # what kind of window our small tools are
 NO_PICTURE = "Some games and protected videos don't allow it."
 MAIN_DRIVE = os.environ.get("SYSTEMDRIVE", "C:")
 

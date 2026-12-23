@@ -9,9 +9,11 @@ from typing import Any
 
 log = logging.getLogger("nebula")
 HELP = """nebula             starts the bar
-nebula settings    opens something: files, notepad, calculator, clock, pictures, tasks, theme, shot, clips, wheel, shelf, qr, phone, ruler
+nebula settings    opens something: files, notepad, calculator, clock, pictures, tasks, theme, shot, clips, wheel, shelf, qr, phone, ruler, emoji, draw
 nebula bar search  opens a part of the bar: drawer, search, status, weather, media, volume, wifi, clock, control_center...
 nebula do game     does something: game, wallpaper, colors, dark, cards, overlay, awake, calm, routine <name>
+nebula waybar add  puts our buttons on Waybar (remove takes them away, show only shows the lines)
+nebula keys niri   lines for the settings of your desktop, where the shortcuts can't be set by us
 nebula --restart   starts the bar again
 nebula --quit      stops it
 nebula --update    gets the newest version
@@ -40,6 +42,7 @@ def _surroundings() -> None:
 def _bar(name: str) -> None:
     from nebula_bar import popups
 
+    name, _, popups.side = name.partition(" ")
     popups.toggle({"battery": "control_center", "home_menu": "home"}.get(name, name))
 
 
@@ -96,6 +99,14 @@ def _heard(text: str) -> None:
         _bar(text[4:].strip())
     elif text.startswith("@"):
         actions.do(text)
+    elif text == "play":
+        from nebula_bar.players import players
+
+        players().do("play")
+    elif text == "focus":
+        from nebula_bar.focus import focus
+
+        focus().toggle()
     elif text.startswith("press "):  # nebula press ctrl+alt+x, for desktops where we can't hold keys
         if now is not None:
             now._do(tidy(text[6:]))
@@ -123,6 +134,16 @@ def main(words: list[str]) -> int:
     if words[:1] in (["--version"], ["-v"]):
         print(_version())
         return 0
+    if words[:1] == ["waybar"]:
+        from nebula_bar import waybar
+
+        job = {"add": waybar.add, "remove": waybar.remove, "show": waybar.show}.get(words[1] if len(words) > 1 else "")
+        print(job() if job else "nebula waybar add|remove|show")
+        return 0 if job else 1
+    if words[:1] == ["keys"]:
+        from nebula_bar import lines
+
+        return lines.main(words[1:])
     if words[:1] == ["--quit"]:
         return 0 if win.send_to_hub("quit") else 1
     if words[:1] in (["--update"], ["--uninstall"]):
@@ -171,7 +192,7 @@ def _run(wish: str) -> int:
 
     from nebula_apps import hub, win
     from nebula_apps.look import art, config_dir
-    from nebula_bar import actions, bar, desk, jobs, programs, shortcuts
+    from nebula_bar import actions, bar, desk, jobs, programs, shortcuts, waybar
     from nebula_bar.facts import facts
 
     QApplication.setDesktopFileName("nebula-taskbar")
@@ -191,6 +212,7 @@ def _run(wish: str) -> int:
     win.listen(lambda text: desk.later(0, lambda: _safe(lambda: _heard(text))))
 
     bars = bar.Bars()
+    bar.all_bars = bars
     shortcuts.now = shortcuts.Shortcuts(_act)
     over = actions.overlays()
     front: list[int] = [0]
@@ -226,6 +248,7 @@ def _run(wish: str) -> int:
     every(1000, hub._reminders, hub._bells, hub._cards)
     every(3000, hub._overlay)
     every(5000, routines.look)
+    every(2000, waybar.tell)
     every(60000, actions.awake)
     every(300000, facts().save)
     if win.reg_get(win.OWN_KEY, "AutoUpdate", 1):
@@ -246,7 +269,7 @@ def _run(wish: str) -> int:
     end = app.exec()
     from nebula_bar import power, sound
 
-    for done in (shortcuts.now.close, facts().save, win.hang_up, lambda: power.hide_panel(False), lambda: sound.ears().stop() if hasattr(sound.ears(), "stop") else None, desk.desk().stop):
+    for done in (shortcuts.now.close, facts().save, win.hang_up, lambda: power.hide_panel(False), waybar.quiet, lambda: sound.ears().stop() if hasattr(sound.ears(), "stop") else None, desk.desk().stop):
         _safe(done)
     del bars, keeper, over
     sys.stdout.flush()
@@ -292,7 +315,7 @@ def _welcome() -> None:
     from nebula_apps import hub
     from nebula_apps.look import art, write_text
     from nebula_apps.keys import said
-    from nebula_bar import desk, shortcuts
+    from nebula_bar import desk, shortcuts, waybar
 
     write_text(art("welcomed"), "yes\n")
     here = desk.desk().name
@@ -300,4 +323,9 @@ def _welcome() -> None:
     text = f"Ctrl+Alt+H opens the star menu, {find} the search, Ctrl+Alt+/ shows all shortcuts."
     if desk.wayland() and here == "xwayland":
         text = "Your desktop only shows us some windows. Log out and choose an X11 session, or GNOME or KDE, and everything works."
+    if not desk.desk().own_bar:
+        hub.card.emit("Ready, with Waybar as your bar", "This desktop has no place for our own bar. Run nebula waybar add and nebula keys in a terminal." if waybar.there() else "This desktop has no place for our own bar. Install Waybar, then run: nebula waybar add")
+        return
     hub.card.emit("Your bar is ready", text)
+    if waybar.there():
+        hub.card.emit("Waybar is here too", "Keep both, or only Waybar with our buttons on it: Settings > The bar.")

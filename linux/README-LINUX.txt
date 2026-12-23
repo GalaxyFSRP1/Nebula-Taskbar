@@ -20,9 +20,33 @@ WHERE IT WORKS
                      screenshots need Spectacle, which most have already
                      GNOME 45 to 49 on Wayland, with our small extension, which the
                      installer adds. There is no Alt+Tab menu of ours, GNOME keeps its own
-  Only a part        Hyprland, Sway and other Wayland desktops. They don't tell other
-                     programs which windows are open, so the bar only shows some of them,
-                     and shortcuts have to be set there (see below)
+                     Hyprland and Sway, shortcuts too. Minimized windows wait on a hidden
+                     desktop. Install grim for screenshots and wtype for pasting
+  Most of it         labwc, river, Wayfire, COSMIC: the bar, windows, apps and popups. The
+                     shortcuts have to be in the settings there, see "nebula keys" below
+  With Waybar        niri has no place for our own bar. Our apps, popups and buttons work
+                     with Waybar, and the shortcuts with "nebula keys"
+  Desktop cards are made for X11, KDE and GNOME. Elsewhere they are normal windows.
+  Hyprland, Sway, niri, labwc, river, Wayfire and COSMIC are new in 10.1 and have not been
+  tried on real PCs yet.
+
+WHICH DISTRIBUTIONS
+  The installer knows apt, dnf, pacman, zypper, apk, xbps, emerge, eopkg and urpmi. On
+  Bazzite, Silverblue, SteamOS and others whose system is locked, everything goes into a
+  folder of its own. On NixOS it shows the command to use.
+
+WAYBAR
+  Both bars live together. Ours never lies over it.
+  nebula waybar add      our star menu, music, weather, focus timer and messages on it. Your
+                         settings are copied first, to a file that ends in .before-nebula
+  nebula waybar remove   takes them away
+  nebula waybar show     only shows the lines, to put them in yourself
+  Settings > The bar     the same with switches, and "Only Waybar", which leaves our bar out
+
+START AT SIGN-IN
+  Hyprland, Sway, i3, niri, river, labwc, bspwm and others like that don't start anything by
+  themselves. The installer shows the line for their settings, for example for Hyprland:
+      exec-once = ~/.local/bin/nebula --stay
 
 WHAT IS DIFFERENT FROM WINDOWS
   - It is the same bar with the same apps, themes, routines, cards and shortcuts. The bar
@@ -40,8 +64,9 @@ IN A TERMINAL
   nebula             starts the bar
   nebula settings    opens an app: files, notepad, calculator, clock, phone, tasks...
   nebula bar search  opens a part of the bar
-  nebula press ctrl+alt+s     does what that shortcut does. Put such lines in the settings
-                     of Hyprland or Sway, to have the shortcuts there too
+  nebula press ctrl+alt+s     does what that shortcut does
+  nebula keys        lines with all shortcuts for the settings of your desktop. Or say which:
+                     nebula keys niri, river, labwc, wayfire, sxhkd, openbox, i3...
   nebula --help      everything it knows
 
 WHERE THINGS ARE

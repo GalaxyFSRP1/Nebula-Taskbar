@@ -115,6 +115,16 @@ def set_bright(key: str, value: int) -> None:
 _cookie: Any = None
 
 
+def _daemon() -> str:
+    """Who shows the messages on desktops that are put together from parts."""
+    if session_name() in ("kde", "lxqt", "deepin", "pantheon", "cosmic"):
+        return ""
+    for name, program, tool in (("swaync", "swaync", "swaync-client"), ("mako", "mako", "makoctl"), ("dunst", "dunst", "dunstctl")):
+        if shutil.which(tool) and win.quiet("pgrep", "-x", program, timeout=3).strip():
+            return name
+    return ""
+
+
 def quiet() -> bool:
     kind = session_name()
     if kind in ("gnome", "budgie"):
@@ -123,10 +133,12 @@ def quiet() -> bool:
         return win.setting("org.cinnamon.desktop.notifications", "display-notifications") is False
     if kind == "mate":
         return win.setting("org.mate.NotificationDaemon", "do-not-disturb") is True
+    if kind == "pantheon":
+        return win.setting("io.elementary.notifications", "do-not-disturb") is True
     if kind == "xfce":
         return win.quiet("xfconf-query", "-c", "xfce4-notifyd", "-p", "/do-not-disturb", timeout=4).strip() == "true"
-    if shutil.which("dunstctl") and "true" in win.quiet("dunstctl", "is-paused", timeout=4):
-        return True
+    if way := _daemon():
+        return way == "swaync" and "true" in win.quiet("swaync-client", "-D", timeout=4) or way == "mako" and "do-not-disturb" in win.quiet("makoctl", "mode", timeout=4) or way == "dunst" and "true" in win.quiet("dunstctl", "is-paused", timeout=4)
     return _cookie is not None or bool(win.reg_get(win.OWN_KEY, "Quiet", 0))
 
 
@@ -141,8 +153,15 @@ def set_quiet(on: bool) -> None:
         win.set_setting("org.mate.NotificationDaemon", "do-not-disturb", on)
     elif kind == "xfce":
         win.works("xfconf-query", "-c", "xfce4-notifyd", "-p", "/do-not-disturb", "-n", "-t", "bool", "-s", str(on).lower())
-    elif shutil.which("dunstctl") and kind != "kde":
-        win.works("dunstctl", "set-paused", str(on).lower())
+    elif kind == "pantheon":
+        win.set_setting("io.elementary.notifications", "do-not-disturb", on)
+    elif way := _daemon():
+        if way == "swaync":
+            win.works("swaync-client", "-dn" if on else "-df")
+        elif way == "mako":
+            win.works("makoctl", "mode", "-a" if on else "-r", "do-not-disturb")
+        else:
+            win.works("dunstctl", "set-paused", str(on).lower())
     else:
         # KDE holds them back as long as whoever asked is there
         try:
@@ -184,6 +203,26 @@ def updates() -> tuple[list[str], str]:
         names += found
         if found:
             commands.append("sudo zypper update")
+    elif shutil.which("xbps-install"):
+        found = [line.split()[0].rsplit("-", 1)[0] for line in win.quiet("xbps-install", "-Mun", timeout=60).splitlines() if line.strip()]
+        names += found
+        if found:
+            commands.append("sudo xbps-install -Su")
+    elif shutil.which("apk"):
+        found = [line.split()[0].rsplit("-", 2)[0] for line in win.quiet("apk", "list", "-u", timeout=60).splitlines() if line.strip()]
+        names += found
+        if found:
+            commands.append("sudo apk upgrade")
+    elif shutil.which("eopkg"):
+        found = [line.split(" - ")[0].strip() for line in win.quiet("eopkg", "list-upgrades", "-N", timeout=60).splitlines() if " - " in line]
+        names += found
+        if found:
+            commands.append("sudo eopkg upgrade")
+    elif shutil.which("rpm-ostree"):
+        found = re.findall(r"^\s+(\S+) \S+ -> \S+", win.quiet("rpm-ostree", "upgrade", "--preview", timeout=120), re.M)
+        names += found
+        if found:
+            commands.append("rpm-ostree upgrade")
     if shutil.which("flatpak"):
         found = [line.strip() for line in win.quiet("flatpak", "remote-ls", "--updates", "--columns=name", timeout=60).splitlines() if line.strip()]
         names += found
@@ -195,10 +234,13 @@ def updates() -> tuple[list[str], str]:
 # ------------------------------------------------ the panel of the desktop itself
 
 
+PANELS = ("kde", "xfce", "cinnamon", "mate", "gnome", "budgie", "deepin", "pantheon")
+
+
 def hide_panel(on: bool) -> None:
     """Our bar takes its place. The desktop's own one waits at the edge, and comes back exactly as it was."""
     kind = session_name()
-    if kind not in ("kde", "xfce", "cinnamon", "mate", "gnome"):
+    if kind not in PANELS:
         return
     from nebula_apps.look import art, read_json, write_json
 
@@ -246,6 +288,22 @@ def hide_panel(on: bool) -> None:
                 win.set_setting(schema, "dock-fixed", False)
                 win.set_setting(schema, "autohide", True)
                 win.set_setting(schema, "intellihide", False)
+        elif kind == "budgie":
+            for name in re.findall(r"'([\w-]+)'", str(win.setting("com.solus-project.budgie-panel", "panels") or "")):
+                where = f"com.solus-project.budgie-panel.panel:/com/solus-project/budgie-panel/panels/{{{name}}}/"
+                if win.setting(where, "location") == "bottom":
+                    saved[where] = win.setting(where, "autohide")
+                    win.set_setting(where, "autohide", "automatic")
+        elif kind == "deepin":
+            now = str(win.setting("com.deepin.dde.dock", "hide-mode") or "")
+            if now and win.setting("com.deepin.dde.dock", "position") == "bottom":
+                saved["hide-mode"] = now
+                win.set_setting("com.deepin.dde.dock", "hide-mode", "keep-hidden")
+        elif kind == "pantheon":
+            now = str(win.setting("io.elementary.dock", "autohide-mode") or "")
+            if now:
+                saved["autohide-mode"] = now
+                win.set_setting("io.elementary.dock", "autohide-mode", "always")
         write_json(file, {"kind": kind, "saved": saved})
         return
     saved = before.get("saved") or {}
@@ -267,6 +325,11 @@ def hide_panel(on: bool) -> None:
         for key, value in saved.items():
             if value is not None:
                 win.set_setting("org.gnome.shell.extensions.dash-to-dock", key, bool(value))
+    elif kind in ("budgie", "deepin", "pantheon"):
+        for key, value in saved.items():
+            if value is not None:
+                schema, name = (key, "autohide") if kind == "budgie" else ("com.deepin.dde.dock" if kind == "deepin" else "io.elementary.dock", key)
+                win.set_setting(schema, name, value)
     os.remove(file)
 
 

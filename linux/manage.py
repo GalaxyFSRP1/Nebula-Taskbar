@@ -267,6 +267,39 @@ def put_start() -> None:
         write(START, entry("Nebula Taskbar", "--stay", ART / "app-theme.png", "Utility;", "nebula-taskbar", "X-GNOME-Autostart-enabled=true\n"))
 
 
+# Desktops that are put together from parts don't start what other desktops start by themselves
+STARTS = {
+    "hyprland": ("~/.config/hypr/hyprland.conf", "exec-once = {}"), "sway": ("~/.config/sway/config", "exec {}"), "i3": ("~/.config/i3/config", "exec --no-startup-id {}"),
+    "niri": ("~/.config/niri/config.kdl", 'spawn-at-startup "{}" "--stay"'), "river": ("~/.config/river/init", "{} &"), "labwc": ("~/.config/labwc/autostart", "{} &"),
+    "bspwm": ("~/.config/bspwm/bspwmrc", "{} &"), "openbox": ("~/.config/openbox/autostart", "{} &"), "wayfire": ("~/.config/wayfire.ini, under [autostart]", "nebula = {}"),
+    "qtile": ("~/.config/qtile/autostart.sh", "{} &"), "awesome": ("~/.config/awesome/rc.lua", 'awful.spawn.once("{}")'), "herbstluftwm": ("~/.config/herbstluftwm/autostart", "{} &"),
+}  # fmt: skip
+
+
+def by_hand() -> str:
+    """The line that starts the bar at sign-in, where you have to write it yourself."""
+    here = (os.environ.get("XDG_CURRENT_DESKTOP", "") + ":" + os.environ.get("DESKTOP_SESSION", "")).lower()
+    here += ":hyprland" * bool(os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")) + ":niri" * bool(os.environ.get("NIRI_SOCKET")) + ":sway" * bool(os.environ.get("SWAYSOCK")) + ":i3" * bool(os.environ.get("I3SOCK") and not os.environ.get("SWAYSOCK"))
+    name = next((n for n in STARTS if n in re.split(r"[^a-z0-9]+", here)), "")
+    if not name:
+        return ""
+    file, line = STARTS[name]
+    if name == "hyprland" and (CONF / "hypr/hyprland.lua").is_file():
+        file, line = "~/.config/hypr/hyprland.lua", 'hl.on("hyprland.start", function() hl.exec_cmd("{}") end)'
+    try:
+        if "bin/nebula" in Path(file.split(",")[0]).expanduser().read_text(encoding="utf-8", errors="replace"):
+            return ""
+    except OSError:
+        pass
+    line = line.format(str(COMMAND) if name == "niri" else f"{COMMAND} --stay")
+    more = "" if name in ("hyprland", "sway", "i3", "bspwm", "openbox", "awesome", "qtile", "herbstluftwm") else f"\nFor the shortcuts, this shows lines for the settings of your desktop:\n  {COMMAND} keys"
+    if shutil.which("waybar"):
+        more += f"\nYou have Waybar. Both bars live together. This puts our buttons on it, and Settings > The bar has more:\n  {COMMAND} waybar add"
+    if os.environ.get("WAYLAND_DISPLAY") and (lacks := [n for n in ("grim", "wtype") if not shutil.which(n)]):
+        more += "\nScreenshots and pasting need: " + " and ".join(lacks)
+    return f"To start it when you sign in, put this line in {file}:\n  {line}{more}"
+
+
 def gnome() -> str:
     """Which GNOME Shell there is, or nothing."""
     here = (os.environ.get("XDG_CURRENT_DESKTOP", "") + ":" + os.environ.get("DESKTOP_SESSION", "")).lower()
@@ -360,7 +393,11 @@ def install(words: list[str]) -> int:
         print(f"\n\033[32mDone. NebulaMapper Taskbar {mine} is ready.\033[0m")
         if todo:
             print(f"\n\033[33m{todo}\033[0m")
-        say("It starts by itself when you sign in, and updates itself.")
+        if hand := by_hand():
+            print(f"\n\033[33m{hand}\033[0m\n")
+            say("It updates itself.")
+        else:
+            say("It starts by itself when you sign in, and updates itself.")
         if str(COMMAND.parent) not in os.environ.get("PATH", "").split(":"):
             say(f"In a terminal: {COMMAND} --help")
         else:
@@ -576,6 +613,9 @@ def uninstall(words: list[str]) -> int:
     keep = "--all" not in words
     if keep and "--yes" not in words and sys.stdin.isatty():
         keep = not input("  Press Enter to keep your settings for later, or type ALL to remove those too: ").strip().lower().startswith("all")
+    if (CONF / "waybar/nebula.jsonc").is_file() and COMMAND.is_file():
+        run(str(COMMAND), "waybar", "remove")
+        say("Our buttons are off Waybar.")
     stop_bar()
     say("The bar is closed, and the panel of your desktop is back.")
     if "NebulaMapper" in (COMMAND.read_text(errors="replace") if COMMAND.is_file() else ""):

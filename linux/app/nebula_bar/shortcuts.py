@@ -239,6 +239,42 @@ class _Gnome:
             pass
 
 
+class _Tiles:
+    """Hyprland and Sway: they let us add keys while they run, and tell us about each press. Your own keys there always win."""
+
+    def __init__(self, call: Callable[[str], None], here: Any):
+        self.here, self.on = here, {}  # type: ignore[var-annotated]
+        self.lock = threading.Lock()
+        here.key_news(call)
+        here._reloaded = self._again
+
+    def _again(self) -> None:
+        with self.lock:
+            self.on = {}
+        if now is not None:
+            now.stamp = None  # set again at the next look
+
+    def set(self, wanted: list[str]) -> dict[str, str]:
+        said, ready = {}, {}
+        for keys_ in wanted:
+            *held, last = keys_.split("+")
+            try:
+                ready[keys_] = (held, sym(last))
+            except KeyError:
+                said[keys_] = "wrong"
+        with self.lock:
+            try:
+                said |= self.here.set_keys(ready, self.on)
+            except (OSError, ValueError):
+                log.warning("The desktop took no keys", exc_info=True)
+                return dict.fromkeys(wanted, "taken")
+            self.on = {k: ready[k] for k, s in said.items() if s == "ok"}
+        return said
+
+    def close(self) -> None:
+        self.set([])
+
+
 # ------------------------------------------------ which keys, and what happens
 
 
@@ -260,7 +296,9 @@ class Shortcuts(QObject):
 
         here = desk()
         try:
-            if here.name == "gnome":
+            if getattr(here, "keys", False):
+                self.way = _Tiles(self.pressed.emit, here)
+            elif here.name == "gnome":
                 self.way = _Gnome(self.pressed.emit)
             elif wayland():
                 if bus.session().has("org.kde.kglobalaccel") or here.name == "kwin":

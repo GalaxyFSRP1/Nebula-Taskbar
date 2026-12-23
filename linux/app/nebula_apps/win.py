@@ -9,6 +9,7 @@ import shlex
 import shutil
 import signal
 import subprocess
+import sys
 import threading
 import time
 from collections.abc import Callable
@@ -16,7 +17,15 @@ from typing import Any
 
 log = logging.getLogger("nebula")
 
-NO_PICTURE = "Your desktop did not give us a picture. On KDE, install Spectacle. If it asked for permission, say yes."
+NO_PICTURE = "Your desktop did not give us a picture. On KDE install Spectacle, on Hyprland, Sway and others install grim. If it asked for permission, say yes."
+
+
+def __getattr__(name: str) -> Any:
+    if name == "TOOL":  # what kind of window our small tools are: on tiling desktops one that is left alone
+        from PyQt6.QtCore import Qt
+
+        return Qt.WindowType.Tool | Qt.WindowType.BypassWindowManagerHint if _desk().loose else Qt.WindowType.Tool
+    raise AttributeError(name)
 LINUX, SYSTEM, BIN, MAIN_DRIVE, UPDATER = True, "Linux", "Trash", "/", "nebula --update"
 HKCU, HKLM = 1, 2
 OWN_KEY = "own"
@@ -212,7 +221,9 @@ def wallpaper() -> str:
         path = str(setting("org.mate.background", "picture-filename") or "")
     elif kind == "cinnamon":
         path = _path(str(setting("org.cinnamon.desktop.background", "picture-uri") or ""))
-    elif kind in ("gnome", "budgie"):
+    elif kind == "deepin":
+        path = _path(str(setting("com.deepin.wrap.gnome.desktop.background", "picture-uri") or ""))
+    elif kind in ("gnome", "budgie", "pantheon"):
         dark = setting("org.gnome.desktop.interface", "color-scheme") == "prefer-dark"
         path = _path(str(setting("org.gnome.desktop.background", "picture-uri-dark" if dark else "picture-uri") or ""))
     return path if path and os.path.isfile(path) else str(reg_get(OWN_KEY, "Wallpaper", "") or "")
@@ -235,15 +246,44 @@ def set_wallpaper(path: str) -> None:
         set_setting("org.mate.background", "picture-filename", path)
     elif kind == "cinnamon":
         set_setting("org.cinnamon.desktop.background", "picture-uri", link)
-    elif kind in ("gnome", "budgie"):
+    elif kind == "deepin":
+        set_setting("com.deepin.wrap.gnome.desktop.background", "picture-uri", link)
+    elif kind in ("gnome", "budgie", "pantheon"):
         set_setting("org.gnome.desktop.background", "picture-uri", link)
         set_setting("org.gnome.desktop.background", "picture-uri-dark", link)
         set_setting("org.gnome.desktop.background", "picture-options", "zoom")
     else:
+        if _wayland_wallpaper(kind, path):
+            reg_set(OWN_KEY, "Wallpaper", path)
+            return
         for command in (("feh", "--no-fehbg", "--bg-fill", path), ("nitrogen", "--set-zoom-fill", path), ("xwallpaper", "--zoom", path), ("pcmanfm-qt", "--set-wallpaper", path)):
             if shutil.which(command[0]) and works(*command):
                 break
     reg_set(OWN_KEY, "Wallpaper", path)
+
+
+def _wayland_wallpaper(kind: str, path: str) -> bool:
+    """With whatever program shows the wallpaper there."""
+    if not os.environ.get("WAYLAND_DISPLAY"):
+        return False
+    for name in ("awww", "swww"):  # the same program, before and after it got another name
+        if shutil.which(name) and works(name, "query", timeout=4):
+            return works(name, "img", path, "--transition-type", "grow", timeout=15)
+    if kind == "hyprland" and shutil.which("hyprpaper") and works("pgrep", "-x", "hyprpaper", timeout=4):
+        works("hyprctl", "hyprpaper", "preload", path, timeout=8)
+        if works("hyprctl", "hyprpaper", "wallpaper", "," + path, timeout=8):
+            return True
+    if kind == "sway":
+        return works("swaymsg", "output", "*", "bg", '"' + path.replace('"', '\\"') + '"', "fill", timeout=6)
+    if shutil.which("swaybg"):
+        # A new one first, so that there is no black in between
+        old = quiet("pgrep", "-x", "swaybg", timeout=4).split()
+        start(["swaybg", "-i", path, "-m", "fill"])
+        time.sleep(0.6)
+        for number in old:
+            works("kill", number, timeout=4)
+        return True
+    return False
 
 
 def dark_mode() -> bool:
@@ -1025,12 +1065,19 @@ def power(what: str) -> None:
                 pass
             if kind in ("gnome", "kde"):
                 return  # these listen to that
+            running = {"hyprland": [("hyprlock",)], "sway": [("swaylock", "-f")], "niri": [("swaylock", "-f")]}.get(kind, [])
+            for command in running + [("swaylock", "-f"), ("gtklock", "-d"), ("waylock", "-fork-on-lock"), ("hyprlock",)] if os.environ.get("WAYLAND_DISPLAY") and kind not in ("lxqt", "budgie", "cosmic") else []:
+                if shutil.which(command[0]) and quiet("pgrep", "-x", command[0], timeout=3).strip():
+                    return  # something like hypridle heard us already
+                if shutil.which(command[0]) and start(list(command)):
+                    return
             for command in (("cinnamon-screensaver-command", "-l"), ("mate-screensaver-command", "-l"), ("xfce4-screensaver-command", "-l"), ("light-locker-command", "-l"), ("xflock4",), ("xdg-screensaver", "lock"), ("loginctl", "lock-session")):
                 if shutil.which(command[0]) and works(*command, timeout=6):
                     return
             return
         if what == "out":
-            for command in {"gnome": [("gnome-session-quit", "--logout", "--no-prompt")], "kde": [("qdbus6", "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown.logout"), ("qdbus", "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown.logout"), ("loginctl", "terminate-session", os.environ.get("XDG_SESSION_ID", ""))], "xfce": [("xfce4-session-logout", "--logout")], "cinnamon": [("cinnamon-session-quit", "--logout", "--no-prompt")], "mate": [("mate-session-save", "--logout")], "lxqt": [("lxqt-leave", "--logout")]}.get(kind, []):
+            for command in {"gnome": [("gnome-session-quit", "--logout", "--no-prompt")], "kde": [("qdbus6", "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown.logout"), ("qdbus", "org.kde.Shutdown", "/Shutdown", "org.kde.Shutdown.logout"), ("loginctl", "terminate-session", os.environ.get("XDG_SESSION_ID", ""))], "xfce": [("xfce4-session-logout", "--logout")], "cinnamon": [("cinnamon-session-quit", "--logout", "--no-prompt")], "mate": [("mate-session-save", "--logout")], "lxqt": [("lxqt-leave", "--logout")], "budgie": [("gnome-session-quit", "--logout", "--no-prompt")], "pantheon": [("gnome-session-quit", "--logout", "--no-prompt")], "hyprland": [("uwsm", "stop"), ("hyprctl", "dispatch", "exit"), ("hyprctl", "dispatch", "hl.dsp.exit()")], "sway": [("swaymsg", "exit")],
+                "niri": [("niri", "msg", "action", "quit", "--skip-confirmation")], "i3": [("i3-msg", "exit")], "bspwm": [("bspc", "quit")], "river": [("riverctl", "exit")], "labwc": [("labwc", "--exit")], "openbox": [("openbox", "--exit")], "awesome": [("awesome-client", "awesome.quit()")], "qtile": [("qtile", "cmd-obj", "-o", "cmd", "-f", "shutdown")], "lxde": [("lxsession-logout",)]}.get(kind, []):
                 if shutil.which(command[0]) and works(*command, timeout=8):
                     return
             works("loginctl", "terminate-session", os.environ.get("XDG_SESSION_ID", ""))
@@ -1068,9 +1115,9 @@ def health() -> list[tuple[str, bool, str, str]]:
     here = _desk()
     lost = [k for k in getattr(shortcuts.now, "lost", [])] if shortcuts.now else ["all"]
     return [
-        ("It sees your windows", here.name != "xwayland", "Your desktop hides them. X11, GNOME with our extension, and KDE show them.", ""),
-        ("The shortcuts are on", not lost, "Taken by another program: " + ", ".join(lost[:6]) + ". Choose other keys in Shortcuts.", ""),
-        ("It can take pictures", not desk.wayland() or here.name in ("gnome", "kwin"), "Your desktop doesn't let programs do that.", ""),
+        ("It sees your windows", here.name != "xwayland", "Your desktop hides them. X11, GNOME with our extension, KDE, Hyprland, Sway, niri, labwc, river, Wayfire and COSMIC show them.", ""),
+        ("The shortcuts are on", not lost, "Your desktop doesn't let programs have shortcuts. Type this in a terminal, it shows the lines for its settings: nebula keys" if len(lost) > 8 and getattr(here, "loose", False) else "Taken by another program: " + ", ".join(lost[:6]) + ". Choose other keys in Shortcuts.", ""),
+        ("It can take pictures", not desk.wayland() or here.name in ("gnome", "kwin") or bool(shutil.which("grim")), "Install the program grim for that.", ""),
     ]
 
 

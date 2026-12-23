@@ -17,6 +17,7 @@ from nebula_bar.desk import clear, desk
 log = logging.getLogger("nebula")
 now: "Popup | None" = None
 _closed: tuple[str, float] = ("", 0.0)
+side = ""  # left or right, when Waybar asked for it
 
 # Which popup is where
 PLACES = {
@@ -74,7 +75,7 @@ class Popup(QWidget):
     sky = "panel-status.png"
 
     def __init__(self, name: str):
-        super().__init__(None, Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+        super().__init__(None, win.TOOL | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setWindowTitle(self.title or "NebulaMapper")
@@ -90,6 +91,7 @@ class Popup(QWidget):
         self._watch.setInterval(120)
         self._watch.timeout.connect(self._outside)
         self._down = True
+        self._front: int | None = None
         self.build()
 
     def build(self) -> None: ...
@@ -147,6 +149,12 @@ class Popup(QWidget):
         room, spot = bar.on.geometry(), bar.spot(part)
         x = room.center().x() - self.width() // 2 if self.middle else spot.center().x() - self.width() // 2
         x = max(room.x() + 10, min(x, room.right() - self.width() - 9))
+        from nebula_bar import bar as bars, waybar
+
+        if bars.away():  # next to Waybar, wherever that is
+            top, tall = waybar.place()
+            self.move(x, room.y() + tall + 8 if top else room.bottom() + 1 - tall - self.height() - 8)
+            return
         self.move(x, bar.y() - self.height() - 8)
 
     def fresh(self) -> None:
@@ -171,6 +179,14 @@ class Popup(QWidget):
         """A click on another window or on the desktop. Not every desktop says that by taking the keyboard away."""
         if self.stay:
             return
+        front = desk().front()
+        if desk().loose and time.monotonic() - self._since > 0.5:
+            # Another window came to the front: you went on with something else
+            if self._front is None:
+                self._front = front.hwnd if front else 0
+            elif front and front.hwnd != self._front:
+                self.leave()
+                return
         side = getattr(desk(), "x", desk())
         if not hasattr(side, "root"):
             return

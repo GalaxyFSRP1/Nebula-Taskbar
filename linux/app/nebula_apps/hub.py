@@ -86,6 +86,48 @@ def flip_cards() -> None:
         widgets.add(*widgets.START)
 
 
+def _password(rest: str) -> None:
+    """Copies a new one. It is marked, so that no clipboard history keeps it."""
+    import secrets
+
+    from PyQt6.QtCore import QMimeData
+
+    size = min(64, max(8, int(rest))) if rest.strip().isdigit() else 20
+    kinds = ("abcdefghijkmnpqrstuvwxyz", "ABCDEFGHJKLMNPQRSTUVWXYZ", "23456789", "!#%+-=?@_")  # without those that look the same
+    while True:
+        made = "".join(secrets.choice("".join(kinds)) for _ in range(size))
+        if all(set(made) & set(kind) for kind in kinds):
+            break
+    data = QMimeData()
+    data.setText(made)
+    if win.LINUX:
+        data.setData("x-kde-passwordManagerHint", b"secret")
+    else:
+        for name in ("ExcludeClipboardContentFromMonitorProcessing", "CanIncludeInClipboardHistory", "CanUploadToCloudClipboard"):
+            data.setData(f'application/x-qt-windows-mime;value="{name}"', b"\0\0\0\0")
+    if board := QApplication.clipboard():
+        board.setMimeData(data)
+        card.emit("New password copied", f"{size} characters. Paste it where you need it. We don't keep it anywhere.")
+
+
+_rest = [0.0, 0.0]  # how many seconds you have looked at the screen, and when we counted last
+
+
+def _eyes() -> None:
+    """Every now and then: look at something far away."""
+    import time
+
+    every, now = int(win.reg_get(win.OWN_KEY, "Eyes", 0) or 0), time.monotonic()
+    gone, _rest[1] = now - _rest[1], now
+    if not every or gone > 120 or win.idle_seconds() > 90:
+        _rest[0] = 0.0  # you were away, and that is rest too
+        return
+    _rest[0] += gone
+    if _rest[0] >= every * 60 and not win.full_screen():
+        _rest[0] = 0.0
+        card.emit("Rest your eyes", "Look at something far away for 20 seconds, and move your shoulders.", "remind")
+
+
 def do(what: str) -> None:
     """One thing at once, without a window. The search on the bar and your own shortcuts ask for these."""
     from nebula_apps import extras, themes
@@ -118,6 +160,8 @@ def do(what: str) -> None:
         look.popups, look.windows = popups, windows
         themes.set_bar_share(bar)
         themes.use((colors[0], colors[1], colors[2]), QApplication.instance())
+    elif what == "password":
+        _password(rest)
     elif what == "dark":
         win.set_dark_mode(not win.dark_mode())
     elif what == "cards":
@@ -326,6 +370,16 @@ def open_app(what: str) -> None:
 
         ruler.toggle()
         return
+    if name == "emoji":
+        from nebula_apps import emoji
+
+        emoji.toggle()
+        return
+    if name == "draw":
+        from nebula_apps import draw
+
+        draw.toggle()
+        return
     if name == "qr":
         from nebula_apps import qr
 
@@ -439,6 +493,7 @@ class _Routines(QObject):
             try:
                 if due := self.watch.look(first=self.first):
                     self.due.emit(due)
+                _eyes()
                 if said := self.count.look():
                     card.emit(*said, "remind")
             except Exception:

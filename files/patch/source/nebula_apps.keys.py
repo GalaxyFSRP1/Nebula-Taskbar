@@ -228,7 +228,7 @@ def describe(what: str) -> str:
     if what.startswith("nebula:"):
         inner = what[7:].strip()
         inner = inner[4:] if inner.startswith("run ") else inner[3:] if inner.startswith("do routine ") else inner
-        return wheel.facts(inner)[0] or {"clock": "Clock", "shelf": "Shelf", "wheel": "The wheel", "phone": "Phone", "ruler": "Ruler"}.get(inner, inner)
+        return wheel.facts(inner)[0] or {"clock": "Clock", "shelf": "Shelf", "wheel": "The wheel", "phone": "Phone", "ruler": "Ruler", "emoji": "Emoji and signs", "draw": "Draw on the screen"}.get(inner, inner)
     return wheel.facts("open " + what.strip('"'))[0] or what
 
 

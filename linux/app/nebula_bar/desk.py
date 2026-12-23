@@ -1,8 +1,9 @@
-"""The windows and desktops of whatever desktop this is: X11 of any kind, KDE on Wayland, GNOME on Wayland."""
+"""The windows and desktops of whatever desktop this is: X11 of any kind, KDE and GNOME on Wayland. The others on Wayland are in tiles.py."""
 
 import json
 import logging
 import os
+import re
 import subprocess
 import tempfile
 import threading
@@ -35,6 +36,7 @@ class Window:
     box: tuple[int, int, int, int] = (0, 0, 0, 0)
     key: str = ""  # what the desktop itself calls this window
     stuck: bool = False
+    out: str = ""  # the screen it is on, from desktops that say it
     class_name: str = field(default="", repr=False)
 
     def __eq__(self, other: object) -> bool:
@@ -49,11 +51,16 @@ def wayland() -> bool:
 
 
 def session_name() -> str:
-    """kde, gnome, xfce, cinnamon, mate, lxqt... or nothing."""
+    """kde, gnome, xfce, cinnamon, mate, lxqt, sway... or nothing."""
     said = (os.environ.get("XDG_CURRENT_DESKTOP", "") + ":" + os.environ.get("DESKTOP_SESSION", "")).lower()
-    for name in ("kde", "plasma", "cinnamon", "mate", "xfce", "lxqt", "budgie", "unity", "gnome", "hyprland", "sway"):
-        if name in said:
-            return {"plasma": "kde", "unity": "gnome", "budgie": "budgie"}.get(name, name)
+    names = (
+        "kde", "plasma", "cinnamon", "mate", "xfce", "lxqt", "lxde", "budgie", "pantheon", "deepin", "dde", "cosmic", "unity", "hyprland", "niri", "sway", "labwc", "river", "wayfire",
+        "enlightenment", "icewm", "openbox", "fluxbox", "bspwm", "awesome", "qtile", "xmonad", "herbstluftwm", "dwm", "i3", "gnome",
+    )  # fmt: skip
+    words = re.split(r"[^a-z0-9]+", said)
+    for name in names:
+        if name in words or len(name) > 3 and name in said:
+            return {"plasma": "kde", "unity": "gnome", "dde": "deepin"}.get(name, name)
     return ""
 
 
@@ -63,6 +70,13 @@ class Desk(QObject):
     changed = pyqtSignal()
     _heard = pyqtSignal(object)
     name = "none"
+    loose = False  # our own windows have to be ones that nobody manages, see tiles.py
+    own_bar = True
+    out = ""  # the name of the screen you are on, if the desktop says it
+
+    def pointer(self) -> Any:
+        """Where the mouse is, where Qt can't know it."""
+        return None
 
     def __init__(self) -> None:
         super().__init__()
@@ -559,7 +573,7 @@ class _Told(Desk):
             windows.append(
                 Window(
                     abs(hash(key)) & 0x7FFFFFFF or 1, str(one["title"]), str(one["kind"]), int(one["pid"]), int(one["desktop"]), bool(one["small"]), bool(one["front"]),
-                    bool(one["wants"]), bool(one["whole"]), bool(one["above"]), tuple(int(v) for v in one["box"]), key,  # type: ignore[arg-type]
+                    bool(one["wants"]), bool(one["whole"]), bool(one["above"]), tuple(int(v) for v in one["box"]), key, out=str(one.get("out") or ""),  # type: ignore[arg-type]
                 )
             )  # fmt: skip
         windows = [w for w in windows if w.kind != OURS + "-bar"]
@@ -916,7 +930,9 @@ def desk() -> Any:
                 elif line.has("org.gnome.Shell") and Gnome.there():
                     _desk = Gnome()
                 else:
-                    _desk = Side()
+                    from nebula_bar import tiles
+
+                    _desk = tiles.make() or Side()
             else:
                 _desk = X11()
             _desk.start()

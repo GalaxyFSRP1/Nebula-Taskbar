@@ -1,6 +1,30 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+10.1
+New on Windows and Linux
+- Emoji and signs (Ctrl+Alt+Shift+E): type heart, laugh, arrow or euro, press Enter, and it is where you were writing. With Shift you pick more than one.
+- Draw on the screen (Ctrl+Alt+Shift+D): pen, marker, arrow, line, box and circle, or an empty board. The wheel of the mouse changes how thick it is. Copy it or save it.
+- New password: type "password" in the search. It is copied, and no clipboard history keeps it.
+- Rest your eyes (Settings > Extras): a small card now and then, when you have been at the screen for long. Never during a game.
+- All of them can be on the wheel, and have their own shortcuts.
+More desktops on Linux
+- Hyprland and Sway: the bar now sees all windows and desktops, keeps its own room, and the shortcuts work by themselves. Keys that you use already stay yours.
+- labwc, river, Wayfire and COSMIC: the bar, windows, apps and popups. "nebula keys" in a terminal shows lines for the settings of your desktop, to have the shortcuts there.
+- niri: our apps, popups and buttons, with Waybar as the bar.
+- Budgie, Pantheon, Deepin, LXQt and LXDE: wallpaper, do not disturb and their own panel are handled where they allow it.
+- These are new and have not been tried on real PCs yet. Please say so on GitHub if something is wrong.
+Waybar
+- Is it installed? Then both bars live together, and ours never lies over it.
+- Settings > The bar > Our buttons on Waybar: the star menu, music, weather, focus timer and messages. A copy of your settings is made first.
+- Or use only Waybar. Our apps, popups and shortcuts still work.
+More distributions
+- The installer now also knows Alpine, Void, Gentoo, Solus and Mageia, and systems that can't be changed while they run, like Bazzite, Silverblue and SteamOS. On NixOS it shows the command to use.
+Better
+- Linux: "Restart the bar" did nothing. It works now.
+- Linux: Settings > The bar > How high it sits, for a bar that floats.
+- Linux: the updates list knows Void, Alpine, Solus and Silverblue too, and do not disturb works with mako and SwayNC.
+
 10.0
 Now for Linux too
 - The same bar, apps, themes, routines, cards and shortcuts, on Ubuntu, Mint, Fedora, Debian, Arch and others. One line in a terminal installs it, see the page on GitHub.

@@ -44,11 +44,23 @@ lib_ok=0; [ -n "$plain" ] && "$plain" -c "$libraries" >/dev/null 2>&1 && lib_ok=
 # ---- what is missing, from the shop of your distribution
 
 need() {
+    # Those whose system can't be changed while it runs: everything goes into our own folder below, and only one library is asked for
+    if [ -e /run/ostree-booted ]; then
+        [ "$lib_ok" = 1 ] || echo "sudo rpm-ostree install --idempotent --apply-live xcb-util-cursor libxkbcommon-x11"
+        return
+    elif [ -e /etc/NIXOS ] || [ -e /run/current-system/sw ]; then return
+    elif command -v steamos-readonly >/dev/null; then return
+    fi
     if   command -v apt-get >/dev/null; then echo "sudo apt-get install -y python3 python3-venv python3-psutil python3-yaml python3-pil libxcb-cursor0 libxkbcommon-x11-0"
         echo "sudo apt-get install -y python3-pyqt6 python3-pyqt6.qtsvg"
     elif command -v dnf     >/dev/null; then echo "sudo dnf install -y python3 python3-pyqt6 python3-psutil python3-pyyaml python3-pillow xcb-util-cursor libxkbcommon-x11"
     elif command -v pacman  >/dev/null; then echo "sudo pacman -S --needed --noconfirm python python-pyqt6 qt6-svg python-psutil python-yaml python-pillow xcb-util-cursor libxkbcommon-x11"
     elif command -v zypper  >/dev/null; then echo "sudo zypper --non-interactive install python3 python3-PyQt6 python3-psutil python3-PyYAML python3-Pillow libxcb-cursor0 libxkbcommon-x11-0"
+    elif command -v apk     >/dev/null; then echo "sudo apk add python3 py3-pyqt6 py3-psutil py3-yaml py3-pillow qt6-qtsvg xcb-util-cursor libxkbcommon-x11 font-noto-emoji"
+    elif command -v xbps-install >/dev/null; then echo "sudo xbps-install -y python3 python3-pip python3-PyQt6 python3-PyQt6-svg python3-psutil python3-yaml python3-Pillow xcb-util-cursor libxkbcommon-x11"
+    elif command -v emerge  >/dev/null; then echo "sudo emerge --noreplace dev-python/pyqt6 dev-python/psutil dev-python/pyyaml dev-python/pillow x11-libs/xcb-util-cursor x11-libs/libxkbcommon"
+    elif command -v eopkg   >/dev/null; then echo "sudo eopkg install -y python3 python-psutil python-yaml python-pillow xcb-util-cursor libxkbcommon"
+    elif command -v urpmi   >/dev/null; then echo "sudo urpmi --auto python3 python3-qt6 python3-psutil python3-yaml python3-pillow lib64xcb-cursor0 lib64xkbcommon-x11_0"
     fi
 }
 # An update of one that works already doesn't ask for libraries again
@@ -72,8 +84,11 @@ if [ -z "$python" ] || [ "$lib_ok" = 0 ]; then
     fi
     python=$(pick "$modules") || python=''
     plain=$(pick 'import sys; assert sys.version_info >= (3, 10)') || plain=''
+    if [ -z "$plain" ] && [ -e /etc/NIXOS ]; then stop "on NixOS, run it like this: nix-shell -p 'python3.withPackages (p: [ p.pyqt6 p.psutil p.pyyaml p.pillow ])' --run 'bash linux/install.sh'"; fi
     [ -n "$plain" ] || stop "Python 3.10 or newer is needed."
     if [ -z "$python" ]; then
+        if [ -e /etc/NIXOS ]; then stop "on NixOS, run it like this: nix-shell -p 'python3.withPackages (p: [ p.pyqt6 p.psutil p.pyyaml p.pillow ])' --run 'bash linux/install.sh'"; fi
+        if ldd --version 2>&1 | grep -qi musl; then stop "PyQt6 has no ready package for this kind of system. Install it from your distribution (py3-pyqt6 or python3-PyQt6), then run this again."; fi
         say "Your distribution doesn't have all of it, so the rest goes into a folder of its own..."
         mkdir -p "$home"
         "$plain" -m venv --system-site-packages "$home/python" || stop "Python can't make that folder. Install python3-venv, then run this again."

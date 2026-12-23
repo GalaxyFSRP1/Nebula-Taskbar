@@ -28,6 +28,9 @@ THINGS: dict[str, tuple[str, str]] = {
     "qr": ("QR code", "\ue8ea"),
     "phone": ("Phone", "\ue8ea"),
     "ruler": ("Ruler", "\ue70f"),
+    "emoji": ("Emoji and signs", "\ue76e"),
+    "draw": ("Draw on the screen", "\ue70f"),
+    "do password": ("New password", "\ue72e"),
     "do calm": ("Calm sounds", "\ue767"),
     "pictures": ("Picture viewer", "\ue8b9"),
     "tasks": ("Task manager", "\ue9d9"),
@@ -205,7 +208,7 @@ class Wheel(QWidget):
     now: "Wheel | None" = None
 
     def __init__(self) -> None:
-        super().__init__(None, Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.NoDropShadowWindowHint)
+        super().__init__(None, win.TOOL | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.NoDropShadowWindowHint)
         Wheel.now = self
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)

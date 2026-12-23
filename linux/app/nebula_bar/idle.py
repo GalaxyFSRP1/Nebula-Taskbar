@@ -14,6 +14,13 @@ _way = ""
 
 def seconds() -> float:
     global _way
+    from nebula_bar.desk import desk
+
+    wire = getattr(desk(), "wire", None)
+    if wire is not None and wire.idles and not wire.closed:
+        import time
+
+        return time.monotonic() - wire.idle_since if wire.idle_since else 0.0
     if _way in ("", "gnome"):
         try:
             for name, path in (("org.gnome.Mutter.IdleMonitor", "/org/gnome/Mutter/IdleMonitor/Core"), ("org.cinnamon.Muffin.IdleMonitor", "/org/cinnamon/Muffin/IdleMonitor/Core")):

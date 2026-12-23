@@ -94,7 +94,7 @@ def graphics() -> str:
     return ", ".join(dict.fromkeys(names))
 
 
-_NAMES = {"gnome": "GNOME", "kde": "KDE Plasma", "xfce": "Xfce", "cinnamon": "Cinnamon", "mate": "MATE", "lxqt": "LXQt"}
+_NAMES = {"gnome": "GNOME", "kde": "KDE Plasma", "xfce": "Xfce", "cinnamon": "Cinnamon", "mate": "MATE", "lxqt": "LXQt", "lxde": "LXDE", "budgie": "Budgie", "pantheon": "Pantheon", "deepin": "Deepin", "cosmic": "COSMIC", "hyprland": "Hyprland", "sway": "Sway", "niri": "niri", "bspwm": "bspwm", "i3": "i3", "river": "river", "labwc": "labwc", "wayfire": "Wayfire"}
 
 
 def about() -> list[tuple[str, str]]:
@@ -111,7 +111,7 @@ def about() -> list[tuple[str, str]]:
         ("System", facts.get("PRETTY_NAME", "Linux")),
         ("Kernel", platform.release()),
         ("Desktop", f"{_NAMES.get(session_name()) or os.environ.get('XDG_CURRENT_DESKTOP') or 'No name'} on {'Wayland' if wayland() else 'X11'}"),
-        ("Our bar sees windows with", {"x11": "X11", "kwin": "KWin", "gnome": "our GNOME extension", "xwayland": "Xwayland, so only some of them"}.get(desk().name, desk().name)),
+        ("Our bar sees windows with", {"x11": "X11", "kwin": "KWin", "gnome": "our GNOME extension", "xwayland": "Xwayland, so only some of them", "hyprland": "Hyprland", "sway": "Sway", "niri": "niri", "wayland": "Wayland"}.get(desk().name, desk().name)),
         ("Model", model),
         ("Motherboard", _first(board + "board_name")),
         ("Processor", chip),
@@ -175,9 +175,47 @@ def mine(found: list[Page]) -> list[Page]:
         for row in page.rows:
             row.hint = words.get(row.title, row.hint)
             row.title = names.get(row.title, row.title)
-        if page.key == "bar" and win._desktop() in ("kde", "xfce", "cinnamon", "mate", "gnome"):
+        if page.key == "bar":
+            page.rows[1:1] = _place()
+        if page.key == "bar" and win._desktop() in power.PANELS:
             page.rows[1:1] = [Row("Put the desktop's own panel away", "The one at the bottom hides while our bar runs, and comes back when it ends.", "switch", lambda: bool(win.reg_get(win.OWN_KEY, "HidePanel", 1)), _panel, words="dock taskbar panel hide twice")]
     return found
+
+
+def _place() -> list[Row]:
+    """How high our bar is, and Waybar next to it."""
+    from nebula_apps import hub
+    from nebula_bar import bar, waybar
+    from nebula_bar.desk import desk
+
+    def again() -> None:
+        if bar.all_bars is not None:
+            bar.all_bars.again()
+
+    def lift(much: int) -> None:
+        win.reg_set(win.OWN_KEY, "BarUp", int(much))
+        again()
+
+    def which(kind: str) -> None:
+        win.reg_set(win.OWN_KEY, "Waybar", kind)
+        waybar.running(True)
+        if kind == "alone" and not waybar.in_use():
+            hub.card.emit("Our bar is away", "Add our buttons to Waybar too, one line below. The shortcuts open everything as before.")
+        again()
+
+    def buttons(on: bool) -> None:
+        said = waybar.add() if on else waybar.remove()
+        hub.card.emit("Waybar", said)
+
+    rows = []
+    if desk().own_bar:
+        rows.append(Row("How high it sits", "Pixels above the edge of the screen, for a bar that floats.", "slider", lambda: int(win.reg_get(win.OWN_KEY, "BarUp", 0) or 0), lift, (0, 40, " px"), "position gap margin float bottom"))
+    if waybar.there():
+        rows.append(head("Waybar"))
+        if desk().own_bar:
+            rows.append(Row("Which bar you want", "Ours stays at the bottom and never lies over Waybar. Only Waybar: our apps, popups and shortcuts still work.", "choice", lambda: win.reg_get(win.OWN_KEY, "Waybar", "both"), which, [("Both", "both"), ("Only Waybar", "alone")], "waybar hyprland sway panel"))
+        rows.append(Row("Our buttons on Waybar", "The star menu, music, weather, focus timer and messages. A copy of your settings is made first, and off takes them away again.", "switch", waybar.in_use, buttons, words="waybar module custom hyprland sway"))
+    return rows
 
 
 _ACCENTS = [(name.capitalize(), name) for name in ("blue", "teal", "green", "yellow", "orange", "red", "pink", "purple", "slate")]
