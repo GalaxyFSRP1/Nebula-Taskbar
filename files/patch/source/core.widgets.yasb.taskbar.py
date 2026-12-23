@@ -1396,9 +1396,7 @@ class TaskbarWidget(BaseWidget):
         if not title.strip():
             return False
 
-        proc = window_data.get("process_name")
-        if proc is None:
-            return False
+        proc = window_data.get("process_name")  # NebulaMapper: None for a protected game, which counts too
 
         if title in self.config.ignore_apps.titles:
             return False

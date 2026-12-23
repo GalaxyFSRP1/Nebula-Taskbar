@@ -5,6 +5,7 @@ import colorsys
 import logging
 import os
 import re
+import threading
 from typing import Any
 
 from PIL import Image, ImageDraw
@@ -43,6 +44,7 @@ _SIZED = tuple(
         (r'(control_center\.ControlCenterWidget"(?:\r?\n[ \t]+[^\r\n]*){1,8}?\r?\n\s+offset_left: )(\d+)', 8),
     )
 )
+_one = threading.Lock()
 _PIXELS = re.compile(r"\b(\d+(?:\.\d+)?)px\b")
 _BAR = re.compile(r"(--opacity:\s*)([\d.]+)(?=\s*;)")
 _COLOR = re.compile(r"#([0-9a-fA-F]{6})\b|(rgba?\(\s*)(\d+)(\s*,\s*)(\d+)(\s*,\s*)(\d+)")
@@ -143,12 +145,17 @@ def scale_bar(text: str, size: float) -> str:
     return text[:start] + _PIXELS.sub(change, text[start:end]) + text[end:]
 
 
+def size_text(text: str, size: float) -> str:
+    for pattern, number in _SIZED:
+        text = pattern.sub(lambda m, number=number: f"{m[1]}{round(number * size)}", text, count=1)
+    return text
+
+
 def _size_config(size: float) -> None:
     path = os.path.join(config_dir(), "config.yaml")
     with open(path, encoding="utf-8-sig", newline="") as file:
-        old = text = file.read()
-    for pattern, number in _SIZED:
-        text = pattern.sub(lambda m, number=number: f"{m[1]}{round(number * size)}", text, count=1)
+        old = file.read()
+    text = size_text(old, size)
     if text != old:
         write_text(path, text)
 
@@ -240,6 +247,11 @@ def set_bar_share(value: float) -> None:
 
 def apply(bar: float | None = None) -> bool:
     """Puts the colors and transparency in look on the bar and all its popups. The bar picks them up by itself."""
+    with _one:  # two changes in a row must not write the same files at once
+        return _apply(bar)
+
+
+def _apply(bar: float | None) -> bool:
     base = art("base")
     if not os.path.isdir(base):
         return False
@@ -262,13 +274,15 @@ def apply(bar: float | None = None) -> bool:
     return True
 
 
-def windows_colors() -> None:
-    """Uses the theme for Windows' own accent and title bars too. Uninstalling still brings your first colors back."""
+def windows_colors(on: bool = True) -> None:
+    """Uses the theme for Windows' own accent and title bars too. Off brings back the violet they had before that.
+    Uninstalling still brings your first colors back."""
+    colors = look.colors if on else DEFAULT
 
     def number(rgb: tuple[int, int, int], front: int = 0xFF) -> int:
         return front << 24 | rgb[2] << 16 | rgb[1] << 8 | rgb[0]
 
-    hue, light, sat = _hls(look.colors[1])
+    hue, light, sat = _hls(colors[1])
     shades = []
     for shade in (0.90, 0.83, 0.75, light, light * 0.76, light * 0.56, light * 0.37):
         r, g, b = colorsys.hls_to_rgb(hue, shade, min(sat, 0.85))
@@ -283,7 +297,7 @@ def windows_colors() -> None:
     win.reg_set(dwm, "ColorPrevalence", 1)
     win.reg_set(accent, "AccentColorMenu", number(shades[3]))
     win.reg_set(accent, "StartColorMenu", number(shades[4]))
-    spare = tuple(int(look.colors[2][i : i + 2], 16) for i in (1, 3, 5))
+    spare = tuple(int(colors[2][i : i + 2], 16) for i in (1, 3, 5))
     win.reg_set(accent, "AccentPalette", b"".join(bytes(s) + b"\0" for s in [*shades, spare]))
-    win.reg_set(win.OWN_KEY, "ThemeColors", 1)  # tells the uninstaller that these came from here
+    win.reg_set(win.OWN_KEY, "ThemeColors", 1 if on else 2)  # tells the uninstaller that these came from here
     win.tell("ImmersiveColorSet")

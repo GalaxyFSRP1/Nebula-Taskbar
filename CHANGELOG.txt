@@ -1,6 +1,29 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+9.4
+Fixed
+- Beat Saber should be on the bar now, and other games too. The bar left out every window without a minimize button, and many games in full screen have none. If one is still missing, set it to Always in Settings > Open windows.
+- Programs with an open question, like "Save changes?", no longer drop off the bar.
+- Games without a window title, and protected games, count too.
+- A program that does not answer can be brought to the front.
+What you switch off stays off
+- New page in Settings: The bar. Switch 29 parts of it on and off. Also 24-hour clock, date, Celsius, and bars, waves or dots for the music.
+- Updates keep all single settings you changed in config.yaml, and parts you took out of it.
+- The theme maker saves every change by itself, also when you leave the page. "Undo my changes" goes back.
+- The switch for coloring Windows itself remembers what you chose, and off really turns it off.
+- If you turned off starting with Windows, an update no longer turns it back on.
+New
+- My setups in Settings: save everything you chose under a name, like Streaming or Gaming, and go back with one click. One is made by itself before each update.
+- Open windows in Settings: every window, whether you see it on the bar, and why. Set a program to Always or Never.
+Alt+Tab
+- It shows the windows of all your desktops, with the number of the desktop. Pick one and you go there. You can turn this off.
+- 1 to 9 goes straight to a window. The key above Tab goes to the next window of the same program.
+- It says when a window is minimized or does not respond.
+Faster
+- The bar rests while a game or video fills the screen: no moving music bars, and processor, graphics and memory are read three times less often. You can turn this off.
+- The player and the search for new windows do much less work.
+
 9.3
 Fixed
 - Beat Saber with the debug console, and other games that open one: a click on the bar goes to the game now, not to the debug window. The console is still there when you hover over the icon. In Alt+Tab the game comes first.

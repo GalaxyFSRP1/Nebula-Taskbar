@@ -5,7 +5,7 @@ import logging
 from typing import Any
 
 from PyQt6.QtCore import QPoint, QRect, QRectF, Qt, QTimer
-from PyQt6.QtGui import QColor, QCursor, QFontMetrics, QPainter, QPen
+from PyQt6.QtGui import QColor, QCursor, QFont, QFontMetrics, QPainter, QPen
 from PyQt6.QtWidgets import QApplication, QWidget
 
 from nebula_apps import win
@@ -39,13 +39,18 @@ class AltTab(QWidget):
 
     # ---- keys, sent by the helper
 
-    def step(self, by: int, stay: bool = False) -> None:
-        """Opens the menu, or goes to the next window when it is open. stay keeps it open without holding Alt."""
+    def step(self, by: int, stay: bool = False, same: bool = False) -> None:
+        """Opens the menu, or goes to the next window when it is open. stay keeps it open without holding Alt.
+        same: to the next window of the same program."""
         if not self.isVisible():
             if not self._open(by, stay):
                 return
         elif self.items:
-            self.at = (self.at + by) % len(self.items)
+            program = getattr(self.items[self.at], "process_path", None)
+            for _ in self.items:
+                self.at = (self.at + by) % len(self.items)
+                if not same or (program and getattr(self.items[self.at], "process_path", None) == program):
+                    break
         self.update()
 
     def row(self, by: int) -> None:
@@ -60,6 +65,8 @@ class AltTab(QWidget):
 
     def pick(self, index: int | None = None) -> None:
         if not self.isVisible():
+            return
+        if index is not None and index >= len(self.items):
             return
         chosen = self.items[self.at if index is None else index] if self.items else None
         self.cancel()
@@ -78,14 +85,14 @@ class AltTab(QWidget):
     # ---- building
 
     def _open(self, by: int, stay: bool) -> bool:
+        here = win.active_window()
         try:
-            self.items = win.app_windows()
+            self.items = win.app_windows(win.reg_get(win.OWN_KEY, "AltTabAll", 1) != 0)
         except Exception:
             log.warning("Could not list the windows", exc_info=True)
             return False
         if not self.items:
             return False
-        here = win.active_window()
         front = next((i for i, item in enumerate(self.items) if item.hwnd == here), -1)
         if front > 0:
             self.items.insert(0, self.items.pop(front))
@@ -107,8 +114,8 @@ class AltTab(QWidget):
         room = screen.geometry() if screen else QRect(0, 0, 1920, 1080)
         count = len(self.items)
         width = 300
-        while width > 130:
-            self.columns = max(1, min(count, int((room.width() * 0.88 - 2 * GAP) // (width + GAP)), 6 if count <= 18 else 9))
+        while width > 90:
+            self.columns = max(1, min(count, int((room.width() * 0.88 - 2 * GAP) // (width + GAP)), 6 if count <= 18 else 9 if width > 160 else 14))
             rows = -(-count // self.columns)
             height = HEAD + round(width * 0.58) + PAD
             if rows * (height + GAP) + GAP < room.height() * 0.84:
@@ -206,6 +213,14 @@ class AltTab(QWidget):
 
     # ---- drawing
 
+    @staticmethod
+    def _note(item: Any) -> str:
+        if getattr(item, "stuck", False):
+            return "Not responding"
+        if number := getattr(item, "desktop", 0):
+            return f"Desktop {number}"
+        return "Minimized" if getattr(item, "small", False) else ""
+
     def paintEvent(self, a0: Any) -> None:
         paint_back(self, look.popups, 14, "panel-wide.png")
         paint = QPainter(self)
@@ -232,10 +247,32 @@ class AltTab(QWidget):
                 paint.drawPixmap(QRect(box.left() + PAD, box.top() + 8, ICON, ICON), icon)
             paint.setFont(font)
             paint.setPen(QColor("#ffffff"))
-            text_room = QRect(box.left() + PAD + ICON + 8, box.top() + 6, box.width() - PAD * 2 - ICON - 8 - (26 if chosen else 0), 28)
+            text_room = QRect(box.left() + PAD + ICON + 8, box.top() + 6, box.width() - PAD * 2 - ICON - 8 - (26 if chosen else 14 if index < 9 else 0), 28)
+            if note := self._note(item):
+                tiny = QFont(font)
+                tiny.setPixelSize(11)
+                wide = QFontMetrics(tiny).horizontalAdvance(note) + 14
+                if text_room.width() - wide > 60:
+                    pill = QRect(text_room.right() - wide, text_room.top() + 5, wide, 18)
+                    paint.setFont(tiny)
+                    paint.setPen(Qt.PenStyle.NoPen)
+                    paint.setBrush(QColor(255, 42, 85, 190) if getattr(item, "stuck", False) else QColor(150, 180, 255, 60))
+                    paint.drawRoundedRect(QRectF(pill), 9, 9)
+                    paint.setPen(QColor("#ffffff"))
+                    paint.drawText(pill, Qt.AlignmentFlag.AlignCenter, note)
+                    paint.setFont(font)
+                    text_room.setRight(pill.left() - 6)
             title = QFontMetrics(font).elidedText(item.title or "Window", Qt.TextElideMode.ElideRight, text_room.width())
             paint.drawText(text_room, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, title)
+            if index < 9 and not chosen:
+                # The key that goes straight to this window
+                few = QFont(font)
+                few.setPixelSize(11)
+                paint.setFont(few)
+                paint.setPen(QColor(190, 205, 245, 150))
+                paint.drawText(self._cross(box), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, str(index + 1))
             if chosen:
+                paint.setPen(QColor("#ffffff"))
                 small = paint.font()
                 small.setFamilies(["Nebula UI", "Segoe Fluent Icons"])
                 small.setPixelSize(12)

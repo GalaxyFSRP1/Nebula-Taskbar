@@ -233,7 +233,7 @@ try {
     Copy-Item -Path (Join-Path $PSScriptRoot 'nebula\*.png') -Destination $base -Force
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'styles.css') -Destination $base -Force
     Copy-Item -Path (Join-Path $PSScriptRoot 'fonts\*.ttf') -Destination (Join-Path $ArtDir 'fonts') -Force
-    if ($Reset) { Remove-Item -LiteralPath (Join-Path $ArtDir 'theme.json') -Force -ErrorAction SilentlyContinue }
+    if ($Reset) { foreach ($f in 'theme.json', 'choices.json', 'windows.json') { Remove-Item -LiteralPath (Join-Path $ArtDir $f) -Force -ErrorAction SilentlyContinue } }
     if (-not $fresh) {
         New-Item -ItemType Directory -Force -Path $PreviousDir | Out-Null
         foreach ($f in 'config.yaml', 'styles.css') {
@@ -304,7 +304,14 @@ try {
             $exe = Get-AppsExe $yasb
             Register-Apps $exe
             # Makes the popups see-through too, and puts your own theme back
-            $p = Start-Process -FilePath $exe -ArgumentList '--apply' -PassThru
+            $what = '--apply'
+            $original = Join-Path $AppDir 'files\config.yaml'
+            if (-not $fresh -and -not $Reset -and (Test-Path -LiteralPath $original)) {
+                # Carries over what you changed: it needs your old files, and the ones they were made from
+                $number = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'version.txt') -TotalCount 1).Trim()
+                $what = "--apply `"$PreviousDir`" `"$original`" $number"
+            }
+            $p = Start-Process -FilePath $exe -ArgumentList $what -PassThru
             if (-not $p.WaitForExit(60000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; throw 'the theme took too long.' }
             Say 'Your own settings, files, notepad, calculator, task manager, pictures and theme maker are in the star menu.'
         }
@@ -382,8 +389,8 @@ try {
     if (-not (Test-Path $RunKey)) { New-Item -Path $RunKey -Force | Out-Null }
     New-ItemProperty -Path $RunKey -Name 'YASB' -Value "`"$($yasb.Exe)`"" -PropertyType String -Force | Out-Null
     if ($hiderOk) { New-ItemProperty -Path $RunKey -Name 'VioletTaskbar' -Value "`"$HiderExe`"" -PropertyType String -Force | Out-Null }
-    foreach ($n in 'YASB', 'VioletTaskbar') {
-        # Clears a "disabled" mark left by Task Manager
+    foreach ($n in $(if ($fresh) { 'YASB', 'VioletTaskbar' })) {
+        # Clears an old "disabled" mark. An update leaves it alone: you may have switched this off yourself.
         Remove-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run' -Name $n -ErrorAction SilentlyContinue
     }
     if (Get-Command winget -ErrorAction SilentlyContinue) {

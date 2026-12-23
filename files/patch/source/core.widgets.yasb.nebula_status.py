@@ -125,6 +125,7 @@ WINDOWS_KEYS = [
     ("Win+Ctrl+Arrows", "Other desktop"),
     ("Win+V", "Clipboard history"),
     ("Alt+Tab", "Switch windows"),
+    ("Alt+Tab, then 1 to 9", "Straight to that window"),
 ]
 
 

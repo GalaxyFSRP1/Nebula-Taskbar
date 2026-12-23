@@ -182,6 +182,30 @@ def _own(name: str, title: str, hint: str, start: int = 1, words: str = "") -> R
     return value(title, win.OWN_KEY, name, start=start, hint=hint, words=words)
 
 
+def _bar() -> list[Row]:
+    from nebula_apps import choices
+
+    def part(name: str, title: str, hint: str) -> Row:
+        return Row(title, hint, "switch", lambda: choices.is_on(name), lambda on: choices.switch(name, on), words="bar part show hide off " + name)
+
+    titles = {"launcher_island": "Left side", "stats_island": "Your PC in numbers", "media_island": "Music", "tools_island": "Tools", "tray_island": "Right side"}
+    rows = [
+        Row("What you switch off stays off, also after a restart or an update. The keys of a part stop with it, unless it says otherwise.", kind="note"),
+        head("Clock and units"),
+        Row("24-hour clock", "", "switch", choices.clock24, choices.set_clock24, words="time am pm"),
+        Row("Date next to the clock", "", "switch", choices.date, choices.set_date, words="day calendar"),
+        Row("Celsius", "Off is Fahrenheit.", "switch", choices.metric, choices.set_metric, words="metric units temperature weather"),
+        Row("Look of the music bars", "", "choice", choices.music_style, choices.set_music_style, [("Bars", "bars"), ("Waves", "waves"), ("Dots", "dots")], "visualizer sound"),
+    ]
+    for island, parts in choices.ISLANDS.items():
+        rows.append(head(titles[island]))
+        rows += [part(*p) for p in parts if p[0] not in choices.FIXED]
+        if island == "launcher_island":
+            rows.append(part("desktops", "Desktop numbers", ""))
+    rows += [head("All of them"), Row("Everything back on the bar", "If the screen is too narrow, the bar still leaves out what does not fit.", "button", set=choices.back_to_all, more="Show all", words="reset")]
+    return rows
+
+
 def pages() -> list[Page]:
     return [
         Page("home", "Home", "\ue80f", [Row("Home", kind="home")]),
@@ -196,8 +220,10 @@ def pages() -> list[Page]:
                 _own("AutoUpdate", "Install new versions by itself", "Right after you sign in, or when nobody has used the PC for 5 minutes. Never during a game or video.", words="update automatic github"),
                 head("Extras"),
                 _own("AltTab", "Our own Alt+Tab menu", "Off gives you the normal one back.", words="alt tab window switcher"),
+                _own("AltTabAll", "Alt+Tab shows all desktops", "Off shows only the windows of the desktop you are on.", words="alt tab window switcher virtual desktop everything"),
                 _own("OurApps", "Windows keys open our apps", "Win+E: our files. Win+I: our settings. Ctrl+Shift+Esc: our task manager.", 0, "explorer task manager keys default replace"),
                 _own("Glow", "Glowing window borders", "The window you are using gets a glowing edge.", words="border glow"),
+                _own("Rest", "The bar rests during games", "While a game or video fills the screen, the bar does less and leaves more power to it.", words="game mode performance fps optimize"),
                 _own("Awake", "Keep the PC awake", "No sleep and no screen off while this is on.", 0, "caffeine sleep"),
                 Row(
                     "Windows key opens the search",
@@ -211,6 +237,9 @@ def pages() -> list[Page]:
                 Row("Your own style", "For anything the theme maker does not have.", "button", set=lambda: win.open_it("notepad.exe", '"' + os.path.join(_config(), "my-style.css") + '"'), more="Edit", words="css"),
             ],
         ),
+        Page("bar", "The bar", "\ue7f4", _bar()),
+        Page("windows", "Open windows", "\ue8a9", [Row("Which windows you see", kind="openwindows", words="game missing bar alt tab hide show window beat saber")]),
+        Page("setups", "My setups", "\ue74e", [Row("Your setups", kind="setups", words="backup save restore profile export settings")]),
         Page(
             "system",
             "System",

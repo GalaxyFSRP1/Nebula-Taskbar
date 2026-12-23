@@ -2,6 +2,9 @@
 
 import colorsys
 import json
+import time
+import threading
+import contextlib
 import logging
 import os
 from collections.abc import Callable
@@ -27,10 +30,23 @@ def art(name: str) -> str:
     return os.path.join(config_dir(), "nebula", name)
 
 
+def _patiently(work: Any) -> Any:
+    """Windows refuses a file for a moment while another program, like the bar or a virus scanner, has it open."""
+    for wait in (0.01, 0.03, 0.08, 0.2, 0.4, 0.8):
+        try:
+            return work()
+        except PermissionError:
+            time.sleep(wait)
+    return work()
+
+
 def read_json(path: str, default: Any) -> Any:
-    try:
+    def work() -> Any:
         with open(path, encoding="utf-8-sig") as file:
-            data = json.load(file)
+            return json.load(file)
+
+    try:
+        data = _patiently(work)
         return data if isinstance(data, type(default)) else default
     except (OSError, ValueError):
         return default
@@ -39,9 +55,15 @@ def read_json(path: str, default: Any) -> Any:
 def write_text(path: str, text: str) -> None:
     """Writes next to the file first, so that a crash halfway never leaves half a file."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path + ".new", "w", encoding="utf-8", newline="") as file:
-        file.write(text)
-    os.replace(path + ".new", path)
+    new = f"{path}.{os.getpid()}-{threading.get_ident()}.new"
+    try:
+        with open(new, "w", encoding="utf-8", newline="") as file:
+            file.write(text)
+        _patiently(lambda: os.replace(new, path))
+    except OSError:
+        with contextlib.suppress(OSError):
+            os.remove(new)
+        raise
 
 
 def write_json(path: str, data: Any) -> None:

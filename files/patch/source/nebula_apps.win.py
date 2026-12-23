@@ -454,6 +454,13 @@ class _Input(ctypes.Structure):
 
 def to_front(hwnd: int) -> None:
     """Windows only lets the program that got the last input change the active window. An empty input does that."""
+    try:
+        if user32.IsHungAppWindow(wintypes.HWND(hwnd)):
+            stand_in = user32.GhostWindowFromHungWindow
+            stand_in.argtypes, stand_in.restype = [wintypes.HWND], wintypes.HWND
+            hwnd = stand_in(hwnd) or hwnd
+    except AttributeError:
+        pass  # Windows does not promise that this function stays
     empty = _Input()
     user32.SendInput(1, ctypes.byref(empty), ctypes.sizeof(_Input))
     if user32.IsIconic(hwnd):
@@ -475,18 +482,64 @@ def active_window() -> int:
     return user32.GetForegroundWindow() or 0
 
 
-def app_windows() -> list[Any]:
-    """The windows Alt+Tab shows, the last used one first."""
+def _cloak(hwnd: int) -> int:
+    """0 for a window you can see, 2 when Windows hides it because it is on another desktop."""
+    from core.utils.win32.bindings.dwmapi import DwmGetWindowAttribute
+
+    value = ctypes.c_uint(0)
+    return value.value if DwmGetWindowAttribute(int(hwnd), 14, ctypes.byref(value), 4) == 0 else 0
+
+
+def _desktops() -> tuple[dict[bytes, int], bytes]:
+    """The number of each desktop, and the one you are on."""
+    where = r"Software\Microsoft\Windows\CurrentVersion\Explorer\VirtualDesktops"
+    ids = reg_get(where, "VirtualDesktopIDs", b"")
+    ids = ids if isinstance(ids, bytes) else b""
+    now = reg_get(where, "CurrentVirtualDesktop", b"")
+    return {ids[i : i + 16]: i // 16 + 1 for i in range(0, len(ids) - 15, 16)}, now if isinstance(now, bytes) else b""
+
+
+def _desktop_of(hwnd: int) -> bytes:
+    from core.utils.win32.bindings.ole32 import create_com_object
+    from core.utils.win32.bindings.shell32 import CLSID_VirtualDesktopManager, IVirtualDesktopManager
+    from core.widgets.services.taskbar.application_window import ApplicationWindow
+
+    try:
+        if ApplicationWindow._vdm is None:
+            ApplicationWindow._vdm = create_com_object(CLSID_VirtualDesktopManager, IVirtualDesktopManager, 1)
+        manager: Any = ApplicationWindow._vdm
+        return bytes(manager.GetWindowDesktopId(int(hwnd))) if manager else b""
+    except Exception:
+        return b""
+
+
+def app_windows(everywhere: bool = False) -> list[Any]:
+    """The windows Alt+Tab shows, the last used one first. everywhere: those on other desktops too.
+    Each has desktop (its number, 0 for this one), small (minimized) and stuck (does not answer)."""
     from core.utils.win32.bindings.user32 import enum_windows
     from core.widgets.services.taskbar.application_window import ApplicationWindow
 
-    found = []
+    found: list[Any] = []
+    numbers: dict[bytes, int] = {}
+    if everywhere:
+        numbers, _ = _desktops()
     for hwnd in enum_windows():
         if not user32.IsWindowVisible(wintypes.HWND(hwnd)):
             continue
-        window = ApplicationWindow(hwnd)
-        if window.is_taskbar_window() and not window.is_cloaked():
-            found.append(window)
+        cloak = _cloak(hwnd)
+        if cloak and not (everywhere and cloak == 2):
+            continue
+        window: Any = ApplicationWindow(hwnd)
+        if not window.is_taskbar_window():
+            continue
+        window.desktop = 0
+        if cloak:
+            window.desktop = numbers.get(_desktop_of(hwnd), 0)
+            if not window.desktop:
+                continue  # hidden for another reason
+        window.small = bool(user32.IsIconic(wintypes.HWND(hwnd)))
+        window.stuck = bool(user32.IsHungAppWindow(wintypes.HWND(hwnd)))
+        found.append(window)
     # A game with a debug console: the game comes first, wherever its console was
     result: list[Any] = []
     for window in found:
@@ -496,6 +549,40 @@ def app_windows() -> list[Any]:
             result += [w for w in found if w.process_pid == window.process_pid and w.class_name != window.class_name and w not in result]
         result.append(window)
     return result
+
+
+def window_report() -> list[tuple[str, str, bool, str, str]]:
+    """Every window that is really there: title, program, whether it is shown, why, and what you chose."""
+    from core.utils import nebula_windows
+    from core.utils.win32.bindings.user32 import enum_windows
+    from core.widgets.services.taskbar.application_window import ApplicationWindow
+
+    found = []
+    for hwnd in enum_windows():
+        if not user32.IsWindowVisible(wintypes.HWND(hwnd)) or _cloak(hwnd) not in (0, 2):
+            continue
+        window = ApplicationWindow(hwnd)
+        process = window.process_name or ""
+        width, height, _ = nebula_windows.size(hwnd)
+        if process.lower() in ("yasb.exe", "textinputhost.exe") or min(width, height) < 2:
+            continue
+        shown, why = nebula_windows.judge(window)
+        if why in ("Part of Windows", "Not open yet, Windows only got it ready"):
+            continue
+        found.append((window.title or window.class_name or "?", process, shown, why, nebula_windows.choice(process)))
+    return found
+
+
+def window_choices() -> dict[str, str]:
+    from core.utils import nebula_windows
+
+    return nebula_windows.read()
+
+
+def choose_window(process: str, what: str) -> None:
+    from core.utils import nebula_windows
+
+    nebula_windows.choose(process, what)
 
 
 def close_window(hwnd: int) -> None:

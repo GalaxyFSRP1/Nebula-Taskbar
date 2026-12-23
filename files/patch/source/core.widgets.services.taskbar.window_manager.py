@@ -8,11 +8,11 @@ from PyQt6.QtCore import QAbstractNativeEventFilter, QCoreApplication, QObject, 
 
 from core.utils.win32 import constants as WCONST
 from core.utils.win32.bindings.ole32 import ole32
+from core.utils import nebula_windows
 from core.utils.win32.bindings.user32 import (
     DeregisterShellHookWindow,
     EnumWindows,
     GetForegroundWindow,
-    GetWindowTextLength,
     IsWindow,
     RegisterShellHookWindow,
     RegisterWindowMessage,
@@ -187,8 +187,10 @@ class TaskbarWindowManager(QObject):
             logger.info("TaskbarWindowManager is starting...")
 
             # NebulaMapper: some games name or show their window late and Windows does not tell. Look for them.
+            self._rules = nebula_windows.stamp()
+            self._passed_over: dict[int, object] = {}
             self._sweeper = QTimer(self)
-            self._sweeper.setInterval(3000)
+            self._sweeper.setInterval(2000)
             self._sweeper.timeout.connect(self._sweep)
             self._sweeper.start()
 
@@ -769,20 +771,37 @@ class TaskbarWindowManager(QObject):
     # Hidden window creation/destruction removed
 
     def _sweep(self) -> None:
-        """NebulaMapper: adds windows that were missed and drops those that are gone."""
+        """NebulaMapper: adds windows that were missed, drops those that are gone, and follows Settings > Open windows."""
         try:
+            rules = nebula_windows.stamp()
+            if rules != self._rules:
+                self._rules = rules
+                self._passed_over.clear()
+                for hwnd, window in list(self._windows.items()):
+                    if IsWindow(hwnd) and not window.is_taskbar_window():
+                        self._remove_window(hwnd)
             missed: list[int] = []
+            seen: dict[int, object] = {}
 
             def look(hwnd: int, _: object) -> bool:
-                if hwnd not in self._windows and self._user32.IsWindowVisible(hwnd) and GetWindowTextLength(hwnd):
-                    missed.append(hwnd)
+                if hwnd not in self._windows and self._user32.IsWindowVisible(hwnd):
+                    # Only windows that are new or that changed are worth a closer look
+                    now = nebula_windows.glance(hwnd)
+                    if self._passed_over.get(hwnd) == now:
+                        seen[hwnd] = now
+                    else:
+                        missed.append(hwnd)
                 return True
 
             EnumWindows(WNDENUMPROC(look), 0)
             for hwnd in missed:
                 window = ApplicationWindow(hwnd)
-                if window.is_taskbar_window() and not window.is_cloaked():
+                if not window.is_taskbar_window():
+                    if window.class_name != "ApplicationFrameWindow":
+                        seen[hwnd] = nebula_windows.glance(hwnd)
+                elif not window.is_cloaked():
                     self._add_window(hwnd, is_active=hwnd == GetForegroundWindow())
+            self._passed_over = seen
             for hwnd in [h for h in self._windows if not IsWindow(h)]:
                 self._remove_window(hwnd)
         except Exception as e:

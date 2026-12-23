@@ -107,13 +107,18 @@ namespace VioletTaskbar
                     keys.Start();
                     using (System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer())
                     {
+                        int turn = 0;
                         timer.Interval = 500;
                         timer.Tick += delegate
                         {
                             if (stop.WaitOne(0)) { Application.ExitThread(); return; }
                             Tick();
-                            TagExplorerWindows();
+                            // New folder windows are reported when they open. This only catches one that was missed.
+                            if (turn++ % 6 == 0) TagExplorerWindows();
                             ExtrasTick();
+                            // Behind a game or a video there is little to do
+                            int wait = turn % 4 == 0 && FullScreen() && ReadSetting("Rest", 1) != 0 ? 2000 : turn % 4 == 0 ? 500 : timer.Interval;
+                            if (wait != timer.Interval) timer.Interval = wait;
                         };
                         timer.Start();
                         Application.Run();
@@ -353,7 +358,7 @@ namespace VioletTaskbar
                     if (k.vk != VK_LWIN && k.vk != VK_RWIN)
                     {
                         if (down) winAlone = false;
-                        if (OnAppKey((int)k.vk, down)) return new IntPtr(1);
+                        if (OnAppKey((int)k.vk, (int)k.scan, down)) return new IntPtr(1);
                     }
                     else if (down)
                     {
@@ -372,7 +377,7 @@ namespace VioletTaskbar
 
         // ---------------------------------------------------------------- the apps and the Alt+Tab menu
 
-        const int VK_TAB = 9, VK_MENU = 0x12, VK_LMENU = 0xA4, VK_RMENU = 0xA5;
+        const int SC_ABOVE_TAB = 0x29, VK_TAB = 9, VK_MENU = 0x12, VK_LMENU = 0xA4, VK_RMENU = 0xA5;
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string cls, string title);
         [DllImport("user32.dll")] static extern bool IsHungAppWindow(IntPtr h);
@@ -412,7 +417,7 @@ namespace VioletTaskbar
         }
 
         // True when the key was meant for us and must not go on to the active window
-        static bool OnAppKey(int vk, bool down)
+        static bool OnAppKey(int vk, int scan, bool down)
         {
             if (!down)
             {
@@ -424,6 +429,20 @@ namespace VioletTaskbar
                 if (!Send(Down(0x10) ? 2 : 1)) return false;
                 if (!menuOpen) Unused();
                 menuOpen = true;
+                kept.Add(vk);
+                return true;
+            }
+            // The key above Tab goes to the next window of the same app. It has another letter on every keyboard, so its place counts.
+            if (menuOpen && scan == SC_ABOVE_TAB)
+            {
+                Send(Down(0x10) ? 9 : 8);
+                kept.Add(vk);
+                return true;
+            }
+            if (menuOpen && vk >= '1' && vk <= '9')
+            {
+                Send(20 + vk - '0');
+                menuOpen = false;
                 kept.Add(vk);
                 return true;
             }

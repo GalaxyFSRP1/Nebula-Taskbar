@@ -30,8 +30,13 @@ Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninst
 - Tap the Windows key to search apps, files and the web
 - A status panel with everything about your PC in one place
 - Its own Settings, Files, Notepad, Calculator, Picture Viewer and Task Manager
+- Alt+Tab with live pictures of every window, on all desktops
+- Switch any part of the bar on or off, and save whole setups to go back to
+- Rests while a game fills the screen
 - A theme maker with 12 ready themes. Pick three colors yourself, or take them from your wallpaper
 - Matching themes for Terminal, VS Code, OBS and browsers
+
+![New in 9.4: Alt+Tab for all desktops, the bar, open windows and setups](preview-new.jpg)
 
 ![The apps](preview-apps.jpg)
 

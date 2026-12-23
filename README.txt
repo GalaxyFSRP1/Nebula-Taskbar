@@ -62,7 +62,7 @@ THE APPS (star menu, Start menu, or the shortcut)
   Theme maker      Ctrl+Alt+.   Three colors, a ready-made theme, or the colors of your
                    wallpaper or a picture. How big the bar is, how see-through
                    everything is, Alt+Tab, and which apps Win+E, Win+I and
-                   Ctrl+Shift+Esc open
+                   Ctrl+Shift+Esc open. Changes save by themselves
   Picture viewer   Ctrl+Alt+6   Left and Right, scroll to zoom, R turns, H mirrors, D
                    draws, C crops, Space starts a slideshow, Ctrl+S saves a copy
   Files            Ctrl+Alt+7   Ctrl+T new tab, Ctrl+F search, Ctrl+P preview,
@@ -73,10 +73,21 @@ THE APPS (star menu, Start menu, or the shortcut)
   Task manager     Ctrl+Alt+0   Delete ends the program you picked
   Windows' own apps are all still there.
 
+YOUR CHOICES (in Settings)
+  The bar          Switch parts of the bar off and on, 24-hour clock, date, Celsius. What
+                   you switch off stays off, also after an update
+  My setups        Save everything you chose under a name and go back to it later. One is
+                   made by itself before each update
+  Open windows     Every window and why it is on the bar or not. Is a game missing? Start
+                   it, look here and set it to Always. "Copy this list" helps if you want
+                   to report a problem
+
 ALT+TAB
-  Hold Alt and tap Tab. Shift goes back, arrow keys and the mouse work too, Delete
-  closes a window, Esc cancels. Above a program that runs as administrator you get the
-  menu of Windows. Turn it off in Settings > Nebula theme.
+  Hold Alt and tap Tab. Shift goes back, arrow keys and the mouse work too, 1 to 9 goes
+  straight to a window, the key above Tab to the next window of the same program, Delete
+  closes a window, Esc cancels. It shows the windows of all desktops. Above a program that
+  runs as administrator you get the menu of Windows. Turn it off in Settings > Nebula
+  theme.
 
 SEARCH
   Tap the Windows key, type, press Enter. Esc or another tap closes it.
@@ -167,13 +178,16 @@ GOOD TO KNOW
   Change "alt+space" in the settings file below, or click the magnifier.
 - Wi-Fi list empty? Windows needs Location turned on to list networks.
 - Bar too small or too big? Change it in the theme maker.
-- Something missing on the bar? When it is full, some parts make room for your apps:
+- An app or game is missing on the bar? See Settings > Open windows.
+- The bar rests while a game or video fills the screen. Turn that off in Settings > Nebula
+  theme.
+- A part of the bar is missing? When it is full, some parts make room for your apps:
   internet speed first, then the bin, wallpapers and disk. They come back by themselves.
 - A game stands still and only its debug console moves or shows? A click inside a console
   pauses the game. Click the console and press Esc.
 - No nine dots, heart or new apps? They need the permission that Windows asks for
   during the install. Run Update.bat again and click Yes.
-- Celsius: change "imperial" to "metric" under weather in the settings file.
+- Celsius: Settings > The bar.
 
 SETTINGS FILES, in  %USERPROFILE%\.config\yasb
   config.yaml   What is on the bar
@@ -183,10 +197,10 @@ SETTINGS FILES, in  %USERPROFILE%\.config\yasb
   my-style.css  Your own look. Updates never touch this file
   shortcuts.txt Your own shortcuts. Updates only add the ones that are new
 
-Updates replace config.yaml and styles.css, but carry over these settings:
-your theme, bar size, weather units, clock format, hidden tray icons, your star menu,
-search shortcut and web search engine, wallpaper folder, graphics card number.
-Anything else you changed is in %LOCALAPPDATA%\VioletTaskbar\previous.
+Updates replace config.yaml and styles.css. They carry over your theme, your star menu, the
+parts you took out and every single value you changed in config.yaml. Widgets you added
+yourself and changes in styles.css are not carried over (use my-style.css for those). Your
+old files are in %LOCALAPPDATA%\VioletTaskbar\previous.
 To start again with fresh settings: .\Install.bat -Reset
 
 WHAT IT CHANGES ON YOUR PC

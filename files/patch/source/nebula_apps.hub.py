@@ -129,6 +129,9 @@ def _key(number: int) -> None:
         open_app({11: "files", 12: "settings", 13: "tasks"}[number])
         return
     menu = switcher()
+    if 21 <= number <= 29:  # the number keys, while the menu is open
+        menu.pick(number - 21)
+        return
     actions: dict[int, Callable[[], None]] = {
         1: lambda: menu.step(1),
         2: lambda: menu.step(-1),
@@ -137,6 +140,8 @@ def _key(number: int) -> None:
         5: lambda: menu.row(-1),
         6: lambda: menu.row(1),
         7: menu.close_chosen,
+        8: lambda: menu.step(1, same=True),
+        9: lambda: menu.step(-1, same=True),
     }
     if number in actions:
         actions[number]()
@@ -183,6 +188,9 @@ def _leave() -> None:
         if keep := getattr(window, "keep", None):
             keep()
         window.close()
+    from nebula_apps import choices
+
+    choices.finish()
     if app := QApplication.instance():
         app.quit()
 
@@ -230,6 +238,15 @@ def main(arguments: list[str]) -> int:
     if arguments[:1] == ["--apply"]:
         from nebula_apps import themes
 
+        if len(arguments) > 3:  # after an update: your old folder, the config.yaml it was made from, the new version
+            from nebula_apps import choices
+
+            try:
+                config, styles = (os.path.join(arguments[1], name) for name in ("config.yaml", "styles.css"))
+                choices.keep_before(arguments[3], config, styles)
+                choices.after_update(config, arguments[2])
+            except Exception:
+                log.exception("Your own settings could not be carried over")
         return 0 if themes.apply() else 1
     if arguments[:1] == ["--quit"]:
         win.send_to_hub("quit")

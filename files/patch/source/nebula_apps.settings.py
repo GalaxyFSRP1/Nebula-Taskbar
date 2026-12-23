@@ -10,7 +10,7 @@ from PyQt6.QtCore import QDateTime, QLocale, QObject, QRectF, Qt, QTimer, QTimeZ
 from PyQt6.QtGui import QColor, QGuiApplication, QPainter, QPainterPath, QPixmap
 from PyQt6.QtWidgets import QApplication, QColorDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QScrollArea, QSlider, QVBoxLayout, QWidget
 
-from nebula_apps import pages, themes, win
+from nebula_apps import choices, pages, themes, win
 from nebula_apps.look import Ask, Combo, NebulaWindow, Switch, button, glyph_icon, label, look, mark, nav_button, toast
 from nebula_apps.pages import Row
 
@@ -228,7 +228,7 @@ class Settings(NebulaWindow):
         super().__init__("Settings", (1120, 760), (760, 480))
         self.pages = pages.pages()
         self.now = ""
-        self.look_page: dict[str, Any] = {}
+        self._unsaved: Callable[[], None] | None = None  # changes in the theme maker that are not on yet
 
         whole = QHBoxLayout()
         whole.setContentsMargins(0, 0, 0, 0)
@@ -282,6 +282,7 @@ class Settings(NebulaWindow):
     # ---- pages and search
 
     def go(self, key: str) -> None:
+        self.keep()
         page = next((p for p in self.pages if p.key == key), None)
         if page is None:
             # Not a page, so look for it, as in "nebula.exe settings sound"
@@ -297,6 +298,16 @@ class Settings(NebulaWindow):
             self.find.blockSignals(False)
         self._show(page.title, page.rows)
 
+    def keep(self) -> None:
+        """Puts on what was changed in the theme maker, so that leaving the page never loses it."""
+        if self._unsaved:
+            save, self._unsaved = self._unsaved, None
+            save()
+
+    def closeEvent(self, a0: Any) -> None:
+        self.keep()
+        super().closeEvent(a0)
+
     def again(self) -> None:
         """Draws the same page once more, for example after a setting that changes others."""
         spot = self.scroll.verticalScrollBar().value()
@@ -311,7 +322,7 @@ class Settings(NebulaWindow):
         ranked = []
         for page in self.pages:
             for row in page.rows:
-                if row.kind in ("head", "home"):
+                if row.kind in ("head", "home", "note"):
                     continue
                 title = row.title.lower()
                 text = f"{title} {row.hint} {row.words} {page.title}".lower()
@@ -340,6 +351,8 @@ class Settings(NebulaWindow):
         self.scroll.setWidget(inside)
 
     def _make(self, row: Row) -> list[QWidget]:
+        if row.kind == "note":
+            return [label(row.title, "dim", True)]
         if row.kind == "head":
             title = label(row.title, "h2")
             title.setContentsMargins(4, 12, 0, 2)
@@ -781,6 +794,8 @@ class Settings(NebulaWindow):
         preview = Preview()
         preview.bar = themes.bar_share()
         state = {"colors": list(look.colors), "bar": preview.bar, "popups": look.popups, "windows": look.windows, "size": look.size}
+        state |= {"follow": look.follow, "icons": self._icon_style() == "nebula", "paint": win.reg_get(win.OWN_KEY, "ThemeColors") == 1}
+        first = dict(state)
 
         made = QFrame()
         made.setObjectName("card")
@@ -800,15 +815,24 @@ class Settings(NebulaWindow):
                 dark = QColor(color).lightness() < 128
                 well.setStyleSheet(f"background: {color}; color: {'#ffffff' if dark else '#04101f'}; border: 2px solid rgba(255,255,255,0.35); padding: 9px 0;")
 
-        def choose(index: int) -> None:
+        def changed() -> None:
+            self._unsaved = lambda: use(False)
+            wait.start()
+
+        def leave_wallpaper() -> None:
             follow.set(False)
+            state["follow"] = False
+
+        def choose(index: int) -> None:
             box = QColorDialog(QColor(state["colors"][index]), self)
             box.setOption(QColorDialog.ColorDialogOption.DontUseNativeDialog)
             box.setWindowTitle("Pick a color")
             box.setStyleSheet("QDialog { background: #0b1024; } QLabel { color: #eef4ff; }")
             if box.exec():
+                leave_wallpaper()
                 state["colors"][index] = box.selectedColor().name()
                 show()
+                changed()
 
         row = QHBoxLayout()
         row.setSpacing(10)
@@ -823,9 +847,10 @@ class Settings(NebulaWindow):
         inside.addLayout(row)
 
         def pick(colors: list[str]) -> None:
-            follow.set(False)
+            leave_wallpaper()
             state["colors"] = list(colors)
             show()
+            changed()
 
         ready = QGridLayout()
         ready.setSpacing(8)
@@ -855,16 +880,18 @@ class Settings(NebulaWindow):
             if colors:
                 state["colors"] = list(colors)
                 show()
+                changed()
             else:
                 toast(self, "That picture has no colors to use")
 
         def from_file() -> None:
             path, _ = QFileDialog.getOpenFileName(self, "Colors from a picture", win.known_folder("Pictures"), "Pictures (*.png *.jpg *.jpeg *.webp *.bmp *.gif)")
             if path:
-                follow.set(False)
+                leave_wallpaper()
                 take(themes.from_picture(path))
 
         def keep_mine() -> None:
+            self.keep()
             if state["colors"] not in look.mine:
                 look.mine = [*look.mine, list(state["colors"])][-12:]
                 look.save()
@@ -882,8 +909,14 @@ class Settings(NebulaWindow):
             row.addWidget(button(name, action), 1)
         inside.addLayout(row)
 
+        def follow_it(on: bool) -> None:
+            state["follow"] = on
+            if on:
+                take(themes.from_picture(win.wallpaper()))
+            changed()
+
         follow = Switch(look.follow)
-        follow.changed.connect(lambda on: take(themes.from_picture(win.wallpaper())) if on else None)
+        follow.changed.connect(follow_it)
         line = QHBoxLayout()
         line.addWidget(label("New wallpaper, new colors"), 1)
         line.addWidget(follow)
@@ -892,7 +925,7 @@ class Settings(NebulaWindow):
         line = QHBoxLayout()
         line.addWidget(label("Size of the bar"), 1)
         sizes = [part[1] for part in themes.SIZES]
-        chosen = Pick(list(themes.SIZES), min(sizes, key=lambda s: abs(s - look.size)), lambda value: (state.update(size=value), show()))
+        chosen = Pick(list(themes.SIZES), min(sizes, key=lambda s: abs(s - look.size)), lambda value: (state.update(size=value), show(), changed()))
         line.addWidget(chosen)
         inside.addLayout(line)
 
@@ -903,60 +936,174 @@ class Settings(NebulaWindow):
             def slide(value: int, key: str = key) -> None:
                 state[key] = max(0.05, 1 - value / 100)
                 show()
+                changed()
 
             line.addWidget(Slide(0, 95, "%", round(100 - 100 * float(state[key])), slide, 260))
             inside.addLayout(line)
 
-        icons = Switch(self._icon_style() == "nebula")
+        icons = Switch(bool(state["icons"]))
+        icons.changed.connect(lambda on: (state.update(icons=on), changed()))
         line = QHBoxLayout()
         line.addWidget(label("App icons in these colors"), 1)
         line.addWidget(icons)
         inside.addLayout(line)
-        windows = Switch(False)
+        windows = Switch(bool(state["paint"]))
+        windows.changed.connect(lambda on: (state.update(paint=on), changed()))
         line = QHBoxLayout()
         line.addWidget(label("Also color Windows' own menus and title bars"), 1)
         line.addWidget(windows)
         inside.addLayout(line)
 
-        def use() -> None:
+        def use(loud: bool = True) -> None:
+            self._unsaved = None
+            wait.stop()
             look.colors = tuple(state["colors"])  # type: ignore[assignment]
-            look.popups, look.windows = float(state["popups"]), float(state["windows"])
+            look.popups, look.windows = float(state["popups"]), float(state["windows"])  # type: ignore[arg-type]
             look.sized = look.sized or state["size"] != look.size
-            look.size, look.follow = float(state["size"]), follow.on
+            look.size, look.follow = float(state["size"]), bool(state["follow"])  # type: ignore[arg-type]
             look.save()
-            save.setEnabled(False)
-            save.setText("One moment...")
-            bar = float(state["bar"])
-            style = "nebula" if icons.on else "original"
+            bar, paint = float(state["bar"]), bool(state["paint"])  # type: ignore[arg-type]
+            style = "nebula" if state["icons"] else "original"
+            was = win.reg_get(win.OWN_KEY, "ThemeColors") == 1
 
             def work() -> bool:
                 self._set_icon_style(style)
-                if windows.on:
-                    themes.windows_colors()
+                if paint or was:
+                    themes.windows_colors(paint)
                 return themes.apply(bar)
 
             def finished(good: bool) -> None:
                 for window in QApplication.topLevelWidgets():
                     if isinstance(window, NebulaWindow):
                         window.restyle()
-                self.again()
-                toast(self, "Your theme is on" if good else "The theme files are missing. Run Update.bat again.")
+                if loud and self.now == "theme":
+                    self.again()
+                toast(self, ("Your theme is on" if loud else "Saved") if good else "The theme files are missing. Run Update.bat again.")
 
             Later(self, work, finished)
 
         def reset() -> None:
-            state.update(colors=list(themes.DEFAULT), bar=0.25, popups=0.25, windows=0.25, size=1.0)
-            follow.set(False)
+            state.update(colors=list(themes.DEFAULT), bar=0.25, popups=0.25, windows=0.25, size=1.0, follow=False)
             use()
 
+        def undo() -> None:
+            state.clear()
+            state.update(first)
+            state["colors"] = list(first["colors"])  # type: ignore[call-overload]
+            use()
+
+        wait = QTimer(made)
+        wait.setSingleShot(True)
+        wait.setInterval(1400)
+        wait.timeout.connect(self.keep)
+        first["colors"] = list(look.colors)
+        inside.addWidget(label("Changes are used and saved by themselves.", "dim"))
         line = QHBoxLayout()
-        save = button("Use this theme", use, "main")
-        line.addWidget(save)
+        line.addWidget(button("Undo my changes", undo))
         line.addWidget(button("Back to the first one", reset))
         line.addStretch(1)
         inside.addLayout(line)
         show()
         return [made]
+
+    def _part_openwindows(self, _: Row) -> list[QWidget]:
+        """Every open window, and why it is on the bar or not."""
+        found = win.window_report()
+        parts: list[QWidget] = [
+            label("The bar and Alt+Tab follow the same rules. Is something missing, like a game? Start it, come back here and set it to Always.", "dim", True)
+        ]
+        line = QHBoxLayout()
+        line.addWidget(button("Look again", self.again))
+
+        def copy() -> None:
+            text = "\n".join(f"{'shown' if shown else 'NOT SHOWN'} | {process or 'program unknown'} | {title} | {why}" for title, process, shown, why, _ in found)
+            if board := QApplication.clipboard():
+                board.setText(text)
+            toast(self, "Copied")
+
+        line.addWidget(button("Copy this list", copy))
+        line.addStretch(1)
+        row = QWidget()
+        row.setLayout(line)
+        line.setContentsMargins(0, 2, 0, 6)
+        parts.append(row)
+        ways = [("By itself", "auto"), ("Always", "show"), ("Never", "hide")]
+        for title, wanted in (("Shown", True), ("Not shown", False)):
+            here = [w for w in found if w[2] == wanted]
+            if here:
+                name = label(title, "h2")
+                name.setContentsMargins(4, 12, 0, 2)
+                parts.append(name)
+            for text, process, _, why, chosen in here:
+
+                def choose(what: str, process: str = process) -> None:
+                    win.choose_window(process, what)
+                    QTimer.singleShot(0, self.again)
+
+                parts.append(card(text[:120], f"{process or 'A protected program'}  \u00b7  {why}", Pick(ways, chosen, choose) if process else None))
+        open_now = {w[1].lower() for w in found}
+        for process, what in sorted(win.window_choices().items()):
+            if process not in open_now:
+
+                def later(new: str, process: str = process) -> None:
+                    win.choose_window(process, new)
+                    QTimer.singleShot(0, self.again)
+
+                parts.append(card(process, "Not open now", Pick(ways, what, later)))
+        return parts
+
+    def _part_setups(self, _: Row) -> list[QWidget]:
+        """Everything you chose, saved under a name."""
+        parts: list[QWidget] = [
+            label("A setup has your theme, the parts of the bar, your switches, shortcuts and own style. One is made by itself before each update.", "dim", True)
+        ]
+        name = QLineEdit()
+        name.setPlaceholderText("Name, like Streaming or Gaming")
+        name.setMaxLength(40)
+        name.setFixedWidth(260)
+
+        def save() -> None:
+            self.keep()
+            wanted = choices.clean(name.text())
+
+            def write() -> None:
+                made = choices.save_setup(wanted)
+                self.again()
+                toast(self, f"{made} is saved")
+
+            if wanted.lower() in {n.lower() for n, _ in choices.setups()}:
+                Ask(self, "Replace it?", f"There is a setup with the name {wanted} already.", [("Replace", write), ("Cancel", None)])
+            else:
+                write()
+
+        name.returnPressed.connect(save)
+        box = QWidget()
+        line = QHBoxLayout(box)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.addWidget(name)
+        line.addWidget(button("Save", save, "main"))
+        parts.append(card("Save how it is now", "", box))
+        for setup, when in choices.setups():
+
+            def use(setup: str = setup) -> None:
+                def finished(good: bool) -> None:
+                    for window in QApplication.topLevelWidgets():
+                        if isinstance(window, NebulaWindow):
+                            window.restyle()
+                    toast(self, f"{setup} is on" if good else "This setup can't be read")
+
+                Later(self, lambda: choices.use_setup(setup), finished)
+
+            def forget(setup: str = setup) -> None:
+                Ask(self, "Delete it?", f"{setup} will be gone.", [("Delete", lambda: (choices.forget_setup(setup), self.again())), ("Cancel", None)])
+
+            box = QWidget()
+            line = QHBoxLayout(box)
+            line.setContentsMargins(0, 0, 0, 0)
+            line.addWidget(button("Use", use))
+            line.addWidget(button("Delete", forget))
+            parts.append(card(setup, QLocale().toString(QDateTime.fromSecsSinceEpoch(int(when)), QLocale.FormatType.ShortFormat), box))
+        return parts
 
     @staticmethod
     def _icon_style() -> str:

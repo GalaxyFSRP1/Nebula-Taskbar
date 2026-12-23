@@ -18,6 +18,7 @@ from winrt.windows.media.control import (
 )
 from winrt.windows.media.control import GlobalSystemMediaTransportControlsSessionManager as SessionManager
 from winrt.windows.storage.streams import Buffer, InputStreamOptions, IRandomAccessStreamReference
+from core.utils import nebula_windows
 
 pil_logger = logging.getLogger("PIL")
 pil_logger.setLevel(logging.INFO)
@@ -26,7 +27,7 @@ type MediaSession = GlobalSystemMediaTransportControlsSession
 
 logger = logging.getLogger("WindowsMedia")
 
-REFRESH_INTERVAL = 0.1
+REFRESH_INTERVAL = 0.25  # NebulaMapper: was 0.1, which only cost power
 
 
 def _iref_float(value: Any, default: float = 1.0) -> float:
@@ -159,7 +160,7 @@ class WindowsMedia(QObject, metaclass=QSingleton):
             while self._running:
                 self._go_to_sound()
                 self._interpolate_and_emit(self._trackers)
-                await asyncio.sleep(REFRESH_INTERVAL)
+                await asyncio.sleep(self._beat())
         except asyncio.CancelledError:
             pass
         except Exception as e:
@@ -177,6 +178,12 @@ class WindowsMedia(QObject, metaclass=QSingleton):
                 except Exception:
                     pass
         self._trackers.clear()
+
+    def _beat(self) -> float:
+        """NebulaMapper: seconds until the next look. Slower when nothing plays or a game covers the bar."""
+        if nebula_windows.resting():
+            return 1.5
+        return REFRESH_INTERVAL if any(s.is_playing for s in list(self._trackers.values())) else 0.75
 
     def _heard(self, now_id: str) -> str:
         """NebulaMapper: the player to show, or "" to leave it to Windows. The one that started last wins.

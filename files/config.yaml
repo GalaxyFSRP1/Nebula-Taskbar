@@ -312,6 +312,7 @@ widgets:
       icon_size: 27          # Windows uses 24
       tooltip: true
       hide_empty: true
+      strict_filtering: false   # true leaves out windows without a minimize button, like many games
       animation:
         enabled: true
         duration: 150
