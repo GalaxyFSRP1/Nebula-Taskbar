@@ -35,6 +35,24 @@ class Watcher(QObject):
         threading.Thread(target=self._run, daemon=True).start()
 
     def _run(self) -> None:
+        gpu: Any = None
+        try:
+            from core.widgets.services.gpu.gpu_api import GpuApi
+
+            gpu = GpuApi({0})
+            gpu.prime()
+        except Exception:
+            log.debug("No numbers of the graphics card", exc_info=True)
+        try:
+            self._read(gpu)
+        finally:
+            if gpu:
+                try:
+                    gpu.close()
+                except Exception:
+                    log.debug("The graphics card did not let go", exc_info=True)
+
+    def _read(self, gpu: Any) -> None:
         psutil.cpu_percent(percpu=True)
         net, disk, then = psutil.net_io_counters(), self._disk(), time.monotonic()
         wait = 0.6
@@ -58,6 +76,10 @@ class Watcher(QObject):
                     "since": time.time() - psutil.boot_time(),
                 }
                 net, disk, then = net2, disk2, now
+                try:
+                    facts["gpu"] = next(iter(gpu.collect()), None) if gpu else None
+                except Exception:
+                    facts["gpu"] = gpu = None
                 self.fresh.emit(rows, facts)
             except RuntimeError:
                 return  # the window is gone
@@ -251,6 +273,14 @@ class Cores(QWidget):
             paint.drawRoundedRect(QRectF(room.left(), room.bottom() - up, room.width(), up), 4, 4)
 
 
+def _heat(degrees: int) -> str:
+    from nebula_apps import choices
+
+    if not degrees:
+        return ""
+    return f"{degrees}°C   " if choices.metric() else f"{degrees * 9 / 5 + 32:.0f}°F   "
+
+
 class Tasks(NebulaWindow):
     app_name, app_code = "Tasks", "\ue9d9"
 
@@ -305,11 +335,16 @@ class Tasks(NebulaWindow):
         grid.setSpacing(10)
         self.cpu, self.memory = Graph("CPU"), Graph("Memory")
         self.disk, self.net = Graph("Disk", False), Graph("Network", False)
+        self.gpu = Graph("GPU")
+        self.gpu.hide()
+        self.grid = grid
         for index, part in enumerate((self.cpu, self.memory, self.disk, self.net)):
-            grid.addWidget(part, index // 2, index % 2)
+            grid.addWidget(part, index // 2, index % 2 * 3, 1, 3)
         self.cores = Cores()
-        grid.addWidget(label("Every CPU thread", "h2"), 2, 0)
-        grid.addWidget(self.cores, 3, 0, 1, 2)
+        grid.addWidget(label("Every CPU thread", "h2"), 2, 0, 1, 6)
+        grid.addWidget(self.cores, 3, 0, 1, 6)
+        for column in range(6):
+            grid.setColumnStretch(column, 1)
         grid.setRowStretch(0, 1)
         grid.setRowStretch(1, 1)
         self.pages.addWidget(graphs)
@@ -351,6 +386,12 @@ class Tasks(NebulaWindow):
         cpu = sum(facts["cores"]) / max(1, len(facts["cores"]))
         self.cpu.add(cpu, f"{cpu:.0f}%")
         self.memory.add(facts["memory"], f"{size(facts['used'])} of {size(facts['total'])}")
+        if card := facts.get("gpu"):
+            if self.gpu.isHidden():  # there is one, so it gets a place next to the others
+                for index, part in enumerate((self.cpu, self.gpu, self.memory)):
+                    self.grid.addWidget(part, 0, index * 2, 1, 2)
+                self.gpu.show()
+            self.gpu.add(card.utilization, f"{card.utilization:.0f}%   {_heat(card.temp)}{size(card.mem_used)}")
         self.disk.add(facts["read"], f"{size(facts['read'])}/s read, {size(facts['write'])}/s write", facts["write"])
         self.net.add(facts["down"], f"{size(facts['down'])}/s down, {size(facts['up'])}/s up", facts["up"])
         self.cores.values = facts["cores"]

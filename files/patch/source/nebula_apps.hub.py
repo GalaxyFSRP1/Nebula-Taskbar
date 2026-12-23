@@ -59,8 +59,23 @@ def set_look(value: str) -> None:
     look.windows = look.popups = share
     look.save()
     win.in_background(lambda: themes.apply(share))
-    for window in _open.values():
-        window.restyle()
+    _restyle()
+
+
+def shot(mode: str = "") -> None:
+    from nebula_apps import capture
+
+    capture.start(mode.strip().lower() or "area")
+
+
+def flip_cards() -> None:
+    from nebula_apps import widgets
+
+    now = widgets.read()
+    if now["items"]:
+        widgets.set_all(on=not now["on"])
+    else:
+        widgets.add(*widgets.START)
 
 
 def do(what: str) -> None:
@@ -96,11 +111,18 @@ def do(what: str) -> None:
         themes.set_bar_share(bar)
         themes.use((colors[0], colors[1], colors[2]), QApplication.instance())
     elif what == "dark":
-        path = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
-        light = 0 if win.reg_get(path, "AppsUseLightTheme", 1) else 1
-        for name in ("AppsUseLightTheme", "SystemUsesLightTheme"):
-            win.reg_set(path, name, light)
-        win.tell("ImmersiveColorSet")
+        win.set_dark_mode(not win.dark_mode())
+    elif what == "cards":
+        flip_cards()
+    elif what == "shot":
+        shot(rest)
+    elif what == "routine":
+        from nebula_apps import routines
+
+        if one := routines.find(rest):
+            routines.run(one)
+        else:
+            card.emit("There is no such routine", rest)
     elif what == "icons":
         win.toggle_desktop_icons()
     elif what == "awake":
@@ -207,6 +229,8 @@ class _Fresh(QObject):
 def _restyle() -> None:
     for window in _open.values():
         window.restyle()
+    if _desk:
+        _desk.restyle()
 
 
 fresh = _Fresh()
@@ -218,10 +242,12 @@ def open_app(what: str) -> None:
     if what.lower().startswith("nebula:"):  # a link, like nebula:tasks or nebula:settings%20sound
         what = unquote(what[7:].strip("/ ")) or "settings"
         # A website may use such a link too, so it can't open files, or folders on somebody else's PC
-        if what.split(" ")[0].lower() not in ("settings", "theme", "files") or "\\\\" in what or "//" in what:
+        if what.split(" ")[0].lower() not in ("settings", "theme", "files", "shot") or "\\\\" in what or "//" in what:
             what = what.split(" ")[0]
         if what.split(" ")[0].lower() == "do":
             return
+        if what.split(" ")[0].lower() == "shot" and what.lower() not in ("shot text", "shot gif", "shot pin"):
+            what = "shot"
     name, _, rest = what.partition(" ")
     name, rest = name.lower(), rest.strip().strip('"')
     if name in ("alttab", "windows"):
@@ -230,9 +256,9 @@ def open_app(what: str) -> None:
     if name == "look":
         set_look(rest)
         return
-    if name == "do":
+    if name in ("do", "shot"):  # a screenshot is in the star menu, so it has a name of its own
         try:
-            do(rest)
+            do(rest if name == "do" else "shot " + rest)
         except Exception:
             log.exception("%s did not work", rest)
         return
@@ -270,6 +296,64 @@ def open_app(what: str) -> None:
 
 
 _switcher: Any = None
+_desk: Any = None
+
+
+def _cards() -> None:
+    """The cards on the desktop. Nothing of them is loaded before you have some."""
+    global _desk
+    if _desk is None and os.path.exists(art("widgets.json")):
+        from nebula_apps.widgets import Desk
+
+        _desk = Desk(open_app)
+
+
+class _Routines(QObject):
+    """Asks a thread every 5 seconds whether something happened, and does what was asked for."""
+
+    due = pyqtSignal(object)
+
+    def __init__(self, first: bool):
+        super().__init__()
+        from nebula_apps.routines import Watch
+
+        self.watch, self.first, self.busy = Watch(), first, False
+        self.due.connect(self._run)
+
+    def look(self) -> None:
+        if self.busy:
+            return
+        self.busy = True
+
+        def work() -> None:
+            try:
+                if due := self.watch.look(first=self.first):
+                    self.due.emit(due)
+            finally:
+                self.busy = False
+
+        win.in_background(work)
+
+    def _run(self, due: list[Any]) -> None:
+        from nebula_apps import routines
+
+        for one in due:
+            routines.run(one)
+
+
+def _just_signed_in() -> bool:
+    """True once after you signed in, not when the bar is started again."""
+    try:
+        since = win.signed_in_at()
+    except Exception:
+        log.warning("No sign-in time", exc_info=True)
+        return False
+    if not since or abs(since - int(win.reg_get(win.OWN_KEY, "SignIn", 0) or 0)) < 5:
+        return False
+    import time
+
+    win.reg_set(win.OWN_KEY, "SignIn", since)
+    return time.time() - since < 600
 
 
 def switcher() -> Any:
@@ -284,6 +368,9 @@ def switcher() -> Any:
 def _key(number: int) -> None:
     if number in (11, 12, 13):  # Win+E, Win+I and Ctrl+Shift+Esc, if chosen in the settings
         open_app({11: "files", 12: "settings", 13: "tasks"}[number])
+        return
+    if number in (14, 15):  # Print Screen, if chosen in the settings
+        shot("screen" if number == 15 else "")
         return
     menu = switcher()
     if 21 <= number <= 29:  # the number keys, while the menu is open
@@ -347,6 +434,8 @@ def _leave() -> None:
         window.close()
     from nebula_apps import choices
 
+    if _desk:
+        _desk.close()
     choices.finish()
     if app := QApplication.instance():
         app.quit()
@@ -440,6 +529,15 @@ def main(arguments: list[str]) -> int:
     clock.setInterval(1000)
     clock.timeout.connect(_reminders)
     clock.start()
+    cards = QTimer()
+    cards.setInterval(1000)
+    cards.timeout.connect(_cards)
+    cards.start()
+    routines = _Routines(_just_signed_in())
+    events = QTimer()
+    events.setInterval(5000)
+    events.timeout.connect(routines.look)
+    events.start()
     if wish == "keep":
         QTimer.singleShot(1500, lambda: switcher().winId())  # ready before the first Alt+Tab
     else:

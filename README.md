@@ -2,7 +2,7 @@
 
 A custom taskbar for Windows 11 in deep blue, violet and crimson, with its own settings, files, notepad, calculator, picture viewer, task manager, search, app drawer and Alt+Tab menu. It updates itself.
 
-![The desktop with the taskbar, status panel, settings and calculator](preview-desktop.jpg)
+![The desktop with the taskbar, cards, status panel, routines and task manager](preview-desktop.jpg)
 
 ## Install
 
@@ -29,6 +29,9 @@ Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninst
 - A bar with desktops 1 to 5, weather, live CPU, GPU, memory and disk rings, internet speed, music controls, to-do list, notes, focus timer and more
 - Tap the Windows key to search apps, files, every setting and the web, or type `remind 10 min pizza`
 - Game mode: quiet, fast and awake, with one click or by itself
+- Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown and pictures
+- Screenshots of a part, a window or everything. Draw on them, pin them, record a GIF, or copy the text out of them
+- Routines: when OBS starts, at 23:00 or when you walk away, your PC does what you want
 - A status panel with everything about your PC in one place
 - Its own Settings, Files, Notepad, Calculator, Picture Viewer and Task Manager
 - Alt+Tab with live pictures of every window, on all desktops
@@ -37,7 +40,7 @@ Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninst
 - A theme maker with 12 ready themes. Pick three colors yourself, or take them from your wallpaper
 - Matching themes for Terminal, VS Code, OBS and browsers
 
-![New in 9.5: search, star menu, settings, and the tidied popups](preview-new.jpg)
+![New in 9.6: desktop cards, screenshots and routines](preview-new.jpg)
 
 ![The apps](preview-apps.jpg)
 

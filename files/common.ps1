@@ -464,7 +464,7 @@ function Set-DiscordTheme([string]$Mod, [bool]$On) {
     return [IO.File]::ReadAllText($settings).Contains("`"$DiscordFile`"") -eq $On
 }
 
-function Add-NewShortcuts([string]$Mine, [string]$Ours) {
+function Add-NewShortcuts([string]$Mine, [string]$Ours, [string]$Before) {
     # Adds the shortcuts that are new in this version to your own list. Leaves out keys you use already.
     $line = '^\s*([^#=\s][^=]*?)\s*=\s*(.+?)(?:\s{2,}#.*)?\s*$'
     $keep = @([IO.File]::ReadAllLines($Mine) | Where-Object { $_ -notmatch '@tint\b' })   # the screen coloring no longer exists
@@ -473,6 +473,8 @@ function Add-NewShortcuts([string]$Mine, [string]$Ours) {
     $keys = @{}; $does = @{}
     foreach ($l in $keep) { if ($l -match $line) { $keys[($Matches[1] -replace '\s').ToLower()] = 1; $does[$Matches[2].ToLower()] = 1 } }
     $new = @([IO.File]::ReadAllLines($Ours) | Where-Object { $_ -match $line -and -not $keys[($Matches[1] -replace '\s').ToLower()] -and -not $does[$Matches[2].ToLower()] })
+    # What came with the version before is not new. When it is not in your list, you took it out.
+    if ($Before -and (Test-Path -LiteralPath $Before)) { $known = [IO.File]::ReadAllLines($Before); $new = @($new | Where-Object { $known -notcontains $_ }) }
     if ($new) { $keep += @('', '# New in this version') + $new }
     [IO.File]::WriteAllLines($Mine, [string[]]$keep, (New-Object Text.UTF8Encoding $false))
     return $new.Count

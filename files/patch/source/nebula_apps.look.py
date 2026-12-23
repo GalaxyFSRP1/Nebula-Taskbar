@@ -177,8 +177,8 @@ QPushButton#cross:hover {{ background: {c}; }}
 QPushButton#calc {{ font-size: 18px; border-radius: 10px; padding: 0; }}
 QPushButton#calcop {{ font-size: 19px; border-radius: 10px; padding: 0; background: {soft}; }}
 QPushButton#calceq {{ font-size: 21px; border-radius: 10px; padding: 0; background: {line}; border: none; color: #ffffff; }}
-QLineEdit {{ background: {card2}; border: 1px solid {rgba(a, 0.25)}; border-radius: 8px; padding: 7px 11px; selection-background-color: {a}; selection-color: #04101f; }}
-QLineEdit:focus {{ border-color: {a}; }}
+QLineEdit, QDateEdit {{ background: {card2}; border: 1px solid {rgba(a, 0.25)}; border-radius: 8px; padding: 7px 11px; selection-background-color: {a}; selection-color: #04101f; }}
+QLineEdit:focus, QDateEdit:focus {{ border-color: {a}; }}
 QDateEdit, QSpinBox {{ background: {card2}; border: 1px solid {rgba(a, 0.25)}; border-radius: 8px; padding: 7px 11px; min-width: 130px; }}
 QDateEdit::up-button, QDateEdit::down-button, QSpinBox::up-button, QSpinBox::down-button {{ width: 0; border: none; }}
 QTextBrowser {{ background: {card}; border: 1px solid {rgba(a, 0.14)}; border-radius: 9px; padding: 14px 18px; }}

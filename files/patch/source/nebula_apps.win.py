@@ -796,3 +796,203 @@ def place_thumb(thumb: Any, room: Any, dpr: float) -> None:
     data.rcDestination.right, data.rcDestination.bottom = left + width, top + height
     data.fVisible = True
     DwmUpdateThumbnailProperties(thumb, ctypes.byref(data))
+
+
+# ------------------------------------------------ cards on the desktop
+
+user32.SetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_ssize_t]
+user32.SetWindowLongPtrW.restype = ctypes.c_ssize_t
+user32.WindowFromPoint.argtypes = [wintypes.POINT]
+user32.WindowFromPoint.restype = wintypes.HWND
+user32.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+user32.GetAncestor.restype = wintypes.HWND
+user32.GetWindow.argtypes = [wintypes.HWND, wintypes.UINT]
+user32.GetWindow.restype = wintypes.HWND
+user32.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+
+
+def _desktop() -> int:
+    """The window with the icons on it. Some versions of Windows keep them in a WorkerW, not in Progman."""
+    progman = user32.FindWindowW("Progman", None)
+    if progman and user32.FindWindowExW(progman, None, "SHELLDLL_DefView", None):
+        return progman
+    worker = None
+    while worker := user32.FindWindowExW(None, worker, "WorkerW", None):
+        if user32.FindWindowExW(worker, None, "SHELLDLL_DefView", None):
+            return worker
+    return progman or 0
+
+
+def put_on_desktop(hwnd: int) -> None:
+    """Right above the wallpaper and its icons, under every normal window. A window that belongs to the desktop also
+    stays when you press Win+D."""
+    desktop = _desktop()
+    if desktop and user32.GetWindow(hwnd, 4) != desktop:
+        user32.SetWindowLongPtrW(hwnd, -8, desktop)
+    user32.SetWindowPos(wintypes.HWND(hwnd), wintypes.HWND(1), 0, 0, 0, 0, 0x0213)
+
+
+def on_desktop(hwnd: int) -> bool:
+    """False when Explorer started again and took our card with it."""
+    if not user32.IsWindow(hwnd):
+        return False
+    owner = user32.GetWindow(hwnd, 4)
+    return bool(owner) and owner == _desktop()
+
+
+def is_seen(hwnd: int) -> bool:
+    """Whether some of a window can be seen. A card behind a game or a big window has nothing to do."""
+    room = wintypes.RECT()
+    if not user32.GetWindowRect(hwnd, ctypes.byref(room)):
+        return False
+    wide, high = room.right - room.left, room.bottom - room.top
+    for x, y in ((0.5, 0.5), (0.12, 0.2), (0.88, 0.2), (0.12, 0.8), (0.88, 0.8)):
+        there = user32.WindowFromPoint(wintypes.POINT(int(room.left + wide * x), int(room.top + high * y)))
+        if there and user32.GetAncestor(there, 2) == hwnd:
+            return True
+    return False
+
+
+# ------------------------------------------------ pictures of the screen
+
+
+def window_boxes() -> list[tuple[int, int, int, int]]:
+    """Left, top, width and height in real pixels of every window you can see, the front one first."""
+    from core.utils.win32.bindings.dwmapi import DwmGetWindowAttribute
+    from core.utils.win32.bindings.user32 import enum_windows
+
+    found = []
+    name = ctypes.create_unicode_buffer(64)
+    for hwnd in enum_windows():
+        if not user32.IsWindowVisible(wintypes.HWND(hwnd)) or user32.IsIconic(hwnd) or _cloak(hwnd):
+            continue
+        user32.GetClassNameW(wintypes.HWND(hwnd), name, 64)
+        if name.value in ("Progman", "WorkerW"):
+            continue
+        room = wintypes.RECT()
+        # Without the invisible edge that Windows puts around a window
+        if DwmGetWindowAttribute(int(hwnd), 9, ctypes.byref(room), ctypes.sizeof(room)) != 0:
+            user32.GetWindowRect(hwnd, ctypes.byref(room))
+        if room.right - room.left >= 40 and room.bottom - room.top >= 24:
+            found.append((room.left, room.top, room.right - room.left, room.bottom - room.top))
+    return found
+
+
+def not_in_pictures(hwnd: int) -> None:
+    """Keeps a window out of screenshots and recordings."""
+    user32.SetWindowDisplayAffinity(wintypes.HWND(hwnd), 0x11)
+
+
+# Windows PowerShell can use the text reader of Windows itself, so nothing leaves the PC
+_READ = r"""
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
+try {
+    Add-Type -AssemblyName System.Runtime.WindowsRuntime
+    [void][Windows.Storage.StorageFile, Windows.Storage, ContentType = WindowsRuntime]
+    [void][Windows.Storage.Streams.IRandomAccessStream, Windows.Storage.Streams, ContentType = WindowsRuntime]
+    [void][Windows.Media.Ocr.OcrEngine, Windows.Foundation, ContentType = WindowsRuntime]
+    [void][Windows.Graphics.Imaging.BitmapDecoder, Windows.Foundation, ContentType = WindowsRuntime]
+    [void][Windows.Graphics.Imaging.SoftwareBitmap, Windows.Foundation, ContentType = WindowsRuntime]
+    $asTask = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' } | Select-Object -First 1
+    function Wait-For($operation, $kind) {
+        $task = $asTask.MakeGenericMethod($kind).Invoke($null, @($operation))
+        [void]$task.Wait(20000)
+        $task.Result
+    }
+    $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+    if ($null -eq $engine) {
+        $language = [Windows.Media.Ocr.OcrEngine]::AvailableRecognizerLanguages | Select-Object -First 1
+        if ($language) { $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage($language) }
+    }
+    if ($null -eq $engine) { '#none'; exit }
+    $file = Wait-For ([Windows.Storage.StorageFile]::GetFileFromPathAsync($env:NEBULA_PICTURE)) ([Windows.Storage.StorageFile])
+    $stream = Wait-For ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
+    $decoder = Wait-For ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($stream)) ([Windows.Graphics.Imaging.BitmapDecoder])
+    $bitmap = Wait-For ($decoder.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
+    $found = Wait-For ($engine.RecognizeAsync($bitmap)) ([Windows.Media.Ocr.OcrResult])
+    '#text'
+    foreach ($line in $found.Lines) { $line.Text }
+    $stream.Dispose()
+}
+catch { '#error'; "$_" }
+"""
+
+
+def read_text(path: str) -> str | None:
+    """The words in a picture. None when Windows has nothing on this PC that can read them. Slow, so not for the main thread."""
+    import base64
+
+    shell = os.path.join(os.environ.get("SYSTEMROOT", r"C:\Windows"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+    command = base64.b64encode(_READ.encode("utf-16-le")).decode()
+    try:
+        done = subprocess.run(
+            [shell, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", command],
+            capture_output=True, timeout=60, creationflags=0x08000000, stdin=subprocess.DEVNULL, env={**os.environ, "NEBULA_PICTURE": path},
+        )  # fmt: skip
+    except (OSError, subprocess.SubprocessError) as error:
+        log.warning("The text could not be read: %s", error)
+        return None
+    kind, _, text = done.stdout.decode("utf-8", "replace").lstrip("\ufeff\r\n ").replace("\r\n", "\n").partition("\n")
+    if kind.strip() == "#text":
+        return text.strip()
+    log.warning("The text could not be read: %s", (text or kind)[:300])
+    return None
+
+
+# ------------------------------------------------ what routines wait for, and what they do
+
+
+class _LastInput(ctypes.Structure):
+    _fields_ = [("size", wintypes.UINT), ("time", wintypes.DWORD)]
+
+
+def idle_seconds() -> float:
+    """How long nobody has touched the mouse or the keyboard."""
+    last = _LastInput(ctypes.sizeof(_LastInput))
+    if not user32.GetLastInputInfo(ctypes.byref(last)):
+        return 0.0
+    return ((kernel32.GetTickCount() - last.time) & 0xFFFFFFFF) / 1000
+
+
+def programs() -> set[str]:
+    """The names of everything that runs, in small letters, like "discord.exe"."""
+    import psutil
+
+    return {(p.info["name"] or "").lower() for p in psutil.process_iter(["name"])}
+
+
+def battery() -> tuple[int, bool] | None:
+    """How full it is, and whether the cable is in. None on a PC without one."""
+    import psutil
+
+    now = psutil.sensors_battery()
+    return (int(now.percent), bool(now.power_plugged)) if now else None
+
+
+def lock() -> None:
+    user32.LockWorkStation()
+
+
+def dark_mode() -> bool:
+    return not reg_get(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "AppsUseLightTheme", 1)
+
+
+def set_dark_mode(on: bool) -> None:
+    for name in ("AppsUseLightTheme", "SystemUsesLightTheme"):
+        reg_set(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", name, 0 if on else 1)
+    tell("ImmersiveColorSet")
+
+
+def signed_in_at() -> int:
+    """When you signed in, more or less: the moment the desktop started. 0 when it can't be found."""
+    import psutil
+
+    times = []
+    for one in psutil.process_iter(["name"]):
+        if (one.info["name"] or "").lower() == "explorer.exe":
+            try:
+                times.append(one.create_time())
+            except psutil.Error:
+                continue
+    return int(min(times)) if times else 0

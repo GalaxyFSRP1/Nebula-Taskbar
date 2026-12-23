@@ -86,6 +86,7 @@ function Remove-Drawer([string]$File) {
     $text = [IO.File]::ReadAllText($File).Replace('widgets: ["home", "drawer", ', 'widgets: ["home", ')
     $text = $text.Replace('"windows", "status"]', '"windows"]').Replace('"search", "status"]', '"search"]')
     $text = [regex]::Replace($text, '(?m)^\s+- \{[^\r\n]*uri: "nebula:[^\r\n]*\r?\n', '').Replace('system_menu: false', 'system_menu: true')
+    $text = $text.Replace('explorer.exe nebula:shot%20text', 'explorer.exe ms-screenclip:').Replace('explorer.exe nebula:shot', 'explorer.exe ms-screenclip:')
     [IO.File]::WriteAllText($File, $text.Replace('explorer.exe nebula:tasks', 'taskmgr.exe').Replace('nebula:calculator', 'calc.exe'))
 }
 
@@ -100,11 +101,20 @@ function Set-PicturesFolder([string]$File) {
 function Add-ToStarMenu([string]$File) {
     # The star menu is yours, so an app that is new in this version is added to it only once
     $text = [IO.File]::ReadAllText($File)
-    if ($text.Contains('uri: "nebula:pictures"')) { return }
-    $last = [regex]::Matches($text, '(?m)^(\s+- \{ title: [^\r\n]*uri: "nebula:(?:calculator|notepad|tasks|files|settings)" \})(\r?\n)') | Select-Object -Last 1
-    if (-not $last) { return }
-    $line = [regex]::Match($last.Value, '^\s+').Value + '- { title: "Picture viewer", uri: "nebula:pictures" }' + $last.Groups[2].Value
-    [IO.File]::WriteAllText($File, $text.Insert($last.Index + $last.Length, $line))
+    foreach ($name in 'pictures', 'shot') {
+        if ($text.Contains('uri: "nebula:' + $name + '"')) { continue }
+        $last = [regex]::Matches($text, '(?m)^(\s+- \{ title: [^\r\n]*uri: "nebula:(?:pictures|calculator|notepad|tasks|files|settings)" \})(\r?\n)') | Select-Object -Last 1
+        if (-not $last) { return }
+        $title = @{ pictures = 'Picture viewer'; shot = 'Screenshot' }[$name]
+        $line = [regex]::Match($last.Value, '^\s+').Value + '- { title: "' + $title + '", uri: "nebula:' + $name + '" }' + $last.Groups[2].Value
+        $text = $text.Insert($last.Index + $last.Length, $line)
+    }
+    # Names from before version 9.5 had no sign in front. A name you changed yourself stays.
+    foreach ($m in [regex]::Matches([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'config.yaml')), '- \{ title: "(\\u\w{4}   )([^"\r\n]+)", uri: "([^"\r\n]+)" \}')) {
+        $old = '- \{ title: "' + [regex]::Escape($m.Groups[2].Value) + '", uri: "' + [regex]::Escape($m.Groups[3].Value) + '" \}'
+        $text = [regex]::Replace($text, $old, $m.Value.Replace('$', '$$'), 'IgnoreCase')
+    }
+    [IO.File]::WriteAllText($File, $text)
 }
 
 function Copy-Choices([string]$FromDir, [string]$ToDir, [bool]$NewLook) {
@@ -233,7 +243,7 @@ try {
     Copy-Item -Path (Join-Path $PSScriptRoot 'nebula\*.png') -Destination $base -Force
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'styles.css') -Destination $base -Force
     Copy-Item -Path (Join-Path $PSScriptRoot 'fonts\*.ttf') -Destination (Join-Path $ArtDir 'fonts') -Force
-    if ($Reset) { foreach ($f in 'theme.json', 'choices.json', 'windows.json', 'day.json') { Remove-Item -LiteralPath (Join-Path $ArtDir $f) -Force -ErrorAction SilentlyContinue } }
+    if ($Reset) { foreach ($f in 'theme.json', 'choices.json', 'windows.json', 'day.json', 'game.json', 'widgets.json', 'routines.json') { Remove-Item -LiteralPath (Join-Path $ArtDir $f) -Force -ErrorAction SilentlyContinue } }
     if (-not $fresh) {
         New-Item -ItemType Directory -Force -Path $PreviousDir | Out-Null
         foreach ($f in 'config.yaml', 'styles.css') {
@@ -244,16 +254,16 @@ try {
     foreach ($f in 'config.yaml', 'styles.css') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $ConfigDir -Force }
     $mine = Join-Path $ConfigDir 'my-style.css'
     if (-not (Test-Path -LiteralPath $mine)) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'my-style.css') -Destination $mine }
-    $newApp = -not $state.PSObject.Properties['Shortcuts'] -or $state.Shortcuts -ne '9.3'
+    $newApp = -not $state.PSObject.Properties['Shortcuts'] -or $state.Shortcuts -ne '9.6'
     $keys = Join-Path $ConfigDir 'shortcuts.txt'
     $ours = Join-Path $PSScriptRoot 'shortcuts.txt'
     if ($Reset -or -not (Test-Path -LiteralPath $keys)) { Copy-Item -LiteralPath $ours -Destination $keys -Force }
     elseif ($newApp) {
         # Only once per version, so a shortcut you take out stays out
-        $added = Add-NewShortcuts $keys $ours
+        $added = Add-NewShortcuts $keys $ours (Join-Path $AppDir 'files\shortcuts.txt')
         if ($added) { Say "Added $added new $(if ($added -eq 1) { 'shortcut' } else { 'shortcuts' }) to your shortcuts.txt." }
     }
-    $state | Add-Member -NotePropertyName Shortcuts -NotePropertyValue '9.3' -Force
+    $state | Add-Member -NotePropertyName Shortcuts -NotePropertyValue '9.6' -Force
     Copy-Item -LiteralPath (Join-Path (Split-Path $PSScriptRoot) 'CHANGELOG.txt') -Destination $ArtDir -Force
     # Version 7 colored the whole screen. That is gone, and so is its setting.
     Remove-ItemProperty -Path 'HKCU:\Software\VioletTaskbar' -Name 'Tint' -ErrorAction SilentlyContinue

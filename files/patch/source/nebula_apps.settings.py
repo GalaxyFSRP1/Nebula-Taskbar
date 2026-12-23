@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import QApplication, QColorDialog, QFileDialog, QFrame, QGr
 from nebula_apps import choices, extras, pages, themes, win
 from nebula_apps.look import Ask, Combo, NebulaWindow, Switch, button, glyph_icon, label, look, mark, nav_button, toast, when
 from nebula_apps.pages import Row
+from nebula_apps.routine_page import MoreParts
 
 log = logging.getLogger("nebula")
 
@@ -221,7 +222,7 @@ class Preview(QWidget):
         paint.end()
 
 
-class Settings(NebulaWindow):
+class Settings(MoreParts):
     app_name, app_code = "Settings", "\ue713"
 
     def __init__(self, page: str = "home"):
@@ -386,8 +387,8 @@ class Settings(NebulaWindow):
         if row.kind == "button":
 
             def press() -> None:
-                safe(row.set, *([None] if row.set and row.set.__code__.co_argcount else []))
-                toast(self, "Done")
+                if safe(row.set, *([None] if row.set and row.set.__code__.co_argcount else [])) != "quiet":
+                    toast(self, "Done")
 
             return [card(row.title, row.hint, button(row.more, press))]
         try:
@@ -563,7 +564,9 @@ class Settings(NebulaWindow):
             "bar": "What is on it",
             "windows": "Which ones you see",
             "setups": "Save everything, go back to it",
-            "extras": "Games, keys and reminders",
+            "widgets": "Clock, weather, music and more",
+            "routines": "Your PC does things by itself",
+            "extras": "Games, screenshots and keys",
             "care": "Updates, a check, and clean-up",
         }
         for index, page in enumerate(page for page in self.pages if page.key in hints):

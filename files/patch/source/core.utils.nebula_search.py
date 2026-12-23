@@ -13,6 +13,12 @@ DEFAULT = ("#1ea0ff", "#8a54e8", "#ff2e5c")
 # Title, what it does, sign, other words for it, what nebula.exe should do
 COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Game mode", "On or off: quiet, fast and awake", "\ue7fc", "gaming performance fps do not disturb", "do game"),
+    ("Screenshot", "A part, a window or everything", "\ue722", "snip capture screen print picture", "shot"),
+    ("Copy text from the screen", "Reads the words in a picture or a video", "\ue8d2", "ocr read scan recognize", "shot text"),
+    ("Record a GIF", "Of a part of the screen, up to a minute", "\ue768", "screen recording video capture clip", "shot gif"),
+    ("Pin a part of the screen", "It stays above your windows", "\ue718", "float keep on top sticky", "shot pin"),
+    ("Desktop cards", "On or off: clock, weather, music, your PC", "\ue7f9", "widgets gadgets", "do cards"),
+    ("New routine", "When something happens, your PC does the rest", "\ue916", "automation automatic schedule trigger", "settings routines"),
     ("Next wallpaper", "Another picture from your wallpaper folder", "\ue8b9", "change background random picture", "do wallpaper"),
     ("Surprise colors", "A theme nobody picked, on everything", "\ue790", "random theme color shuffle", "do colors"),
     ("Use the copied theme code", "From a friend. It starts with Nebula:", "\ue8c8", "paste import share theme", "do code"),
@@ -124,6 +130,20 @@ class NebulaProvider(BaseProvider):
             results.append(ProviderResult(title=words, description=when(one["when"]) + "   Enter deletes it", icon_char=sign, provider=self.name, action_data={"drop": [one["when"], words]}))
         return results
 
+    def _routines(self, query: list[str], colors: tuple[str, str, str]) -> list[tuple[int, ProviderResult]]:
+        """Your own routines, to start one by hand."""
+        try:
+            from nebula_apps import routines
+
+            return [
+                (score + 2, ProviderResult(title=one["name"], description="Routine:  " + ", ".join(routines.do_words(*d) for d in one["do"]), icon_char=picture("\ue916", colors), provider=self.name, action_data={"do": "do routine " + one["name"]}))
+                for one in routines.every()
+                if (score := fits(query, one["name"], "routine"))
+            ]
+        except Exception:
+            logging.warning("Routines are not in the search", exc_info=True)
+            return []
+
     def get_results(self, text: str, **kwargs: Any) -> list[ProviderResult]:
         text = self.get_query_text(text)
         query = text.lower().split()
@@ -141,6 +161,7 @@ class NebulaProvider(BaseProvider):
         for title, hint, sign, words, action in COMMANDS:
             if score := fits(query, title, words):
                 ranked.append((score + 1, ProviderResult(title=title, description=hint, icon_char=picture(sign, colors), provider=self.name, action_data={"do": action})))
+        ranked += [(score, result) for score, result in self._routines(query, colors)]
         taken = {result.title.lower() for _, result in ranked}
         for title, hint, words, page, sign in self._settings():
             if title.lower() in taken:

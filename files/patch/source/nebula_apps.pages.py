@@ -192,6 +192,13 @@ def _set_slides(minutes: int) -> None:
     win.reg_set(win.OWN_KEY, "Slides", int(minutes))
 
 
+def _shot(mode: str) -> str:
+    from nebula_apps import capture
+
+    capture.start(mode)
+    return "quiet"  # a word on the screen would be in the picture
+
+
 def _bar() -> list[Row]:
     from nebula_apps import choices
 
@@ -240,6 +247,17 @@ def pages() -> list[Page]:
                 Row("Day and night", kind="daynight", words="schedule time automatic dark light evening morning"),
             ],
         ),
+        Page("widgets", "Desktop cards", "\ue7f9", [Row("Desktop cards", kind="widgets", words="widgets clock weather music calendar note countdown pictures desktop gadgets")]),
+        Page(
+            "routines",
+            "Routines",
+            "\ue916",
+            [
+                Row("Routines", kind="routines", words="automation automatic schedule when program starts away battery do by itself"),
+                head("Reminders"),
+                Row("Reminders", kind="reminders", words="timer alarm remind me"),
+            ],
+        ),
         Page(
             "extras",
             "Extras",
@@ -249,6 +267,11 @@ def pages() -> list[Page]:
                 Row("Game mode", kind="game", words="fps performance quiet do not disturb play"),
                 _own("GameAuto", "Game mode by itself", "When a game fills the screen, and off again after it. Browsers and video players don't count.", 0, "game mode automatic"),
                 _own("Rest", "The bar rests during games", "While a game or video fills the screen, the bar does less and leaves more power to it.", words="game mode performance fps optimize"),
+                head("Screenshots"),
+                Row("Take one", "Ctrl+Alt+4. Copy it, draw on it, pin it over your windows, or read the text in it. Saved in Pictures > Screenshots.", "button", set=lambda: _shot("area"), more="Take one", words="screenshot screen capture snip pin"),
+                Row("Copy text from the screen", "Ctrl+Alt+5. For text that can't be selected, like in a video or a picture.", "button", set=lambda: _shot("text"), more="Read text", words="ocr read text screen"),
+                Row("Record a GIF", "Drag over the part you want, up to a minute.", "button", set=lambda: _shot("gif"), more="Record", words="record screen video gif clip"),
+                _own("PrintKey", "Print Screen takes our screenshots", "Ctrl+Print Screen saves the whole screen at once.", 0, "printscreen key prtsc"),
                 head("Keys and windows"),
                 _own("AltTab", "Our own Alt+Tab menu", "Off gives you the normal one back.", words="alt tab window switcher"),
                 _own("AltTabAll", "Alt+Tab shows all desktops", "Off shows only the windows of the desktop you are on.", words="alt tab window switcher virtual desktop everything"),
@@ -264,8 +287,6 @@ def pages() -> list[Page]:
                 _own("Glow", "Glowing window borders", "The window you are using gets a glowing edge.", words="border glow"),
                 _own("Awake", "Keep the PC awake", "No sleep and no screen off while this is on.", 0, "caffeine sleep"),
                 Row("Your shortcuts", "The keys and what they open.", "button", set=lambda: win.open_it("notepad.exe", '"' + os.path.join(_config(), "shortcuts.txt") + '"'), more="Edit", words="keyboard hotkeys"),
-                head("Reminders"),
-                Row("Reminders", kind="reminders", words="timer alarm remind me"),
             ],
         ),
         Page(

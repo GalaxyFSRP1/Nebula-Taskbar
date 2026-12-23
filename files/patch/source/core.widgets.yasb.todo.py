@@ -94,6 +94,22 @@ class TodoWidget(BaseWidget):
 
         self._load_tasks()
         self._update_label()
+        self._nebula_stamp = None
+        self._nebula_timer = QTimer(self)
+        self._nebula_timer.setInterval(3000)
+        self._nebula_timer.timeout.connect(self._nebula_look)
+        self._nebula_timer.start()
+
+    def _nebula_look(self) -> None:
+        """The to-do card on the desktop and this list are the same file, so what one changes, the other shows."""
+        try:
+            facts = os.stat(self._get_tasks_file_path())
+        except OSError:
+            return
+        before, self._nebula_stamp = self._nebula_stamp, (facts.st_mtime_ns, facts.st_size)
+        if before is not None and before != self._nebula_stamp:
+            self._load_tasks()
+            self._update_label()
 
     @classmethod
     def update_all(cls) -> None:
@@ -345,6 +361,7 @@ class TodoWidget(BaseWidget):
     def _toggle_menu(self):
         self._show_completed = False
         self.expanded_task_id = None
+        self._load_tasks()
         self._show_menu()
 
     def _show_menu(self):

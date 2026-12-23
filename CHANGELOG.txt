@@ -1,6 +1,28 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+9.6
+Desktop cards (Settings > Desktop cards)
+- Cards on your desktop, over the wallpaper and under your windows: clock, weather, music that moves along, your PC in numbers, calendar, to-do list, notes, a countdown, and your pictures. They are off until you switch them on.
+- Drag them where you like, they line up by themselves. Right-click one for its size and choices. They should stay when you press Win+D.
+- A card that is covered by a window or a game rests.
+Screenshots, with a tool of our own (Ctrl+Alt+4, or the scissors on the bar)
+- Drag over a part, click a window, or press Enter for the whole screen. Then copy it, save it, draw on it, or pin it so that it floats over your windows.
+- Copy text from the screen: Ctrl+Alt+5 reads the words in anything you see, also in a video or a picture. This happens on your PC.
+- Record a part of the screen as a GIF, up to a minute.
+- A magnifier shows single pixels, and C copies the color.
+- Your Print Screen key can do this too: Settings > Extras.
+Routines (Settings > Routines)
+- When something happens, your PC does what you want. Like: when OBS starts, turn on do not disturb and best performance. At 23:00, go dark and turn the volume down. When I am away for 10 minutes, lock the PC.
+- They wait for a time, a program that starts or closes, you leaving or coming back, signing in, or the battery and charger. You can also start one yourself from the search.
+Better
+- Task manager: a graph of your graphics card, with its temperature and memory.
+- To-do list: tasks you tick off or add on the desktop card are on the bar a few seconds later, and the other way around.
+- The search knows the new things: type "screenshot", "gif", "cards", or the name of a routine.
+- Reminders moved to the page with the routines.
+- A shortcut you took out of shortcuts.txt stays out after an update.
+- Star menu: entries from before 9.5 get their icons too.
+
 9.5
 In the search (tap the Windows key)
 - It knows everything of ours now: type "mouse", "game" or "clean" and the setting is there, without looking for the page.

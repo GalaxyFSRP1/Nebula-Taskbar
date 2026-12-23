@@ -66,6 +66,7 @@ widgets:
         - { title: "\uE70B   Notepad", uri: "nebula:notepad" }
         - { title: "\uE8EF   Calculator", uri: "nebula:calculator" }
         - { title: "\uE8B9   Picture viewer", uri: "nebula:pictures" }
+        - { title: "\uE722   Screenshot", uri: "nebula:shot" }
         - { title: "\uE790   Theme maker", uri: "nebula:theme" }
         - { title: "\uE896   Downloads", uri: "shell:Downloads" }
         - { title: "\uE8A5   Documents", uri: "shell:Personal" }
@@ -505,7 +506,7 @@ widgets:
         on_middle: "reset_timer"
         on_right: "toggle_timer"
 
-  snip:                      # take a screenshot of a part of the screen
+  snip:                      # take a screenshot. Middle click reads the text on the screen
     type: "yasb.custom.CustomWidget"
     options:
       class_name: "snip-widget"
@@ -515,7 +516,8 @@ widgets:
       tooltip: true
       tooltip_label: "Screenshot"
       callbacks:
-        on_left: "exec explorer.exe ms-screenclip:"
+        on_left: "exec explorer.exe nebula:shot"
+        on_middle: "exec explorer.exe nebula:shot%20text"
         on_right: "exec explorer.exe shell:My Pictures"
 
   bin:                       # recycle bin. Click to open it, right-click to empty it

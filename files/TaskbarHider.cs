@@ -327,7 +327,7 @@ namespace VioletTaskbar
                 renew.Interval = 1000;
                 renew.Tick += delegate
                 {
-                    bool want = searchOn || altTabOn || oursOn;
+                    bool want = searchOn || altTabOn || oursOn || printOn;
                     if (++ticks < 60 && want == (keyHook != IntPtr.Zero)) return;
                     if (Down(VK_LWIN) || Down(VK_RWIN) || Down(VK_MENU)) return;
                     ticks = 0;
@@ -344,7 +344,7 @@ namespace VioletTaskbar
             keyHook = IntPtr.Zero;
             winAlone = false;
             menuOpen = false;
-            if (searchOn || altTabOn || oursOn) keyHook = SetWindowsHookEx(WH_KEYBOARD_LL, keyProc, GetModuleHandle(null), 0);
+            if (searchOn || altTabOn || oursOn || printOn) keyHook = SetWindowsHookEx(WH_KEYBOARD_LL, keyProc, GetModuleHandle(null), 0);
         }
 
         static IntPtr OnKey(int code, IntPtr msg, IntPtr data)
@@ -385,7 +385,7 @@ namespace VioletTaskbar
         [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
         [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(uint pid);
 
-        static volatile bool searchOn, altTabOn, oursOn, menuOpen;
+        static volatile bool searchOn, altTabOn, oursOn, printOn, menuOpen;
         static readonly HashSet<int> kept = new HashSet<int>();   // keys we took, so that letting go of them is ours too
         static uint keysMessage;
         static IntPtr hub = IntPtr.Zero;
@@ -407,6 +407,26 @@ namespace VioletTaskbar
             GetWindowThreadProcessId(h, out pid);
             AllowSetForegroundWindow(pid);
             return PostMessage(h, keysMessage, new IntPtr(what), IntPtr.Zero);
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct COPYDATA { public UIntPtr Kind; public int Size; public IntPtr Data; }
+        [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW")] static extern IntPtr SendNote(IntPtr h, uint msg, IntPtr w, ref COPYDATA note, uint flags, uint wait, out IntPtr answer);
+
+        // Tells nebula.exe what to open. Much faster than starting another one that only passes it on.
+        static bool SendText(string what)
+        {
+            IntPtr h = Hub();
+            if (h == IntPtr.Zero) return false;
+            uint pid;
+            GetWindowThreadProcessId(h, out pid);
+            AllowSetForegroundWindow(pid);
+            COPYDATA note = new COPYDATA();
+            note.Kind = new UIntPtr(0x4E42);
+            note.Size = (what.Length + 1) * 2;
+            note.Data = Marshal.StringToHGlobalUni(what);
+            try { IntPtr answer; return SendNote(h, 0x4A, IntPtr.Zero, ref note, 2, 2000, out answer) != IntPtr.Zero; }
+            finally { Marshal.FreeHGlobal(note.Data); }
         }
 
         // Keeps Alt or Win from doing something on its own when it is let go (the menu bar, the Start menu)
@@ -455,6 +475,13 @@ namespace VioletTaskbar
                 kept.Add(vk);
                 return true;
             }
+            if (vk == 0x2C && printOn && !Down(VK_MENU) && !Down(0x10) && !Down(VK_LWIN) && !Down(VK_RWIN))   // Print Screen
+            {
+                if (kept.Contains(vk)) return true;
+                if (!Send(Down(0x11) ? 15 : 14)) return false;
+                kept.Add(vk);
+                return true;
+            }
             if (!oursOn) return false;
             bool win = Down(VK_LWIN) || Down(VK_RWIN), others = Down(VK_MENU) || Down(0x10) || Down(0x11);
             int app = 0;
@@ -473,6 +500,7 @@ namespace VioletTaskbar
             searchOn = WindowsKeyOpensSearch();
             altTabOn = ReadSetting("AltTab", 1) != 0;
             oursOn = ReadSetting("OurApps", 0) != 0;
+            printOn = ReadSetting("PrintKey", 0) != 0;
             if (!barUp || FindWindow(null, "NebulaAppsHub") != IntPtr.Zero) return;
             // Not there yet, or it ended. Try again, but not forever.
             if (starts >= 5 || (DateTime.UtcNow - lastStart).TotalSeconds < 20) return;
@@ -1112,6 +1140,7 @@ namespace VioletTaskbar
         static void Open(string what)
         {
             what = Environment.ExpandEnvironmentVariables(what);
+            if (what.StartsWith("nebula:", StringComparison.OrdinalIgnoreCase) && SendText(Uri.UnescapeDataString(what.Substring(7)).Trim('/', ' '))) return;
             string file = what, rest = "";
             if (what.StartsWith("shell:", StringComparison.OrdinalIgnoreCase)) { file = "explorer.exe"; rest = "\"" + what + "\""; }
             else if (what[0] == '"')

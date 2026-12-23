@@ -42,7 +42,7 @@ WHAT'S ON THE BAR, LEFT TO RIGHT
   Note             Quick notes. The square button makes the window float
   Stopwatch        Focus timer: 25 minutes of work, 5 of break. Right-click starts
                    it straight away
-  Scissors         Screenshot of a part of the screen
+  Scissors         Screenshot (see below). Middle-click copies text from the screen
   Picture          Scroll through your Pictures folder, double-click to set one
                    as your wallpaper
   Bin              Recycle bin. Click opens it, right-click empties it (asks first)
@@ -76,6 +76,7 @@ THE APPS (star menu, Start menu, or the shortcut)
                    days between dates, and does hex and binary
   Task manager     Ctrl+Alt+0   Delete ends the program you picked.
                    Right-click for priority and pause
+  Screenshot       Ctrl+Alt+4   See SCREENSHOTS below
   Windows' own apps are all still there.
 
 YOUR CHOICES (in Settings)
@@ -86,9 +87,31 @@ YOUR CHOICES (in Settings)
   Open windows     Every window and why it is on the bar or not. Is a game missing? Start
                    it, look here and set it to Always. "Copy this list" helps if you want
                    to report a problem
-  Extras           Game mode, Alt+Tab, Win+E, Win+I and Ctrl+Shift+Esc for our own apps,
-                   the Windows key, reminders
+  Desktop cards    See below
+  Routines         See below. Your reminders are there too
+  Extras           Game mode, screenshots, Alt+Tab, Win+E, Win+I and Ctrl+Shift+Esc for our
+                   own apps, the Windows key
   Updates and care Updates, a check with "Fix it" buttons, a clean-up, the biggest files
+
+DESKTOP CARDS
+  Clock, weather, music, your PC, calendar, to-do list, note, countdown and pictures, on
+  the desktop under your windows. Switch them on in Settings > Desktop cards. Drag to
+  move, right-click for size and choices. Lock them there so that they can't move.
+
+SCREENSHOTS
+  Ctrl+Alt+4       Drag over a part, click a window, or press Enter for the whole screen.
+                   Then: Enter or C copies, S saves, T copies the text in it. The buttons
+                   also draw on it, pin it over your windows, or record a GIF. Before you
+                   drag, C copies the color under the mouse. Esc stops
+  Ctrl+Alt+5       Drag over text you can't select, and it is copied. Uses the text reader
+                   of Windows, in the languages Windows has
+  They are saved in Pictures > Screenshots. The Print Screen key can do this too: switch
+  it on in Settings > Extras. Scroll over a pinned picture to change its size,
+  double-click closes it.
+
+ROUTINES
+  When something happens, your PC does what you want. Settings > Routines has a few to
+  start with. Type the name of one in the search to start it yourself.
 
 ALT+TAB
   Hold Alt and tap Tab. Shift goes back, arrow keys and the mouse work too, 1 to 9 goes
@@ -102,7 +125,8 @@ SEARCH
   Just type        apps, all settings, sums like 12*7.5, web, shut down
   Reminders        remind 10 min pizza, or: remind at 17:30 call Sam. "remind" shows them
   Commands         game mode, next wallpaper, surprise colors, dark or light, keep awake,
-                   desktop icons, restart the bar, clean up
+                   desktop icons, restart the bar, clean up, screenshot, desktop cards,
+                   and the names of your routines
   Start with one of these, then a space, for more:
     /  files          win  open windows     cb  clipboard history
     :  emoji          bm   bookmarks        !   close a stuck program
@@ -135,6 +159,7 @@ SHORTCUTS, with Ctrl+Alt (press Ctrl+Alt+/ to see them on screen)
   Q  remember where all windows are        R  put them back, also after a restart
   G  glowing window borders                A  keep the PC awake
   Enter  Terminal     J  Downloads folder  ,  settings         .  theme maker
+  4  screenshot       5  copy text on the screen
   6  picture viewer   7  files             8  notepad          9  calculator
   0  task manager
   Add your own apps, folders and websites there, or a text to type for you. It
