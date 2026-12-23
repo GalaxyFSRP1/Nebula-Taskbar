@@ -192,6 +192,15 @@ def _set_slides(minutes: int) -> None:
     win.reg_set(win.OWN_KEY, "Slides", int(minutes))
 
 
+CORNERS = [("Top left", "tl"), ("Top right", "tr"), ("Bottom left", "bl"), ("Bottom right", "br")]
+
+
+def _set_clips(on: bool) -> None:
+    from nebula_apps import clips
+
+    clips.set_on(on)
+
+
 def _shot(mode: str) -> str:
     from nebula_apps import capture
 
@@ -258,6 +267,8 @@ def pages() -> list[Page]:
                 Row("Reminders", kind="reminders", words="timer alarm remind me"),
             ],
         ),
+        Page("wheel", "The wheel", "\ue739", [Row("Hold Ctrl+Alt and press the key left of 1. Move to one and let go, or click it.", kind="note"), Row("The wheel", kind="wheel", words="radial menu quick launch circle ring mouse")]),
+        Page("screentime", "Your time", "\ue9f9", [Row("Your time", kind="screentime", words="screen time usage hours programs limit break statistics how long")]),
         Page(
             "extras",
             "Extras",
@@ -267,6 +278,11 @@ def pages() -> list[Page]:
                 Row("Game mode", kind="game", words="fps performance quiet do not disturb play"),
                 _own("GameAuto", "Game mode by itself", "When a game fills the screen, and off again after it. Browsers and video players don't count.", 0, "game mode automatic"),
                 _own("Rest", "The bar rests during games", "While a game or video fills the screen, the bar does less and leaves more power to it.", words="game mode performance fps optimize"),
+                _own("OverlayGames", "Numbers over games", "Processor, graphics card, heat, memory and the time, in a corner. Clicks go through it. Some games only show it in a borderless window.", 0, "overlay fps monitor temperature gpu cpu performance hud"),
+                _own("Overlay", "Numbers all the time", "Also without a game. Ctrl+Alt+Shift+O.", 0, "overlay monitor temperature gpu cpu hud"),
+                Row("Corner for the numbers", "", "choice", lambda: win.reg_get(win.OWN_KEY, "OverlayCorner", "tl"), lambda v: win.reg_set(win.OWN_KEY, "OverlayCorner", v), CORNERS, "overlay position"),
+                head("Clipboard"),
+                Row("Remember what I copy", "Win+V or Ctrl+Alt+Shift+V shows it, to paste it again. It stays on this PC, and is gone when you sign out. Only what you pin is saved.", "switch", lambda: win.reg_get(win.OWN_KEY, "Clips", 0) == 1, _set_clips, words="clipboard history copy paste"),
                 head("Screenshots"),
                 Row("Take one", "Ctrl+Alt+4. Copy it, draw on it, pin it over your windows, or read the text in it. Saved in Pictures > Screenshots.", "button", set=lambda: _shot("area"), more="Take one", words="screenshot screen capture snip pin"),
                 Row("Copy text from the screen", "Ctrl+Alt+5. For text that can't be selected, like in a video or a picture.", "button", set=lambda: _shot("text"), more="Read text", words="ocr read text screen"),

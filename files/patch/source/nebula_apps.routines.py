@@ -2,7 +2,9 @@
 
 import logging
 import os
+import queue
 import re
+import threading
 from datetime import datetime
 from typing import Any
 
@@ -38,6 +40,7 @@ DOES: dict[str, tuple[str, str]] = {
     "game": ("Game mode", "onoff"),
     "awake": ("Keep the PC awake", "onoff"),
     "cards": ("Desktop cards", "onoff"),
+    "overlay": ("Numbers in the corner", "onoff"),
     "power": ("Power mode", "power"),
     "wallpaper": ("Next wallpaper", ""),
     "say": ("Say", "words"),
@@ -142,7 +145,7 @@ def _nice(name: str) -> str:
     name = name.removesuffix(".exe")
     if name in _NAMES:
         return _NAMES[name]
-    return name[:1].upper() + name[1:]
+    return " ".join(word[:1].upper() + word[1:] for word in name.split(" "))
 
 
 def clock(value: str) -> str:
@@ -174,6 +177,7 @@ def do_words(what: str, value: str) -> str:
         "game": f"game mode {value}",
         "awake": "stay awake" if value == "on" else "may sleep",
         "cards": f"desktop cards {value}",
+        "overlay": f"numbers in the corner {value}",
         "power": value.lower(),
         "wallpaper": "next wallpaper",
         "say": f"say \u201c{value[:40]}\u201d",
@@ -200,6 +204,27 @@ def _volume(value: float | None = None, mute: bool | None = None) -> None:
         sound.SetMute(mute, None)
 
 
+_jobs: queue.Queue[Any] = queue.Queue()
+_worker: threading.Thread | None = None
+
+
+def _after(job: Any) -> None:
+    """In the background, but one after the other, so that the last word of a routine counts."""
+    global _worker
+
+    def work() -> None:
+        while True:
+            try:
+                _jobs.get()()
+            except Exception:
+                log.warning("Part of a routine did not work", exc_info=True)
+
+    _jobs.put(job)
+    if _worker is None:
+        _worker = threading.Thread(target=work, daemon=True)
+        _worker.start()
+
+
 def act(what: str, value: str) -> None:
     """One thing. Runs in the main thread, so what is slow goes to the background."""
     from nebula_apps import choices, extras, hub
@@ -212,7 +237,7 @@ def act(what: str, value: str) -> None:
             else:
                 hub.card.emit("This setup is gone", value)
 
-        win.in_background(use)
+        _after(use)
     elif what == "open":
         found = re.match(r'"([^"]+)"\s*(.*)', value)
         path = os.path.expandvars(found[1] if found else value)
@@ -234,19 +259,21 @@ def act(what: str, value: str) -> None:
     elif what == "dark":
         win.set_dark_mode(value == "dark")
     elif what == "quiet":
-        win.in_background(lambda: extras._quiet("priority" if value == "on" else "disabled"))
+        _after(lambda: extras._quiet("priority" if value == "on" else "disabled"))
     elif what == "game":
-        win.in_background(lambda: extras.set_game(value == "on"))
+        _after(lambda: extras.set_game(value == "on"))
     elif what == "awake":
         win.reg_set(win.OWN_KEY, "Awake", int(value == "on"))
     elif what == "cards":
         from nebula_apps import widgets
 
         widgets.set_all(on=value == "on")
+    elif what == "overlay":
+        win.reg_set(win.OWN_KEY, "Overlay", int(value == "on"))
     elif what == "power":
-        win.in_background(lambda: extras._power(value))
+        _after(lambda: extras._power(value))
     elif what == "wallpaper":
-        win.in_background(extras.change_wallpaper)
+        _after(extras.change_wallpaper)
     elif what == "say":
         hub.card.emit(value)
         win.beep()

@@ -89,6 +89,8 @@ YOUR CHOICES (in Settings)
                    to report a problem
   Desktop cards    See below
   Routines         See below. Your reminders are there too
+  The wheel        See below
+  Your time        See below
   Extras           Game mode, screenshots, Alt+Tab, Win+E, Win+I and Ctrl+Shift+Esc for our
                    own apps, the Windows key
   Updates and care Updates, a check with "Fix it" buttons, a clean-up, the biggest files
@@ -109,6 +111,26 @@ SCREENSHOTS
   it on in Settings > Extras. Scroll over a pinned picture to change its size,
   double-click closes it.
 
+CLIPBOARD
+  Win+V or Ctrl+Alt+Shift+V shows everything you copied. Switch it on there, or in
+  Settings > Extras. Type to find something. Enter pastes it, Shift+Enter without fonts and
+  colors, Ctrl+P pins it, Delete takes it away. Right-click for more. It is gone when you
+  sign out, only what you pin is saved. While it is off, Win+V opens the one of Windows.
+
+THE WHEEL
+  Hold Ctrl+Alt, press the key left of 1, move the mouse to one of the eight and let go.
+  Or let go first and click it, or press 1 to 8. Right-click it to change what is on it.
+
+YOUR TIME
+  Settings > Your time counts which programs you use, once you switch it on. It counts the
+  window you are using, and stops when you leave the PC for two minutes. A game or film
+  that fills the screen counts on.
+
+NUMBERS OVER GAMES
+  Settings > Extras puts processor, graphics card, heat, memory and the time in a corner
+  while you play. Ctrl+Alt+Shift+O shows them all the time. A game in exclusive full screen
+  may cover them, so set it to borderless.
+
 ROUTINES
   When something happens, your PC does what you want. Settings > Routines has a few to
   start with. Type the name of one in the search to start it yourself.
@@ -126,6 +148,7 @@ SEARCH
   Reminders        remind 10 min pizza, or: remind at 17:30 call Sam. "remind" shows them
   Commands         game mode, next wallpaper, surprise colors, dark or light, keep awake,
                    desktop icons, restart the bar, clean up, screenshot, desktop cards,
+                   clipboard, the wheel, your time, numbers in the corner,
                    and the names of your routines
   Start with one of these, then a space, for more:
     /  files          win  open windows     cb  clipboard history

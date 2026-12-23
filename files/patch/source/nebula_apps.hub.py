@@ -116,6 +116,9 @@ def do(what: str) -> None:
         flip_cards()
     elif what == "shot":
         shot(rest)
+    elif what == "overlay":
+        win.reg_set(win.OWN_KEY, "Overlay", 0 if win.reg_get(win.OWN_KEY, "Overlay", 0) else 1)
+        _overlay()
     elif what == "routine":
         from nebula_apps import routines
 
@@ -256,6 +259,16 @@ def open_app(what: str) -> None:
     if name == "look":
         set_look(rest)
         return
+    if name == "clips":
+        from nebula_apps import clips
+
+        clips.toggle()
+        return
+    if name == "wheel":
+        from nebula_apps import wheel
+
+        wheel.toggle()
+        return
     if name in ("do", "shot"):  # a screenshot is in the star menu, so it has a name of its own
         try:
             do(rest if name == "do" else "shot " + rest)
@@ -308,6 +321,26 @@ def _cards() -> None:
         _desk = Desk(open_app)
 
 
+_numbers: Any = None
+
+
+def _overlay() -> None:
+    """The numbers over a game. Nothing of them is loaded before they are wanted."""
+    global _numbers
+    want = bool(win.reg_get(win.OWN_KEY, "Overlay", 0))
+    if not want and win.reg_get(win.OWN_KEY, "OverlayGames", 0):
+        from nebula_apps.extras import VIDEO
+
+        playing = win.full_screen()
+        want = bool(playing) and playing not in VIDEO
+    if want and _numbers is None:
+        from nebula_apps.overlay import Overlay
+
+        _numbers = Overlay()
+    if _numbers:
+        _numbers.on() if want else _numbers.off()
+
+
 class _Routines(QObject):
     """Asks a thread every 5 seconds whether something happened, and does what was asked for."""
 
@@ -316,8 +349,10 @@ class _Routines(QObject):
     def __init__(self, first: bool):
         super().__init__()
         from nebula_apps.routines import Watch
+        from nebula_apps.times import Count
 
         self.watch, self.first, self.busy = Watch(), first, False
+        self.count = Count()
         self.due.connect(self._run)
 
     def look(self) -> None:
@@ -329,6 +364,10 @@ class _Routines(QObject):
             try:
                 if due := self.watch.look(first=self.first):
                     self.due.emit(due)
+                if said := self.count.look():
+                    card.emit(*said, "remind")
+            except Exception:
+                log.warning("The slow look did not work", exc_info=True)
             finally:
                 self.busy = False
 
@@ -371,6 +410,9 @@ def _key(number: int) -> None:
         return
     if number in (14, 15):  # Print Screen, if chosen in the settings
         shot("screen" if number == 15 else "")
+        return
+    if number == 16:  # Win+V, while we remember what you copy
+        open_app("clips")
         return
     menu = switcher()
     if 21 <= number <= 29:  # the number keys, while the menu is open
@@ -433,9 +475,12 @@ def _leave() -> None:
             keep()
         window.close()
     from nebula_apps import choices
+    from nebula_apps.times import Count
 
     if _desk:
         _desk.close()
+    if Count.now:
+        Count.now.save()
     choices.finish()
     if app := QApplication.instance():
         app.quit()
@@ -508,6 +553,8 @@ def main(arguments: list[str]) -> int:
                 return 0
             time.sleep(0.25)
         return 1
+    from nebula_apps.clips import Keeper
+
     app = QApplication(sys.argv[:1])
     app.setQuitOnLastWindowClosed(False)
     app.setApplicationName("NebulaMapper")
@@ -533,6 +580,11 @@ def main(arguments: list[str]) -> int:
     cards.setInterval(1000)
     cards.timeout.connect(_cards)
     cards.start()
+    numbers = QTimer()
+    numbers.setInterval(3000)
+    numbers.timeout.connect(_overlay)
+    numbers.start()
+    keeper = Keeper()  # it listens to the clipboard, but only keeps something when you turned that on
     routines = _Routines(_just_signed_in())
     events = QTimer()
     events.setInterval(5000)
@@ -542,4 +594,6 @@ def main(arguments: list[str]) -> int:
         QTimer.singleShot(1500, lambda: switcher().winId())  # ready before the first Alt+Tab
     else:
         QTimer.singleShot(0, lambda: open_app(wish))
-    return app.exec()
+    end = app.exec()
+    del keeper
+    return end

@@ -39,6 +39,9 @@ ctrl+alt+7 = nebula:files   # Files
 ctrl+alt+8 = nebula:notepad   # Notepad
 ctrl+alt+9 = nebula:calculator   # Calculator
 ctrl+alt+0 = nebula:tasks   # Task manager
+ctrl+alt+grave = nebula:wheel   # The wheel
+ctrl+alt+shift+v = nebula:clips   # Clipboard
+ctrl+alt+shift+o = nebula:do overlay   # Numbers in the corner
 
 # Take the # away from one of these, or add your own
 # ctrl+alt+minus = nebula:shot gif   # Record a GIF

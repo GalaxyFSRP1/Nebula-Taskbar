@@ -243,7 +243,7 @@ try {
     Copy-Item -Path (Join-Path $PSScriptRoot 'nebula\*.png') -Destination $base -Force
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'styles.css') -Destination $base -Force
     Copy-Item -Path (Join-Path $PSScriptRoot 'fonts\*.ttf') -Destination (Join-Path $ArtDir 'fonts') -Force
-    if ($Reset) { foreach ($f in 'theme.json', 'choices.json', 'windows.json', 'day.json', 'game.json', 'widgets.json', 'routines.json') { Remove-Item -LiteralPath (Join-Path $ArtDir $f) -Force -ErrorAction SilentlyContinue } }
+    if ($Reset) { foreach ($f in 'theme.json', 'choices.json', 'windows.json', 'day.json', 'game.json', 'widgets.json', 'routines.json', 'reminders.json', 'wheel.json', 'time.json', 'clips.json', 'clips') { Remove-Item -LiteralPath (Join-Path $ArtDir $f) -Recurse -Force -ErrorAction SilentlyContinue } }
     if (-not $fresh) {
         New-Item -ItemType Directory -Force -Path $PreviousDir | Out-Null
         foreach ($f in 'config.yaml', 'styles.css') {
@@ -254,7 +254,7 @@ try {
     foreach ($f in 'config.yaml', 'styles.css') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $ConfigDir -Force }
     $mine = Join-Path $ConfigDir 'my-style.css'
     if (-not (Test-Path -LiteralPath $mine)) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'my-style.css') -Destination $mine }
-    $newApp = -not $state.PSObject.Properties['Shortcuts'] -or $state.Shortcuts -ne '9.6'
+    $newApp = -not $state.PSObject.Properties['Shortcuts'] -or $state.Shortcuts -ne '9.7'
     $keys = Join-Path $ConfigDir 'shortcuts.txt'
     $ours = Join-Path $PSScriptRoot 'shortcuts.txt'
     if ($Reset -or -not (Test-Path -LiteralPath $keys)) { Copy-Item -LiteralPath $ours -Destination $keys -Force }
@@ -263,7 +263,7 @@ try {
         $added = Add-NewShortcuts $keys $ours (Join-Path $AppDir 'files\shortcuts.txt')
         if ($added) { Say "Added $added new $(if ($added -eq 1) { 'shortcut' } else { 'shortcuts' }) to your shortcuts.txt." }
     }
-    $state | Add-Member -NotePropertyName Shortcuts -NotePropertyValue '9.6' -Force
+    $state | Add-Member -NotePropertyName Shortcuts -NotePropertyValue '9.7' -Force
     Copy-Item -LiteralPath (Join-Path (Split-Path $PSScriptRoot) 'CHANGELOG.txt') -Destination $ArtDir -Force
     # Version 7 colored the whole screen. That is gone, and so is its setting.
     Remove-ItemProperty -Path 'HKCU:\Software\VioletTaskbar' -Name 'Tint' -ErrorAction SilentlyContinue

@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import QApplication, QColorDialog, QFileDialog, QFrame, QGr
 from nebula_apps import choices, extras, pages, themes, win
 from nebula_apps.look import Ask, Combo, NebulaWindow, Switch, button, glyph_icon, label, look, mark, nav_button, toast, when
 from nebula_apps.pages import Row
+from nebula_apps.own_page import OwnParts
 from nebula_apps.routine_page import MoreParts
 
 log = logging.getLogger("nebula")
@@ -222,7 +223,7 @@ class Preview(QWidget):
         paint.end()
 
 
-class Settings(MoreParts):
+class Settings(MoreParts, OwnParts):
     app_name, app_code = "Settings", "\ue713"
 
     def __init__(self, page: str = "home"):
@@ -566,6 +567,8 @@ class Settings(MoreParts):
             "setups": "Save everything, go back to it",
             "widgets": "Clock, weather, music and more",
             "routines": "Your PC does things by itself",
+            "wheel": "Eight things around your mouse",
+            "screentime": "Which programs, and how long",
             "extras": "Games, screenshots and keys",
             "care": "Updates, a check, and clean-up",
         }
@@ -642,9 +645,12 @@ class Settings(MoreParts):
             if not done:
                 done.append(1)
                 win.set_screen_mode(device, *before)
-                question.hide()
-                question.deleteLater()
-                self.again()
+                try:
+                    question.hide()
+                    question.deleteLater()
+                    self.again()
+                except RuntimeError:
+                    pass  # the window was closed in the meantime
 
         def keep() -> None:
             done.append(1)

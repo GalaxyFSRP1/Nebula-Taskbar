@@ -984,6 +984,91 @@ def set_dark_mode(on: bool) -> None:
     tell("ImmersiveColorSet")
 
 
+# ------------------------------------------------ the clipboard, keys, and who is in front
+
+
+def clip_private() -> bool | None:
+    """Password managers mark what they copy, so that nobody keeps it. None when another program is using the clipboard."""
+    name = user32.RegisterClipboardFormatW
+    name.argtypes, name.restype = [wintypes.LPCWSTR], wintypes.UINT
+    if any(user32.IsClipboardFormatAvailable(name(n)) for n in ("ExcludeClipboardContentFromMonitorProcessing", "Clipboard Viewer Ignore")):
+        return True
+    allowed = name("CanIncludeInClipboardHistory")
+    if not user32.IsClipboardFormatAvailable(allowed):
+        return False
+    # This one holds a number, and 0 means no
+    get = user32.GetClipboardData
+    get.argtypes, get.restype = [wintypes.UINT], wintypes.HANDLE
+    kernel32.GlobalLock.argtypes, kernel32.GlobalLock.restype = [wintypes.HANDLE], ctypes.c_void_p
+    kernel32.GlobalUnlock.argtypes = [wintypes.HANDLE]
+    if not user32.OpenClipboard(None):
+        return None
+    try:
+        data = get(allowed)
+        spot = kernel32.GlobalLock(data) if data else None
+        if not spot:
+            return True
+        try:
+            return ctypes.cast(spot, ctypes.POINTER(wintypes.DWORD))[0] == 0
+        finally:
+            kernel32.GlobalUnlock(data)
+    finally:
+        user32.CloseClipboard()
+
+
+def _owner(hwnd: int | None) -> str:
+    import psutil
+
+    if not hwnd:
+        return ""
+    owner = wintypes.DWORD()
+    user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+    try:
+        return psutil.Process(owner.value).name().lower() if owner.value else ""
+    except (psutil.Error, OSError):
+        return ""
+
+
+def front_program() -> str:
+    """The program you are using, like "discord.exe"."""
+    return _owner(user32.GetForegroundWindow())
+
+
+class _Key(ctypes.Structure):
+    class _Press(ctypes.Structure):
+        _fields_ = [("vk", wintypes.WORD), ("scan", wintypes.WORD), ("flags", wintypes.DWORD), ("time", wintypes.DWORD), ("extra", ctypes.c_size_t), ("rest", ctypes.c_byte * 8)]
+
+    _fields_ = [("type", wintypes.DWORD), ("press", _Press)]
+
+
+def tap(*keys: int) -> None:
+    """Presses keys together and lets them go, like Ctrl and V."""
+    order = [(k, 0) for k in keys] + [(k, 2) for k in reversed(keys)]
+    made = (_Key * len(order))()
+    for one, (key, up) in zip(made, order):
+        one.type = 1
+        one.press.vk, one.press.flags = key, up | (1 if key in (0xB0, 0xB1, 0xB3) else 0)
+    user32.SendInput(len(order), ctypes.byref(made), ctypes.sizeof(_Key))
+
+
+def held() -> bool:
+    """Whether Ctrl, Shift, Alt or the Windows key is down."""
+    return any(user32.GetAsyncKeyState(k) & 0x8000 for k in (0x10, 0x11, 0x12, 0x5B, 0x5C))
+
+
+def screen_name(hwnd: int) -> str:
+    """The screen a window is on, like \\\\.\\DISPLAY1."""
+
+    class Facts(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("room", wintypes.RECT), ("work", wintypes.RECT), ("flags", wintypes.DWORD), ("name", wintypes.WCHAR * 32)]
+
+    find = user32.MonitorFromWindow
+    find.argtypes, find.restype = [wintypes.HWND, wintypes.DWORD], wintypes.HANDLE
+    facts = Facts(size=ctypes.sizeof(Facts))
+    user32.GetMonitorInfoW.argtypes = [wintypes.HANDLE, ctypes.c_void_p]
+    return facts.name if user32.GetMonitorInfoW(find(hwnd, 2), ctypes.byref(facts)) else ""
+
+
 def signed_in_at() -> int:
     """When you signed in, more or less: the moment the desktop started. 0 when it can't be found."""
     import psutil

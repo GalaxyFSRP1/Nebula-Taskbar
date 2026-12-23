@@ -31,6 +31,10 @@ Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninst
 - Game mode: quiet, fast and awake, with one click or by itself
 - Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown and pictures
 - Screenshots of a part, a window or everything. Draw on them, pin them, record a GIF, or copy the text out of them
+- Clipboard history for text, links, pictures and files. Find it, press Enter, pasted
+- The wheel: eight things of your choice around your mouse
+- Your time: which programs you used, hour by hour, with limits if you want
+- Numbers over games: processor, graphics card, heat and memory in a corner
 - Routines: when OBS starts, at 23:00 or when you walk away, your PC does what you want
 - A status panel with everything about your PC in one place
 - Its own Settings, Files, Notepad, Calculator, Picture Viewer and Task Manager
@@ -40,7 +44,9 @@ Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninst
 - A theme maker with 12 ready themes. Pick three colors yourself, or take them from your wallpaper
 - Matching themes for Terminal, VS Code, OBS and browsers
 
-![New in 9.6: desktop cards, screenshots and routines](preview-new.jpg)
+![New in 9.7: clipboard, the wheel, your time and numbers over games](preview-new.jpg)
+
+![Desktop cards, screenshots and routines](preview-cards.jpg)
 
 ![The apps](preview-apps.jpg)
 

@@ -1,6 +1,22 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+9.7
+Clipboard (Win+V or Ctrl+Alt+Shift+V)
+- Everything you copied, to paste it again: text, links, colors, pictures and files. Type to find something, press Enter, and it is pasted where you were. Shift+Enter pastes without fonts and colors.
+- It is off until you switch it on, there or in Settings > Extras. It stays on your PC and is gone when you sign out. Only what you pin is saved. What password managers mark as private is left out.
+The wheel (Ctrl+Alt and the key left of 1)
+- Eight things around your mouse. Keep the keys down, move to one and let go. Or let go first and click it.
+- Settings > The wheel changes each one: our apps and tools, music keys, your setups and routines, or any program, folder or website.
+Your time (Settings > Your time)
+- How long you used the PC, which programs, and at what hours, for the last seven days. Off until you switch it on, and nothing leaves your PC.
+- Give a program a limit, and a card tells you when you reach it.
+Numbers over games (Settings > Extras)
+- Processor, graphics card, heat, memory and the time in a corner, while a game fills the screen or all the time (Ctrl+Alt+Shift+O). Clicks go through it. A game in exclusive full screen may cover it, borderless works.
+Better
+- The search knows the new things: type "clipboard", "wheel", "time" or "numbers". A routine can switch the numbers on and off.
+- When you closed the settings right after you changed the size of the screen, the old size came back after 12 seconds with an error in the log. That error is gone.
+
 9.6
 Desktop cards (Settings > Desktop cards)
 - Cards on your desktop, over the wallpaper and under your windows: clock, weather, music that moves along, your PC in numbers, calendar, to-do list, notes, a countdown, and your pictures. They are off until you switch them on.
