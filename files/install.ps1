@@ -409,12 +409,17 @@ try {
     if ($patched) { Say 'Ctrl+Alt+S shows the status of your PC, Ctrl+Alt+/ all the shortcuts.' }
     if (-not $fresh) { Say 'What is new: click the heart on the bar, then What''s new. It is also in CHANGELOG.txt.' }
     if ((Get-RegValue 'HKCU:\Software\VioletTaskbar' 'AutoUpdate') -ne 0) { Say 'It updates itself. You can turn that off in Settings > Nebula theme.' }
-    Say 'To undo everything, run Uninstall.bat.'
+    Say 'To undo everything: Windows Settings > Apps > NebulaMapper Taskbar.'
     exit 0
 }
 catch {
     Write-Host ''
     Write-Host "Stopped: $($_.Exception.Message)" -ForegroundColor Red
-    if (Test-Path -LiteralPath $StateFile) { Say 'Run Uninstall.bat to undo the steps that did finish.' } else { Say 'Your taskbar was not changed.' }
+    if (Test-Path -LiteralPath $StateFile) {
+        # So that a first install that stopped halfway can be undone too, without the folder it came from
+        try { if (-not (Get-KeptVersion)) { Save-OwnCopy; Register-Uninstall (Get-KeptVersion) } } catch { }
+        if (-not $Auto) { Say 'To undo the steps that did finish: Windows Settings > Apps > NebulaMapper Taskbar.' }
+    }
+    else { Say 'Your taskbar was not changed.' }
     exit 1
 }

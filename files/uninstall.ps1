@@ -122,6 +122,15 @@ else {
     if ($state -and $state.OldAutostart -and $yasb -and $yasb.Exe) { Start-AsUser $yasb.Exe }
 }
 
+# Installed with the .msi: Windows Installer has to forget it too
+$product = Get-RegValue 'HKCU:\Software\NebulaMapper Setup' 'Product'
+if ($product -match '^\{[0-9A-Fa-f-]{36}\}$') {
+    Try-Step 'Installer files removed' {
+        $code = (Start-Process msiexec.exe -ArgumentList '/x', $product, '/qn', '/norestart', 'SCRIPTED=1' -PassThru -Wait).ExitCode
+        if ($null -ne $code -and $code -notin 0, 1605, 1614, 3010) { throw "code $code." }
+    }
+}
+
 Write-Host ''
 if ($script:Problems -eq 0) {
     Remove-Item -LiteralPath $HomeDir -Recurse -Force -ErrorAction SilentlyContinue

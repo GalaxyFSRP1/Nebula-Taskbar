@@ -6,22 +6,23 @@ A custom taskbar for Windows 11 in deep blue, violet and crimson, with its own s
 
 ## Install
 
-1. Click the green **Code** button above, then **Download ZIP**.
-2. Right-click the zip in your Downloads and choose **Extract All**.
-3. Open the folder and double-click **Install.bat**. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
-4. Click **Yes** when Windows asks for permission.
+1. **[Download NebulaMapper-Taskbar.msi](https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar.msi)**
+2. Open it. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
+3. A window shows what it does. Click **Yes** when Windows asks for permission.
 
-You need Windows 11. If you don't have it yet, the installer also downloads [YASB](https://github.com/amnweb/yasb) 2.0.9, the free program that draws the bar.
+You need Windows 11. The installer also downloads [YASB](https://github.com/amnweb/yasb) 2.0.9, the free program that draws the bar, if you don't have that yet.
+
+No .msi? Click **Code** > **Download ZIP** above, extract it and double-click **Install.bat**.
 
 ## Updates
 
 You don't have to do anything. The taskbar looks here for a new version every 3 hours and after you sign in. It installs it right after you sign in, or when nobody has used the PC for 5 minutes, and never during a game or a full-screen video. Your settings stay.
 
-Updates run on your PC without asking. If you don't want that, turn them off in **Settings > Nebula theme**, and run `Update.bat` when you do.
+Updates run on your PC without asking. If you don't want that, turn them off in **Settings > Nebula theme**, and click **Check now** there when you do.
 
 ## Remove it
 
-Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninstall**, or run `Uninstall.bat`. You get the Windows taskbar and your old settings back.
+Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninstall**. You get the Windows taskbar and your old settings back.
 
 ## What you get
 

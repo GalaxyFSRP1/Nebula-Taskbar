@@ -217,7 +217,11 @@ try {
         if ($answer -notmatch '^\s*n') {
             if (-not $best.Path) { Say 'Downloading it...' }
             $from = if ($best.Path) { Expand-Package $best.Path $false } else { Get-OnlinePackage }
+            $old = Read-Manifest $Folder
             Get-ChildItem -LiteralPath $from -Force | Copy-Item -Destination $Folder -Recurse -Force
+            # Files of the old version that the new one does not have
+            $new = Read-Manifest $Folder
+            foreach ($f in @($old.Keys)) { if (-not $new.ContainsKey($f)) { Remove-Item -LiteralPath (Join-Path $Folder $f) -Force -ErrorAction SilentlyContinue } }
             Remove-Item -LiteralPath (Join-Path $UpdateDir 'unpacked') -Recurse -Force -ErrorAction SilentlyContinue
             Say 'Unpacked, and all files are fine.'
         }

@@ -1,6 +1,11 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+9.2
+- New: an installer. Download NebulaMapper-Taskbar.msi from the releases page and open it. No zip to extract.
+- The files on GitHub are only the taskbar itself now.
+- Updates remove files that the new version no longer has.
+
 9.1
 Updates by itself
 - The taskbar looks for new versions on GitHub and installs them. It does that right after you sign in, or when nobody has used the PC for 5 minutes. Never during a game or a full-screen video.

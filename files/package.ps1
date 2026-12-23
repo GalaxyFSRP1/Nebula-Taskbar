@@ -1,4 +1,4 @@
-# Shared by update.ps1 and maker\publish.ps1: where the taskbar lives on GitHub, and what belongs to one version of it.
+# For update.ps1: where the taskbar lives on GitHub, and what belongs to one version of it.
 $RepoFile = Join-Path $PSScriptRoot 'repo.txt'
 
 function Get-Repo {
@@ -25,12 +25,6 @@ function Get-PackageFiles([string]$Folder) {
 }
 
 function Get-Sha256([string]$Path) { return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash }
-
-function Write-Manifest([string]$Folder) {
-    # A list of all files with their fingerprints. The updater uses it to see that nothing is missing or damaged.
-    $lines = foreach ($f in Get-PackageFiles $Folder) { "$(Get-Sha256 (Join-Path $Folder $f))  $f" }
-    [IO.File]::WriteAllText((Join-Path $Folder 'files/manifest.txt'), (($lines -join "`r`n") + "`r`n"))
-}
 
 function Read-Manifest([string]$Folder) {
     $list = @{}

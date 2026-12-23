@@ -1,6 +1,7 @@
 NEBULAMAPPER TASKBAR for Windows 11
 
-INSTALL     Double-click Install.bat and click Yes if Windows asks.
+INSTALL     Open NebulaMapper-Taskbar.msi, or double-click Install.bat if you have the
+            zip. Click Yes if Windows asks.
 UPDATE      Nothing to do. It looks for new versions on GitHub every 3 hours and after
             you sign in, and installs them by itself. Your settings stay. You can
             turn that off in Settings > Nebula theme. More under UPDATES below.
@@ -188,7 +189,8 @@ WHAT IT CHANGES ON YOUR PC
   which takes roughly 200 MB of memory
 - Lets your account change those files (library.zip, its original and nebula.exe), so that
   updates don't need permission each time. The rest of YASB stays protected
-- Keeps a copy of itself in %LOCALAPPDATA%\VioletTaskbar\app, for updates
+- Keeps a copy of itself in %LOCALAPPDATA%\VioletTaskbar\app, for updates. The .msi also
+  keeps its files in %LOCALAPPDATA%\NebulaMapper Setup
 - Asks GitHub every 3 hours for the newest version number. Nothing about you or your PC is
   sent along
 - Sets dark mode, the accent color and title bar colors. The old values are saved
