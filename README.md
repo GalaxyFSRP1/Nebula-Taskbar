@@ -63,6 +63,8 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Settings > Shortcuts: every shortcut in one list. Click it, press other keys, or add your own
 - Phone: scan a code and send files, photos and text both ways, with no app and no account
 - Take your whole setup to another PC, also between Windows and Linux
+- Its own Paint, Calendar, Notes, Music and films, Voice Recorder, Terminal, Fonts and a map of what fills your drive
+- A new wallpaper changes the colors of everything, and the bar gets darker by itself over white windows
 - Emoji and signs: type a word, press Enter, pasted
 - Draw on the screen, or use it as a board
 - Files with `cmd` in the folder you are in, a command line under the files, quick look with Space, and undo

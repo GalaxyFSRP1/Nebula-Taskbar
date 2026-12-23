@@ -41,6 +41,15 @@ APPS = (
     ("Phone", "phone", "phone", "Network;FileTransfer;"),
     ("Pictures", "pictures", "pictures", "Graphics;Viewer;"),
     ("Tasks", "tasks", "tasks", "System;Monitor;"),
+    ("Apps", "apps", "apps", "Utility;"),
+    ("Calendar", "calendar", "calendar", "Office;Calendar;"),
+    ("Notes", "notes", "notes", "Utility;"),
+    ("Paint", "paint", "paint", "Graphics;2DGraphics;"),
+    ("Music", "music", "music", "AudioVideo;Player;"),
+    ("Voice Recorder", "recorder", "recorder", "AudioVideo;Recorder;"),
+    ("Terminal", "terminal", "terminal", "System;"),
+    ("Space", "space", "space", "System;Filesystem;"),
+    ("Fonts", "fonts", "fonts", "Utility;"),
 )  # fmt: skip
 
 

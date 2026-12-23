@@ -101,11 +101,11 @@ function Set-PicturesFolder([string]$File) {
 function Add-ToStarMenu([string]$File) {
     # The star menu is yours, so an app that is new in this version is added to it only once
     $text = [IO.File]::ReadAllText($File)
-    foreach ($name in 'pictures', 'shot', 'clock', 'phone') {
+    foreach ($name in 'pictures', 'shot', 'clock', 'phone', 'calendar', 'notes', 'music', 'paint', 'apps') {
         if ($text.Contains('uri: "nebula:' + $name + '"')) { continue }
         $last = [regex]::Matches($text, '(?m)^(\s+- \{ title: [^\r\n]*uri: "nebula:(?:pictures|calculator|notepad|tasks|files|settings)" \})(\r?\n)') | Select-Object -Last 1
         if (-not $last) { return }
-        $title = @{ pictures = 'Picture viewer'; shot = 'Screenshot'; clock = 'Clock'; phone = 'Phone' }[$name]
+        $title = @{ pictures = 'Picture viewer'; shot = 'Screenshot'; clock = 'Clock'; phone = 'Phone'; calendar = 'Calendar'; notes = 'Notes'; music = 'Music and films'; paint = 'Paint'; apps = 'All our apps' }[$name]
         $line = [regex]::Match($last.Value, '^\s+').Value + '- { title: "' + $title + '", uri: "nebula:' + $name + '" }' + $last.Groups[2].Value
         $text = $text.Insert($last.Index + $last.Length, $line)
     }
@@ -254,7 +254,7 @@ try {
     foreach ($f in 'config.yaml', 'styles.css') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $ConfigDir -Force }
     $mine = Join-Path $ConfigDir 'my-style.css'
     if (-not (Test-Path -LiteralPath $mine)) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'my-style.css') -Destination $mine }
-    $newApp = -not $state.PSObject.Properties['Shortcuts'] -or $state.Shortcuts -ne '10.2'
+    $newApp = -not $state.PSObject.Properties['Shortcuts'] -or $state.Shortcuts -ne '10.3'
     $keys = Join-Path $ConfigDir 'shortcuts.txt'
     $ours = Join-Path $PSScriptRoot 'shortcuts.txt'
     if ($Reset -or -not (Test-Path -LiteralPath $keys)) { Copy-Item -LiteralPath $ours -Destination $keys -Force }
@@ -263,7 +263,7 @@ try {
         $added = Add-NewShortcuts $keys $ours (Join-Path $AppDir 'files\shortcuts.txt')
         if ($added) { Say "Added $added new $(if ($added -eq 1) { 'shortcut' } else { 'shortcuts' }) to your shortcuts.txt." }
     }
-    $state | Add-Member -NotePropertyName Shortcuts -NotePropertyValue '10.2' -Force
+    $state | Add-Member -NotePropertyName Shortcuts -NotePropertyValue '10.3' -Force
     Copy-Item -LiteralPath (Join-Path (Split-Path $PSScriptRoot) 'CHANGELOG.txt') -Destination $ArtDir -Force
     # Version 7 colored the whole screen. That is gone, and so is its setting.
     Remove-ItemProperty -Path 'HKCU:\Software\VioletTaskbar' -Name 'Tint' -ErrorAction SilentlyContinue

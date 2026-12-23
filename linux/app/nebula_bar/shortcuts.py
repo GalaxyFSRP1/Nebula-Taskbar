@@ -353,7 +353,7 @@ class Shortcuts(QObject):
                 continue
             wanted[one.keys] = ("bar", one.name)
             bar_rows.append((one.name, one.keys))
-        for keys_, name, what in (("win+v", "Clips", "clips"), ("win+e", "OurApps", "files"), ("win+i", "OurApps", "settings"), ("ctrl+shift+esc", "OurApps", "tasks"), ("printscreen", "PrintKey", "shot"), ("ctrl+printscreen", "PrintKey", "shot screen")):
+        for keys_, name, what in (("win+v", "Clips", "clips"), ("win+e", "OurApps", "files"), ("win+i", "OurApps", "settings"), ("win+r", "OurApps", "runbox"), ("win+period", "OurApps", "emoji"), ("ctrl+shift+esc", "OurApps", "tasks"), ("printscreen", "PrintKey", "shot"), ("ctrl+printscreen", "PrintKey", "shot screen")):
             if win.reg_get(win.OWN_KEY, name, 0) and keys_ not in wanted:
                 wanted[keys_] = ("own", "nebula:" + what)
         if isinstance(self.way, _X11) and win.reg_get(win.OWN_KEY, "AltTab", 0):

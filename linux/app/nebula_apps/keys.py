@@ -274,10 +274,13 @@ def used(keys: str, but: tuple[str, str] = ("", "")) -> tuple[str, Key] | None:
         "win+v": ("Clips", "Clipboard"),
         "win+e": ("OurApps", "Files"),
         "win+i": ("OurApps", "Settings"),
+        "win+r": ("OurApps", "Run"),
+        "win+period": ("OurApps", "Emoji and signs"),
+        "win+shift+s": ("OurApps", "Screenshot"),
         "ctrl+shift+esc": ("OurApps", "Task manager"),
         "printscreen": ("PrintKey", "Screenshot"),
     }
-    if keys in ours and win.reg_get(win.OWN_KEY, ours[keys][0], 0):
+    if keys in ours and win.reg_get(win.OWN_KEY, ours[keys][0], int(ours[keys][0] == "OurApps" and not win.LINUX)):
         return "switch", Key("", keys, ours[keys][1])
     return None
 

@@ -1,6 +1,31 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+10.3
+The bar stays readable
+- When something white is behind the bar, like a browser, its parts get darker by themselves, and clear again when it is gone. Our own windows do the same.
+A new wallpaper changes the colors of everything
+- Pick any wallpaper, in Windows, with the bar or in our Files, and the bar, our apps, the Windows colors and the themes for Terminal, OBS and VS Code that you installed follow it. Switch it off in the Theme maker: "A new wallpaper changes the colors of everything".
+Nine new apps, in "All our apps" (Ctrl+Alt+Shift+A) and the star menu
+- Paint (Ctrl+Alt+Shift+B): pen, marker, spray, shapes, text, fill, select and move, crop, turn, change the size.
+- Calendar (Ctrl+Alt+Shift+Y): your events, weekly or yearly too, with a reminder. Brings in and saves .ics files.
+- Notes (Ctrl+Alt+Shift+N): stick them on the screen. They are back after a restart.
+- Music and films (Ctrl+Alt+Shift+J): plays your folders, with covers. On Linux it needs mpv or Qt's own player.
+- Voice recorder: saved in Music > Recordings.
+- Terminal (Ctrl+Alt+Shift+H): commands, with tabs. For full-screen programs like vim, use the button that opens the real one.
+- What fills the drive: every folder as a block, as big as what is in it.
+- Fonts: your own words in every font, and adding new ones.
+- All our apps: everything in one window, with a search.
+Our own instead of the ones of Windows
+- Run, for Win+R. It remembers what you ran.
+- The volume keys show our own volume display.
+- A volume for every program, in Settings > System.
+- Win+R, Win+dot, Win+Shift+S, Win+E, Win+I and Ctrl+Shift+Esc now open ours by default. If you want the ones of Windows, switch off Settings > Extras > "Windows keys open our apps". On Linux it is off until you switch it on.
+Nicer
+- Cards, buttons, sliders and lists in all our apps have softer light, rounder corners and a clearer mark for where you are.
+- Files: "What fills this folder", "Change it in Paint", and songs open in our player.
+- The wheel and the search know all the new things.
+
 10.2
 Files: cmd in the folder you are in
 - The new button at the top right opens the Command Prompt in this folder (Shift+F4). Right-click it for PowerShell, Terminal, or as administrator. On Linux it opens your terminal.

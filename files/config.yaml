@@ -60,12 +60,17 @@ widgets:
       menu_labels: { hibernate: "\uE823   Hibernate", sleep: "\uE708   Sleep", restart: "\uE72C   Restart", shutdown: "\uE7E8   Shut down", lock: "\uE72E   Lock", logout: "\uE77B   Sign out", system: "Settings", task_manager: "Task manager", about: "About this PC" }
       power_menu: true
       menu_list:             # add your own: { title: "My game", path: "D:\\Games\\game.exe" }
+        - { title: "\uE71D   All our apps", uri: "nebula:apps" }
         - { title: "\uE713   Settings", uri: "nebula:settings" }
         - { title: "\uE8B7   Files", uri: "nebula:files" }
         - { title: "\uE9D9   Task manager", uri: "nebula:tasks" }
         - { title: "\uE70B   Notepad", uri: "nebula:notepad" }
         - { title: "\uE8EF   Calculator", uri: "nebula:calculator" }
         - { title: "\uE823   Clock", uri: "nebula:clock" }
+        - { title: "\uE787   Calendar", uri: "nebula:calendar" }
+        - { title: "\uE718   Notes", uri: "nebula:notes" }
+        - { title: "\uE767   Music and films", uri: "nebula:music" }
+        - { title: "\uE790   Paint", uri: "nebula:paint" }
         - { title: "\uE8EA   Phone", uri: "nebula:phone" }
         - { title: "\uE8B9   Picture viewer", uri: "nebula:pictures" }
         - { title: "\uE722   Screenshot", uri: "nebula:shot" }

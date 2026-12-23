@@ -212,6 +212,12 @@ def _shot(mode: str) -> str:
     return "quiet"  # a word on the screen would be in the picture
 
 
+def _open(what: str) -> None:
+    from nebula_apps.hub import open_app
+
+    open_app(what)
+
+
 def _bar() -> list[Row]:
     from nebula_apps import choices
 
@@ -302,7 +308,8 @@ def ours() -> list[Page]:
                 head("Keys and windows"),
                 _own("AltTab", "Our own Alt+Tab menu", "Off gives you the normal one back.", words="alt tab window switcher"),
                 _own("AltTabAll", "Alt+Tab shows all desktops", "Off shows only the windows of the desktop you are on.", words="alt tab window switcher virtual desktop everything"),
-                _own("OurApps", "Windows keys open our apps", "Win+E: our files. Win+I: our settings. Ctrl+Shift+Esc: our task manager.", 0, "explorer task manager keys default replace"),
+                _own("OurApps", "Windows keys open our apps", "Win+E files, Win+I settings, Win+R run, Win+dot emoji, Win+Shift+S screenshot, Ctrl+Shift+Esc task manager.", 0 if win.LINUX else 1, "explorer task manager keys default replace run emoji"),
+                _own("VolumeKeys", "Our own volume display", "The volume keys show how loud it is in our look, above the bar.", words="osd sound keys flyout louder"),
                 Row(
                     "Windows key opens the search",
                     "Off opens the normal Start menu.",
@@ -350,7 +357,7 @@ def pages() -> list[Page]:
                 head("Sound"),
                 Row("Sound", kind="sound", words="volume speaker output device mute headphones audio"),
                 link("All sound settings", "sound", "Microphone, balance and surround sound.", "input microphone spatial"),
-                link("Volume mixer", "apps-volume", "A volume for every app."),
+                Row("Volume of every program", kind="mixer", words="mixer app volume louder quieter"),
                 run("Classic sound window", "control.exe", "Recording devices and system sounds.", "mmsys.cpl", "recording playback"),
                 head("Notifications"),
                 value("Notifications", r"Software\Microsoft\Windows\CurrentVersion\PushNotifications", "ToastEnabled", hint="Messages from apps in the corner of the screen."),
@@ -366,7 +373,8 @@ def pages() -> list[Page]:
                 head("Storage"),
                 Row("Drives", kind="drives", words="disk space storage free full ssd"),
                 value("Storage Sense", r"Software\Microsoft\Windows\CurrentVersion\StorageSense\Parameters\StoragePolicy", "01", start=0, hint="Windows cleans up temporary files by itself.", words="clean"),
-                link("What takes up space", "storagesense", words="temporary files cleanup recommendations"),
+                Row("What fills the drive", "Every folder as a block, as big as what is in it.", "button", set=lambda: _open("space"), more="Look", words="disk usage storage big files folder size"),
+                link("Storage in Windows", "storagesense", words="temporary files cleanup recommendations"),
                 link("Disks and volumes", "disksandvolumes", words="partition format"),
                 head("Multitasking"),
                 Row("Snap windows", "Drag a window to an edge to give it that half.", "switch", lambda: str(win.reg_get(DESKTOP, "WindowArrangementActive", "1")) == "1", _snap, words="split half"),
@@ -468,7 +476,7 @@ def pages() -> list[Page]:
                 run("Screen saver", "control.exe", "", "desk.cpl,,@screensaver", "screensaver"),
                 link("Start", "personalization-start", words="start menu recommended pinned"),
                 link("Windows taskbar", "taskbar", "Only for when you turn our bar off.", "taskbar alignment"),
-                link("Fonts", "fonts", words="typeface install"),
+                Row("Fonts", "All of them, with your own words. You can add some too.", "button", set=lambda: _open("fonts"), more="Look", words="typeface install"),
                 link("Lighting", "personalization-lighting", words="rgb dynamic lighting"),
                 link("Touch keyboard", "personalization-textinput", words="emoji"),
                 link("How you use this PC", "deviceusage"),
@@ -567,7 +575,8 @@ def pages() -> list[Page]:
                 system_slider("Thickness of the text cursor", 0x2006, 0x2007, 1, 20, words="caret width"),
                 link("Visual effects", "easeofaccess-visualeffects"),
                 link("Text cursor color", "easeofaccess-cursor", words="caret"),
-                link("Magnifier", "easeofaccess-magnifier", words="zoom"),
+                Row("Zoom in", "Ctrl+Alt+Shift+Z. The wheel makes the screen bigger.", "button", set=lambda: _open("zoom"), more="Zoom", words="magnifier"),
+                link("Magnifier in Windows", "easeofaccess-magnifier", words="zoom"),
                 link("Color filters", "easeofaccess-colorfilter", words="color blind grayscale"),
                 link("Narrator", "easeofaccess-narrator", words="screen reader"),
                 head("Hearing"),

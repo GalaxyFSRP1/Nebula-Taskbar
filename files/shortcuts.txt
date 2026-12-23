@@ -56,6 +56,12 @@ ctrl+alt+shift+e = nebula:emoji   # Emoji and signs
 ctrl+alt+shift+d = nebula:draw   # Draw on the screen
 ctrl+alt+shift+z = nebula:zoom   # Zoom in
 ctrl+alt+shift+x = nebula:texts   # Change copied text
+ctrl+alt+shift+a = nebula:apps   # All our apps
+ctrl+alt+shift+n = nebula:notes   # Notes
+ctrl+alt+shift+b = nebula:paint   # Paint
+ctrl+alt+shift+j = nebula:music   # Music and films
+ctrl+alt+shift+h = nebula:terminal   # Terminal
+ctrl+alt+shift+y = nebula:calendar   # Calendar
 
 # Take the # away from one of these, or add your own
 # ctrl+alt+minus = nebula:shot gif   # Record a GIF

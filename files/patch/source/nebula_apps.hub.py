@@ -20,8 +20,27 @@ _open: dict[str, NebulaWindow] = {}
 WM_COPYDATA, WM_QUERYENDSESSION = 0x4A, 0x11
 
 
+# Windows of our own: the file they are in, and their name there
+WINDOWS = {
+    "apps": ("allapps", "Apps"),
+    "calendar": ("days", "Days"),
+    "fonts": ("fonts", "Fonts"),
+    "music": ("music", "Music"),
+    "notes": ("notes", "Notes"),
+    "paint": ("paint", "Paint"),
+    "recorder": ("music", "Recordings"),
+    "space": ("space", "Space"),
+    "terminal": ("terminal", "Terminal"),
+}
+
+
 def _make(name: str, rest: str) -> NebulaWindow:
     # Loaded when first used, so that the menu alone stays small
+    if name in WINDOWS:
+        from importlib import import_module
+
+        file, kind = WINDOWS[name]
+        return getattr(import_module("nebula_apps." + file), kind)(rest)
     if name == "files":
         from nebula_apps.files import Files
 
@@ -195,6 +214,10 @@ def do(what: str) -> None:
 
         win.in_background(sound)
         card.emit(calm.KINDS[kind], "The same again stops it.") if kind else card.emit("Quiet", "")
+    elif what == "volume":
+        from nebula_apps import osd
+
+        osd.volume(rest.strip().lower())
     elif what == "icons":
         win.toggle_desktop_icons()
     elif what == "awake":
@@ -262,8 +285,16 @@ def _reminders() -> None:
 
 
 def _bells() -> None:
-    """The timers and alarms of the clock, every second."""
-    global _bell
+    """The timers and alarms of the clock and what is in the calendar, every second."""
+    global _bell, _days
+    if _days is None and os.path.exists(art("days.json")):
+        from nebula_apps.days import Bell as Days
+
+        _days = Days()
+    if _days is not None:
+        for text, hint in _days.ring():
+            card.emit(text, hint, "remind")
+            _beep()
     if _bell is None:
         if not os.path.exists(art("clock.json")):
             return
@@ -276,16 +307,16 @@ def _bells() -> None:
 
 
 _bell: Any = None
+_days: Any = None
 _reminders.stamp = _reminders.next = None  # type: ignore[attr-defined]
 _watch: Any = None
 
 
 def _slow_look() -> None:
-    """Every 15 seconds: the wallpaper, a game, the time of the day."""
+    """Every 15 seconds: a game, the time of the day, the next wallpaper."""
     from nebula_apps import choices, extras
 
     global _watch
-    _follow_wallpaper()
     _watch = _watch or extras.GameWatch()
 
     def work() -> None:
@@ -336,7 +367,7 @@ def open_app(what: str) -> None:
     if what.lower().startswith("nebula:"):  # a link, like nebula:tasks or nebula:settings%20sound
         what = unquote(what[7:].strip("/ ")) or "settings"
         # A website may use such a link too, so it can't open files, or folders on somebody else's PC
-        if what.split(" ")[0].lower() not in ("settings", "theme", "files", "shot", "clock") or "\\\\" in what or "//" in what:
+        if what.split(" ")[0].lower() not in ("settings", "theme", "files", "shot", "clock", "notes") or "\\\\" in what or "//" in what:
             what = what.split(" ")[0]
         if what.split(" ")[0].lower() in ("do", "run", "say"):
             return
@@ -390,6 +421,11 @@ def open_app(what: str) -> None:
 
         texts.toggle()
         return
+    if name == "runbox":
+        from nebula_apps import runbox
+
+        runbox.toggle()
+        return
     if name == "qr":
         from nebula_apps import qr
 
@@ -412,11 +448,12 @@ def open_app(what: str) -> None:
         except Exception:
             log.exception("%s did not work", rest)
         return
-    if name not in ("settings", "theme", "files", "notepad", "calculator", "tasks", "pictures", "clock", "phone"):
+    if name not in ("settings", "theme", "files", "notepad", "calculator", "tasks", "pictures", "clock", "phone", *WINDOWS):
         # A file or folder on its own
         path = os.path.expandvars(what.strip().strip('"'))
         picture = path.lower().rsplit(".", 1)[-1] in ("png", "jpg", "jpeg", "gif", "bmp", "webp", "ico", "jfif")
-        name, rest = ("files", path) if os.path.isdir(path) else ("pictures" if picture else "notepad", path) if os.path.isfile(path) else ("settings", "home")
+        sound = path.lower().rsplit(".", 1)[-1] in ("mp3", "m4a", "aac", "wav", "wma", "flac", "ogg", "opus", "mp4", "mkv", "mov", "avi", "webm", "wmv", "m4v")
+        name, rest = ("files", path) if os.path.isdir(path) else ("pictures" if picture else "music" if sound else "notepad", path) if os.path.isfile(path) else ("settings", "home")
     if name == "files" and rest:
         rest = os.path.normpath(os.path.expandvars(win.known_folder(rest) if rest.isalpha() and not os.path.isdir(rest) else rest))
         if not os.path.isdir(rest):
@@ -427,6 +464,8 @@ def open_app(what: str) -> None:
         # One window per app. Asking again brings it to the front, on the page that was asked for.
         if key == "settings" and (name == "theme" or rest):
             window.go("theme" if name == "theme" else rest)  # type: ignore[attr-defined]
+        elif key in WINDOWS and rest and hasattr(window, "go"):
+            window.go(rest)
         elif key == "files" and rest:
             window.new_tab(rest)  # type: ignore[attr-defined]
         elif key == "pictures" and rest:
@@ -554,6 +593,12 @@ def _key(number: int) -> None:
     if number == 16:  # Win+V, while we remember what you copy
         open_app("clips")
         return
+    if number in (17, 18, 19):  # the keys for louder, quieter and mute
+        do("volume " + {17: "up", 18: "down", 19: "mute"}[number])
+        return
+    if number in (20, 30, 31):  # Win+R, Win+dot and Win+Shift+S
+        open_app({20: "runbox", 30: "emoji", 31: "shot"}[number])
+        return
     menu = switcher()
     if 21 <= number <= 29:  # the number keys, while the menu is open
         menu.pick(number - 21)
@@ -608,14 +653,27 @@ class Hub(QWidget):
         self.setWindowTitle(win.HUB_TITLE)
 
 
+def bring_notes() -> None:
+    """The notes that were on the screen."""
+    from nebula_apps import notes
+
+    try:
+        notes.bring_back()
+    except Exception:
+        log.exception("The notes did not come back")
+
+
 def _leave() -> None:
     # Closing the windows lets the notepad keep what was not saved
     for window in list(_open.values()):
         if keep := getattr(window, "keep", None):
             keep()
         window.close()
-    from nebula_apps import calm, choices
+    from nebula_apps import calm, choices, notes
     from nebula_apps.times import Count
+
+    if notes._store:
+        notes._store.write()
 
     calm.close()
 
@@ -643,27 +701,111 @@ def _notes() -> None:
     sys.excepthook = oops
 
 
-def _follow_wallpaper() -> None:
-    """With "colors from my wallpaper" on, a new wallpaper brings a new theme."""
-    from nebula_apps import themes
-    from nebula_apps.look import look
+class _Paper(QObject):
+    """Looks for another wallpaper, no matter who changed it, and gives everything its colors."""
 
-    if not look.follow:
-        return
-    path = win.wallpaper()
-    try:
-        now = (path, os.path.getmtime(path))
-    except OSError:
-        return
-    if _follow_wallpaper.last == now:  # type: ignore[attr-defined]
-        return
-    _follow_wallpaper.last = now  # type: ignore[attr-defined]
-    colors = themes.from_picture(path)
-    if colors and colors != tuple(look.colors):
-        themes.use(colors, QApplication.instance())
+    found = pyqtSignal(str, object)
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.busy = False
+        self.found.connect(self._use)
+
+    def look(self) -> None:
+        if self.busy:
+            return
+        self.busy = True
+
+        def work() -> None:
+            from nebula_apps import themes
+            from nebula_apps.look import look
+
+            try:
+                path = win.wallpaper()
+                if not path and not look.paper:
+                    self.found.emit("none", None)  # one plain color. The first picture after it counts as new
+                    return
+                facts = os.stat(path)
+                now = f"{path}|{int(facts.st_mtime)}|{facts.st_size}"
+                if now != look.paper:
+                    # The first one we see is the one you have already. Its colors only come when you ask for them.
+                    wanted = look.follow and look.paper
+                    self.found.emit(now, (themes.from_picture(path) or themes.GREY) if wanted else None)
+            except (OSError, ValueError):
+                pass
+            except Exception:
+                log.warning("The colors of the wallpaper could not be read", exc_info=True)
+            finally:
+                self.busy = False
+
+        win.in_background(work)
+
+    def _use(self, now: str, colors: Any) -> None:
+        from nebula_apps import themes
+        from nebula_apps.look import look
+
+        if now == look.paper:
+            return
+        look.paper = now
+        if colors and tuple(colors) != tuple(look.colors):
+            themes.use(tuple(colors), QApplication.instance(), lambda: card.emit("New wallpaper, new colors", "Not what you want? Pick others in the theme maker."), system=True)
+        else:
+            look.save()
 
 
-_follow_wallpaper.last = None  # type: ignore[attr-defined]
+paper = _Paper()
+
+
+def _veils() -> None:
+    """Our windows are see-through. Over something bright they get as much dark as their text needs."""
+    from core.utils.nebula_shade import bright, strip
+
+    windows = [w for w in QApplication.topLevelWidgets() if isinstance(w, NebulaWindow) and w.isVisible() and not w.isMinimized()]
+    if not windows or _veils.busy:  # type: ignore[attr-defined]
+        return
+    _veils.busy = True  # type: ignore[attr-defined]
+    asked = [(w, w.veil, win.window_rect(int(w.winId()))) for w in windows]
+
+    def work() -> None:
+        found = []
+        try:
+            for window, veil, (x, y, wide, tall) in asked:
+                lights = []
+                for row in (y + 5, y + tall - 6):  # above the title and under everything, where no text is
+                    if pixels := strip(x + 14, row, wide - 28):
+                        lights.append(bright(pixels, wide - 28, 0, wide - 28))
+                if lights:
+                    # What is seen now has our own dark in it already, so that is taken out first
+                    light = min(1.0, max(0.0, (max(lights) - 0.03 * veil) / max(0.1, 1 - veil)))
+                    found.append((window, 0.0 if light <= 0.30 else min(0.85, 1 - 0.30 / light)))
+        except Exception:
+            log.debug("What is behind our windows can't be seen", exc_info=True)
+        veils.emit(found)
+
+    win.in_background(work)
+
+
+_veils.busy = False  # type: ignore[attr-defined]
+
+
+class _Veils(QObject):
+    said = pyqtSignal(object)
+
+    def emit(self, found: Any) -> None:
+        self.said.emit(found)
+
+    def put(self, found: Any) -> None:
+        _veils.busy = False  # type: ignore[attr-defined]
+        for window, veil in found:
+            try:
+                if abs(window.veil - veil) > 0.06:
+                    window.veil = veil
+                    window.update()
+            except RuntimeError:
+                pass  # it is closed by now
+
+
+veils = _Veils()
 
 
 def main(arguments: list[str]) -> int:
@@ -708,16 +850,19 @@ def main(arguments: list[str]) -> int:
     hub = Hub()
     ears = Ears(int(hub.winId()))
     app.installNativeEventFilter(ears)
-    paper = QTimer()
-    paper.setInterval(15000)
-    paper.timeout.connect(_slow_look)
-    paper.start()
+    slow = QTimer()
+    slow.setInterval(15000)
+    slow.timeout.connect(_slow_look)
+    slow.start()
     card.said.connect(card.show)
     fresh.said.connect(_restyle)
     clock = QTimer()
     clock.setInterval(1000)
     clock.timeout.connect(_reminders)
     clock.timeout.connect(_bells)
+    clock.timeout.connect(paper.look)
+    clock.timeout.connect(_veils)
+    veils.said.connect(veils.put)
     clock.start()
     cards = QTimer()
     cards.setInterval(1000)
@@ -733,6 +878,7 @@ def main(arguments: list[str]) -> int:
     events.setInterval(5000)
     events.timeout.connect(routines.look)
     events.start()
+    QTimer.singleShot(2500, bring_notes)
     if wish == "keep":
         QTimer.singleShot(1500, lambda: switcher().winId())  # ready before the first Alt+Tab
     else:

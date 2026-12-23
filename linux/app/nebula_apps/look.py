@@ -11,7 +11,7 @@ from collections.abc import Callable
 from typing import Any
 
 from PyQt6.QtCore import QDate, QDateTime, QEvent, QLocale, QPoint, QPointF, QRect, QRectF, QSize, QTimer, QVariantAnimation, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QCursor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
+from PyQt6.QtGui import QColor, QCursor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient
 from PyQt6.QtWidgets import QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QTabBar, QVBoxLayout, QWidget
 
 from nebula_apps import win
@@ -97,7 +97,8 @@ class Look:
         # Of the bar. Until somebody picks one here, the numbers in config.yaml are left alone.
         self.sized = isinstance(size, (int, float))
         self.size = min(1.6, max(0.7, float(size))) if self.sized else 1.0
-        self.follow = bool(saved.get("follow"))  # the colors come from the wallpaper
+        self.follow = bool(saved.get("auto", True))  # a new wallpaper brings its own colors
+        self.paper = str(saved.get("paper") or "")  # the wallpaper that was there last
         mine = saved.get("mine")
         self.mine: list[list[str]] = [m for m in mine if isinstance(m, list) and len(m) == 3 and all(isinstance(c, str) and QColor(c).isValid() for c in m)] if isinstance(mine, list) else []
 
@@ -106,7 +107,7 @@ class Look:
         return min(1.0, max(0.05, float(value))) if isinstance(value, (int, float)) else 0.25
 
     def save(self) -> None:
-        write_json(art("theme.json"), {"colors": list(self.colors), "windows": self.windows, "popups": self.popups, "follow": self.follow, "mine": self.mine} | ({"size": self.size} if self.sized else {}))
+        write_json(art("theme.json"), {"colors": list(self.colors), "windows": self.windows, "popups": self.popups, "auto": self.follow, "paper": self.paper, "mine": self.mine} | ({"size": self.size} if self.sized else {}))
 
     def gradient(self, x1: float, y1: float, x2: float, y2: float, alpha: int = 255) -> QLinearGradient:
         line = QLinearGradient(x1, y1, x2, y2)
@@ -141,6 +142,10 @@ def style() -> str:
     card = "rgba({}, {}, {}, 0.50)".format(*dark(a, 0.055))
     card2 = "rgba({}, {}, {}, 0.66)".format(*dark(a, 0.10))
     menu = "rgb({}, {}, {})".format(*dark(a, 0.075))
+    lit = "qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba({}, {}, {}, 0.60), stop:1 rgba({}, {}, {}, 0.46))".format(*dark(a, 0.095), *dark(a, 0.05))  # cards catch a little light at the top
+    warm = f"qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {rgba(a, 0.30)}, stop:1 {rgba(b, 0.24)})"
+    raised = f"qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {rgba(a, 0.24)}, stop:1 {rgba(a, 0.12)})"
+    bright = f"qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {QColor(a).lighter(116).name()}, stop:0.5 {QColor(b).lighter(116).name()}, stop:1 {QColor(c).lighter(116).name()})"
     return f"""
 * {{ font-family: "Nebula UI", "Segoe Fluent Icons", "Segoe UI"; font-size: 14px; color: {TEXT}; outline: none; }}
 QWidget {{ background: transparent; }}
@@ -152,19 +157,20 @@ QWidget {{ background: transparent; }}
 #big {{ font-size: 18px; font-weight: 700; }}
 #icon {{ font-size: 18px; color: {a}; }}
 #warn {{ color: #ff9db1; font-size: 13px; }}
-#card, #tile {{ background: {card}; border: 1px solid {rgba(a, 0.16)}; border-radius: 9px; }}
-#tile:hover {{ background: {card2}; border-color: {rgba(a, 0.45)}; }}
+#card, #tile {{ background: {lit}; border: 1px solid {rgba(a, 0.17)}; border-top-color: {rgba(a, 0.32)}; border-radius: 12px; }}
+#tile:hover, #tile:focus {{ background: {warm}; border-color: {rgba(a, 0.60)}; }}
 #side {{ background: {card}; border: none; border-right: 1px solid {rgba(a, 0.14)}; border-bottom-left-radius: 8px; }}
-#places {{ background: {card}; border: 1px solid {rgba(a, 0.14)}; border-radius: 9px; }}
-QPushButton {{ background: {card2}; border: 1px solid {rgba(a, 0.22)}; border-radius: 7px; padding: 6px 14px; font-weight: 700; font-size: 13px; }}
-QPushButton:hover {{ background: {rgba(a, 0.28)}; }}
+#places {{ background: {lit}; border: 1px solid {rgba(a, 0.14)}; border-radius: 12px; }}
+QPushButton {{ background: {raised}; border: 1px solid {rgba(a, 0.26)}; border-top-color: {rgba(a, 0.44)}; border-radius: 9px; padding: 6px 14px; font-weight: 700; font-size: 13px; }}
+QPushButton:hover {{ background: {rgba(a, 0.34)}; border-color: {rgba(a, 0.70)}; }}
 QPushButton:pressed {{ background: {rgba(a, 0.42)}; }}
 QPushButton:disabled {{ color: rgba(190, 200, 225, 0.35); }}
 QPushButton:focus {{ border-color: {a}; }}
 QPushButton#main {{ background: {line}; border: none; color: #ffffff; padding: 7px 16px; }}
-QPushButton#nav {{ background: transparent; border: 1px solid transparent; border-radius: 8px; text-align: left; padding: 8px 9px; font-weight: 400; font-size: 14px; }}
+QPushButton#main:hover {{ background: {bright}; }}
+QPushButton#nav {{ background: transparent; border: 1px solid transparent; border-left: 3px solid transparent; border-radius: 9px; text-align: left; padding: 8px 9px 8px 7px; font-weight: 400; font-size: 14px; }}
 QPushButton#nav:hover {{ background: {rgba(a, 0.16)}; }}
-QPushButton#nav[on="yes"] {{ background: {soft}; border-color: {rgba(a, 0.5)}; font-weight: 700; }}
+QPushButton#nav[on="yes"] {{ background: {soft}; border-color: {rgba(a, 0.42)}; border-left: 3px solid {a}; font-weight: 700; }}
 QPushButton#tool {{ background: transparent; border: none; border-radius: 7px; padding: 0; font-weight: 400; font-size: 17px; min-width: 32px; max-width: 32px; min-height: 32px; max-height: 32px; }}
 QPushButton#tool:hover {{ background: {rgba(a, 0.24)}; }}
 QPushButton#tool:disabled {{ color: rgba(190, 200, 225, 0.28); }}
@@ -177,12 +183,12 @@ QPushButton#cross:hover {{ background: {c}; }}
 QPushButton#calc {{ font-size: 18px; border-radius: 10px; padding: 0; }}
 QPushButton#calcop {{ font-size: 19px; border-radius: 10px; padding: 0; background: {soft}; }}
 QPushButton#calceq {{ font-size: 21px; border-radius: 10px; padding: 0; background: {line}; border: none; color: #ffffff; }}
-QLineEdit, QDateEdit {{ background: {card2}; border: 1px solid {rgba(a, 0.25)}; border-radius: 8px; padding: 7px 11px; selection-background-color: {a}; selection-color: #04101f; }}
+QLineEdit, QDateEdit {{ background: {card2}; border: 1px solid {rgba(a, 0.25)}; border-radius: 9px; padding: 8px 12px; selection-background-color: {a}; selection-color: #04101f; }}
 QLineEdit:focus, QDateEdit:focus {{ border-color: {a}; }}
 QDateEdit, QSpinBox {{ background: {card2}; border: 1px solid {rgba(a, 0.25)}; border-radius: 8px; padding: 7px 11px; min-width: 130px; }}
 QDateEdit::up-button, QDateEdit::down-button, QSpinBox::up-button, QSpinBox::down-button {{ width: 0; border: none; }}
 QTextBrowser {{ background: {card}; border: 1px solid {rgba(a, 0.14)}; border-radius: 9px; padding: 14px 18px; }}
-QPlainTextEdit {{ background: {card}; border: 1px solid {rgba(a, 0.14)}; border-radius: 9px; padding: 8px; selection-background-color: {rgba(a, 0.55)}; }}
+QPlainTextEdit {{ background: {lit}; border: 1px solid {rgba(a, 0.16)}; border-radius: 12px; padding: 8px; selection-background-color: {rgba(a, 0.55)}; }}
 QComboBox {{ background: {card2}; border: 1px solid {rgba(a, 0.25)}; border-radius: 7px; padding: 6px 26px 6px 12px; min-width: 116px; }}
 QComboBox:hover {{ border-color: {a}; }}
 QComboBox::drop-down {{ border: none; width: 22px; }}
@@ -194,10 +200,10 @@ QMenu::item:selected {{ background: {rgba(a, 0.3)}; }}
 QMenu::item:disabled {{ color: rgba(190, 200, 225, 0.4); }}
 QMenu::separator {{ height: 1px; background: {rgba(a, 0.2)}; margin: 4px 8px; }}
 QToolTip {{ background: {menu}; color: {TEXT}; border: 1px solid {rgba(a, 0.4)}; padding: 4px 8px; }}
-QSlider::groove:horizontal {{ height: 5px; border-radius: 2px; background: rgba(150, 175, 230, 0.25); }}
-QSlider::sub-page:horizontal {{ height: 5px; border-radius: 2px; background: {line}; }}
-QSlider::handle:horizontal {{ width: 16px; height: 16px; margin: -6px 0; border-radius: 8px; background: #ffffff; border: none; }}
-QSlider::handle:horizontal:hover {{ background: {a}; }}
+QSlider::groove:horizontal {{ height: 6px; border-radius: 3px; background: rgba(150, 175, 230, 0.25); }}
+QSlider::sub-page:horizontal {{ height: 6px; border-radius: 3px; background: {line}; }}
+QSlider::handle:horizontal {{ width: 10px; height: 10px; margin: -5px 0; border-radius: 8px; background: #ffffff; border: 3px solid {b}; }}
+QSlider::handle:horizontal:hover {{ border-color: {a}; }}
 QProgressBar {{ background: rgba(150, 175, 230, 0.20); border: none; border-radius: 3px; max-height: 6px; min-height: 6px; }}
 QProgressBar::chunk {{ background: {line}; border-radius: 3px; }}
 QScrollArea, QAbstractScrollArea {{ border: none; }}
@@ -207,7 +213,7 @@ QScrollBar::handle {{ background: {rgba(a, 0.38)}; border-radius: 3px; min-heigh
 QScrollBar::handle:hover {{ background: {a}; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; border: none; }}
 QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
-QTreeView, QListView {{ background: {card}; border: 1px solid {rgba(a, 0.14)}; border-radius: 9px; padding: 4px; show-decoration-selected: 1; }}
+QTreeView, QListView {{ background: {lit}; border: 1px solid {rgba(a, 0.16)}; border-radius: 12px; padding: 5px; show-decoration-selected: 1; }}
 QTreeView::item {{ height: 31px; border: none; }}
 QTreeView::item:hover, QListView::item:hover {{ background: {rgba(a, 0.14)}; }}
 QTreeView::item:selected, QListView::item:selected {{ background: {rgba(a, 0.34)}; color: #ffffff; }}
@@ -218,7 +224,7 @@ QHeaderView::section:hover {{ color: #ffffff; }}
 QTabBar {{ qproperty-drawBase: 0; }}
 QTabBar::tab {{ background: transparent; border: 1px solid transparent; border-radius: 7px; padding: 6px 12px; margin-right: 3px; color: {SOFT}; font-size: 13px; max-width: 200px; }}
 QTabBar::tab:hover {{ background: {rgba(a, 0.16)}; }}
-QTabBar::tab:selected {{ background: {card2}; border-color: {rgba(a, 0.4)}; color: #ffffff; font-weight: 700; }}
+QTabBar::tab:selected {{ background: {soft}; border-color: {rgba(a, 0.45)}; color: #ffffff; font-weight: 700; }}
 QSplitter::handle {{ background: transparent; width: 8px; }}
 """
 
@@ -422,6 +428,12 @@ class Switch(QWidget):
 _backs: dict[tuple[str, int, int], QPixmap] = {}
 
 
+def look_color(index: int, alpha: int) -> QColor:
+    color = QColor(look.colors[index])
+    color.setAlpha(alpha)
+    return color
+
+
 def paint_back(widget: QWidget, share: float, radius: float = 8, sky: str = "panel-status.png") -> None:
     """The see-through nebula behind every window. share is how solid it is, so 0.25 is 75% transparent."""
     if win.LINUX:
@@ -432,10 +444,14 @@ def paint_back(widget: QWidget, share: float, radius: float = 8, sky: str = "pan
     shape = QPainterPath()
     shape.addRoundedRect(room, radius, radius)
     paint.fillPath(shape, QColor(5, 8, 22, round(255 * share)))
-    key = (sky, widget.width() // 40, widget.height() // 40)
+    if veil := getattr(widget, "veil", 0.0):  # it is over something bright
+        paint.fillPath(shape, QColor(5, 8, 22, round(255 * veil)))
+    key = (sky + look.colors[0] + look.colors[2], widget.width() // 40, widget.height() // 40)
     back = _backs.get(key)
     if back is None:
-        whole = QPixmap(art("base/" + sky))
+        whole = QPixmap(art("back-" + sky))  # in the colors of the theme
+        if whole.isNull():
+            whole = QPixmap(art("base/" + sky))
         if whole.isNull():
             whole = QPixmap(art(sky))
         back = QPixmap()
@@ -451,6 +467,10 @@ def paint_back(widget: QWidget, share: float, radius: float = 8, sky: str = "pan
         paint.setOpacity(min(1.0, share * 1.15))
         paint.drawPixmap(widget.rect(), back)
         paint.restore()
+    glow = QRadialGradient(room.width() * 0.18, 0, max(260.0, room.width() * 0.55))  # light that comes from the top
+    glow.setColorAt(0, look_color(0, 46))
+    glow.setColorAt(1, look_color(1, 0))
+    paint.fillPath(shape, glow)
     paint.setPen(QPen(look.gradient(0, 0, room.width(), room.height(), 190), 1.4))
     paint.setBrush(Qt.BrushStyle.NoBrush)
     paint.drawRoundedRect(room.adjusted(0.7, 0.7, -0.7, -0.7), radius, radius)
@@ -478,6 +498,7 @@ class NebulaWindow(QWidget):
         self._start = QRect()
         self._ready = False
         self._clean: Callable[[], None] | None = None
+        self.veil = 0.0  # more dark behind it, while it is over something bright
 
         whole = QVBoxLayout(self)
         whole.setContentsMargins(2, 2, 2, 2)

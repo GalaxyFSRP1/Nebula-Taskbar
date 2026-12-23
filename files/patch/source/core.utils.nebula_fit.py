@@ -111,3 +111,9 @@ def watch(widget: QWidget) -> None:
     bar = widget.window()
     if bar is not None and not hasattr(bar, "_nebula_fit"):
         bar._nebula_fit = Fit(bar)  # type: ignore[attr-defined]
+        try:
+            from core.utils import nebula_shade
+
+            nebula_shade.watch(widget)
+        except Exception:
+            logging.warning("The bar can't look behind itself", exc_info=True)

@@ -199,10 +199,15 @@ def from_picture(path: str) -> tuple[str, str, str] | None:
     return tuple("#{:02x}{:02x}{:02x}".format(*(round(c * 255) for c in colorsys.hls_to_rgb(h / 36, 0.60, 0.92))) for h in picked)  # type: ignore[return-value]
 
 
-def use(colors: tuple[str, str, str], over: Any, after: Any = None) -> None:
-    """Puts a theme on everything at once: the bar, its popups and our open windows."""
+GREY = ("#d3ddf0", "#93a3c4", "#6a7a9e")  # for a wallpaper without colors
+
+
+def use(colors: tuple[str, str, str], over: Any, after: Any = None, system: bool = False) -> None:
+    """Puts a theme on everything at once: the bar, its popups and our open windows. With system also on the menus and
+    title bars of the desktop, unless you switched that off."""
     from PyQt6.QtWidgets import QApplication
 
+    from nebula_apps import hub
     from nebula_apps.look import NebulaWindow, toast
     from nebula_apps.settings import Later
 
@@ -215,10 +220,19 @@ def use(colors: tuple[str, str, str], over: Any, after: Any = None) -> None:
                 window.restyle()
         if isinstance(over, NebulaWindow):
             toast(over, "Your theme is on" if good else f"The theme files are missing. Run {win.UPDATER} again.")
+        hub.fresh.emit()
         if after:
             after()
 
-    Later(over, apply, finished)
+    def work() -> bool:
+        if system and win.reg_get(win.OWN_KEY, "ThemeColors") != 2 or win.reg_get(win.OWN_KEY, "ThemeColors") == 1:
+            try:
+                windows_colors()
+            except Exception:
+                log.warning("The desktop did not take the colors", exc_info=True)
+        return apply()
+
+    Later(over, work, finished)
 
 
 def surprise() -> tuple[str, str, str]:
@@ -260,6 +274,8 @@ def _apply(bar: float | None) -> bool:
     for name in sorted(os.listdir(base)):
         if name.endswith(".png"):
             _picture(os.path.join(base, name), art(name), table, look.popups if name.startswith("panel-") else None)
+            if name.startswith("panel-"):
+                _picture(os.path.join(base, name), art("back-" + name), table, None)  # for our own windows
     icons = read_json(art("icons.json"), {})
     colors = ["#1ea0ff", "#8a54e8", "#ff2e5c"] if table is None else list(look.colors)
     if icons.get("colors") != colors:
@@ -271,7 +287,59 @@ def _apply(bar: float | None) -> bool:
     write_text(os.path.join(config_dir(), "styles.css"), _BAR.sub(lambda m: f"{m[1]}{share:.2f}", text, count=1))
     if look.sized:
         _size_config(look.size)
+    try:
+        _programs(table)
+    except Exception:
+        log.warning("Terminal, VS Code, OBS and Discord kept their colors", exc_info=True)
     return True
+
+
+def _in_part(text: str, table: list[tuple[float, float]] | None, last: float) -> str:
+    """Like the bar, but only blue to violet, or to crimson. Red, green and yellow mean something in a terminal."""
+    if table is None:
+        return text
+
+    def change(found: re.Match[str]) -> str:
+        rgb = tuple(int(found[1][i : i + 2], 16) for i in (0, 2, 4))
+        hue, _, sat = colorsys.rgb_to_hls(*(c / 255 for c in rgb))
+        if sat < 0.12 or not 0.52 <= hue <= last:
+            return found[0]
+        return "#{:02X}{:02X}{:02X}".format(*_recolor(rgb, table)) + (found[2] or "")  # type: ignore[arg-type]
+
+    return re.sub(r"#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?\b", change, text)
+
+
+def _programs(table: list[tuple[float, float]] | None) -> None:
+    """Our themes in Terminal, VS Code, OBS and Discord. Only where the installer has put them already."""
+    if win.LINUX:
+        return
+    import glob
+    import zipfile
+
+    home, roaming = os.environ.get("LOCALAPPDATA", ""), os.environ.get("APPDATA", "")
+    ours = os.path.join(home, "VioletTaskbar", "app", "files", "apps")
+
+    def first(name: str) -> str:
+        with open(os.path.join(ours, name), encoding="utf-8-sig") as file:
+            return file.read()
+
+    jobs = [
+        (os.path.join(home, "Microsoft", "Windows Terminal", "Fragments", "NebulaMapper", "nebula.json"), "windows-terminal.json", 0.80),
+        (os.path.join(roaming, "obs-studio", "themes", "NebulaMapper.ovt"), "NebulaMapper.ovt", 0.99),
+        *((os.path.join(roaming, name, "themes", "NebulaMapper.theme.css"), "NebulaMapper.theme.css", 0.99) for name in ("Vencord", "vesktop")),
+    ]
+    for target, name, last in jobs:
+        if os.path.isfile(target) and os.path.isfile(os.path.join(ours, name)):
+            text = first(name)
+            text = _style(text, table) if name.endswith(".css") else _in_part(text, table, last)
+            with open(target, encoding="utf-8-sig") as file:
+                if file.read() == text:
+                    continue
+            write_text(target, text)
+    inside = "extension/themes/nebulamapper-color-theme.json"
+    for target in glob.glob(os.path.join(os.path.expanduser("~"), ".vscode", "extensions", "*nebulamapper*", "themes", "nebulamapper-color-theme.json")):
+        with zipfile.ZipFile(os.path.join(ours, "nebulamapper-theme.vsix")) as box:
+            write_text(target, _in_part(box.read(inside).decode("utf-8-sig"), table, 0.99))
 
 
 def windows_colors(on: bool = True) -> None:

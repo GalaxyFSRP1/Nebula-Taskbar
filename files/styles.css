@@ -23,8 +23,8 @@
     --text-soft: #c9d5ec;
     --text-dim: #a3b2d0;
 
-    --card: rgba(9, 16, 42, 0.46);
-    --well: rgba(5, 9, 27, 0.46);       /* behind text, so that it stays readable over a white window */
+    --card: rgba(9, 16, 42, 0.60);
+    --well: rgba(5, 9, 27, 0.62);       /* behind text, so that it stays readable over a white window */
     --card-hover: rgba(120, 180, 255, 0.15);
     --card-border: rgba(140, 180, 255, 0.13);
     --line: rgba(140, 180, 255, 0.14);

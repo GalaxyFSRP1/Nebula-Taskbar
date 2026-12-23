@@ -915,6 +915,13 @@ def is_seen(hwnd: int) -> bool:
 # ------------------------------------------------ pictures of the screen
 
 
+def window_rect(hwnd: int) -> tuple[int, int, int, int]:
+    """Left, top, width and height of one window in real pixels."""
+    room = wintypes.RECT()
+    user32.GetWindowRect(wintypes.HWND(hwnd), ctypes.byref(room))
+    return room.left, room.top, room.right - room.left, room.bottom - room.top
+
+
 def window_boxes() -> list[tuple[int, int, int, int]]:
     """Left, top, width and height in real pixels of every window you can see, the front one first."""
     from core.utils.win32.bindings.dwmapi import DwmGetWindowAttribute

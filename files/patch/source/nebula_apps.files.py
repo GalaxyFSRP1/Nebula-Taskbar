@@ -53,6 +53,8 @@ KINDS = {
     "\ue8d2": "ttf otf woff woff2",
 }
 PICTURES = set("png jpg jpeg gif bmp webp svg ico".split())
+MUSIC = set("mp3 m4a aac wav wma flac ogg opus".split())
+VIDEO = set("mp4 mkv mov avi webm wmv m4v".split())
 WORDS = set((KINDS["\ue943"] + " txt md log csv").split())
 RUNS = {"exe", "lnk", "url", "msi", "scr", "appref-ms"}
 PLACES = (("Desktop", "\ue7f9"), ("Downloads", "\ue896"), ("Documents", "\ue8a5"), ("Pictures", "\ue8b9"), ("Music", "\ue8d6"), ("Videos", "\ue714"))
@@ -930,6 +932,9 @@ class Files(NebulaWindow):
 
             open_app(f'pictures "{path}"')
             return
+        if self.saved.get("ours", True) and path.lower().rsplit(".", 1)[-1] in MUSIC:
+            self.with_ours("music", path)
+            return
         win.open_it(path, folder=os.path.dirname(path))
 
     # ---- search
@@ -1288,6 +1293,12 @@ class Files(NebulaWindow):
         if not win.open_shell(folder or os.path.expanduser("~"), kind, line, admin):
             toast(self, "No terminal program was found")
 
+    @staticmethod
+    def with_ours(app: str, path: str) -> None:
+        from nebula_apps.hub import open_app
+
+        open_app(f'{app} "{path}"')
+
     def _shell_menu(self, over: QWidget, folder: str) -> QMenu:
         menu = QMenu("Terminal here" if win.LINUX else "Command line here", over)
         for name, kind in win.shells():
@@ -1370,11 +1381,14 @@ class Files(NebulaWindow):
                 else:
                     self._add(menu, "Keep in the side", lambda: (self._save(pinned=[*pinned, one]), self._places()))
                 menu.addMenu(self._shell_menu(menu, one))
+                self._add(menu, "What fills this folder", lambda: self.with_ours("space", one))
             elif single:
-                if one.lower().rsplit(".", 1)[-1] in PICTURES:
+                if one.lower().rsplit(".", 1)[-1] in VIDEO:
+                    self._add(menu, "Play it in our player", lambda: self.with_ours("music", one))
+                if one.lower().rsplit(".", 1)[-1] in PICTURES | MUSIC:
                     ours = bool(self.saved.get("ours", True))
                     self._add(menu, "Open with the other app" if win.LINUX else "Open with Windows' own app", lambda: win.open_it(one))
-                    self._add(menu, ("Always use the other app" if win.LINUX else "Always use Windows' own app") if ours else "Always use Nebula Pictures", lambda: self._save(ours=not ours))
+                    self._add(menu, ("Always use the other app" if win.LINUX else "Always use Windows' own app") if ours else "Always use our own apps", lambda: self._save(ours=not ours))
                 self._add(menu, "Open with...", lambda: win.open_with(one))
                 self._add(menu, "Quick look\tSpace", self.quick_look)
                 if one.lower().endswith((".py", ".js", ".sh") if win.LINUX else (".py", ".js", ".ps1", ".bat", ".cmd")) and self.stack.currentWidget() is not self.hits:
@@ -1384,6 +1398,7 @@ class Files(NebulaWindow):
                 if self.stack.currentWidget() is self.hits:
                     self._add(menu, "Go to its folder", lambda: self.go(os.path.dirname(one)))
                 if one.lower().rsplit(".", 1)[-1] in PICTURES:
+                    self._add(menu, "Change it in Paint", lambda: self.with_ours("paint", one))
                     self._add(menu, "Use as wallpaper", lambda: win.set_wallpaper(one))
                 if one.lower().rsplit(".", 1)[-1] in SMALL - {"gif"}:
                     menu.addMenu(self._picture_menu(menu, one))

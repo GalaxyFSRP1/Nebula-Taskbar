@@ -58,6 +58,13 @@ WHAT IS DIFFERENT FROM WINDOWS
   - Our own Alt+Tab menu is off at first. On X11 you can switch it on in Settings > Extras,
     after you switched off the one of your desktop.
   - Copying text from the screen needs the program tesseract-ocr.
+  - Music and films needs the program mpv, or python3-pyqt6.qtmultimedia. The voice recorder
+    uses pw-record, parecord or arecord, which most have already.
+  - Super+E, Super+R and the others open our apps when you switch it on in Settings > Extras.
+  - A new wallpaper changes the colors of the bar and our apps. The colors of your desktop
+    itself stay.
+  - Wayland does not say what color a window has, so the bar gets darker over every window
+    that is behind it.
   - No themes for OBS, VS Code and browsers yet.
 
 IN A TERMINAL

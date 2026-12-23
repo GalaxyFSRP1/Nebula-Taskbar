@@ -732,6 +732,59 @@ class Settings(MoreParts, OwnParts, KeyParts):
             parts.append(card("Play sound through", "", Pick(outputs, service.get_default_device_id(), lambda key: safe(choose, key))))
         return parts
 
+    def _part_mixer(self, _: Row) -> list[QWidget]:
+        """How loud each program is."""
+        parts: list[QWidget] = []
+        if win.LINUX:
+            from nebula_bar.sound import sound
+
+            here = sound()
+            for one in here.apps:
+                facts, index = one.get("properties", {}), int(one.get("index", 0))
+                levels = [int(str(v.get("value_percent", "0")).strip("% ") or 0) for v in (one.get("volume") or {}).values() if isinstance(v, dict)]
+                name = str(facts.get("application.name") or facts.get("media.name") or "Program")
+                parts.append(self._loud(name, max(levels, default=100), bool(one.get("mute")), lambda v, i=index: here.set_app(i, v), lambda on, i=index: here.mute_app(i, on)))
+        else:
+            from core.widgets.services.volume.service import AudioOutputService
+
+            seen: dict[str, list[Any]] = {}
+            for session in AudioOutputService().get_all_sessions():
+                try:
+                    if session.Process and (name := session.Process.name()):
+                        seen.setdefault(name, []).append(session.SimpleAudioVolume)
+                except Exception:
+                    continue  # it ended a moment ago
+            for name, them in sorted(seen.items(), key=lambda pair: pair[0].lower()):
+
+                def louder(value: int, them: list[Any] = them) -> None:
+                    for one in them:
+                        one.SetMasterVolume(value / 100, None)
+
+                def quiet(on: bool, them: list[Any] = them) -> None:
+                    for one in them:
+                        one.SetMute(int(on), None)
+
+                title = name.rsplit(".", 1)[0]
+                parts.append(self._loud(title[:1].upper() + title[1:], round(them[0].GetMasterVolume() * 100), bool(them[0].GetMute()), louder, quiet))
+        return parts or [card("Nothing is playing", "Programs show up here as soon as they make a sound.")]
+
+    def _loud(self, name: str, now: int, off: bool, change: Callable[[int], Any], mute: Callable[[bool], Any]) -> QFrame:
+        box = QWidget()
+        row = QHBoxLayout(box)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(12)
+        row.addWidget(Slide(0, 100, "%", min(100, now), lambda v: safe(change, v)))
+        state = [off]
+
+        def flip() -> None:
+            state[0] = not state[0]
+            safe(mute, state[0])
+            made.setText("\ue74f" if state[0] else "\ue767")
+
+        made = button("\ue74f" if off else "\ue767", flip, "tool", f"Mute {name}")
+        row.addWidget(made)
+        return card(name, "", box)
+
     def _part_drives(self, _: Row) -> list[QWidget]:
         parts: list[QWidget] = []
         for letter, name, total, free in win.drives():
@@ -843,7 +896,7 @@ class Settings(MoreParts, OwnParts, KeyParts):
         preview = Preview()
         preview.bar = themes.bar_share()
         state = {"colors": list(look.colors), "bar": preview.bar, "popups": look.popups, "windows": look.windows, "size": look.size}
-        state |= {"follow": look.follow, "icons": self._icon_style() == "nebula", "paint": win.reg_get(win.OWN_KEY, "ThemeColors") == 1}
+        state |= {"follow": look.follow, "icons": self._icon_style() == "nebula", "paint": win.reg_get(win.OWN_KEY, "ThemeColors") != 2}
         first = dict(state)
 
         made = QFrame()
@@ -1006,7 +1059,7 @@ class Settings(MoreParts, OwnParts, KeyParts):
         follow = Switch(look.follow)
         follow.changed.connect(follow_it)
         line = QHBoxLayout()
-        line.addWidget(label("New wallpaper, new colors"), 1)
+        line.addWidget(label("A new wallpaper changes the colors of everything"), 1)
         line.addWidget(follow)
         inside.addLayout(line)
 
@@ -1055,7 +1108,7 @@ class Settings(MoreParts, OwnParts, KeyParts):
             look.save()
             bar, paint = float(state["bar"]), bool(state["paint"])  # type: ignore[arg-type]
             style = "nebula" if state["icons"] else "original"
-            was = win.reg_get(win.OWN_KEY, "ThemeColors") == 1
+            was = win.reg_get(win.OWN_KEY, "ThemeColors") != 2
 
             def work() -> bool:
                 self._set_icon_style(style)

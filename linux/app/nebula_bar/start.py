@@ -9,7 +9,8 @@ from typing import Any
 
 log = logging.getLogger("nebula")
 HELP = """nebula             starts the bar
-nebula settings    opens something: files, notepad, calculator, clock, pictures, tasks, theme, shot, clips, wheel, shelf, qr, phone, ruler, emoji, draw, zoom, texts
+nebula settings    opens something: files, notepad, calculator, clock, pictures, tasks, theme, shot, clips, wheel, shelf, qr, phone, ruler, emoji, draw, zoom, texts,
+                   apps, calendar, music, recorder, notes, paint, terminal, space, fonts, runbox
 nebula bar search  opens a part of the bar: drawer, search, status, weather, media, volume, wifi, clock, control_center...
 nebula do game     does something: game, wallpaper, colors, dark, cards, overlay, awake, calm, routine <name>
 nebula waybar add  puts our buttons on Waybar (remove takes them away, show only shows the lines)
@@ -247,7 +248,8 @@ def _run(wish: str) -> int:
     every(15000, hub._slow_look)
     every(1000, hub._reminders, hub._bells, hub._cards)
     every(3000, hub._overlay)
-    every(5000, routines.look)
+    every(5000, routines.look, hub.paper.look)
+    QTimer.singleShot(2500, hub.bring_notes)
     every(2000, waybar.tell)
     every(60000, actions.awake)
     every(300000, facts().save)

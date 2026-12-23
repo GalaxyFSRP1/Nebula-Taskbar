@@ -338,7 +338,7 @@ namespace VioletTaskbar
             }
         }
 
-        static bool HookWanted() { return searchOn || altTabOn || oursOn || printOn || clipsOn || caught.Count > 0; }
+        static bool HookWanted() { return searchOn || altTabOn || oursOn || printOn || clipsOn || loudOn || caught.Count > 0; }
 
         static void SetKeyHook()
         {
@@ -387,7 +387,7 @@ namespace VioletTaskbar
         [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
         [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(uint pid);
 
-        static volatile bool searchOn, altTabOn, oursOn, printOn, clipsOn, menuOpen;
+        static volatile bool searchOn, altTabOn, oursOn, printOn, clipsOn, loudOn, menuOpen;
         static readonly HashSet<int> kept = new HashSet<int>();   // keys we took, so that letting go of them is ours too
         static uint keysMessage;
         static IntPtr hub = IntPtr.Zero;
@@ -484,10 +484,18 @@ namespace VioletTaskbar
                 kept.Add(vk);
                 return true;
             }
+            // Louder, quieter and mute. Held down they come again and again, and all of them count.
+            if (loudOn && vk >= 0xAD && vk <= 0xAF && !Down(VK_LWIN) && !Down(VK_RWIN))
+            {
+                if (!Send(vk == 0xAF ? 17 : vk == 0xAE ? 18 : 19)) return false;
+                kept.Add(vk);
+                return true;
+            }
             if (!oursOn && !clipsOn) return false;
             bool win = Down(VK_LWIN) || Down(VK_RWIN), others = Down(VK_MENU) || Down(0x10) || Down(0x11);
             int app = 0;
-            if (win && !others) app = vk == 'V' && clipsOn ? 16 : !oursOn ? 0 : vk == 'E' ? 11 : vk == 'I' ? 12 : 0;
+            if (win && !others) app = vk == 'V' && clipsOn ? 16 : !oursOn ? 0 : vk == 'E' ? 11 : vk == 'I' ? 12 : vk == 'R' ? 20 : vk == 0xBE ? 30 : 0;
+            else if (win && oursOn && vk == 'S' && Down(0x10) && !Down(0x11) && !Down(VK_MENU)) app = 31;
             else if (oursOn && !win && vk == 0x1B && Down(0x11) && Down(0x10) && !Down(VK_MENU)) app = 13;
             if (app == 0) return false;
             if (kept.Contains(vk)) return true;   // held down
@@ -501,7 +509,8 @@ namespace VioletTaskbar
         {
             searchOn = WindowsKeyOpensSearch();
             altTabOn = ReadSetting("AltTab", 1) != 0;
-            oursOn = ReadSetting("OurApps", 0) != 0;
+            oursOn = ReadSetting("OurApps", 1) != 0;
+            loudOn = ReadSetting("VolumeKeys", 1) != 0;
             printOn = ReadSetting("PrintKey", 0) != 0;
             clipsOn = ReadSetting("Clips", 0) != 0;
             if (!barUp || FindWindow(null, "NebulaAppsHub") != IntPtr.Zero) return;

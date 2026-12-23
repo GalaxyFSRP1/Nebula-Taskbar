@@ -86,6 +86,14 @@ THE APPS (star menu, Start menu, or the shortcut)
                    and alarms go on when you close it. The PC has to be on
   Phone            Ctrl+Alt+Shift+P   Sends files and text to your phone, and gets them
                    from it. See PHONE below
+  All our apps     Ctrl+Alt+Shift+A   Everything here in one window, with a search
+  Paint            Ctrl+Alt+Shift+B   Draw, or change a picture. Shapes, text, fill, select
+                   and move, crop, turn
+  Calendar         Ctrl+Alt+Shift+Y   Your events with a reminder. Reads and saves .ics
+  Notes            Ctrl+Alt+Shift+N   Stick them on the screen
+  Music and films  Ctrl+Alt+Shift+J   Plays your folders
+  Terminal         Ctrl+Alt+Shift+H   Commands, with tabs
+  Voice recorder, Fonts and What fills the drive are in All our apps
   Task manager     Ctrl+Alt+0   Delete ends the program you picked.
                    Right-click for priority and pause
   Screenshot       Ctrl+Alt+4   See SCREENSHOTS below
@@ -104,8 +112,10 @@ YOUR CHOICES (in Settings)
   The wheel        See below
   Shortcuts        Click the keys of one and press others. Add your own there too
   Your time        See below
-  Extras           Game mode, screenshots, Alt+Tab, Win+E, Win+I and Ctrl+Shift+Esc for our
-                   own apps, the Windows key
+  Extras           Game mode, screenshots, Alt+Tab, the Windows key. Win+E, Win+I, Win+R,
+                   Win+dot, Win+Shift+S and Ctrl+Shift+Esc open our own apps, and the
+                   volume keys show our own display. Switch that off here if you want
+                   the ones of Windows
   Updates and care Updates, a check with "Fix it" buttons, a clean-up, the biggest files
 
 DESKTOP CARDS

@@ -5,8 +5,8 @@ import os
 from collections.abc import Callable
 from typing import Any
 
-from PyQt6.QtCore import QEvent, QPoint, QRect, QTimer, Qt
-from PyQt6.QtGui import QGuiApplication, QScreen
+from PyQt6.QtCore import QEvent, QPoint, QRect, QSize, QTimer, Qt
+from PyQt6.QtGui import QGuiApplication, QImage, QImageReader, QScreen
 from PyQt6.QtWidgets import QApplication, QMenu, QWidget
 
 from nebula_apps import win
@@ -48,6 +48,33 @@ def away() -> bool:
     return waybar.alone()
 
 
+_paper: dict[str, Any] = {}
+
+
+def paper_strip(screen: QScreen) -> QImage:
+    """The lowest part of the wallpaper, small. It is only read again when there is another wallpaper."""
+    from nebula_apps.look import look
+
+    path = look.paper.split("|")[0]  # the hub looks for a new one every few seconds
+    if path != _paper.get("path"):
+        _paper["path"], _paper["strip"] = path, None
+    if _paper.get("strip") is None:
+        reader = QImageReader(path) if path else None
+        image = QImage()
+        if reader and reader.size().isValid():
+            reader.setScaledSize(QSize(480, max(1, round(480 * reader.size().height() / reader.size().width()))))
+            image = reader.read()
+        room = screen.geometry()
+        if not image.isNull():  # it fills the screen, and what is too much is cut off on both sides
+            tall = min(image.height(), round(image.width() * room.height() / max(1, room.width())))
+            wide = min(image.width(), round(image.height() * room.width() / max(1, room.height())))
+            low = (image.height() + tall) // 2
+            part = max(1, round(tall * 0.05))
+            image = image.copy((image.width() - wide) // 2, low - part, wide, part)
+        _paper["strip"] = image
+    return _paper["strip"]
+
+
 class Bar(QWidget):
     def __init__(self, screen: QScreen, config: dict[str, Any]):
         flags = Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowDoesNotAcceptFocus
@@ -74,6 +101,9 @@ class Bar(QWidget):
         self._fit_wait.timeout.connect(self.fit)
         self.setStyleSheet(style.sheet() + tips())
         self.fill(config)
+        from nebula_bar.shade import Shade
+
+        self.shade = Shade(self, back, self._behind)
         desk().changed.connect(self._look)
 
     # ---- what is on it
@@ -137,6 +167,31 @@ class Bar(QWidget):
         super().showEvent(a0)
         QTimer.singleShot(0, lambda: desk().dock(int(self.winId()), *self._dock))
         self.fit_soon()
+
+    def _behind(self, spans: list[tuple[int, int]]) -> list[float] | None:
+        """How bright it is behind the bar, from 0 to 1."""
+        from nebula_bar.shade import bright
+
+        if desk().name == "x11":
+            whole = self.geometry()
+            rows = [self.on.grabWindow(0, whole.x() - self.on.geometry().x(), y - self.on.geometry().y(), whole.width(), 1).toImage() for y in (whole.y() + 1, whole.bottom() - 2)]
+        else:  # there it can't be seen, but the wallpaper is known
+            room = self.geometry()
+            over = [box for box in win.window_boxes() if box[1] + box[3] > room.y() + 6 and box[1] < room.bottom() and box[0] < room.right() and box[0] + box[2] > room.x()]
+            if over:  # a window is behind it, and nobody says which color it has
+                return [1.0 if any(box[0] < room.x() + b and box[0] + box[2] > room.x() + a for box in over) else 0.0 for a, b in spans]
+            rows = [paper_strip(self.on)]
+        found = []
+        for image in rows:
+            image = image.convertToFormat(QImage.Format.Format_RGB32)
+            if image.isNull():
+                continue
+            bits = image.constBits()
+            wide = image.bytesPerLine() // 4
+            much = image.width() / max(1, self.width())
+            data = bits.asstring(image.sizeInBytes()) if bits else b""
+            found.append([bright(data, wide, round(a * much), round(b * much)) for a, b in spans])
+        return [max(both) for both in zip(*found)] if found else None
 
     # ---- where everything goes
 
