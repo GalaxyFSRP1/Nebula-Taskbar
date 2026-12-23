@@ -1,0 +1,17 @@
+{
+    "profiles": [
+        { "updates": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}", "colorScheme": "NebulaMapper", "useAcrylic": true, "opacity": 85 },
+        { "updates": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}", "colorScheme": "NebulaMapper", "useAcrylic": true, "opacity": 85 },
+        { "updates": "{574e775e-4f2a-5b96-ac1e-a2962a402336}", "colorScheme": "NebulaMapper", "useAcrylic": true, "opacity": 85 }
+    ],
+    "schemes": [
+        {
+            "name": "NebulaMapper",
+            "background": "#070B1E", "foreground": "#EEF4FF", "cursorColor": "#7FDCFF", "selectionBackground": "#3A3F8C",
+            "black": "#10163A", "red": "#FF2A55", "green": "#3DDC97", "yellow": "#FFC46B",
+            "blue": "#2EB4FF", "purple": "#8A5AE0", "cyan": "#4FD6E8", "white": "#C9D4EE",
+            "brightBlack": "#6B7AA3", "brightRed": "#FF7F9B", "brightGreen": "#7CF0BE", "brightYellow": "#FFD99A",
+            "brightBlue": "#7FDCFF", "brightPurple": "#B79BFF", "brightCyan": "#9BEFFA", "brightWhite": "#FFFFFF"
+        }
+    ]
+}

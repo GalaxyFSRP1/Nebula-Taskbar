@@ -1,0 +1,88 @@
+NEBULAMAPPER TASKBAR: WHAT CHANGED
+You can also read this on the bar: click the heart, then What's new.
+
+9.1
+Updates by itself
+- The taskbar looks for new versions on GitHub and installs them. It does that right after you sign in, or when nobody has used the PC for 5 minutes. Never during a game or a full-screen video.
+- Settings > Nebula theme shows your version, has a button to check now, and a switch to turn this off.
+- If a new version does not start, the one you had comes back.
+- Update.bat looks on GitHub too.
+Also new
+- It is listed in Settings > Apps, so you can uninstall it there. You can delete the folder you extracted.
+
+9.0
+New apps, all in the theme. Open them from the star menu, the Start menu or with a shortcut.
+- Settings: 15 pages with a search box. About 80 settings change right there, like screen, sound, dark mode, mouse, privacy and startup apps. The others open the right page of Windows.
+- Files: tabs, search, list or big icons, a preview panel, zip and unzip, copy as path.
+- Notepad: tabs, find and replace, line numbers. It keeps what you did not save.
+- Calculator: normal, scientific, a unit converter and a list of what you worked out.
+- Task manager: programs with End task, graphs for every CPU thread, and startup apps.
+- Theme maker: pick three colors or one of 8 themes. The bar, popups, icons and apps all change.
+Alt+Tab
+- Alt+Tab has its own menu with live pictures of your windows. Arrow keys, the mouse, Shift and Delete to close a window all work. You can turn it off in Settings > Nebula theme.
+Look
+- The bar, popups and apps are 75% see-through now. Text sits on dark cards, so you can read it above a white window too.
+- One button in the status panel makes everything clear, glass or solid.
+New shortcuts
+- Ctrl+Alt+7: files, 8: notepad, 9: calculator, 0: task manager.
+- Ctrl+Alt+, (comma): settings. Ctrl+Alt+. (period): theme maker.
+- Win+E, Win+I and Ctrl+Shift+Esc can open the new apps. Turn that on in Settings > Nebula theme.
+Also new
+- Right-click CPU, GPU or RAM on the bar for the new task manager.
+- The star menu lists all the new apps, above the entries you added.
+
+8.0
+Fixed
+- The purple shade over the whole screen is gone. The part that made it is removed, so it can't come back.
+New in the status panel
+- Tabs: Status, History, This PC, Shortcuts and What's new.
+- History: graphs of the last 5 minutes for processor, graphics card, memory, heat, download and upload.
+- This PC: your Windows version, parts, screens and drives, with a button that copies your specs.
+- Test speed: measures your internet when you click it.
+- Look of the bar: clear, glass or solid, with one click.
+- The heart on the bar turns red when something needs attention, like a full drive or a hot graphics card. Hover over it to see what.
+New shortcuts
+- Ctrl+Alt+T: history graphs.
+- Ctrl+Alt+X: copy the color under the mouse.
+- Ctrl+Alt+E: paste as plain text.
+- Ctrl+Alt+1, 2 or 3: window to the left, middle or right third of the screen. Ctrl+Alt+Z: center it.
+- Ctrl+Alt+Y: make a window see-through. Press again for more, four times for off.
+- Ctrl+Alt+Q: remember where all windows are. Ctrl+Alt+R: put them back, also after a restart.
+- In shortcuts.txt you can now let a shortcut type a text for you.
+Also new
+- Browser-Theme.bat helps you put the theme in Brave, Chrome or Edge.
+- This list of changes.
+- Updates add new shortcuts to your own shortcuts.txt without touching the ones you made.
+
+7.0
+- Status panel with everything about your PC on one page, and a page with all shortcuts.
+- Themes for Terminal, VS Code, OBS, Discord with Vencord, and browsers.
+- 23 shortcuts with Ctrl+Alt, and shortcuts.txt for your own.
+- Glowing window borders, keep the PC awake, keep a window on top.
+- Colors over every app. This caused the purple shade and is gone in 8.0.
+
+6.0
+- Up arrow for apps that run in the background, in a small window above the bar.
+- App drawer with all your apps in folders.
+- Pictures of your open windows, a list of drives and a microphone popup.
+- Smaller app icons that fit the bar.
+
+5.0
+- New look for the whole bar.
+- App icons in blue, violet and crimson, dark mode and violet title bars for Windows.
+- Notes, focus timer and internet speed.
+
+4.0
+- The Windows key opens the search.
+- Windows of the same app are grouped under one icon.
+- Update.bat, so you never have to uninstall for an update.
+
+3.0
+- Icons fixed. They no longer show as empty boxes.
+- More widgets on the bar.
+
+2.0
+- The NebulaMapper theme, with new popups.
+
+1.0
+- The first see-through taskbar.

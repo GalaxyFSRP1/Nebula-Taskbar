@@ -1,0 +1,14 @@
+/* Your own changes to the look of the bar. Updates never replace this file.
+   Saved changes show up right away. Remove the lines around an example to try it. */
+
+/* See-through amount: 0 is fully clear, 1 is solid
+
+:root { --opacity: 0.40; }
+
+*/
+
+/* Bigger text in the clock
+
+.clock-widget .label { font-size: 16px; }
+
+*/

@@ -1,0 +1,43 @@
+# Your own shortcuts. Save this file and they work right away.
+# keys = what to do   # the text shown in the list of shortcuts (Ctrl+Alt+/)
+#
+# What to do can be an app, a file, a folder, a website, or one of these:
+#   @color             copy the color under the mouse, like #2EB4FF
+#   @plain             paste as plain text, without fonts and colors
+#   @type some words   type this for you, like an address you use a lot
+#   @center            put the window in the middle of the screen
+#   @left-third  @middle-third  @right-third
+#   @see-through       make the window see-through, press again for more
+#   @save-windows      remember where all windows are
+#   @restore-windows   put them back there, also after a restart
+#   @top               keep the window above all others
+#   @glow              glowing window borders, on or off
+#   @awake             keep the PC awake, on or off
+#   @alt-tab           our own Alt+Tab menu, or the one from Windows
+# Updates never replace this file. They only add shortcuts that are new.
+
+ctrl+alt+x = @color   # Copy a color
+ctrl+alt+e = @plain   # Paste as plain text
+ctrl+alt+z = @center   # Center the window
+ctrl+alt+1 = @left-third   # Window: left third
+ctrl+alt+2 = @middle-third   # Window: middle third
+ctrl+alt+3 = @right-third   # Window: right third
+ctrl+alt+y = @see-through   # See-through window
+ctrl+alt+q = @save-windows   # Remember all windows
+ctrl+alt+r = @restore-windows   # Put all windows back
+ctrl+alt+p = @top   # Keep window on top
+ctrl+alt+g = @glow   # Glowing window borders
+ctrl+alt+a = @awake   # Keep the PC awake
+ctrl+alt+enter = wt.exe   # Terminal
+ctrl+alt+j = shell:Downloads   # Downloads folder
+ctrl+alt+comma = nebula:settings   # Settings
+ctrl+alt+period = nebula:theme   # Theme maker
+ctrl+alt+7 = nebula:files   # Files
+ctrl+alt+8 = nebula:notepad   # Notepad
+ctrl+alt+9 = nebula:calculator   # Calculator
+ctrl+alt+0 = nebula:tasks   # Task manager
+
+# Take the # away from one of these, or add your own
+# ctrl+alt+4 = https://www.youtube.com   # YouTube
+# ctrl+alt+5 = "C:\Program Files\OBS\obs.exe"   # My app
+# ctrl+alt+6 = @type Thanks, talk to you later!   # Quick reply

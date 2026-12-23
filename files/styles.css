@@ -1,0 +1,1756 @@
+/* NebulaMapper Taskbar - saved changes show up right away.
+
+   Want your own look? Put it in my-style.css, next to this file. Updates replace this file, but never that one.
+
+   TRANSPARENCY: change --opacity just below. 0.05 is almost clear, 0.25 is the default (75% see-through), 1 is solid. */
+:root {
+    --opacity: 0.25;
+
+    /* The seven islands, left to right */
+    --glass-1: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(12, 74, 158, var(--opacity)), stop:0.55 rgba(6, 38, 92, var(--opacity)), stop:1 rgba(6, 28, 72, var(--opacity)));
+    --glass-2: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(8, 44, 104, var(--opacity)), stop:0.55 rgba(6, 24, 62, var(--opacity)), stop:1 rgba(10, 18, 54, var(--opacity)));
+    --glass-3: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(10, 26, 66, var(--opacity)), stop:0.55 rgba(9, 14, 38, var(--opacity)), stop:1 rgba(18, 14, 46, var(--opacity)));
+    --glass-4: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(24, 22, 70, var(--opacity)), stop:0.55 rgba(12, 11, 34, var(--opacity)), stop:1 rgba(44, 14, 62, var(--opacity)));
+    --glass-5: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(46, 16, 66, var(--opacity)), stop:0.55 rgba(28, 9, 36, var(--opacity)), stop:1 rgba(58, 12, 48, var(--opacity)));
+    --glass-6: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(52, 14, 52, var(--opacity)), stop:0.55 rgba(30, 8, 30, var(--opacity)), stop:1 rgba(62, 11, 40, var(--opacity)));
+    --glass-7: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(66, 13, 42, var(--opacity)), stop:0.55 rgba(40, 8, 26, var(--opacity)), stop:1 rgba(104, 14, 44, var(--opacity)));
+
+    --blue: #2eb4ff;
+    --blue-bright: #7fdcff;
+    --red: #ff2a55;
+    --red-bright: #ff7f9b;
+    --text: #eef4ff;
+    --text-soft: #c9d5ec;
+    --text-dim: #a3b2d0;
+
+    --card: rgba(9, 16, 42, 0.46);
+    --well: rgba(5, 9, 27, 0.46);       /* behind text, so that it stays readable over a white window */
+    --card-hover: rgba(120, 180, 255, 0.15);
+    --card-border: rgba(140, 180, 255, 0.13);
+    --line: rgba(140, 180, 255, 0.14);
+
+    /* Blue to crimson, like the artwork */
+    --nebula: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #1187f0, stop:0.5 #7a4fd0, stop:1 #f3224f);
+    --nebula-hover: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #35a4ff, stop:0.5 #9468ea, stop:1 #ff4a70);
+    --blue-fill: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1c9bff, stop:1 #0a63cc);
+
+    --title-font: "Nebula Display";
+    /* The icons live inside the text font. If it ever goes missing, Windows 11's own icon font takes over. */
+    --icon-font: "Nebula UI", "Segoe Fluent Icons";
+}
+
+* {
+    font-family: "Nebula UI", "Segoe UI";
+    font-size: 14px;
+    color: var(--text);
+}
+.icon {
+    font-family: var(--icon-font);
+    font-size: 16px;
+}
+
+
+/* ================================ THE BAR ================================ */
+
+/* The bar itself is clear. The 1% fill is invisible, but lets you right-click the gaps for the menu. */
+.nebula-bar {
+    background-color: rgba(0, 0, 0, 0.01);
+    border: none;
+}
+
+/* The glass islands. The colour runs along the whole bar: blue, violet, crimson */
+.launcher-island,
+.windows-desktops,
+.stats-island,
+.taskbar-widget,
+.media-island,
+.tools-island,
+.tray-island {
+    border-radius: 12px;
+    border: 1px solid rgba(170, 195, 255, 0.13);
+    border-top: 1px solid rgba(190, 215, 255, 0.34);
+}
+.launcher-island { padding: 0 4px; margin-right: 8px; background: var(--glass-1); }
+.windows-desktops { padding: 0 6px; background: var(--glass-2); }
+.stats-island { padding: 0 6px; margin-left: 8px; background: var(--glass-3); }
+.taskbar-widget { padding: 0 6px; background: var(--glass-4); }
+.media-island { padding: 0 7px 0 5px; margin-right: 8px; background: var(--glass-5); }
+.tools-island { padding: 0 5px; margin-right: 8px; background: var(--glass-6); }
+.tray-island { padding: 0 6px; background: var(--glass-7); }
+.launcher-island .widget,
+.stats-island .widget,
+.media-island .widget,
+.tools-island .widget,
+.tray-island .widget { background: transparent; }
+
+/* Everything you can click lights up softly */
+.status-widget .icon,
+.home-widget .icon,
+.launchpad-widget .icon,
+.window-switcher-widget .icon,
+.quick-launch-widget .icon {
+    min-width: 30px;
+    max-width: 30px;
+    min-height: 30px;
+    max-height: 30px;
+    margin: 0 1px;
+    border-radius: 8px;
+    font-size: 17px;
+    color: var(--text);
+    background-color: rgba(120, 180, 255, 0);
+    transition: background-color 160ms ease;
+}
+.home-widget .icon { color: #ffffff; font-size: 18px; background-color: rgba(46, 160, 255, 0.55); margin-right: 4px; }
+.home-widget .icon:hover { background-color: rgba(70, 185, 255, 0.85); }
+.launchpad-widget .icon:hover,
+.window-switcher-widget .icon:hover,
+.quick-launch-widget .icon:hover { background-color: var(--card-hover); }
+
+/* Desktops: the one you are on is a wide pill that slides along */
+.windows-desktops .ws-btn {
+    min-width: 24px;
+    max-width: 24px;
+    min-height: 24px;
+    max-height: 24px;
+    margin: 0 1px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background-color: rgba(120, 180, 255, 0);
+    color: rgba(150, 168, 205, 0.75);
+    font-size: 13px;
+    font-weight: 700;
+    transition: min-width 220ms ease, max-width 220ms ease, background-color 160ms ease;
+}
+.windows-desktops .ws-btn.populated { color: var(--text); }
+.windows-desktops .ws-btn:hover { background-color: var(--card-hover); color: #ffffff; }
+.windows-desktops .ws-btn.active {
+    min-width: 40px;
+    max-width: 40px;
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #1a97ff, stop:1 #6f62ee);
+    color: #ffffff;
+}
+
+/* Weather, performance rings and internet speed */
+.open-meteo-widget .widget-container,
+.cpu-widget .widget-container,
+.gpu-widget .widget-container,
+.memory-widget .widget-container,
+.disk-widget .widget-container,
+.traffic-widget .widget-container {
+    padding: 0 7px;
+    margin: 4px 0;
+    border-radius: 8px;
+    background-color: rgba(120, 180, 255, 0);
+    transition: background-color 160ms ease;
+}
+.open-meteo-widget .widget-container:hover,
+.cpu-widget .widget-container:hover,
+.gpu-widget .widget-container:hover,
+.memory-widget .widget-container:hover,
+.disk-widget .widget-container:hover,
+.traffic-widget .widget-container:hover { background-color: var(--card-hover); }
+.stats-island .label { font-size: 13px; font-weight: 700; }
+.stats-island .tag { font-size: 10px; font-weight: 700; color: #93a4c8; margin: 0 4px 0 6px; }
+.stats-island .cpu-widget .label,
+.stats-island .gpu-widget .label,
+.stats-island .memory-widget .label,
+.stats-island .disk-widget .label { min-width: 31px; }
+.stats-island .label.status-high { color: var(--red-bright); }
+.stats-island .label.status-critical { color: var(--red); }
+.stats-island .icon { font-size: 16px; margin-right: 5px; color: var(--blue); }
+.stats-island .icon.sunnyDay { color: #ffc861; }
+.stats-island .icon.clearNight { color: #c9d6ff; }
+.stats-island .icon.thunderstormDay,
+.stats-island .icon.thunderstormNight { color: #b79bff; }
+.stats-island .traffic-widget .label { min-width: 66px; }
+.stats-island .traffic-widget .icon { color: #a98bff; font-size: 14px; margin-right: 4px; }
+
+/* Middle: apps. A dot marks an open app, a glowing line marks the one you are using */
+.taskbar-widget .app-container {
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 29px;
+    max-height: 29px;
+    padding-bottom: 5px;
+    margin: 0 1px;
+    border: none;
+    border-radius: 8px;
+    background-color: transparent;
+}
+.taskbar-widget .app-container:hover { background-color: var(--card-hover); }
+.taskbar-widget .app-container.running,
+.taskbar-widget .app-container.minimized {
+    background-image: url("nebula/dot.png");
+    background-position: bottom center;
+    background-repeat: no-repeat;
+}
+.taskbar-widget .app-container.foreground {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(150, 165, 255, 0.10), stop:1 rgba(150, 120, 255, 0.30));
+    background-image: url("nebula/active.png");
+    background-position: bottom center;
+    background-repeat: no-repeat;
+}
+/* Several windows of one app share an icon, with a number that says how many */
+.taskbar-widget .app-container.grouped { min-width: 48px; max-width: 48px; }
+.taskbar-widget .app-count {
+    min-width: 14px;
+    max-width: 14px;
+    min-height: 14px;
+    max-height: 14px;
+    margin: 0 3px 0 0;
+    border-radius: 7px;
+    background-color: rgba(140, 120, 255, 0.60);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+}
+.taskbar-widget .app-container.foreground .app-count { background-color: rgba(255, 42, 85, 0.90); }
+.taskbar-widget .app-container.flashing { background: rgba(255, 42, 85, 0.50); }
+
+/* Now playing. The cover shows behind the title */
+.audio-visualizer-widget .widget-container { padding: 0 4px 0 6px; }
+.audio-visualizer-widget .audio-visualizer-canvas {
+    qproperty-fillbrush: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #2eb4ff, stop:0.5 #8a5ae0, stop:1 #ff2a55);
+}
+.media-widget .widget-container { margin: 4px 0; }
+.media-widget .label { font-size: 13px; font-weight: 700; padding: 0 10px 0 12px; }
+.media-widget .label:hover { color: var(--blue-bright); }
+.media-widget .btn {
+    font-family: var(--icon-font);
+    font-size: 16px;
+    color: var(--text-soft);
+    min-width: 24px;
+    max-width: 24px;
+    min-height: 28px;
+    max-height: 28px;
+    border-radius: 8px;
+}
+.media-widget .btn.play { color: #ffffff; font-size: 19px; }
+.media-widget .btn:hover { background-color: var(--card-hover); color: #ffffff; }
+.media-widget .btn.disabled { color: rgba(180, 192, 216, 0.30); }
+
+/* The up arrow, and the background apps you keep next to it */
+.systray .pinned-container { background: transparent; }
+.systray .button {
+    border: none;
+    border-radius: 7px;
+    padding: 4px 4px;
+    background: transparent;
+}
+.systray .button:hover { background: var(--card-hover); }
+.systray .button.drag-over,
+.systray .pinned-container.drop-target { background: rgba(46, 180, 255, 0.35); }
+.systray .unpinned-visibility-btn {
+    font-family: var(--icon-font);
+    font-size: 19px;
+    color: #ffffff;
+    min-width: 26px;
+    max-width: 26px;
+    min-height: 26px;
+    max-height: 26px;
+    margin: 0 2px;
+    border: none;
+    border-radius: 8px;
+    background-color: rgba(255, 150, 185, 0.12);
+}
+.systray .unpinned-visibility-btn:hover { background-color: rgba(255, 150, 185, 0.26); }
+.systray .unpinned-visibility-btn:checked { background-color: rgba(255, 42, 85, 0.75); }
+
+/* Tools: updates, to-do, notes, focus timer, screenshot, wallpapers, recycle bin */
+.todo-widget .widget-container,
+.notes-widget .widget-container,
+.pomodoro-widget .widget-container,
+.snip-widget .widget-container,
+.microphone-widget .widget-container,
+.wallpapers-widget .widget-container,
+.recycle-bin-widget .widget-container,
+.update-check-widget .widget-container,
+.wifi-widget .widget-container,
+.battery-widget .widget-container,
+.bluetooth-widget .widget-container,
+.volume-widget .widget-container,
+.notification-widget .widget-container,
+.control-center-widget .widget-container,
+.clock-widget .widget-container {
+    padding: 0 7px;
+    margin: 4px 0;
+    border-radius: 8px;
+    background-color: rgba(120, 180, 255, 0);
+    transition: background-color 160ms ease;
+}
+.todo-widget .widget-container:hover,
+.notes-widget .widget-container:hover,
+.pomodoro-widget .widget-container:hover,
+.snip-widget .widget-container:hover,
+.microphone-widget .widget-container:hover,
+.wallpapers-widget .widget-container:hover,
+.recycle-bin-widget .widget-container:hover,
+.update-check-widget .widget-container:hover,
+.wifi-widget .widget-container:hover,
+.battery-widget .widget-container:hover,
+.bluetooth-widget .widget-container:hover,
+.volume-widget .widget-container:hover,
+.notification-widget .widget-container:hover,
+.control-center-widget .widget-container:hover,
+.clock-widget .widget-container:hover { background-color: var(--card-hover); }
+.tools-island .icon { font-size: 16px; color: #c9b8f5; }
+.recycle-bin-widget .icon.bin-empty { color: rgba(201, 184, 245, 0.50); }
+.recycle-bin-widget .icon.bin-filled { color: var(--red-bright); }
+.pomodoro-widget .icon.work { color: var(--red-bright); }
+.pomodoro-widget .icon.break { color: var(--blue-bright); }
+.pomodoro-widget .icon.paused { color: #c9b8f5; }
+.pomodoro-widget .label { font-size: 13px; font-weight: 700; margin-left: 5px; }
+.update-check-widget .icon { color: var(--blue-bright); }
+.update-check-widget .label { font-size: 13px; font-weight: 700; margin-left: 4px; }
+
+/* Wi-Fi, Bluetooth, volume, battery, notifications, clock, control center */
+.volume-widget .label,
+.battery-widget .label { font-size: 13px; font-weight: 700; }
+.volume-widget .icon,
+.battery-widget .icon { margin-right: 5px; }
+.battery-widget .icon.status-charging { color: var(--blue-bright); }
+.battery-widget .icon.status-low { color: var(--red-bright); }
+.battery-widget .icon.status-critical { color: var(--red); }
+.bluetooth-widget .icon { color: var(--text-soft); }
+.bluetooth-widget .icon.bt-connected { color: var(--blue); }
+.bluetooth-widget .icon.bt-off { color: rgba(180, 192, 216, 0.45); }
+.microphone-widget .icon.muted { color: var(--red-bright); }
+.microphone-widget .icon.no-device { color: rgba(180, 192, 216, 0.45); }
+.notification-widget .icon.new-notification { color: var(--red); }
+.clock-widget .widget-container { padding: 0 10px; }
+.clock-widget .label { font-size: 13px; font-weight: 700; }
+.clock-widget .label.alarm { color: var(--red-bright); }
+.control-center-widget .icon { font-size: 17px; }
+
+
+/* ================================ POPUPS ================================= */
+
+/* The nebula panels. The first two numbers keep the corners sharp when a panel stretches. */
+.clock-popup.calendar,
+.clock-popup.timer,
+.clock-popup.alarm,
+.open-meteo-card,
+.media-menu,
+.cpu-popup,
+.gpu-popup,
+.memory-popup,
+.pomodoro-menu,
+.disk-group,
+.traffic-menu {
+    background-color: transparent;
+    border-width: 12px;
+    border-image: url("nebula/panel-wide.png") 24 24 24 24 stretch stretch;
+}
+.bluetooth-menu,
+.wifi-menu,
+.control-center-menu,
+.todo-menu,
+.notes-menu,
+.notification-menu {
+    background-color: transparent;
+    border-width: 12px;
+    border-image: url("nebula/panel-tall.png") 24 24 24 24 stretch stretch;
+}
+.audio-menu,
+.microphone-menu,
+.systray-popup,
+.home-menu {
+    background-color: transparent;
+    border-width: 12px;
+    border-image: url("nebula/panel-small.png") 24 24 24 24 stretch stretch;
+}
+
+/* ---------- Calendar ---------- */
+.clock-popup.calendar { min-width: 660px; }
+.clock-popup.calendar .day-label,
+.clock-popup.calendar .month-label,
+.clock-popup.calendar .year-label,
+.clock-popup.calendar .date-label,
+.clock-popup.calendar .week-label,
+.clock-popup.calendar .holiday-label {
+    min-width: 176px;
+    max-width: 176px;
+}
+.clock-popup.calendar .day-label {
+    font-family: var(--title-font);
+    font-size: 19px;
+    color: var(--blue-bright);
+}
+.clock-popup.calendar .date-label {
+    font-family: var(--title-font);
+    font-size: 86px;
+    color: #ffffff;
+    margin: -8px 0 -4px 0;
+}
+.clock-popup.calendar .month-label { font-size: 16px; font-weight: 700; }
+.clock-popup.calendar .year-label { font-size: 13px; color: var(--text-soft); }
+.clock-popup.calendar .week-label { font-size: 12px; color: var(--text-soft); }
+.clock-popup.calendar .holiday-label { font-size: 12px; font-weight: 700; color: var(--red-bright); padding-top: 4px; }
+
+.clock-popup.calendar QCalendarWidget { min-width: 266px; min-height: 226px; }
+.clock-popup.calendar .calendar-table,
+.clock-popup.calendar .calendar-table::item {
+    background-color: transparent;
+    color: var(--text);
+    font-size: 13px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+}
+.clock-popup.calendar .calendar-table::item:hover {
+    background-color: var(--card-hover);
+    border-radius: 8px;
+}
+.clock-popup.calendar .calendar-table::item:selected {
+    background-color: var(--nebula);
+    color: #ffffff;
+    border-radius: 8px;
+}
+.clock-popup.calendar .extended-container {
+    background-color: rgba(4, 7, 18, 0.55);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 12px;
+    margin: 6px 6px 6px 8px;
+    min-width: 168px;
+}
+.clock-popup.calendar .upcoming-events-header {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--red-bright);
+    padding: 10px 0 4px 0;
+}
+.clock-popup.calendar .upcoming-events-item {
+    font-size: 12px;
+    color: var(--text-soft);
+    padding: 3px 0;
+}
+
+/* ---------- Buttons used by the calendar, timer and alarm ---------- */
+.clock-popup .button {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 7px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 30px;
+    min-width: 64px;
+    margin: 4px 0;
+}
+.clock-popup .button:hover { background-color: var(--card-hover); border: 1px solid rgba(110, 200, 255, 0.55); }
+.clock-popup .button:pressed { background-color: rgba(46, 180, 255, 0.35); }
+.clock-popup .button.save,
+.clock-popup .button.start {
+    background-color: var(--nebula);
+    border: 1px solid transparent;
+    color: #ffffff;
+    margin-right: 8px;
+}
+.clock-popup .button.save:hover,
+.clock-popup .button.start:hover { background-color: var(--nebula-hover); }
+.clock-popup .button.save,
+.clock-popup .button.start,
+.clock-popup .button.cancel,
+.clock-popup .button.delete { min-width: 120px; min-height: 34px; }
+.clock-popup .button.delete { color: var(--red-bright); }
+.clock-popup .button.delete:hover { background-color: rgba(255, 42, 85, 0.35); color: #ffffff; }
+.clock-popup .button.day { min-height: 28px; min-width: 50px; font-size: 12px; }
+.clock-popup .button.day:checked,
+.clock-popup .button.quick-option:checked,
+.clock-popup .button.is-alarm-enabled {
+    background-color: var(--blue-fill);
+    border: 1px solid rgba(135, 215, 255, 0.70);
+    color: #ffffff;
+}
+.clock-popup .button:disabled,
+.clock-popup .button.save:disabled {
+    background-color: rgba(120, 165, 255, 0.05);
+    border: 1px solid rgba(140, 180, 255, 0.07);
+    color: rgba(180, 192, 216, 0.40);
+}
+
+/* ---------- Timer and alarm ---------- */
+.clock-popup.timer,
+.clock-popup.alarm { min-width: 480px; }
+.clock-popup .clock-popup-container { padding: 20px 20px 12px 20px; background-color: transparent; }
+.clock-popup .clock-popup-footer {
+    padding: 12px 20px 16px 20px;
+    background-color: rgba(2, 4, 12, 0.45);
+    border-top: 1px solid var(--line);
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+.clock-popup .clock-label-timer { font-size: 12px; font-weight: 700; color: var(--text-soft); }
+.clock-popup .clock-input-time {
+    font-family: var(--title-font);
+    font-size: 54px;
+    color: #ffffff;
+    background-color: transparent;
+    border: none;
+}
+.clock-popup .clock-input-time.colon { color: var(--red); padding-bottom: 8px; }
+.clock-popup .alarm-input-title {
+    background-color: rgba(2, 4, 12, 0.55);
+    border: 1px solid var(--card-border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    min-width: 300px;
+    outline: none;
+}
+.clock-popup .alarm-input-title:focus { border: 1px solid var(--blue); }
+
+/* The window that appears when an alarm or timer goes off */
+.active-alarm-window {
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(6, 36, 84, 0.97), stop:0.5 rgba(5, 7, 18, 0.97), stop:1 rgba(84, 8, 34, 0.97));
+    border: 1px solid rgba(120, 140, 240, 0.60);
+    border-radius: 8px;
+    min-width: 460px;
+    max-width: 460px;
+    padding: 32px;
+}
+.active-alarm-window .alarm-title-icon { font-family: var(--icon-font); font-size: 84px; color: var(--red); margin-bottom: 12px; }
+.active-alarm-window .alarm-title { font-family: var(--title-font); font-size: 26px; color: #ffffff; min-width: 460px; max-width: 460px; }
+.active-alarm-window .alarm-info { font-size: 15px; color: var(--text-soft); margin-bottom: 28px; }
+.active-alarm-window .button {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 7px;
+    font-weight: 700;
+    font-size: 13px;
+    min-height: 36px;
+    min-width: 100px;
+    margin: 0 4px;
+}
+.active-alarm-window .button:hover { background-color: var(--nebula); }
+
+/* ---------- Volume and microphone ---------- */
+.audio-menu,
+.microphone-menu { min-width: 340px; }
+.audio-menu .audio-container,
+.microphone-menu .microphone-container { background: transparent; }
+.audio-menu .audio-container .device,
+.microphone-menu .microphone-container .device {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 7px;
+    padding: 9px 12px;
+    margin: 2px 4px;
+    font-size: 13px;
+    text-align: left;
+    color: var(--text-soft);
+}
+.audio-menu .audio-container .device:hover,
+.microphone-menu .microphone-container .device:hover { background-color: var(--card-hover); color: var(--text); }
+.audio-menu .audio-container .device.selected,
+.microphone-menu .microphone-container .device.selected {
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(28, 145, 245, 0.55), stop:1 rgba(28, 110, 220, 0.18));
+    border: 1px solid rgba(110, 205, 255, 0.60);
+    color: #ffffff;
+    font-weight: 700;
+}
+.audio-menu .system-volume-container,
+.microphone-menu .system-volume-container { background: transparent; padding: 12px 4px 4px 4px; }
+
+.audio-menu .volume-slider,
+.audio-menu .app-slider,
+.microphone-menu .volume-slider { background: transparent; border: none; min-height: 24px; }
+.audio-menu .volume-slider::groove:horizontal,
+.microphone-menu .volume-slider::groove:horizontal {
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(140, 180, 255, 0.16);
+}
+.audio-menu .volume-slider::sub-page:horizontal,
+.microphone-menu .volume-slider::sub-page:horizontal { border-radius: 4px; background: var(--nebula); }
+.audio-menu .volume-slider::handle:horizontal,
+.microphone-menu .volume-slider::handle:horizontal {
+    width: 18px;
+    height: 18px;
+    margin: -5px 0;
+    border-radius: 9px;
+    background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5, stop:0 #ffffff, stop:0.62 #ffffff, stop:0.70 rgba(255, 120, 150, 0.55), stop:1 rgba(255, 60, 100, 0.10));
+}
+.audio-menu .volume-slider::handle:horizontal:hover,
+.microphone-menu .volume-slider::handle:horizontal:hover { background: #ffffff; }
+.audio-menu .app-slider::groove:horizontal {
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(140, 180, 255, 0.16);
+}
+.audio-menu .app-slider::sub-page:horizontal { border-radius: 2px; background: var(--blue); }
+.audio-menu .app-slider::sub-page:horizontal:disabled { background: rgba(140, 180, 255, 0.25); }
+.audio-menu .app-slider::handle:horizontal {
+    width: 12px;
+    height: 12px;
+    margin: -4px 0;
+    border-radius: 6px;
+    background: #ffffff;
+}
+.audio-menu .app-slider::handle:horizontal:hover { background: var(--blue-bright); }
+.audio-menu .app-slider::handle:horizontal:disabled { background: var(--text-dim); }
+
+.audio-menu .toggle-apps {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 7px;
+    padding: 0;
+    margin-left: 10px;
+    min-width: 28px;
+    max-width: 28px;
+    min-height: 28px;
+    max-height: 28px;
+    font-family: var(--icon-font);
+    font-size: 18px;
+}
+.audio-menu .toggle-apps:hover { background-color: var(--card-hover); }
+.audio-menu .apps-container {
+    background-color: rgba(3, 6, 16, 0.50);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 8px 12px 8px 8px;
+    margin: 10px 4px 4px 4px;
+}
+.audio-menu .apps-container .app-volume { background: transparent; padding: 2px 0; }
+.audio-menu .apps-container .app-label { font-size: 12px; font-weight: 700; color: var(--text-soft); padding: 2px 0 0 41px; }
+.audio-menu .apps-container .app-icon-container {
+    min-width: 32px;
+    max-width: 32px;
+    min-height: 32px;
+    max-height: 32px;
+    border-radius: 8px;
+    background-color: var(--card);
+    margin-right: 12px;
+}
+.audio-menu .apps-container .app-icon-container:hover { background-color: rgba(255, 42, 85, 0.35); }
+
+/* ---------- Background apps (the up arrow) ---------- */
+.systray-popup { min-width: 60px; min-height: 40px; }
+.systray-popup .button {
+    border: none;
+    border-radius: 8px;
+    padding: 11px;
+    margin: 2px;
+    background-color: var(--card);
+}
+.systray-popup .button:hover { background-color: rgba(70, 170, 255, 0.30); }
+.systray-popup .button.drag-over { background-color: rgba(46, 180, 255, 0.45); }
+
+/* ---------- All apps ---------- */
+.launchpad { background-color: transparent; }
+.launchpad .launchpad-container {
+    background-color: transparent;
+    border-width: 12px;
+    border-image: url("nebula/panel-search.png") 24 24 24 24 stretch stretch;
+}
+.launchpad .search-container { background: transparent; min-width: 420px; max-width: 420px; min-height: 62px; max-height: 62px; }
+.launchpad .search-input {
+    background-color: rgba(3, 6, 16, 0.50);
+    border: 1px solid var(--card-border);
+    border-radius: 9px;
+    color: #ffffff;
+    font-size: 16px;
+    min-height: 40px;
+    max-height: 40px;
+    padding: 0 14px;
+    selection-background-color: #1b7fd6;
+}
+.launchpad .launchpad-scroll-area { background: transparent; border: none; }
+.launchpad .app-icon,
+.launchpad .group-icon {
+    min-width: 104px;
+    max-width: 104px;
+    min-height: 100px;
+    max-height: 100px;
+    margin: 3px;
+    padding: 12px 6px 4px 6px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background-color: transparent;
+}
+.launchpad .app-icon:hover,
+.launchpad .group-icon:hover { background-color: var(--card-hover); }
+.launchpad .app-icon:focus,
+.launchpad .group-icon:focus { background-color: var(--card); border: 1px solid rgba(110, 205, 255, 0.55); }
+.launchpad .app-icon .title,
+.launchpad .group-icon .title { font-size: 12px; color: var(--text); padding-top: 8px; }
+.launchpad .group-icon-container {
+    background-color: rgba(120, 165, 255, 0.13);
+    border: 1px solid rgba(140, 180, 255, 0.22);
+    border-radius: 12px;
+}
+.launchpad .group-back-button {
+    font-family: var(--icon-font);
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 9px;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 0 14px;
+    text-align: left;
+}
+.launchpad .group-back-button:hover { background-color: var(--card-hover); }
+.launchpad .nebula-empty { font-size: 16px; color: var(--text-soft); }
+.launchpad .drop-overlay { background-color: rgba(4, 8, 22, 0.90); border-radius: 10px; }
+.launchpad .drop-overlay .text { font-family: var(--title-font); font-size: 26px; color: #ffffff; }
+.app-dialog { background-color: #070d1f; }
+.app-dialog .buttons-container { background-color: #040814; border-top: 1px solid rgb(34, 48, 80); padding: 14px 20px; }
+.app-dialog .message { font-size: 14px; }
+.app-dialog .warning-message { color: var(--red-bright); font-size: 13px; }
+.app-dialog .title-field,
+.app-dialog .path-field,
+.app-dialog .icon-field,
+.app-dialog .group-field {
+    background-color: #0c1530;
+    border: 1px solid rgb(38, 56, 96);
+    border-radius: 7px;
+    padding: 8px 10px;
+    color: #ffffff;
+}
+.app-dialog .title-field:focus,
+.app-dialog .path-field:focus,
+.app-dialog .icon-field:focus,
+.app-dialog .group-field:focus { border: 1px solid var(--blue); }
+.app-dialog .button {
+    background-color: #111c3c;
+    border: 1px solid rgb(38, 56, 96);
+    border-radius: 7px;
+    padding: 8px 18px;
+    color: var(--text);
+}
+.app-dialog .button:hover { background-color: #1a2a56; }
+.app-dialog .button.add,
+.app-dialog .button.save { background-color: var(--blue-fill); color: #ffffff; }
+.app-dialog .button.delete { background-color: #c81f45; color: #ffffff; }
+
+/* ---------- Open windows ---------- */
+.window-switcher-popup {
+    background-color: transparent;
+    border-width: 12px;
+    border-image: url("nebula/panel-wide.png") 24 24 24 24 stretch stretch;
+}
+.window-switcher-popup .item {
+    margin: 4px;
+    padding: 10px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background-color: var(--card);
+}
+.window-switcher-popup .item:hover { background-color: var(--card-hover); }
+.window-switcher-popup .item.active {
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(30, 140, 245, 0.42), stop:1 rgba(150, 40, 110, 0.36));
+    border: 1px solid rgba(110, 205, 255, 0.60);
+}
+.window-switcher-popup .item-title { font-size: 13px; font-weight: 700; color: var(--text); }
+
+/* ---------- Drives ---------- */
+.disk-group { min-width: 330px; }
+.disk-group .disk-group-row {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 9px;
+    margin: 0 2px;
+}
+.disk-group .disk-group-row:hover { background-color: var(--card-hover); border: 1px solid rgba(110, 200, 255, 0.45); }
+.disk-group .disk-group-label { font-size: 14px; font-weight: 700; color: #ffffff; }
+.disk-group .disk-group-label-size { font-size: 12px; color: var(--text-soft); }
+.disk-group .disk-group-label-bar {
+    min-height: 6px;
+    max-height: 6px;
+    border: none;
+    border-radius: 3px;
+    background-color: rgba(140, 180, 255, 0.16);
+}
+.disk-group .disk-group-label-bar::chunk { border-radius: 3px; background-color: var(--nebula); }
+
+/* ---------- Status panel ---------- */
+.status-widget .icon { font-size: 17px; }
+.status-widget .icon.alert { color: var(--red); }
+.nebula-status {
+    background-color: transparent;
+    border-width: 12px;
+    border-image: url("nebula/panel-status.png") 24 24 24 24 stretch stretch;
+}
+.nebula-status .ns-head { padding: 0 0 12px 2px; }
+.nebula-status .ns-title { font-family: var(--title-font); font-size: 25px; font-weight: 700; font-style: italic; color: #ffffff; }
+.nebula-status .ns-summary { font-size: 13px; color: var(--blue-bright); }
+.nebula-status .ns-summary.bad { color: var(--red-bright); font-weight: 700; }
+.nebula-status .ns-button {
+    font-family: var(--icon-font);
+    font-size: 17px;
+    min-width: 34px;
+    max-width: 34px;
+    min-height: 34px;
+    max-height: 34px;
+    border: 1px solid var(--card-border);
+    border-radius: 9px;
+    background-color: var(--card);
+    color: var(--text);
+}
+.nebula-status .ns-button:hover { background-color: var(--card-hover); }
+.nebula-status .ns-button.pinned { background-color: var(--blue-fill); border: 1px solid rgba(135, 215, 255, 0.70); color: #ffffff; }
+.nebula-status .ns-card {
+    background-color: rgba(8, 14, 38, 0.52);
+    border: 1px solid var(--card-border);
+    border-radius: 11px;
+    padding: 11px 14px 9px 14px;
+}
+.nebula-status .ns-card.ns-gauge { padding: 9px 10px; }
+.nebula-status .ns-card-title { font-size: 14px; font-weight: 700; color: var(--blue-bright); padding-bottom: 6px; }
+.nebula-status .ns-row { min-height: 26px; background: transparent; border: none; }
+.nebula-status .ns-name,
+.nebula-status .ns-label { font-size: 13px; color: var(--text-soft); }
+.nebula-status .ns-label { padding: 3px 0 6px 0; }
+.nebula-status .ns-value { font-size: 13px; font-weight: 700; color: #ffffff; }
+.nebula-status .ns-value.bad { color: var(--red-bright); }
+.nebula-status .ns-key {
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: var(--card-hover);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 1px 7px;
+    margin: 1px 0;
+}
+.nebula-status .ns-big { font-size: 17px; font-weight: 700; color: #ffffff; }
+.nebula-status .ns-small { font-size: 12px; color: var(--text-soft); }
+.nebula-status .ns-note { padding-top: 8px; }
+.nebula-status .ns-bar {
+    min-height: 6px;
+    max-height: 6px;
+    margin-bottom: 4px;
+    border: none;
+    border-radius: 3px;
+    background-color: rgba(140, 180, 255, 0.16);
+}
+.nebula-status .ns-bar::chunk { border-radius: 3px; background-color: var(--nebula); }
+.nebula-status .ns-choice { background-color: var(--card); border: 1px solid var(--card-border); border-radius: 9px; padding: 2px; margin-bottom: 6px; }
+.nebula-status .ns-tint { font-size: 13px; font-weight: 700; min-height: 28px; border: none; border-radius: 7px; background: transparent; color: var(--text-soft); }
+.nebula-status .ns-tint:hover { background-color: var(--card-hover); }
+.nebula-status .ns-tint.on { background-color: var(--nebula); color: #ffffff; }
+.nebula-status .ns-row.ns-tight { min-height: 23px; }
+.nebula-status .ns-tabs { margin-bottom: 10px; }
+.nebula-status .ns-small-button { font-size: 12px; font-weight: 700; min-height: 20px; padding: 0 9px; margin-bottom: 5px; border: 1px solid var(--card-border); border-radius: 7px; background-color: var(--card); color: var(--text); }
+.nebula-status .ns-small-button:hover { background-color: var(--card-hover); }
+.nebula-status .ns-small-button:disabled { color: var(--text-dim); }
+.nebula-status .ns-scroll,
+.nebula-status .ns-news { background: transparent; border: none; }
+.nebula-status .ns-point { font-size: 13px; color: var(--text); padding: 3px 0; }
+.nebula-status .ns-part { font-size: 13px; font-weight: 700; color: var(--red-bright); padding: 7px 0 2px 0; }
+.nebula-status .ns-scroll QScrollBar:vertical { width: 8px; border: none; background: transparent; margin: 0; }
+.nebula-status .ns-scroll QScrollBar::handle:vertical { min-height: 40px; border-radius: 4px; background-color: rgba(140, 180, 255, 0.35); }
+.nebula-status .ns-scroll QScrollBar::handle:vertical:hover { background-color: var(--blue); }
+.nebula-status .ns-scroll QScrollBar::add-line:vertical,
+.nebula-status .ns-scroll QScrollBar::sub-line:vertical { height: 0; border: none; background: transparent; }
+.nebula-status .ns-scroll QScrollBar::add-page:vertical,
+.nebula-status .ns-scroll QScrollBar::sub-page:vertical { background: transparent; }
+.nebula-status .ns-toggle { font-size: 12px; font-weight: 700; min-width: 46px; min-height: 24px; border: 1px solid var(--card-border); border-radius: 7px; background-color: var(--card); color: var(--text-soft); margin: 2px 0; }
+.nebula-status .ns-toggle:hover { background-color: var(--card-hover); }
+.nebula-status .ns-toggle.on { background-color: var(--blue-fill); border: 1px solid rgba(135, 215, 255, 0.70); color: #ffffff; }
+
+/* ---------- Bluetooth ---------- */
+.bluetooth-menu { min-width: 370px; max-width: 370px; min-height: 500px; }
+.bluetooth-menu .header {
+    padding: 16px 16px 14px 18px;
+    background-color: transparent;
+    border-bottom: 1px solid var(--line);
+}
+.bluetooth-menu .header .title { font-family: var(--title-font); font-size: 20px; color: #ffffff; }
+.bluetooth-menu .header .power-button {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 13px;
+    color: var(--text-soft);
+    font-size: 12px;
+    font-weight: 700;
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0 16px;
+}
+.bluetooth-menu .header .power-button:checked {
+    background-color: var(--blue-fill);
+    border: 1px solid rgba(135, 215, 255, 0.70);
+    color: #ffffff;
+}
+.bluetooth-menu .progress-bar { min-height: 2px; max-height: 2px; color: var(--red); }
+.bluetooth-menu .bluetooth-list,
+.bluetooth-menu .section { background-color: transparent; }
+.bluetooth-menu .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue-bright);
+    padding: 14px 18px 4px 18px;
+}
+.bluetooth-menu .error-message { font-size: 12px; font-weight: 700; padding: 8px 0; background-color: rgba(200, 20, 60, 0.75); color: #ffffff; }
+.bluetooth-menu .bluetooth-item {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    min-height: 44px;
+    padding: 5px 12px 5px 8px;
+    margin: 2px 10px;
+}
+.bluetooth-menu .bluetooth-item:hover { background-color: var(--card); }
+.bluetooth-menu .bluetooth-item.active { background-color: rgba(46, 150, 255, 0.17); border: 1px solid rgba(110, 200, 255, 0.40); }
+.bluetooth-menu .bluetooth-item .icon {
+    font-family: var(--icon-font);
+    font-size: 20px;
+    color: var(--blue-bright);
+    background-color: var(--card);
+    border-radius: 8px;
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    margin-right: 12px;
+}
+.bluetooth-menu .bluetooth-item .name { font-size: 14px; font-weight: 700; }
+.bluetooth-menu .bluetooth-item .status { font-size: 12px; color: var(--text-dim); }
+.bluetooth-menu .bluetooth-item .battery { font-size: 12px; font-weight: 700; color: var(--text-soft); padding-right: 4px; }
+.bluetooth-menu .bluetooth-item .battery-icon { font-family: var(--icon-font); font-size: 17px; color: var(--blue-bright); }
+.bluetooth-menu .bluetooth-item .battery-icon.low,
+.bluetooth-menu .bluetooth-item .battery-icon.empty { color: var(--red); }
+.bluetooth-menu .bluetooth-item .controls-container { padding: 8px 0 4px 0; background: transparent; }
+.bluetooth-menu .bluetooth-item .connect {
+    background-color: var(--nebula);
+    border: none;
+    border-radius: 7px;
+    padding: 7px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+}
+.bluetooth-menu .bluetooth-item .connect:hover { background-color: var(--nebula-hover); }
+.bluetooth-menu .footer {
+    padding: 8px 12px 8px 18px;
+    background-color: rgba(2, 4, 12, 0.45);
+    border-top: 1px solid var(--line);
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+.bluetooth-menu .footer .settings-button { background: transparent; border: none; font-size: 12px; font-weight: 700; color: var(--text-soft); }
+.bluetooth-menu .footer .settings-button:hover { color: var(--blue-bright); }
+.bluetooth-menu .footer .scan-icon {
+    font-family: var(--icon-font);
+    font-size: 18px;
+    background-color: transparent;
+    border: none;
+    border-radius: 7px;
+    min-width: 32px;
+    min-height: 32px;
+}
+.bluetooth-menu .footer .scan-icon:hover { background-color: var(--card-hover); color: var(--blue-bright); }
+
+/* ---------- Notifications ---------- */
+.notification-menu { min-width: 410px; max-width: 410px; min-height: 580px; max-height: 580px; }
+.notification-menu .header { padding: 16px 14px 14px 18px; background: transparent; border-bottom: 1px solid var(--line); }
+.notification-menu .header .title { font-family: var(--title-font); font-size: 20px; color: #ffffff; }
+.notification-menu .header .dnd,
+.notification-menu .header .clear-all {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 7px;
+    min-height: 26px;
+    max-height: 26px;
+    margin-left: 6px;
+}
+.notification-menu .header .dnd { font-family: var(--icon-font); font-size: 16px; padding: 0 7px; }
+.notification-menu .header .clear-all { font-size: 12px; font-weight: 700; padding: 0 12px; }
+.notification-menu .header .dnd.active { background-color: rgba(255, 42, 85, 0.35); border: 1px solid rgba(255, 110, 140, 0.60); }
+.notification-menu .header .dnd:hover { background-color: var(--card-hover); }
+.notification-menu .header .clear-all:hover { background-color: rgba(255, 42, 85, 0.45); border: 1px solid rgba(255, 110, 140, 0.60); }
+
+.notification-menu .contents { padding-top: 8px; background: transparent; }
+.notification-menu .contents .section { margin: 0 12px 8px 12px; background: transparent; }
+.notification-menu .contents .section-header { padding: 6px 4px 6px 4px; background: transparent; }
+.notification-menu .contents .section-header .icon { margin-right: 8px; }
+.notification-menu .contents .section-header .name { font-size: 12px; font-weight: 700; color: var(--text-soft); }
+.notification-menu .contents .section-header .clear-app,
+.notification-menu .contents .item .dismiss {
+    font-family: var(--icon-font);
+    font-size: 14px;
+    color: var(--text-soft);
+    padding: 3px;
+    border-radius: 6px;
+}
+.notification-menu .contents .section-header .clear-app:hover,
+.notification-menu .contents .item .dismiss:hover { background-color: rgba(255, 42, 85, 0.65); color: #ffffff; }
+.notification-menu .contents .item {
+    background-color: rgba(18, 28, 54, 0.66);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 11px 12px 12px 14px;
+    margin-bottom: 6px;
+}
+.notification-menu .contents .item:hover { background-color: rgba(32, 58, 104, 0.75); border: 1px solid rgba(110, 200, 255, 0.50); }
+.notification-menu .contents .item .hero { margin-bottom: 12px; }
+.notification-menu .contents .item .avatar { margin-right: 12px; }
+.notification-menu .contents .item .title { font-size: 14px; font-weight: 700; color: #ffffff; }
+.notification-menu .contents .item .time { font-size: 12px; color: var(--text-dim); margin-left: 8px; }
+.notification-menu .contents .item .dismiss { margin-left: 8px; }
+.notification-menu .contents .item .body { font-size: 13px; color: var(--text-soft); margin-top: 3px; max-height: 54px; }
+.notification-menu .contents .item .attribution { font-size: 12px; color: var(--text-dim); margin-top: 3px; }
+.notification-menu .contents .item .image { margin-top: 12px; }
+.notification-menu .contents .more { font-size: 12px; font-weight: 700; color: var(--blue-bright); padding: 2px 4px 4px 4px; }
+.notification-menu .contents .more:hover { color: #ffffff; }
+.notification-menu .contents .empty { padding: 48px 0; background: transparent; }
+.notification-menu .contents .empty .icon { font-size: 52px; color: var(--blue); }
+.notification-menu .contents .empty .text { font-size: 15px; font-weight: 700; margin-top: 12px; }
+.notification-menu .contents .empty .link { font-size: 12px; font-weight: 700; color: var(--blue-bright); margin-top: 8px; }
+.notification-menu .footer {
+    padding: 13px 18px;
+    background-color: rgba(2, 4, 12, 0.45);
+    border-top: 1px solid var(--line);
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+.notification-menu .footer .label { font-size: 12px; font-weight: 700; color: var(--text-soft); }
+.notification-menu .footer .label:hover { color: var(--blue-bright); }
+
+/* ---------- Window previews (hover an app) ---------- */
+.taskbar-preview {
+    border-radius: 8px;
+    border: 1px solid rgba(120, 140, 240, 0.55);
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(6, 30, 72, 0.45), stop:0.45 rgba(5, 8, 20, 0.45), stop:1 rgba(66, 8, 30, 0.45));
+}
+.taskbar-preview .preview-item { background-color: rgba(4, 8, 20, 0.01); }
+.taskbar-preview .preview-item:hover { background-color: var(--card-hover); }
+.taskbar-preview .preview-item.flashing { background-color: rgba(255, 42, 85, 0.35); }
+.taskbar-preview .header { padding-bottom: 8px; background: transparent; }
+.taskbar-preview .header .title { font-size: 13px; font-weight: 700; }
+.taskbar-preview .close-button {
+    font-family: var(--icon-font);
+    font-size: 15px;
+    min-width: 24px;
+    min-height: 24px;
+    border-radius: 6px;
+    background-color: transparent;
+}
+.taskbar-preview .close-button:hover { background-color: var(--red); color: #ffffff; }
+
+/* ---------- Tooltips ---------- */
+.tooltip {
+    background-color: rgba(6, 11, 26, 0.80);
+    border: 1px solid rgba(80, 180, 255, 0.55);
+    border-radius: 7px;
+    padding: 7px 11px;
+    font-size: 12px;
+}
+
+/* ---------- Right-click menus ---------- */
+.context-menu {
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgb(8, 26, 58), stop:0.4 rgb(6, 9, 21), stop:0.65 rgb(6, 9, 21), stop:1 rgb(52, 9, 28));
+    border: 1px solid rgb(38, 66, 112);
+    border-radius: 8px;
+    padding: 6px 0;
+    font-size: 13px;
+}
+.context-menu .menu-checkbox { background-color: transparent; border: none; }
+.context-menu::item,
+.context-menu .menu-checkbox {
+    background-color: transparent;
+    color: var(--text);
+    padding: 8px 14px;
+    margin: 1px 6px;
+    border-radius: 6px;
+    min-width: 130px;
+}
+.context-menu::item:selected,
+.context-menu .menu-checkbox:hover {
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgb(16, 104, 196), stop:1 rgb(66, 48, 122));
+    color: #ffffff;
+}
+.context-menu::separator { height: 1px; background-color: rgb(34, 48, 80); margin: 5px 12px; }
+.context-menu::item:disabled { color: rgb(120, 134, 164); background-color: transparent; }
+.context-menu .menu-checkbox .checkbox { border: none; padding: 8px 10px; font-size: 13px; }
+.context-menu .submenu::item:disabled { margin: 0; padding-left: 16px; }
+
+/* ---------- Rename desktop ---------- */
+.windows-desktops-popup.rename {
+    min-width: 340px;
+    border-radius: 8px;
+    border: 1px solid rgba(80, 180, 255, 0.55);
+    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(6, 34, 80, 0.60), stop:0.6 rgba(5, 8, 20, 0.60), stop:1 rgba(50, 8, 28, 0.60));
+}
+.windows-desktops-popup.rename .windows-desktops-popup-container { padding: 18px; background: transparent; }
+.windows-desktops-popup.rename .windows-desktops-popup-footer { padding: 14px 18px; background-color: rgba(2, 4, 12, 0.45); border-top: 1px solid var(--line); border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+.windows-desktops-popup .popup-title { font-family: var(--title-font); font-size: 18px; margin-bottom: 4px; }
+.windows-desktops-popup .popup-description { font-size: 13px; color: var(--text-soft); margin-bottom: 12px; }
+.windows-desktops-popup .rename-input {
+    background-color: rgba(2, 4, 12, 0.55);
+    border: 1px solid var(--card-border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    min-width: 280px;
+}
+.windows-desktops-popup .rename-input:focus { border: 1px solid var(--blue); }
+.windows-desktops-popup .button {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    min-height: 32px;
+}
+.windows-desktops-popup .button:hover { background-color: var(--card-hover); }
+.windows-desktops-popup .button.save { background-color: var(--nebula); color: #ffffff; margin-right: 8px; }
+.windows-desktops-popup .button.save:hover { background-color: var(--nebula-hover); }
+
+/* ---------- Star menu ---------- */
+.home-menu { min-width: 236px; }
+.home-menu .menu-item {
+    font-size: 13px;
+    padding: 7px 14px;
+    margin: 3px 8px;
+    border-radius: 7px;
+    background-color: transparent;
+}
+.home-menu .menu-item:hover { background-color: rgba(46, 150, 255, 0.30); color: #ffffff; }
+.home-menu .separator { min-height: 1px; max-height: 1px; background-color: var(--line); margin: 3px 14px; }
+
+/* ---------- Search ---------- */
+.quick-launch-popup .container {
+    background-color: transparent;
+    border-width: 12px;
+    border-image: url("nebula/panel-search.png") 24 24 24 24 stretch stretch;
+}
+.quick-launch-popup .search { padding: 10px 14px 16px 14px; background: transparent; border-bottom: 1px solid var(--line); }
+.quick-launch-popup .search .loader-line { color: var(--red); }
+.quick-launch-popup .search .search-icon,
+.quick-launch-popup .search .search-submit-icon {
+    font-family: var(--icon-font);
+    font-size: 22px;
+    min-width: 24px;
+    color: var(--blue-bright);
+    padding-right: 10px;
+}
+.quick-launch-popup .search .search-submit-icon { color: var(--text-dim); font-size: 18px; padding-right: 0; }
+.quick-launch-popup .search .search-input {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 18px;
+    padding: 4px 0;
+    selection-background-color: #1b7fd6;
+}
+.quick-launch-popup .search .prefix {
+    background: var(--nebula);
+    border-radius: 7px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 9px;
+    margin: 2px 8px 0 0;
+    max-height: 28px;
+}
+.quick-launch-popup .results { background: transparent; padding: 8px 2px 0 2px; }
+.quick-launch-popup .results-list-view {
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    color: var(--text);
+}
+.quick-launch-popup .results-list-view .description { color: var(--text-dim); font-size: 12px; }
+.quick-launch-popup .results-list-view .separator { color: var(--blue-bright); font-size: 11px; font-weight: 700; padding: 6px 0 4px 12px; }
+.quick-launch-popup .results-list-view::item { min-height: 50px; padding: 0 12px; border-radius: 8px; }
+.quick-launch-popup .results-list-view::item:hover { background-color: var(--card); }
+.quick-launch-popup .results-list-view::item:selected { background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(30, 140, 245, 0.42), stop:1 rgba(150, 40, 110, 0.36)); }
+.quick-launch-popup .results-empty-text { font-size: 17px; color: var(--text-soft); padding-top: 8px; }
+.quick-launch-popup .preview { background: transparent; border-left: 1px solid var(--line); }
+.quick-launch-popup .preview .preview-text { background: transparent; border: none; font-size: 13px; color: var(--text-soft); padding: 8px 12px; }
+.quick-launch-popup .preview .preview-image { background: transparent; padding: 8px 12px; }
+.quick-launch-popup .preview .preview-meta { padding: 8px 12px; border-top: 1px solid var(--line); }
+.quick-launch-popup .preview .preview-title { font-size: 14px; font-weight: 700; color: #ffffff; margin-bottom: 8px; }
+.quick-launch-popup .preview .preview-subtitle { font-size: 12px; color: var(--text-soft); }
+
+/* ---------- Processor, graphics and memory ---------- */
+.cpu-popup,
+.gpu-popup,
+.memory-popup { min-width: 356px; }
+.cpu-popup .header,
+.gpu-popup .header,
+.memory-popup .header { background: transparent; padding: 4px 6px 6px 8px; }
+.cpu-popup .header .text,
+.gpu-popup .header .text,
+.memory-popup .header .text { font-family: var(--title-font); font-size: 18px; color: #ffffff; }
+.cpu-popup .header .pin-btn,
+.gpu-popup .header .pin-btn,
+.memory-popup .header .pin-btn {
+    font-family: var(--icon-font);
+    font-size: 17px;
+    min-width: 28px;
+    min-height: 28px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-soft);
+}
+.cpu-popup .header .pin-btn:hover,
+.gpu-popup .header .pin-btn:hover,
+.memory-popup .header .pin-btn:hover { background-color: var(--card-hover); }
+.cpu-popup .header .pin-btn.pinned,
+.gpu-popup .header .pin-btn.pinned,
+.memory-popup .header .pin-btn.pinned { color: var(--blue-bright); background-color: var(--card); }
+.cpu-popup .graph-container,
+.gpu-popup .graph-container,
+.memory-popup .graph-container {
+    background-color: rgba(3, 6, 16, 0.50);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    min-height: 92px;
+    margin: 0 6px;
+    padding: 2px;
+}
+.cpu-popup .graph-title,
+.gpu-popup .graph-title,
+.memory-popup .graph-title { font-size: 11px; font-weight: 700; color: var(--blue-bright); padding: 4px 0 5px 8px; }
+.cpu-popup .cpu-graph { color: #2eb4ff; }
+.gpu-popup .gpu-graph,
+.gpu-popup .gpu-temp-graph { color: #ff3f68; }
+.memory-popup .memory-graph { color: #9a6cf0; }
+.cpu-popup .cpu-graph-grid,
+.gpu-popup .gpu-graph-grid,
+.gpu-popup .gpu-temp-graph-grid,
+.memory-popup .memory-graph-grid { color: rgba(140, 180, 255, 0.10); }
+.cpu-popup .stats,
+.gpu-popup .stats,
+.memory-popup .stats { background: transparent; padding: 6px 3px 0 3px; }
+.cpu-popup .stat-item,
+.gpu-popup .stat-item,
+.memory-popup .stat-item {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    margin: 3px;
+}
+.cpu-popup .stat-label,
+.gpu-popup .stat-label,
+.memory-popup .stat-label { font-size: 11px; color: var(--text-soft); }
+.cpu-popup .stat-value,
+.gpu-popup .stat-value,
+.memory-popup .stat-value { font-size: 17px; font-weight: 700; color: #ffffff; }
+
+/* ---------- Weather ---------- */
+.open-meteo-card { min-width: 640px; }
+.open-meteo-card-today .label { font-size: 13px; color: var(--text-soft); }
+.open-meteo-card-today .label.location { font-family: var(--title-font); font-size: 28px; color: #ffffff; }
+.open-meteo-card-today .label.sunrisesunset { font-size: 14px; font-weight: 700; color: var(--text); }
+.open-meteo-card-today .label.sunrisesunset-icon { font-family: var(--icon-font); font-size: 17px; color: #ffc861; }
+.open-meteo-card .icon,
+.open-meteo-card .day-icon { font-family: var(--icon-font); color: var(--blue-bright); }
+.open-meteo-card-day {
+    background-color: rgba(4, 7, 18, 0.45);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 4px;
+    min-width: 62px;
+}
+.open-meteo-card-day:hover { background-color: var(--card-hover); }
+.open-meteo-card-day.active { background-color: rgba(46, 150, 255, 0.26); border: 1px solid rgba(110, 200, 255, 0.60); }
+.open-meteo-card-day .day-name { font-size: 12px; font-weight: 700; color: var(--text-soft); }
+.open-meteo-card-day .day-temp-max { font-size: 16px; font-weight: 700; color: #ffffff; }
+.open-meteo-card-day .day-temp-min { font-size: 12px; color: var(--text-dim); }
+.open-meteo-card .hourly-container { border: none; background: transparent; min-height: 120px; }
+.open-meteo-card .hourly-data { font-size: 11px; font-weight: 700; color: var(--text); }
+.open-meteo-card .hourly-data.temperature { background-color: #2eb4ff; }
+.open-meteo-card .hourly-data.rain { background-color: #4a90e2; }
+.open-meteo-card .hourly-data.snow { background-color: #bcd8ff; }
+.open-meteo-card .hourly-data .hourly-rain-animation { color: rgba(127, 220, 255, 40); background: transparent; }
+.open-meteo-card .hourly-data .hourly-snow-animation { color: rgba(255, 255, 255, 150); background: transparent; }
+.open-meteo-card .hourly-data-buttons { margin-top: 8px; margin-left: 8px; }
+.open-meteo-card .hourly-data-button {
+    font-family: var(--icon-font);
+    font-size: 15px;
+    min-width: 26px;
+    max-width: 26px;
+    min-height: 26px;
+    max-height: 26px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    color: var(--text-dim);
+}
+.open-meteo-card .hourly-data-button.active { color: #ffffff; background-color: var(--card-hover); border: 1px solid var(--card-border); }
+.open-meteo-card .search-head { font-family: var(--title-font); font-size: 20px; color: #ffffff; }
+.open-meteo-card .search-description { font-size: 13px; color: var(--text-soft); padding-bottom: 6px; }
+.open-meteo-card .no-data-icon { font-family: var(--icon-font); font-size: 72px; color: var(--blue); }
+.open-meteo-card .no-data-text { font-size: 15px; color: var(--text-soft); }
+.open-meteo-card .search-input {
+    background-color: rgba(2, 4, 12, 0.55);
+    border: 1px solid var(--card-border);
+    border-radius: 7px;
+    padding: 8px 12px;
+    font-size: 14px;
+}
+.open-meteo-card .search-input:focus { border: 1px solid var(--blue); }
+.open-meteo-card .search-results { background: transparent; border: none; outline: none; font-size: 13px; color: var(--text); }
+.open-meteo-card .search-results::item { padding: 7px 8px; border-radius: 6px; }
+.open-meteo-card .search-results::item:hover,
+.open-meteo-card .search-results::item:selected { background-color: rgba(46, 150, 255, 0.28); color: #ffffff; }
+
+/* ---------- Now playing ---------- */
+.media-menu { min-width: 400px; max-width: 440px; }
+.media-menu .title { font-size: 17px; font-weight: 700; color: #ffffff; padding: 2px 0 0 14px; }
+.media-menu .artist { font-size: 13px; color: var(--text-soft); padding: 3px 0 0 14px; }
+.media-menu .source {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue-bright);
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 9px;
+    padding: 2px 9px;
+    margin-top: 12px;
+}
+.media-menu .btn {
+    font-family: var(--icon-font);
+    font-size: 22px;
+    color: var(--text);
+    min-width: 38px;
+    max-width: 38px;
+    min-height: 38px;
+    max-height: 38px;
+    border-radius: 19px;
+    margin: 12px 3px 0 3px;
+}
+.media-menu .btn.prev { margin-left: 12px; }
+.media-menu .btn:hover { background-color: var(--card-hover); color: #ffffff; }
+.media-menu .btn.play { background-color: var(--nebula); color: #ffffff; font-size: 25px; }
+.media-menu .btn.play:hover { background-color: var(--nebula-hover); }
+.media-menu .btn.disabled { color: rgba(180, 192, 216, 0.30); }
+.media-menu .no-media { font-size: 15px; color: var(--text-soft); padding: 20px; }
+.media-menu .playback-time { font-size: 12px; color: var(--text-soft); margin-top: 14px; min-width: 60px; }
+.media-menu .progress-slider { min-height: 14px; margin: 4px 0 0 0; }
+.media-menu .progress-slider::groove { height: 4px; border-radius: 2px; background: rgba(140, 180, 255, 0.18); }
+.media-menu .progress-slider::sub-page { height: 4px; border-radius: 2px; background: var(--nebula); }
+.media-menu .progress-slider::handle { width: 12px; height: 12px; margin: -4px 0; border-radius: 6px; background: #ffffff; }
+.media-menu .app-volume-container {
+    background-color: rgba(3, 6, 16, 0.50);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 8px 5px;
+    margin-left: 12px;
+}
+.media-menu .volume-slider { min-height: 66px; max-height: 66px; min-width: 16px; }
+.media-menu .volume-slider::groove { width: 4px; border-radius: 2px; background: rgba(140, 180, 255, 0.18); }
+.media-menu .volume-slider::add-page { border-radius: 2px; background: var(--blue); }
+.media-menu .volume-slider::handle { width: 12px; height: 12px; margin: 0 -4px; border-radius: 6px; background: #ffffff; }
+.media-menu .mute-button,
+.media-menu .unmute-button { font-family: var(--icon-font); font-size: 17px; color: var(--text); margin-top: 5px; }
+.media-menu .unmute-button { color: var(--red); }
+
+/* ---------- Wi-Fi ---------- */
+.wifi-menu { min-width: 350px; max-width: 350px; min-height: 440px; max-height: 440px; }
+.wifi-menu .header { font-family: var(--title-font); font-size: 20px; color: #ffffff; background: transparent; padding: 14px 8px 14px 8px; margin: 0 10px; border-bottom: 1px solid var(--line); }
+.wifi-menu .progress-bar { min-height: 2px; max-height: 2px; color: var(--red); }
+.wifi-menu .error-message { font-size: 13px; font-weight: 700; color: #ffffff; background-color: rgba(255, 42, 85, 0.55); border-radius: 7px; padding: 9px 12px; margin: 6px 12px; }
+.wifi-menu .wifi-list { background: transparent; margin-top: 6px; }
+.wifi-menu .wifi-item { background: transparent; border: 1px solid transparent; border-radius: 8px; min-height: 36px; padding: 3px 10px; margin: 2px 10px; }
+.wifi-menu .wifi-item:hover { background-color: var(--card); }
+.wifi-menu .wifi-item[active=true] { background-color: rgba(30, 130, 235, 0.24); border: 1px solid rgba(110, 200, 255, 0.45); min-height: 84px; }
+.wifi-menu .wifi-item .icon { font-family: var(--icon-font); font-size: 21px; color: var(--blue-bright); margin-right: 10px; }
+.wifi-menu .wifi-item .name { font-size: 14px; font-weight: 700; margin-right: 10px; }
+.wifi-menu .wifi-item .status,
+.wifi-menu .wifi-item .strength { font-size: 12px; color: var(--text-soft); }
+.wifi-menu .wifi-item .password {
+    background-color: rgba(2, 4, 12, 0.55);
+    border: 1px solid var(--card-border);
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 13px;
+}
+.wifi-menu .wifi-item .password:focus { border: 1px solid var(--blue); }
+.wifi-menu .wifi-item .controls-container { background: transparent; padding-top: 8px; }
+.wifi-menu .wifi-item .connect {
+    background-color: var(--nebula);
+    border: none;
+    border-radius: 7px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 18px;
+}
+.wifi-menu .wifi-item .connect:hover { background-color: var(--nebula-hover); }
+.wifi-menu .footer { background: transparent; border-top: 1px solid var(--line); padding: 10px 6px 12px 6px; margin: 0 10px; }
+.wifi-menu .footer .settings-button { background: transparent; border: none; font-size: 12px; font-weight: 700; color: var(--text-soft); min-height: 26px; }
+.wifi-menu .footer .settings-button:hover { color: #ffffff; }
+.wifi-menu .footer .refresh-icon { font-family: var(--icon-font); font-size: 17px; background: transparent; border: none; border-radius: 7px; min-width: 28px; min-height: 28px; color: var(--text-soft); }
+.wifi-menu .footer .refresh-icon:hover { background-color: var(--card-hover); color: #ffffff; }
+
+/* ---------- Control center ---------- */
+.control-center-menu { min-width: 364px; }
+.control-center-menu .section { background: transparent; border: none; padding: 8px 2px; margin: 0 8px; }
+.control-center-menu .section.system-controls { padding: 12px 6px 10px 6px; border-bottom: 1px solid var(--line); }
+.control-center-menu .section.system-controls .button {
+    font-family: var(--icon-font);
+    font-size: 18px;
+    min-width: 34px;
+    max-width: 34px;
+    min-height: 34px;
+    max-height: 34px;
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    background-color: var(--card);
+    color: var(--text);
+}
+.control-center-menu .section.system-controls .button:hover { background-color: var(--card-hover); }
+.control-center-menu .section.system-controls .button.power:hover { background-color: rgba(255, 42, 85, 0.45); }
+.control-center-menu .section.system-controls .button.profile-image { border: none; background: transparent; }
+.control-center-menu .section.quick-actions .button { margin: 3px 4px; }
+.control-center-menu .section.quick-actions .button .icon {
+    font-family: var(--icon-font);
+    font-size: 21px;
+    min-height: 46px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background-color: rgba(120, 165, 255, 0.10);
+    color: var(--text);
+}
+.control-center-menu .section.quick-actions .button .icon:hover { background-color: var(--card-hover); }
+.control-center-menu .section.quick-actions .button.active .icon { background-color: var(--blue-fill); border: 1px solid rgba(135, 215, 255, 0.70); color: #ffffff; }
+.control-center-menu .section.quick-actions .button.toggle_mute.active .icon,
+.control-center-menu .section.quick-actions .button.toggle_mic_mute.active .icon { background-color: rgba(255, 42, 85, 0.75); border: 1px solid rgba(255, 140, 165, 0.70); }
+.control-center-menu .section.quick-actions .button .title { font-size: 11px; color: var(--text-soft); margin: 4px 0 2px 0; }
+.control-center-menu .section.quick-actions .button.disabled .icon,
+.control-center-menu .section.quick-actions .button.disabled .title { color: rgba(180, 192, 216, 0.35); }
+.control-center-menu .section.sliders {
+    background-color: rgba(3, 6, 16, 0.50);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    margin: 4px 14px;
+}
+.control-center-menu .section.sliders .slider { background: transparent; border: none; min-height: 34px; }
+.control-center-menu .section.sliders .slider .icon { font-family: var(--icon-font); font-size: 18px; min-width: 32px; color: var(--blue-bright); }
+.control-center-menu .section.sliders .slider .value { font-size: 12px; font-weight: 700; min-width: 34px; }
+.control-center-menu .section.sliders .slider.disabled .icon,
+.control-center-menu .section.sliders .slider.disabled .value { color: var(--text-dim); }
+.control-center-menu .slider-control::groove:horizontal { height: 5px; border-radius: 2px; background: rgba(140, 180, 255, 0.18); }
+.control-center-menu .slider-control::sub-page:horizontal { height: 5px; border-radius: 2px; background: var(--nebula); }
+.control-center-menu .slider.disabled .slider-control::sub-page:horizontal { background: rgba(140, 180, 255, 0.25); }
+.control-center-menu .slider-control::handle:horizontal { width: 14px; height: 14px; margin: -5px 0; border-radius: 7px; background: #ffffff; }
+.control-center-menu .section.sliders .slider .source-selector { font-family: var(--icon-font); font-size: 18px; min-width: 24px; max-width: 24px; min-height: 24px; border: none; border-radius: 6px; background: transparent; color: var(--text-soft); margin-left: 2px; }
+.control-center-menu .section.sliders .slider .source-selector:hover { background-color: var(--card-hover); color: #ffffff; }
+.control-center-menu .section.power { padding-bottom: 12px; }
+.control-center-menu .section.power .plan-name,
+.control-center-menu .section.power .mode-name {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin: 0 4px;
+}
+.control-center-menu .section.power .plan-name:hover,
+.control-center-menu .section.power .mode-name:hover { background-color: var(--card-hover); }
+.control-center-menu .section.power .title { font-size: 11px; color: var(--text-dim); }
+.control-center-menu .section.power .subtext { font-size: 13px; font-weight: 700; color: var(--text); }
+.control-center-menu .section.power .icon { font-family: var(--icon-font); font-size: 17px; color: var(--text-dim); }
+.control-center-menu .section.media { border-top: 1px solid var(--line); padding: 12px 6px 14px 6px; margin-top: 2px; }
+.control-center-menu .section.media .track-info { padding: 6px 0 0 10px; }
+.control-center-menu .section.media .title { font-size: 13px; font-weight: 700; color: #ffffff; }
+.control-center-menu .section.media .subtext { font-size: 12px; color: var(--text-soft); }
+.control-center-menu .section.media .button { font-family: var(--icon-font); font-size: 19px; min-width: 32px; max-width: 32px; min-height: 32px; max-height: 32px; border-radius: 16px; margin-left: 2px; }
+.control-center-menu .section.media .button.play { background-color: var(--nebula); color: #ffffff; font-size: 21px; }
+.control-center-menu .section.media .button:hover { background-color: var(--card-hover); }
+.control-center-menu .section.media .button.disabled { color: rgba(180, 192, 216, 0.30); }
+
+/* ---------- To-do list ---------- */
+.todo-menu { min-width: 356px; max-width: 356px; min-height: 420px; max-height: 420px; }
+.todo-menu .header { margin: 14px 14px 12px 14px; }
+.todo-menu .header .add-task-button {
+    background-color: var(--nebula);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 13px;
+}
+.todo-menu .header .add-task-button:hover { background-color: var(--nebula-hover); }
+.todo-menu .header .tab-buttons {
+    background-color: transparent;
+    border: none;
+    border-radius: 7px;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 8px;
+}
+.todo-menu .header .tab-buttons:hover { color: var(--text); }
+.todo-menu .header .tab-buttons:checked { background-color: var(--card-hover); color: #ffffff; }
+.todo-menu .header .tab-buttons.sort { font-family: var(--icon-font); font-size: 16px; padding: 5px 6px; margin-left: 4px; }
+.todo-menu .no-tasks-icon { font-family: var(--icon-font); font-size: 64px; color: rgba(127, 220, 255, 0.55); margin-top: 70px; }
+.todo-menu .no-tasks { font-size: 14px; color: var(--text-soft); margin-top: 12px; }
+.todo-menu .task-item {
+    background-color: rgba(4, 8, 20, 0.55);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    margin: 0 14px 8px 14px;
+    padding: 9px 4px;
+}
+.todo-menu .task-item:hover { background-color: rgba(40, 70, 130, 0.45); }
+.todo-menu .task-item.expanded { border: 1px solid rgba(46, 180, 255, 0.55); }
+.todo-menu .task-item.drop-highlight { background-color: rgba(46, 180, 255, 0.28); border: 1px solid var(--blue); }
+.todo-menu .task-checkbox { background-color: transparent; border: none; font-family: var(--icon-font); font-size: 20px; color: var(--blue); margin: 0 2px 0 8px; }
+.todo-menu .task-item.important .task-checkbox { color: #ffc861; }
+.todo-menu .task-item.urgent .task-checkbox { color: var(--red); }
+.todo-menu .task-item .title { font-size: 14px; color: var(--text); padding: 2px 8px 2px 6px; }
+.todo-menu .task-item .description { font-size: 12px; color: var(--text-soft); padding: 2px 8px 6px 6px; }
+.todo-menu .task-item.completed .title,
+.todo-menu .task-item.completed .description { text-decoration: line-through; color: var(--text-dim); }
+.todo-menu .task-item.completed .task-checkbox { color: var(--text-dim); }
+.todo-menu .task-info-row { margin: 6px 0 2px 6px; }
+.todo-menu .task-info-row .date-text,
+.todo-menu .task-info-row .category-text { font-size: 12px; color: var(--text-dim); margin-right: 10px; }
+.todo-menu .task-info-row .date-icon,
+.todo-menu .task-info-row .category-icon { font-family: var(--icon-font); font-size: 14px; color: var(--text-dim); margin-right: 4px; }
+.todo-menu .task-info-row .category-icon.important,
+.todo-menu .task-info-row .category-text.important { color: #ffc861; }
+.todo-menu .task-info-row .category-icon.urgent,
+.todo-menu .task-info-row .category-text.urgent { color: var(--red-bright); }
+.todo-menu .task-info-row .category-icon.today,
+.todo-menu .task-info-row .category-text.today { color: var(--blue-bright); }
+.todo-menu .task-info-row .edit-task-button,
+.todo-menu .task-info-row .delete-task-button {
+    background-color: var(--card-hover);
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 9px;
+    margin-right: 6px;
+}
+.todo-menu .task-info-row .edit-task-button:hover { background-color: rgba(46, 180, 255, 0.45); }
+.todo-menu .task-info-row .delete-task-button:hover { background-color: var(--red); color: #ffffff; }
+
+/* The window for a new or changed task */
+.todo-menu .app-dialog { background-color: #070d1f; }
+.todo-menu .app-dialog .title-field,
+.todo-menu .app-dialog .desc-field {
+    background-color: #02040c;
+    border: 1px solid #24345a;
+    border-radius: 7px;
+    padding: 6px 9px;
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--text);
+}
+.todo-menu .app-dialog .desc-field { min-height: 70px; max-height: 70px; margin-top: 10px; }
+.todo-menu .app-dialog .title-field:focus,
+.todo-menu .app-dialog .desc-field:focus { border: 1px solid var(--blue); }
+.todo-menu .app-dialog .category-container { margin: 12px 0 16px 0; }
+.todo-menu .app-dialog .category-button {
+    background-color: #111c36;
+    border: 1px solid #24345a;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-soft);
+    padding: 7px 4px;
+    margin-right: 6px;
+}
+.todo-menu .app-dialog .category-button:hover { background-color: #1a2a50; }
+.todo-menu .app-dialog .category-button:checked { background-color: var(--blue-fill); border: 1px solid #7fdcff; color: #ffffff; }
+.todo-menu .app-dialog .buttons-container { background-color: #03060f; border-top: 1px solid #1a2847; padding: 14px 20px; }
+.todo-menu .app-dialog .button { background-color: #14203c; border: 1px solid #24345a; border-radius: 7px; font-size: 13px; font-weight: 700; min-height: 32px; margin-right: 8px; }
+.todo-menu .app-dialog .button:hover { background-color: #1c2d55; }
+.todo-menu .app-dialog .button.add { background-color: var(--nebula); border: none; color: #ffffff; margin-right: 0; }
+.todo-menu .app-dialog .button.add:hover { background-color: var(--nebula-hover); }
+
+
+/* ---------- Notes ---------- */
+.notes-menu { min-width: 372px; max-width: 372px; min-height: 380px; }
+.notes-menu.floating { min-width: 560px; max-width: 560px; min-height: 480px; max-height: 480px; }
+.notes-menu .notes-header { background-color: transparent; margin: 10px 8px 4px 8px; }
+.notes-menu .notes-header .header-title { font-family: var(--title-font); font-size: 18px; color: #ffffff; }
+.notes-menu .notes-header .float-button,
+.notes-menu .notes-header .close-button {
+    font-family: var(--icon-font);
+    font-size: 16px;
+    color: var(--text-soft);
+    background-color: transparent;
+    border: none;
+    border-radius: 7px;
+    min-width: 28px;
+    max-width: 28px;
+    min-height: 28px;
+    max-height: 28px;
+}
+.notes-menu .notes-header .float-button:hover { background-color: var(--card-hover); color: #ffffff; }
+.notes-menu .notes-header .close-button:hover { background-color: var(--red); color: #ffffff; }
+.notes-menu .note-input {
+    background-color: rgba(2, 4, 12, 0.55);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    padding: 8px;
+    margin: 0 4px 6px 4px;
+    max-height: 104px;
+    selection-background-color: #1187f0;
+}
+.notes-menu .note-input:focus { border: 1px solid rgba(46, 180, 255, 0.65); }
+.notes-menu .add-button,
+.notes-menu .cancel-button {
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 12px;
+    margin: 0 4px 6px 4px;
+}
+.notes-menu .add-button { background-color: var(--nebula); }
+.notes-menu .add-button:hover { background-color: var(--nebula-hover); }
+.notes-menu .cancel-button { background-color: var(--card-hover); }
+.notes-menu .cancel-button:hover { background-color: rgba(120, 180, 255, 0.28); }
+.notes-menu .scroll-area { background: transparent; border: none; }
+.notes-menu .note-item {
+    background-color: rgba(4, 8, 20, 0.55);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    margin: 0 12px 8px 12px;
+    padding: 6px 9px;
+}
+.notes-menu .note-item:hover { background-color: rgba(40, 70, 130, 0.45); }
+.notes-menu .note-item .icon { font-family: var(--icon-font); font-size: 18px; color: var(--blue); padding: 0 4px 0 8px; }
+.notes-menu .note-item .title { font-size: 14px; color: var(--text); }
+.notes-menu .note-item .date { font-size: 12px; color: var(--text-dim); }
+.notes-menu .empty-list { font-size: 14px; color: var(--text-soft); padding: 26px 0; }
+.notes-menu .delete-button,
+.notes-menu .copy-button,
+.notes-menu .input-copy-button {
+    font-family: var(--icon-font);
+    font-size: 16px;
+    color: var(--text-dim);
+    background-color: transparent;
+    border: none;
+    border-radius: 6px;
+    padding: 5px;
+}
+.notes-menu .note-item .delete-button,
+.notes-menu .note-item .copy-button { margin-right: 7px; }
+.notes-menu .copy-button:hover,
+.notes-menu .input-copy-button:hover { background-color: rgba(46, 180, 255, 0.45); color: #ffffff; }
+.notes-menu .delete-button:hover { background-color: var(--red); color: #ffffff; }
+
+/* ---------- Focus timer ---------- */
+.pomodoro-menu { min-width: 300px; }
+.pomodoro-menu .header { font-family: var(--title-font); font-size: 18px; color: #ffffff; padding-top: 4px; }
+.pomodoro-menu .status { font-size: 24px; font-weight: 700; color: #ffffff; }
+.pomodoro-menu .session { font-size: 13px; color: var(--text-soft); padding: 6px 0 2px 0; }
+.pomodoro-menu .button {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    min-width: 72px;
+    min-height: 32px;
+}
+.pomodoro-menu .button:hover { background-color: var(--card-hover); border: 1px solid rgba(110, 200, 255, 0.55); }
+.pomodoro-menu .button.start,
+.pomodoro-menu .button.pause { background-color: var(--nebula); border: 1px solid transparent; color: #ffffff; }
+.pomodoro-menu .button.start:hover,
+.pomodoro-menu .button.pause:hover { background-color: var(--nebula-hover); }
+
+/* ---------- Internet speed ---------- */
+.traffic-menu { min-width: 330px; }
+.traffic-menu .header .title { font-family: var(--title-font); font-size: 18px; color: #ffffff; margin: 14px 0 6px 16px; }
+.traffic-menu .header .reset-button {
+    background-color: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 7px;
+    color: var(--text-soft);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    margin: 14px 14px 6px 0;
+}
+.traffic-menu .header .reset-button:hover { background-color: var(--card-hover); color: #ffffff; }
+.traffic-menu .download-speed,
+.traffic-menu .upload-speed {
+    background-color: rgba(4, 8, 20, 0.55);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 10px 8px;
+    margin: 8px 10px 4px 10px;
+}
+.traffic-menu .speed-separator { max-width: 0; background-color: transparent; }
+.traffic-menu .upload-speed-value,
+.traffic-menu .download-speed-value { font-size: 26px; font-weight: 700; }
+.traffic-menu .download-speed-value { color: var(--blue-bright); }
+.traffic-menu .upload-speed-value { color: var(--red-bright); }
+.traffic-menu .upload-speed-unit,
+.traffic-menu .download-speed-unit { font-size: 13px; font-weight: 700; color: var(--text-soft); padding-top: 6px; }
+.traffic-menu .upload-speed-placeholder,
+.traffic-menu .download-speed-placeholder { font-size: 12px; color: var(--text-dim); }
+.traffic-menu .session-section,
+.traffic-menu .today-section,
+.traffic-menu .alltime-section { margin: 8px 14px 0 14px; padding: 0 0 8px 0; border-bottom: 1px solid var(--line); }
+.traffic-menu .alltime-section { border-bottom: none; }
+.traffic-menu .section-title { font-size: 12px; font-weight: 700; color: var(--red-bright); margin-bottom: 2px; }
+.traffic-menu .data-text { font-size: 13px; color: var(--text-soft); padding: 2px 0; }
+.traffic-menu .data-value { font-size: 13px; font-weight: 700; color: var(--text); padding: 2px 0; }
+.traffic-menu .interface-info { font-size: 12px; color: var(--text-dim); padding: 4px 0 12px 0; }
+
+/* Your own changes come last, so they win over everything above */
+@import "my-style.css";
+
+/* ---------- Clear panels, readable text ---------- */
+.home-menu .menu-item { background-color: var(--well); margin: 1px 8px; padding: 8px 14px; }
+.home-menu .menu-item:hover { background-color: rgba(46, 150, 255, 0.55); color: #ffffff; }
+.wifi-menu .wifi-item,
+.bluetooth-menu .bluetooth-item { background-color: var(--well); }
+.wifi-menu .wifi-item:hover,
+.bluetooth-menu .bluetooth-item:hover { background-color: rgba(20, 50, 110, 0.60); }
+.wifi-menu .wifi-item[active=true],
+.bluetooth-menu .bluetooth-item.active { background-color: rgba(12, 58, 122, 0.62); }
+.wifi-menu .footer,
+.bluetooth-menu .footer { background-color: var(--well); border: none; border-radius: 8px; margin: 4px 10px 10px 10px; }
+.clock-popup.calendar QCalendarWidget { background-color: var(--well); border-radius: 8px; }
+.clock-popup.calendar .calendar-table { background-color: var(--well); border-radius: 8px; }
+.clock-popup.calendar .month-label,
+.clock-popup.calendar .year-label,
+.clock-popup.calendar .week-label { color: #ffffff; }
+.open-meteo-card-today { background-color: var(--well); border-radius: 8px; }
+.open-meteo-card-day { background-color: var(--well); }
+.open-meteo-card-day.active { background-color: rgba(12, 58, 122, 0.62); }
+.control-center-menu .section.quick-actions .button .icon { background-color: var(--well); }
+.control-center-menu .section.quick-actions .button .title { color: #ffffff; }
+.control-center-menu .section.media { background-color: var(--well); border: 1px solid var(--card-border); border-radius: 8px; margin: 2px 12px 10px 12px; padding: 9px; }
+.media-menu .artist,
+.media-menu .playback-time { color: #ffffff; }
+.media-menu .source { background-color: var(--well); }
+.audio-menu .device { background-color: var(--well); }
+.traffic-menu .speed-section,
+.traffic-menu .session-section,
+.traffic-menu .today-section,
+.traffic-menu .alltime-section { background-color: var(--well); border-radius: 8px; border: none; padding: 7px 10px; margin: 3px 10px; }
+.launchpad .app-icon,
+.launchpad .group-icon { background-color: rgba(5, 9, 27, 0.36); }
+.launchpad .app-icon:hover,
+.launchpad .group-icon:hover { background-color: rgba(20, 70, 150, 0.60); }
+.quick-launch-popup .search { background-color: var(--well); border: none; border-radius: 9px; margin: 6px 8px 0 8px; padding: 8px 14px 10px 14px; }
+.quick-launch-popup .results { background-color: var(--well); border-radius: 9px; margin: 6px 8px 8px 8px; }
+.quick-launch-popup .results-list-view::item:selected { background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 rgba(24, 120, 220, 0.70), stop:1 rgba(150, 40, 110, 0.60)); }
+.taskbar-preview .title,
+.bluetooth-menu .section-title,
+.notification-menu .contents .section-header .name,
+.pomodoro-menu .session,
+.cpu-popup .graph-title,
+.gpu-popup .graph-title,
+.memory-popup .graph-title { color: #ffffff; }
+.nebula-status .ns-summary,
+.nebula-status .ns-summary.bad { background-color: var(--well); border-radius: 6px; padding: 2px 7px; color: #ffffff; }
+.nebula-status .ns-summary.bad { background-color: rgba(120, 8, 36, 0.62); }
+.todo-menu .header .tab-buttons { background-color: var(--well); color: #ffffff; margin-left: 3px; }
+.todo-menu .header .tab-buttons:checked { background-color: rgba(20, 90, 180, 0.75); }
+.open-meteo-card .hourly-data-button { background-color: var(--well); color: #ffffff; }

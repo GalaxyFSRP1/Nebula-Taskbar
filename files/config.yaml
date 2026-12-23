@@ -1,0 +1,722 @@
+# NebulaMapper Taskbar - config for YASB 2.x
+# Saved changes apply right away. Colors and transparency are in styles.css.
+watch_config: true
+watch_stylesheet: true
+debug: false
+update_check: false
+show_systray: false        # YASB's own tray icon. Right-click an empty part of the bar for its menu instead.
+
+bars:
+  nebula-bar:
+    enabled: true
+    screens: ["*"]
+    class_name: "nebula-bar"
+    alignment:
+      position: "bottom"
+      align: "center"
+    blur_effect:
+      enabled: false       # must stay off: blur would fill the clear gaps between the islands
+    animation:
+      enabled: true
+      duration: 200
+    window_flags:
+      always_on_top: true
+      windows_app_bar: true      # maximized windows stop above the bar
+      hide_on_fullscreen: true   # games and full-screen video cover it
+    dimensions:
+      width: "100%"
+      height: 52
+    padding:
+      top: 4
+      left: 10
+      bottom: 8
+      right: 10
+    widgets:
+      # Too full? Take names out of these lists, or out of stats_island below. The installer does that
+      # by itself on small screens.
+      left: ["launcher_island", "desktops", "stats_island"]
+      center: ["apps"]
+      right: ["media_island", "tools_island", "tray_island"]
+
+widgets:
+  # ---------------------------------------------------------------- left
+  launcher_island:
+    type: "yasb.grouper.GrouperWidget"
+    options:
+      class_name: "launcher-island"
+      widgets: ["home", "drawer", "search", "windows", "status"]
+
+  home:                      # the star: shortcuts and power options
+    type: "yasb.home.HomeWidget"
+    options:
+      keybindings: [{ keys: "ctrl+alt+h", action: "toggle_menu" }]
+      label: "<span>\uE734</span>"
+      blur: true
+      direction: "up"
+      offset_top: 10
+      offset_left: -5
+      border_color: "None"
+      system_menu: false     # true adds Windows' own Settings and Task Manager
+      menu_labels: { shutdown: "Shut down", logout: "Sign out", system: "Settings", task_manager: "Task Manager", about: "About this PC" }
+      power_menu: true
+      menu_list:             # add your own: { title: "My game", path: "D:\\Games\\game.exe" }
+        - { title: "Settings", uri: "nebula:settings" }
+        - { title: "Files", uri: "nebula:files" }
+        - { title: "Task Manager", uri: "nebula:tasks" }
+        - { title: "Notepad", uri: "nebula:notepad" }
+        - { title: "Calculator", uri: "nebula:calculator" }
+        - { title: "Theme maker", uri: "nebula:theme" }
+        - { title: "Downloads", uri: "shell:Downloads" }
+        - { title: "Documents", uri: "shell:Personal" }
+        - { title: "Pictures", uri: "shell:My Pictures" }
+
+  drawer:                    # all your apps, with folders. It fills itself; drag to reorder, right-click for more
+    type: "yasb.launchpad.LaunchpadWidget"
+    options:
+      label: "<span>\uE71D</span>"
+      search_placeholder: "Find an app..."
+      app_icon_size: 48
+      group_apps: true
+      window: { fullscreen: false, width: 920, height: 620, overlay_block: true }
+      window_animation: { fade_in_duration: 120, fade_out_duration: 90 }
+      window_style: { enable_blur: true, border_color: "None" }
+      keybindings:
+        - keys: "ctrl+alt+space"
+          action: "toggle_launchpad"
+
+  search:                    # tap the Windows key, or press Alt+Space
+    type: "yasb.quick_launch.QuickLaunchWidget"
+    options:
+      label: "<span>\uE721</span>"
+      search_placeholder: "Search apps, settings and the web..."
+      home_page: false       # opens with your apps, the ones you used last on top
+      icon_size: 28
+      max_results: 200
+      popup:
+        width: 720
+        height: 480
+        border_color: "None"
+      keybindings:
+        - keys: "alt+space"
+          action: "toggle_quick_launch"
+        - keys: "f24"        # the helper sends this when you tap the Windows key, so leave it in
+          action: "toggle_quick_launch"
+      # "*" means: part of every search, in the order of the priority numbers.
+      # Anything else is a prefix. Type it and a space first, for example "/ homework".
+      providers:
+        calculator: { enabled: true, prefix: "*", priority: 0 }
+        apps: { enabled: true, prefix: "*", priority: 1 }
+        settings: { enabled: true, prefix: "*", priority: 2 }
+        web_search: { enabled: true, prefix: "*", priority: 3, engine: "google", remove_engines: ["bing", "brave", "duckduckgo", "wikipedia", "github", "reddit", "x", "stackoverflow"] }
+        system_commands: { enabled: true, prefix: "*", priority: 4 }   # last, so Enter never shuts down by accident
+        file_search: { enabled: true, prefix: "/", priority: 5 }
+        window_switcher: { enabled: true, prefix: "win", priority: 5 }
+        clipboard_history: { enabled: true, prefix: "cb", priority: 5 }
+        bookmarks: { enabled: true, prefix: "bm", priority: 5 }
+        emoji: { enabled: true, prefix: ":", priority: 5 }
+        currency: { enabled: true, prefix: "$", priority: 5 }
+        unit_converter: { enabled: true, prefix: "~", priority: 5 }
+        world_clock: { enabled: true, prefix: "tz", priority: 5 }
+        color: { enabled: true, prefix: "c:", priority: 5 }
+        kill_process: { enabled: true, prefix: "!", priority: 5 }
+        snippets: { enabled: false }
+
+  windows:                   # everything you have open, as live pictures. Alt+` does the same (the key under Esc)
+    type: "yasb.window_switcher.WindowSwitcherWidget"
+    options:
+      label: "<span>\uE7C4</span>"
+      icon_size: 32
+      max_visible_apps: 5
+      show_title: false
+      preview: { enabled: true, width: 260 }
+      popup: { border_color: "None" }
+      keybindings:
+        - keys: "alt+grave"
+          action: "toggle_window_switcher"
+
+  status:                    # everything about your PC in one panel. Right-click shows all the shortcuts
+    type: "yasb.nebula_status.NebulaStatusWidget"
+    options:
+      label: "<span>\uE95E</span>"
+      menu:
+        alignment: "left"
+        direction: "up"
+        offset_top: 10
+      keybindings:
+        - keys: "ctrl+alt+s"
+          action: "toggle_menu"
+        - keys: "ctrl+alt+slash"
+          action: "toggle_shortcuts"
+        - keys: "ctrl+alt+t"
+          action: "toggle_history"
+
+  stats_island:
+    type: "yasb.grouper.GrouperWidget"
+    options:
+      class_name: "stats-island"
+      widgets: ["weather", "cpu", "gpu", "memory", "drives", "traffic"]
+
+  weather:                   # click it once to pick your city
+    type: "yasb.open_meteo.OpenMeteoWidget"
+    options:
+      keybindings: [{ keys: "ctrl+alt+o", action: "toggle_card" }]
+      label: "<span>{icon}</span> {temp}"
+      label_alt: "<span>{icon}</span> {temp}"
+      units: "imperial"      # or "metric"
+      hide_decimal: true
+      update_interval: 1800
+      icons:
+        sunnyDay: "\uE706"
+        clearNight: "\uE708"
+        cloudyDay: "\uE9BE"
+        cloudyNight: "\uE9BF"
+        drizzleDay: "\uE9C4"
+        drizzleNight: "\uE9C4"
+        rainyDay: "\uE9C4"
+        rainyNight: "\uE9C4"
+        snowyDay: "\uE9C8"
+        snowyNight: "\uE9C8"
+        foggyDay: "\uE9CB"
+        foggyNight: "\uE9CB"
+        thunderstormDay: "\uE9C6"
+        thunderstormNight: "\uE9C6"
+        default: "\uE753"
+      weather_card:
+        alignment: "center"
+        direction: "up"
+        offset_top: 10
+        border_color: "None"
+        icon_size: 40
+        show_hourly_forecast: true
+        time_format: "12h"
+        hourly_icon_size: 22
+        current_line_color: "#7fdcff"
+        hourly_forecast_buttons:
+          enabled: true
+          snow_icon: "\uE9C8"
+          rain_icon: "\uE9CC"
+          temperature_icon: "\uE9CA"
+        hourly_gradient:
+          enabled: true
+          top_color: "#2eb4ff"
+          bottom_color: "#4a1236"
+        weather_animation:
+          enabled: true
+      callbacks:
+        on_left: "toggle_card"
+        on_right: "do_nothing"
+
+  cpu:                       # click for a live graph
+    type: "yasb.cpu.CpuWidget"
+    options:
+      label: "<span class='tag'>CPU</span> {info[percent][total]}%"
+      label_alt: "<span class='tag'>CPU</span> {info[percent][total]}%"
+      progress_bar: &ring { enabled: true, size: 20, thickness: 3, color: ["#2eb4ff", "#8a5ae0", "#ff2a55"], background_color: "#2a3558", position: "left", animation: true }
+      hide_decimal: true
+      update_interval: 2000
+      cpu_thresholds: { low: 30, medium: 60, high: 85 }
+      menu: &stat_menu
+        enabled: true
+        alignment: "center"
+        direction: "up"
+        offset_top: 10
+        border_color: "None"
+        show_graph_grid: true
+        pin_icon: "\uE718"
+        unpin_icon: "\uE77A"
+      callbacks:
+        on_left: "toggle_menu"
+        on_right: "exec explorer.exe nebula:tasks"
+
+  gpu:
+    type: "yasb.gpu.GpuWidget"
+    options:
+      label: "<span class='tag'>GPU</span> {info[utilization]}%"
+      label_alt: "<span class='tag'>GPU</span> {info[utilization]}%"
+      progress_bar: *ring
+      gpu_index: 0           # two graphics cards? try 1
+      hide_decimal: true
+      units: "imperial"
+      gpu_thresholds: { low: 30, medium: 60, high: 90 }
+      menu: *stat_menu
+      callbacks:
+        on_left: "toggle_menu"
+        on_right: "exec explorer.exe nebula:tasks"
+
+  memory:
+    type: "yasb.memory.MemoryWidget"
+    options:
+      label: "<span class='tag'>RAM</span> {virtual_mem_percent}%"
+      label_alt: "<span class='tag'>RAM</span> {virtual_mem_percent}%"
+      progress_bar: *ring
+      hide_decimal: true
+      update_interval: 3000
+      memory_thresholds: { low: 40, medium: 70, high: 88 }
+      menu: *stat_menu
+      callbacks:
+        on_left: "toggle_menu"
+        on_right: "exec explorer.exe nebula:tasks"
+
+  drives:                    # how full your disk is. Click to see all drives, then click one to open it
+    type: "yasb.disk.DiskWidget"
+    options:
+      label: "<span class='tag'>DISK</span> {space[used][percent]}"
+      label_alt: "<span class='tag'>FREE</span> {space[free][gb]}"
+      volume_label: "C"
+      decimal_display: 0
+      update_interval: 60
+      progress_bar: *ring
+      disk_thresholds: { low: 40, medium: 80, high: 92 }
+      group_label:
+        volume_labels: ["C", "D", "E", "F", "G", "H", "I", "J"]   # drives you do not have are left out
+        alignment: "center"
+        direction: "up"
+        offset_top: 10
+        border_color: "None"
+      callbacks:
+        on_left: "toggle_group"
+        on_right: "toggle_label"   # used or free
+
+  traffic:                   # internet speed. Click for today's and all-time totals
+    type: "yasb.traffic.TrafficWidget"
+    options:
+      label: "<span>\uE74B</span> {download_speed}"
+      label_alt: "<span>\uE74A</span> {upload_speed}"
+      update_interval: 1000
+      hide_decimal: true
+      max_label_length: 9
+      max_label_length_align: "left"
+      speed_unit: "bits"     # or "bytes"
+      menu:
+        alignment: "center"
+        direction: "up"
+        offset_top: 10
+        border_color: "None"
+        show_internet_info: false
+      callbacks:
+        on_left: "toggle_menu"
+        on_right: "toggle_label"   # download or upload
+
+  desktops:
+    type: "yasb.windows_desktops.WorkspaceWidget"
+    options:
+      label_workspace_btn: "{index}"
+      label_workspace_active_btn: "{index}"
+      enable_scroll_switching: true
+
+  # ---------------------------------------------------------------- middle
+  apps:
+    type: "yasb.taskbar.TaskbarWidget"
+    options:
+      icon_size: 24          # the size Windows uses
+      tooltip: true
+      hide_empty: true
+      animation:
+        enabled: true
+        duration: 150
+      grouping:
+        enabled: true
+        show_count: true     # how many windows are behind one icon
+      preview:             # hover an app to see its windows
+        enabled: true
+        width: 260
+        delay: 300
+        padding: 10
+        margin: 12
+        blur: true
+
+  # ---------------------------------------------------------------- right
+  media_island:              # only there while something is playing
+    type: "yasb.grouper.GrouperWidget"
+    options:
+      class_name: "media-island"
+      hide_empty: true
+      widgets: ["visualizer", "media"]
+
+  visualizer:                # bars that move with your music
+    type: "yasb.audio_visualizer.AudioVisualizerWidget"
+    options:
+      style: "bars"
+      height: 18
+      framerate: 30
+      hide_idle: true
+      hide_idle_after: 3000
+      mirror: true
+      bars: { count: 12, width: 3, gap: 2 }
+
+  media:                     # click the title for the player, scroll to switch between players
+    type: "yasb.media.MediaWidget"
+    options:
+      keybindings: [{ keys: "ctrl+alt+m", action: "toggle_media_menu" }]
+      label: "{title}"
+      label_alt: "{artist}{s}{title}"
+      hide_empty: true
+      show_thumbnail: true     # the cover shows softly behind the title
+      thumbnail_alpha: 110
+      thumbnail_padding: 0
+      thumbnail_corner_radius: 9
+      thumbnail_edge_fade: true
+      controls_left: false
+      max_field_size: { label: 20, label_alt: 28 }
+      icons: &media_icons
+        prev_track: "\uE892"
+        next_track: "\uE893"
+        play: "\uE768"
+        pause: "\uE769"
+      media_menu:
+        alignment: "center"
+        direction: "up"
+        offset_top: 10
+        border_color: "None"
+        thumbnail_size: 112
+        thumbnail_corner_radius: 8
+        max_title_size: 60
+        max_artist_size: 34
+        show_volume_slider: true
+      media_menu_icons:
+        prev_track: "\uE892"
+        next_track: "\uE893"
+        play: "\uE768"
+        pause: "\uE769"
+        mute: "\uE994"
+        unmute: "\uE74F"
+      callbacks:
+        on_left: "toggle_media_menu"
+        on_middle: "toggle_play_pause"
+        on_right: "toggle_label"
+
+  tools_island:
+    type: "yasb.grouper.GrouperWidget"
+    options:
+      class_name: "tools-island"
+      widgets: ["updates", "todo", "notes", "focus", "snip", "wallpapers", "bin"]
+
+  tray_island:
+    type: "yasb.grouper.GrouperWidget"
+    options:
+      class_name: "tray-island"
+      widgets: ["systray", "microphone", "wifi", "bluetooth", "volume", "battery", "notifications", "clock", "control_center"]
+
+  systray:
+    type: "yasb.systray.SystrayWidget"
+    options:
+      class_name: "systray"
+      icon_size: 16
+      # The up arrow opens a small window with your background apps, like in Windows.
+      # Alt+click one, or drag it out, to keep it on the bar for good.
+      show_in_popup: true
+      icons_per_row: 5
+      show_unpinned: false
+      show_unpinned_button: true
+      label_collapsed: "\uE70E"
+      label_expanded: "\uE70D"
+      popup:
+        alignment: "center"
+        direction: "up"
+        offset_top: 10
+        border_color: "None"
+      show_battery: false
+      show_volume: false
+      show_network: false
+      hide_icons: []       # hide a tray icon by its process name, e.g. ["discord", "steam"]
+      use_hook: true       # set to false if your antivirus complains about YASBTrayHook.dll
+
+  todo:                      # a small to-do list. It is saved in todo.json next to this file
+    type: "yasb.todo.TodoWidget"
+    options:
+      keybindings: [{ keys: "ctrl+alt+l", action: "toggle_menu" }]
+      label: "<span>\uE9D5</span>"
+      label_alt: "<span>\uE9D5</span> {count}"
+      menu:
+        alignment: "center"
+        direction: "up"
+        offset_top: 10
+        border_color: "None"
+      icons:
+        add: "\uE710  New task"
+        edit: "Edit"
+        delete: "Delete"
+        date: "\uE787"
+        category: "\uE8EC"
+        checked: "\uE73E"
+        unchecked: "\uE739"
+        sort: "\uE8CB"
+        no_tasks: "\uE9D5"
+      categories:
+        default: { label: "General" }
+        today: { label: "Today" }
+        soon: { label: "Soon" }
+        important: { label: "Important" }
+        urgent: { label: "Urgent" }
+
+  wallpapers:                # a gallery of your pictures. Double-click one to make it your wallpaper
+    type: "yasb.wallpapers.WallpapersWidget"
+    options:
+      keybindings: [{ keys: "ctrl+alt+u", action: "toggle_gallery" }]
+      label: "<span>\uE8B9</span>"
+      image_path: "%USERPROFILE%\\Pictures"
+      gallery:
+        type: "slide"
+        image_width: 280
+        image_corner_radius: 8
+        accent_color: "#2eb4ff"
+      callbacks:
+        on_left: "toggle_gallery"
+        on_right: "do_nothing"
+
+  notes:                     # quick notes. The square button turns the popup into a floating window
+    type: "yasb.notes.NotesWidget"
+    options:
+      keybindings: [{ keys: "ctrl+alt+n", action: "toggle_menu" }]
+      label: "<span>\uE70B</span>"
+      label_alt: "<span>\uE70B</span> {count}"
+      menu:
+        alignment: "center"
+        direction: "up"
+        offset_top: 10
+        border_color: "None"
+
+  focus:                     # focus timer: 25 minutes of work, 5 minutes of break. Right-click starts it straight away
+    type: "yasb.pomodoro.PomodoroWidget"
+    options:
+      keybindings: [{ keys: "ctrl+alt+f", action: "toggle_timer" }]
+      label: "<span>{icon}</span>"
+      label_alt: "<span>{icon}</span> {remaining}"
+      work_duration: 25
+      break_duration: 5
+      long_break_duration: 15
+      auto_start_work: false
+      icons: { work: "\uE9D9", break: "\uEC32", paused: "\uE769" }
+      menu:
+        alignment: "center"
+        direction: "up"
+        offset_top: 10
+        border_color: "None"
+        circle_background_color: "#2a3558"
+        circle_work_progress_color: "#ff2a55"
+        circle_break_progress_color: "#2eb4ff"
+        circle_thickness: 9
+        circle_size: 168
+      callbacks:
+        on_left: "toggle_menu"
+        on_middle: "reset_timer"
+        on_right: "toggle_timer"
+
+  snip:                      # take a screenshot of a part of the screen
+    type: "yasb.custom.CustomWidget"
+    options:
+      class_name: "snip-widget"
+      label: "<span>\uE8C6</span>"
+      label_alt: "<span>\uE8C6</span>"
+      exec_options: { run_once: true }
+      tooltip: true
+      tooltip_label: "Screenshot"
+      callbacks:
+        on_left: "exec explorer.exe ms-screenclip:"
+        on_right: "exec explorer.exe shell:My Pictures"
+
+  bin:                       # recycle bin. Click to open it, right-click to empty it
+    type: "yasb.recycle_bin.RecycleBinWidget"
+    options:
+      label: "<span>{icon}</span>"
+      label_alt: "<span>{icon}</span>"
+      icons: { bin_empty: "\uE74D", bin_filled: "\uE74D" }
+      show_confirmation: true
+      callbacks:
+        on_left: "open_bin"
+        on_right: "empty_bin"
+
+  updates:                   # only there when some of your apps have an update. Click to install them
+    type: "yasb.update_check.UpdateCheckWidget"
+    options:
+      winget_update: { enabled: true, label: "<span>\uE895</span> {count}", interval: 720, exclude: ["AmN.yasb"] }
+
+  battery:                   # laptops only, hides itself on a desktop PC
+    type: "yasb.battery.BatteryWidget"
+    options:
+      label: "<span>{icon}</span> {percent}%"
+      label_alt: "<span>{icon}</span> {time_remaining}"
+      time_remaining_natural: true
+      charging_options:
+        icon_format: "{charging_icon}"
+        blink_charging_icon: false
+      status_thresholds: { critical: 10, low: 25, medium: 60, high: 90, full: 100 }
+      status_icons:
+        icon_charging: "\uE945"
+        icon_critical: "\uE850"
+        icon_low: "\uE852"
+        icon_medium: "\uE855"
+        icon_high: "\uE858"
+        icon_full: "\uE83F"
+
+  wifi:                      # shows a cable icon when you are on Ethernet
+    type: "yasb.wifi.WifiWidget"
+    options:
+      keybindings: [{ keys: "ctrl+alt+w", action: "toggle_menu" }]
+      label: "<span>{wifi_icon}</span>"
+      label_alt: "<span>{wifi_icon}</span> {wifi_name}"
+      ethernet_label: "<span>{wifi_icon}</span>"
+      ethernet_label_alt: "<span>{wifi_icon}</span> {ip_addr}"
+      update_interval: 5000
+      wifi_icons: ["\uE871", "\uE872", "\uE873", "\uE874", "\uE701"]
+      ethernet_icon: "\uE839"
+      callbacks:
+        on_left: "toggle_menu"
+        on_right: "toggle_label"
+      menu_config:
+        direction: "up"
+        offset_top: 10
+        border_color: "None"
+        wifi_icons_secured: ["\uE670", "\uE671", "\uE672", "\uE673"]
+        wifi_icons_unsecured: ["\uEC3C", "\uEC3D", "\uEC3E", "\uEC3F"]
+
+  bluetooth:
+    type: "yasb.bluetooth.BluetoothWidget"
+    options:
+      keybindings: [{ keys: "ctrl+alt+b", action: "toggle_menu" }]
+      label: "<span>{icon}</span>"
+      label_alt: "<span>{icon}</span>"
+      icons:
+        bluetooth_on: "\uE702"
+        bluetooth_off: "\uE702"
+        bluetooth_connected: "\uE702"
+      menu_config:
+        direction: "up"
+        offset_top: 10
+        border_color: "None"
+        device_icons:
+          headphones: "\uE7F6"
+          headset: "\uE95B"
+          speaker: "\uE7F5"
+          phone: "\uE8EA"
+          tablet: "\uE70A"
+          laptop: "\uE7F8"
+          computer: "\uE977"
+          keyboard: "\uE765"
+          mouse: "\uE962"
+          controller: "\uE7FC"
+          watch: "\uE916"
+          camera: "\uE722"
+          generic: "\uE702"
+          scan: "\uE72C"
+          battery:
+            empty: "\uE850"
+            low: "\uE852"
+            medium: "\uE855"
+            high: "\uE858"
+            full: "\uE83F"
+
+  volume:
+    type: "yasb.volume.VolumeWidget"
+    options:
+      keybindings: [{ keys: "ctrl+alt+v", action: "toggle_volume_menu" }]
+      label: "<span>{icon}</span> {level}"
+      label_alt: "<span>{icon}</span> {level}"
+      icons:
+        muted: "\uE74F"
+        "10": "\uE767"
+        "30": "\uE767"
+        "60": "\uE767"
+        "100": "\uE767"
+      audio_menu:
+        direction: "up"
+        offset_top: 10
+        border_color: "None"
+        show_apps: true            # a slider for every app that is playing sound
+        show_app_labels: true
+        show_apps_expanded: true   # click an app's icon to mute just that app
+        app_icons:
+          toggle_down: "\uE70D"
+          toggle_up: "\uE70E"
+
+  microphone:                # click for the level and the device, right-click to mute
+    type: "yasb.microphone.MicrophoneWidget"
+    options:
+      keybindings: [{ keys: "ctrl+alt+k", action: "toggle_mute" }]
+      label: "<span>{icon}</span>"
+      label_alt: "<span>{icon}</span> {level}"
+      icons: { normal: "\uE720", muted: "\uF12E" }
+      mic_menu:
+        alignment: "center"
+        direction: "up"
+        offset_top: 10
+        border_color: "None"
+
+  notifications:
+    type: "yasb.notifications.NotificationsWidget"
+    options:
+      keybindings: [{ keys: "ctrl+alt+i", action: "toggle_menu" }]
+      label: "<span>{icon}</span>"
+      label_alt: "<span>{icon}</span>"
+      icons:
+        new: "\uE7E7"
+        default: "\uEA8F"
+        dnd_on: "\uE7ED"
+        dnd_off: "\uEA8F"
+        dismiss: "\uE711"
+      menu:
+        direction: "up"
+        offset_top: 10
+        border_color: "None"
+        app_icon_size: 18
+
+  clock:
+    type: "yasb.clock.ClockWidget"
+    options:
+      keybindings: [{ keys: "ctrl+alt+d", action: "toggle_calendar" }]
+      label: "{<font color='#93a4c8'>%a %b %d</font>&nbsp;&nbsp;&nbsp;%I:%M %p}"   # 24-hour clock: %H:%M instead of %I:%M %p
+      label_alt: "{%I:%M:%S %p}"      # shown when you right-click the clock
+      alarm_icons:
+        enabled: "\uE823"
+        disabled: "\uE823"
+        snooze: "\uE708"
+      calendar:
+        direction: "up"
+        offset_top: 10
+        offset_left: 44          # lines the popup up with the edge of the island
+        border_color: "None"
+        extended: true           # adds alarms, timers and upcoming holidays
+        show_years: true
+        show_week_numbers: true
+        show_holidays: true      # uses the country set in Windows
+        holiday_color: "#ff4d73"
+
+  control_center:            # quick switches, brightness, volume, mic, power plan and media in one panel
+    type: "yasb.control_center.ControlCenterWidget"
+    options:
+      keybindings: [{ keys: "ctrl+alt+c", action: "toggle_menu" }]
+      label: "<span>\uE90A</span>"
+      label_alt: "<span>\uE90A</span>"
+      popup:
+        direction: "up"
+        offset_top: 10
+        offset_left: 7          # lines the popup up with the edge of the island
+        border_color: "None"
+      sections:
+        system_controls:
+          profile_image_size: 30
+          power_icon: "\uE7E8"
+          lock_icon: "\uE72E"
+          settings_icon: "\uE713"
+        quick_actions:
+          columns: 3
+          actions:
+            - { id: "toggle_dnd", label: "Do not disturb", icon: "\uE7ED" }
+            - { id: "toggle_mute", label: "Mute", icon: "\uE74F" }
+            - { id: "toggle_mic_mute", label: "Mute mic", icon: "\uF12E" }
+            - { id: "screenshot", label: "Screenshot", icon: "\uE91B" }
+            - { id: "toggle_theme", label: "Dark mode", icon: "\uE708" }
+            - { id: "touch_keyboard", label: "Keyboard", icon: "\uE765" }
+            # add your own like these three: any id, plus a command
+            - { id: "calculator", label: "Calculator", icon: "\uE8EF", command: "nebula:calculator" }
+            - { id: "night_light", label: "Night light", icon: "\uE793", command: "ms-settings:nightlight" }
+            - { id: "screens", label: "Screens", icon: "\uE977", command: "displayswitch.exe" }
+        sliders:
+          brightness: { icon: "\uE706", show_source_selector: true, source_selector_icon: "\uE972" }
+          volume: { icon: "\uE767", show_source_selector: true, source_selector_icon: "\uE972" }
+          microphone: { icon: "\uE720", show_source_selector: true, source_selector_icon: "\uE972" }
+        power:
+          button_menu_icon: "\uE76C"
+        media:
+          thumbnail_size: 52
+          icons: *media_icons

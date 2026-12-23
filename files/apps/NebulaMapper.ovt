@@ -1,0 +1,48 @@
+/* NebulaMapper for OBS Studio 30.2 and newer. A style on top of OBS's own Yami theme. */
+
+@OBSThemeMeta {
+    name: 'NebulaMapper';
+    id: 'com.nebulamapper.Nebula';
+    extends: 'com.obsproject.Yami';
+    author: 'NebulaMapper Taskbar';
+    dark: 'true';
+}
+
+@OBSThemeVars {
+    --grey1: #5C6BA0;
+    --grey2: #46548A;
+    --grey3: #333F72;
+    --grey4: #252F5C;
+    --grey5: #1A2248;
+    --grey6: #101738;
+    --grey7: #0A0F28;
+    --grey8: #060919;
+
+    --primary: #6A45C8;
+    --primary_light: #1E8FE8;
+    --primary_lighter: #7FDCFF;
+    --primary_dark: #4B2F96;
+    --primary_darker: #33206B;
+
+    --text: #EEF4FF;
+    --text_light: #FFFFFF;
+    --text_muted: #93A4C8;
+
+    --red1: #FF7F9B;
+    --red2: #FF5577;
+    --red3: #E21C46;
+    --red4: #B3153A;
+    --red5: #7E102C;
+
+    --button_bg_red: #B3153A;
+    --button_bg_red_hover: #E21C46;
+    --button_bg_red_down: #7E102C;
+}
+
+#streamButton:!hover:!pressed.state-active,
+#recordButton:!hover:!pressed.state-active,
+#pauseRecordButton:!hover:!pressed.state-active,
+#replayBufferButton:!hover:!pressed.state-active,
+#virtualCamButton:!hover:!pressed.state-active {
+    background: var(--button_bg_red);
+}

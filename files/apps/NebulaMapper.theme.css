@@ -1,0 +1,37 @@
+/**
+ * @name NebulaMapper
+ * @author NebulaMapper Taskbar
+ * @description Blue, violet and crimson, to match the taskbar. For Vencord and Vesktop.
+ * @version 7.0
+ */
+:root, .theme-dark, .theme-darker, .theme-midnight {
+    --background-base-lowest: #060919 !important;
+    --background-base-lower: #0a0f28 !important;
+    --background-base-low: #0e1433 !important;
+    --background-surface-high: #141b42 !important;
+    --background-surface-higher: #18204c !important;
+    --background-surface-highest: #1e2759 !important;
+    --chat-background-default: #131a3f !important;
+    --bg-base-primary: #0e1433 !important;
+    --bg-base-secondary: #0a0f28 !important;
+    --bg-base-tertiary: #060919 !important;
+    --background-primary: #0e1433 !important;
+    --background-secondary: #0a0f28 !important;
+    --background-secondary-alt: #0a0f28 !important;
+    --background-tertiary: #060919 !important;
+    --background-floating: #141b42 !important;
+    --modal-background: #0e1433 !important;
+    --background-mod-subtle: rgba(120, 165, 255, 0.09) !important;
+    --background-mod-normal: rgba(120, 165, 255, 0.14) !important;
+    --background-mod-strong: rgba(138, 90, 224, 0.30) !important;
+    --border-subtle: rgba(140, 180, 255, 0.12) !important;
+    --border-normal: rgba(140, 180, 255, 0.20) !important;
+    --text-default: #eef4ff !important;
+    --text-strong: #ffffff !important;
+    --text-muted: #93a4c8 !important;
+    --text-link: #7fdcff !important;
+    --brand-500: #6a45c8 !important;
+    --brand-560: #5a39ae !important;
+    --bg-brand: #6a45c8 !important;
+    --status-danger: #ff2a55 !important;
+}

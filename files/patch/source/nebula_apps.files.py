@@ -1,0 +1,945 @@
+"""The file explorer: tabs, a grid or a list, a preview, search in all folders below, zip and unzip."""
+
+import logging
+import os
+import shutil
+import threading
+import time
+import zipfile
+from collections.abc import Callable
+from typing import Any
+
+from PyQt6.QtCore import QByteArray, QDir, QEvent, QFileInfo, QItemSelectionModel, QMimeData, QModelIndex, QObject, QPoint, QRect, QSize, QSortFilterProxyModel, Qt, QTimer, QUrl, pyqtSignal
+from PyQt6.QtGui import QAction, QColor, QFileSystemModel, QFontMetrics, QIcon, QImageReader, QKeySequence, QPixmap, QShortcut, QTextLayout, QTextOption
+from PyQt6.QtWidgets import (
+    QStyle,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
+    QAbstractItemView,
+    QApplication,
+    QFileIconProvider,
+    QFrame,
+    QGridLayout,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QListView,
+    QMenu,
+    QProgressBar,
+    QScrollArea,
+    QStackedWidget,
+    QTreeView,
+    QVBoxLayout,
+    QWidget,
+)
+
+from nebula_apps import win
+from nebula_apps.look import Ask, NebulaWindow, Tabs, button, fill, glyph_icon, label, mark, nav_button, read_json, toast, write_json, art
+from nebula_apps.settings import LinkCard, size
+
+log = logging.getLogger("nebula")
+
+KINDS = {
+    "\ue8b9": "png jpg jpeg gif bmp webp svg ico tif tiff heic avif psd",
+    "\ue714": "mp4 mkv mov avi webm wmv m4v",
+    "\ue8d6": "mp3 wav flac ogg m4a aac opus wma",
+    "\uf012": "zip rar 7z tar gz bz2 xz cab iso",
+    "\ue8a5": "txt md doc docx rtf odt pdf log csv xls xlsx ppt pptx epub",
+    "\ue943": "py js ts tsx jsx css html htm json yaml yml xml c cpp h cs java go rs lua sh ps1 bat cmd ini toml sql php vue",
+    "\ue8d2": "ttf otf woff woff2",
+}
+PICTURES = set("png jpg jpeg gif bmp webp svg ico".split())
+WORDS = set((KINDS["\ue943"] + " txt md log csv").split())
+RUNS = {"exe", "lnk", "url", "msi", "scr", "appref-ms"}
+PLACES = (("Desktop", "\ue7f9"), ("Downloads", "\ue896"), ("Documents", "\ue8a5"), ("Pictures", "\ue8b9"), ("Music", "\ue8d6"), ("Videos", "\ue714"))
+HOME = ""
+
+
+class Icons(QFileIconProvider):
+    """Folders and files in the theme colors. Programs keep their own icon. All made beforehand, because the file
+    list asks for them from another thread."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.folder = glyph_icon("\ue8b7")
+        self.plain = glyph_icon("\ue7c3", colored=False)
+        self.by_end = {end: icon for code, ends in KINDS.items() for icon in [glyph_icon(code)] for end in ends.split()}
+
+    def icon(self, kind: Any) -> QIcon:  # type: ignore[override]
+        if not isinstance(kind, QFileInfo):
+            return self.folder if kind == QFileIconProvider.IconType.Folder else self.plain
+        if kind.isDir():
+            return self.folder if len(kind.filePath()) > 3 else super().icon(kind)
+        end = kind.suffix().lower()
+        return super().icon(kind) if end in RUNS else self.by_end.get(end, self.plain)
+
+
+class Names(QSortFilterProxyModel):
+    """Folders first, and file10 after file9."""
+
+    def __init__(self, model: QFileSystemModel, parent: QObject):
+        super().__init__(parent)
+        self.setSourceModel(model)
+        self.model_ = model
+        self.setDynamicSortFilter(True)
+
+    def lessThan(self, left: QModelIndex, right: QModelIndex) -> bool:
+        a, b = self.model_.fileInfo(left), self.model_.fileInfo(right)
+        up = self.sortOrder() == Qt.SortOrder.AscendingOrder
+        if a.isDir() != b.isDir():
+            return a.isDir() == up
+        column = left.column()
+        if column == 1 and not a.isDir():
+            return a.size() < b.size()
+        if column == 3:
+            return a.lastModified() < b.lastModified()
+        if column == 2 and a.suffix().lower() != b.suffix().lower():
+            return a.suffix().lower() < b.suffix().lower()
+        return natural(a.fileName()) < natural(b.fileName())
+
+
+def natural(name: str) -> list[tuple[int, int, str]]:
+    import re
+
+    return [(0, int(part), "") if part.isdigit() else (1, 0, part) for part in re.split(r"(\d+)", name.lower()) if part]
+
+
+class Work(QObject):
+    """Something slow in the background, like searching or zipping."""
+
+    found = pyqtSignal(object)
+    done = pyqtSignal(str)
+
+    def __init__(self, parent: QObject):
+        super().__init__(parent)
+        self.stop = threading.Event()
+
+    def start(self, job: Callable[["Work"], str]) -> None:
+        def run() -> None:
+            try:
+                answer = job(self)
+            except Exception as error:
+                log.warning("File work did not finish", exc_info=True)
+                answer = f"That did not work: {error}"
+            try:
+                self.done.emit(answer)
+            except RuntimeError:
+                pass
+
+        threading.Thread(target=run, daemon=True).start()
+
+
+def free_name(path: str) -> str:
+    """The same name with a number behind it, if it is taken."""
+    base, end = os.path.splitext(path)
+    if os.path.isdir(path):
+        base, end = path, ""
+    count, name = 2, path
+    while os.path.exists(name):
+        name = f"{base} ({count}){end}"
+        count += 1
+    return name
+
+
+def zip_up(paths: list[str], target: str) -> str:
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as made:
+        for path in paths:
+            top = os.path.dirname(path)
+            if os.path.isdir(path):
+                for folder, _, names in os.walk(path):
+                    made.write(folder, os.path.relpath(folder, top))
+                    for name in names:
+                        file = os.path.join(folder, name)
+                        if os.path.normcase(file) != os.path.normcase(target):
+                            made.write(file, os.path.relpath(file, top))
+            else:
+                made.write(path, os.path.relpath(path, top))
+    return f"Made {os.path.basename(target)}"
+
+
+def unzip(path: str) -> str:
+    target = free_name(os.path.splitext(path)[0])
+    root = os.path.realpath(target)
+    with zipfile.ZipFile(path) as opened:
+        for item in opened.infolist():
+            # A zip must never write outside its own folder
+            if os.path.commonpath([root, os.path.realpath(os.path.join(target, item.filename))]) != root:
+                return "This zip is not safe, so it was not unpacked"
+        opened.extractall(target)
+    return f"Unpacked to {os.path.basename(target)}"
+
+
+class Preview(QFrame):
+    def __init__(self) -> None:
+        super().__init__()
+        self.setObjectName("card")
+        self.setFixedWidth(270)
+        inside = QVBoxLayout(self)
+        inside.setContentsMargins(14, 14, 14, 14)
+        inside.setSpacing(8)
+        self.picture = QLabel()
+        self.picture.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.picture.setMinimumHeight(170)
+        self.name = label("", "", True)
+        self.facts = label("", "dim", True)
+        self.words = label("", "dim", True)
+        self.words.setAlignment(Qt.AlignmentFlag.AlignTop)
+        for part in (self.picture, self.name, self.facts):
+            inside.addWidget(part)
+        inside.addWidget(self.words, 1)
+
+    def show_file(self, path: str, icon: QIcon) -> None:
+        info = QFileInfo(path)
+        end = info.suffix().lower()
+        self.words.clear()
+        self.name.setText(info.fileName() or path)
+        facts = [info.lastModified().toString("MMM d yyyy  HH:mm")]
+        if not info.isDir():
+            facts.insert(0, size(info.size()))
+        picture = QPixmap()
+        if end in PICTURES and info.size() < 80_000_000:
+            reader = QImageReader(path)
+            reader.setAutoTransform(True)
+            whole = reader.size()
+            if whole.isValid():
+                facts.append(f"{whole.width()} x {whole.height()}")
+                if whole.width() > 484 or whole.height() > 400:
+                    reader.setScaledSize(whole.scaled(484, 400, Qt.AspectRatioMode.KeepAspectRatio))
+                picture = QPixmap.fromImageReader(reader)
+                picture.setDevicePixelRatio(2 if picture.width() > 242 else 1)
+        elif end in WORDS and info.size() < 5_000_000:
+            try:
+                with open(path, encoding="utf-8", errors="replace") as file:
+                    self.words.setText(file.read(900))
+            except OSError:
+                pass
+        self.picture.setPixmap(picture if not picture.isNull() else icon.pixmap(QSize(96, 96)))
+        self.facts.setText("\n".join(facts))
+
+
+class Tiles(QStyledItemDelegate):
+    """Every big icon gets the same room, so that a long name can use two lines."""
+
+    def sizeHint(self, option: Any, index: Any) -> QSize:
+        return QSize(112, 116)
+
+    def paint(self, painter: Any, option: Any, index: Any) -> None:
+        full = QStyleOptionViewItem(option)
+        self.initStyleOption(full, index)
+        name, icon, room = full.text, QIcon(full.icon), full.rect.adjusted(5, 7, -5, -3)
+        full.text, full.icon = "", QIcon()
+        full.widget.style().drawControl(QStyle.ControlElement.CE_ItemViewItem, full, painter, full.widget)
+        high = full.decorationSize.height()
+        icon.paint(painter, QRect(room.left(), room.top(), room.width(), high))
+        painter.save()
+        painter.setFont(full.font)
+        painter.setPen(QColor("#ffffff"))
+        words = QTextLayout(name, full.font)
+        wrap = QTextOption(Qt.AlignmentFlag.AlignHCenter)
+        wrap.setWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+        words.setTextOption(wrap)
+        words.beginLayout()
+        line = words.createLine()
+        line.setLineWidth(room.width())
+        first = line.textLength()
+        words.endLayout()
+        fits = QFontMetrics(full.font)
+        y = room.top() + high + 5
+        for text in (name[:first].rstrip(), fits.elidedText(name[first:].strip(), Qt.TextElideMode.ElideMiddle, room.width())):
+            painter.drawText(QRect(room.left(), y, room.width(), fits.height()), Qt.AlignmentFlag.AlignCenter, text)
+            y += fits.height()
+        painter.restore()
+
+
+class Files(NebulaWindow):
+    app_name, app_code = "Files", "\ue8b7"
+
+    def __init__(self, path: str = HOME):
+        super().__init__("Files", (1180, 740), (720, 440))
+        self.saved = read_json(art("files.json"), {})
+        self.icons = Icons()
+        self.model = QFileSystemModel(self)
+        self.model.setIconProvider(self.icons)
+        self.model.setReadOnly(False)
+        self.model.setNameFilterDisables(False)
+        self.model.setRootPath("")
+        self._hidden(bool(self.saved.get("hidden", False)))
+        self.model.fileRenamed.connect(lambda *_: self._count())
+        self.sorted = Names(self.model, self)
+        self.sorted.sort(0, Qt.SortOrder.AscendingOrder)
+        self.tabs_: list[dict[str, Any]] = []
+        self.search: Work | None = None
+        self.results: list[str] = []
+
+        self.tabs = Tabs(self.close_tab)
+        self.tabs.setMovable(True)
+        self.tabs.currentChanged.connect(lambda _: self._show())
+        self.tabs.tabMoved.connect(lambda a, b: self.tabs_.insert(b, self.tabs_.pop(a)))
+        self.tools.addWidget(self.tabs)
+        self.tools.addWidget(button("\ue710", lambda: self.new_tab(HOME), "tool", "New tab (Ctrl+T)"))
+        self.tools.addStretch(1)
+
+        bar = QHBoxLayout()
+        bar.setContentsMargins(10, 2, 10, 6)
+        bar.setSpacing(4)
+        self.back = button("\ue72b", lambda: self.step(-1), "tool", "Back (Alt+Left)")
+        self.ahead = button("\ue72a", lambda: self.step(1), "tool", "Forward (Alt+Right)")
+        self.up = button("\ue74a", self.go_up, "tool", "Up (Alt+Up)")
+        for part in (self.back, self.ahead, self.up, button("\ue72c", self.refresh, "tool", "Refresh (F5)")):
+            bar.addWidget(part)
+        self.path = QLineEdit()
+        self.path.returnPressed.connect(self._typed_path)
+        self.path.setAccessibleName("Folder")
+        bar.addWidget(self.path, 3)
+        self.find = QLineEdit()
+        self.find.setPlaceholderText("Search here (Ctrl+F)")
+        self.find.setClearButtonEnabled(True)
+        self._wait = QTimer(self)
+        self._wait.setSingleShot(True)
+        self._wait.setInterval(260)
+        self._wait.timeout.connect(self._search)
+        self.find.textChanged.connect(lambda _: self._wait.start())
+        bar.addWidget(self.find, 1)
+        self.grid_button = button("\ue8a9", lambda: self.set_view(True), "tool", "Big icons")
+        self.list_button = button("\ue8fd", lambda: self.set_view(False), "tool", "Details")
+        self.side_button = button("\ue946", self.toggle_preview, "tool", "Preview")
+        self.more = button("\ue712", self._more, "tool", "More")
+        for part in (self.grid_button, self.list_button, self.side_button, self.more):
+            bar.addWidget(part)
+        self.body.addLayout(bar)
+
+        middle = QHBoxLayout()
+        middle.setContentsMargins(10, 0, 10, 0)
+        middle.setSpacing(10)
+        side = QScrollArea()
+        side.setObjectName("places")
+        side.setFixedWidth(208)
+        side.setWidgetResizable(True)
+        side.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.places = QWidget()
+        self.places_list = QVBoxLayout(self.places)
+        self.places_list.setContentsMargins(6, 6, 6, 6)
+        self.places_list.setSpacing(2)
+        side.setWidget(self.places)
+        middle.addWidget(side)
+
+        self.stack = QStackedWidget()
+        self.home = QScrollArea()
+        self.home.setWidgetResizable(True)
+        self.details = QTreeView()
+        self.details.setRootIsDecorated(False)
+        self.details.setItemsExpandable(False)
+        self.details.setUniformRowHeights(True)
+        self.details.setModel(self.sorted)
+        self.details.setIconSize(QSize(20, 20))
+        self.details.setSortingEnabled(True)
+        self.details.sortByColumn(0, Qt.SortOrder.AscendingOrder)
+        head = self.details.header()
+        head.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        head.setStretchLastSection(False)
+        for column, wide in ((1, 90), (2, 110), (3, 150)):
+            head.resizeSection(column, wide)
+        self.big = QListView()
+        self.big.setViewMode(QListView.ViewMode.IconMode)
+        self.big.setResizeMode(QListView.ResizeMode.Adjust)
+        self.big.setMovement(QListView.Movement.Snap)
+        self.big.setWordWrap(True)
+        self.big.setIconSize(QSize(56, 56))
+        self.big.setGridSize(QSize(118, 122))
+        self.big.setItemDelegate(Tiles(self.big))
+        self.big.setModel(self.sorted)
+        self.big.setSelectionModel(self.details.selectionModel())
+        for view in (self.details, self.big):
+            view.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+            view.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+            view.setDragDropMode(QAbstractItemView.DragDropMode.NoDragDrop)
+            view.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+            view.customContextMenuRequested.connect(lambda spot, view=view: self._menu(view, spot))
+            view.doubleClicked.connect(self._open_index)
+            view.viewport().installEventFilter(self)
+            view.viewport().setAcceptDrops(True)
+        self.details.selectionModel().selectionChanged.connect(lambda *_: self._count())
+        self.hits = QTreeView()
+        self.hits.setRootIsDecorated(False)
+        self.hits.setUniformRowHeights(True)
+        self.hits.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.hits.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.hits.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.hits.customContextMenuRequested.connect(lambda spot: self._menu(self.hits, spot))
+        self.hits.doubleClicked.connect(lambda index: self.open_path(index.siblingAtColumn(0).data(Qt.ItemDataRole.UserRole)))
+        for part in (self.home, self.details, self.big, self.hits):
+            self.stack.addWidget(part)
+        middle.addWidget(fill(self.stack), 1)
+        self.preview = Preview()
+        self.preview.hide()
+        middle.addWidget(self.preview)
+        self.body.addLayout(middle, 1)
+
+        foot = QHBoxLayout()
+        foot.setContentsMargins(16, 5, 16, 7)
+        self.said = label("", "foot")
+        self.space = label("", "foot")
+        foot.addWidget(self.said, 1)
+        foot.addWidget(self.space)
+        self.body.addLayout(foot)
+
+        for keys, action in {
+            "Ctrl+T": lambda: self.new_tab(self.here()),
+            "Ctrl+W": lambda: self.close_tab(self.tabs.currentIndex()),
+            "Ctrl+Tab": lambda: self.tabs.setCurrentIndex((self.tabs.currentIndex() + 1) % self.tabs.count()),
+            "Alt+Left": lambda: self.step(-1),
+            "Alt+Right": lambda: self.step(1),
+            "Alt+Up": self.go_up,
+            "F5": self.refresh,
+            "Ctrl+F": self.find.setFocus,
+            "Ctrl+L": lambda: (self.path.setFocus(), self.path.selectAll()),
+            "Ctrl+Shift+N": self.new_folder,
+            "Ctrl+H": self.toggle_hidden,
+            "Ctrl+P": self.toggle_preview,
+        }.items():
+            QShortcut(QKeySequence(keys), self, action)
+        for view in (self.details, self.big, self.hits):
+            view.installEventFilter(self)
+        mark(self.side_button, bool(self.saved.get("preview", True)))
+        self.set_view(bool(self.saved.get("grid", True)))
+        self.new_tab(path)
+
+    # ---- tabs and places
+
+    def here(self) -> str:
+        index = self.tabs.currentIndex()
+        if not 0 <= index < len(self.tabs_):
+            return HOME
+        tab = self.tabs_[index]
+        return tab["way"][tab["at"]]
+
+    def new_tab(self, path: str) -> None:
+        self.tabs_.append({"way": [path], "at": 0})
+        self.tabs.setCurrentIndex(self.tabs.add(""))
+        self._show()
+
+    def close_tab(self, index: int) -> None:
+        if len(self.tabs_) < 2:
+            self.close()
+            return
+        self.tabs_.pop(index)
+        self.tabs.removeTab(index)
+        self._show()
+
+    def go(self, path: str) -> None:
+        if path and not os.path.isdir(path):
+            toast(self, "That folder is not there")
+            return
+        tab = self.tabs_[self.tabs.currentIndex()]
+        if path != self.here():
+            tab["way"] = [*tab["way"][: tab["at"] + 1], path]
+            tab["at"] += 1
+        self._show()
+
+    def step(self, by: int) -> None:
+        tab = self.tabs_[self.tabs.currentIndex()]
+        if 0 <= tab["at"] + by < len(tab["way"]):
+            tab["at"] += by
+            self._show()
+
+    def go_up(self) -> None:
+        here = self.here()
+        if here:
+            above = os.path.dirname(here.rstrip("\\/"))
+            self.go(above if above and above != here and len(here) > 3 else HOME)
+
+    def refresh(self) -> None:
+        here = self.here()
+        self._places()
+        if not here:
+            self._home()
+        elif self.find.text():
+            self._search()
+        else:
+            # Asking the list to filter again is what makes it read the folder once more
+            self.model.setRootPath("")
+            self._show()
+
+    def _typed_path(self) -> None:
+        text = os.path.expandvars(self.path.text().strip().strip('"'))
+        if not text or text.lower() == "home":
+            self.go(HOME)
+        elif os.path.isfile(text):
+            self.open_path(text)
+        else:
+            self.go(os.path.normpath(text))
+        self.details.setFocus()
+
+    def _show(self) -> None:
+        index = self.tabs.currentIndex()
+        if not 0 <= index < len(self.tabs_):
+            return
+        self._stop_search()
+        if self.find.text():
+            self.find.blockSignals(True)
+            self.find.clear()
+            self.find.blockSignals(False)
+        here = self.here()
+        name = (os.path.basename(here) or here) if here else "Home"
+        self.tabs.setTabText(index, name)
+        self.setWindowTitle(name)
+        self.title.hide()
+        self.path.setText(here or "Home")
+        tab = self.tabs_[index]
+        self.back.setEnabled(tab["at"] > 0)
+        self.ahead.setEnabled(tab["at"] < len(tab["way"]) - 1)
+        self.up.setEnabled(bool(here))
+        self._places()
+        if here:
+            self.details.selectionModel().clear()
+            root = self.sorted.mapFromSource(self.model.setRootPath(here))
+            self.details.setRootIndex(root)
+            self.big.setRootIndex(root)
+            self.stack.setCurrentWidget(self.big if self.grid else self.details)
+            self.stack.currentWidget().setFocus()
+        else:
+            self._home()
+            self.stack.setCurrentWidget(self.home)
+        self._count()
+
+    def _places(self) -> None:
+        while (item := self.places_list.takeAt(0)) is not None:
+            if part := item.widget():
+                part.deleteLater()
+        here = os.path.normcase(self.here())
+
+        def add(name: str, icon: str, path: str) -> None:
+            place = nav_button(icon, name, lambda: self.go(path))
+            place.setToolTip(path or "Home")
+            mark(place, os.path.normcase(path) == here)
+            self.places_list.addWidget(place)
+
+        add("Home", "\ue80f", HOME)
+        for name, icon in PLACES:
+            path = win.known_folder(name)
+            if os.path.isdir(path):
+                add(name, icon, path)
+        pinned = [p for p in self.saved.get("pinned", []) if os.path.isdir(p)]
+        if pinned:
+            self.places_list.addWidget(label("Pinned", "h2"))
+            for path in pinned:
+                add(os.path.basename(path) or path, "\ue718", path)
+        self.places_list.addWidget(label("Drives", "h2"))
+        for letter, name, _, _ in win.drives():
+            add(f"{name or 'Drive'} ({letter})", "\ueda2", letter + "\\")
+        self.places_list.addWidget(nav_button("\ue74d", "Recycle bin", lambda: win.open_it("shell:RecycleBinFolder")))
+        self.places_list.addStretch(1)
+
+    def _home(self) -> None:
+        inside = QWidget()
+        column = QVBoxLayout(inside)
+        column.setContentsMargins(2, 0, 12, 12)
+        column.setSpacing(8)
+        column.addWidget(label("Your folders", "h2"))
+        grid = QGridLayout()
+        grid.setSpacing(8)
+        for index, (name, icon) in enumerate(PLACES):
+            path = win.known_folder(name)
+            grid.addWidget(LinkCard(name, "", lambda path=path: self.go(path), "\ue76c", icon), index // 3, index % 3)
+        column.addLayout(grid)
+        column.addWidget(label("Drives", "h2"))
+        for letter, name, total, free in win.drives():
+            tile = LinkCard(f"{name or 'Drive'} ({letter})", f"{size(free)} free of {size(total)}", lambda letter=letter: self.go(letter + "\\"), "\ue76c", "\ueda2")
+            bar = QProgressBar()
+            bar.setTextVisible(False)
+            bar.setRange(0, 1000)
+            bar.setValue(round(1000 * (total - free) / max(1, total)))
+            bar.setFixedWidth(220)
+            tile.layout().insertWidget(2, bar)  # type: ignore[union-attr]
+            column.addWidget(tile)
+        recent = [p for p in self.saved.get("recent", []) if os.path.exists(p)][:12]
+        if recent:
+            column.addWidget(label("Opened before", "h2"))
+            for path in recent:
+                column.addWidget(LinkCard(os.path.basename(path), os.path.dirname(path), lambda path=path: self.open_path(path)))
+        column.addStretch(1)
+        self.home.setWidget(inside)
+
+    # ---- views
+
+    def set_view(self, grid: bool) -> None:
+        self.grid = grid
+        mark(self.grid_button, grid)
+        mark(self.list_button, not grid)
+        self._save(grid=grid)
+        if self.stack.currentWidget() in (self.details, self.big):
+            self.stack.setCurrentWidget(self.big if grid else self.details)
+
+    def toggle_preview(self) -> None:
+        self._save(preview=not self.saved.get("preview", True))
+        mark(self.side_button, self.saved["preview"])
+        self._count()
+
+    def _hidden(self, on: bool) -> None:
+        kinds = QDir.Filter.AllEntries | QDir.Filter.NoDotAndDotDot
+        self.model.setFilter(kinds | QDir.Filter.Hidden | QDir.Filter.System if on else kinds)
+
+    def toggle_hidden(self) -> None:
+        now = not self.saved.get("hidden", False)
+        self._save(hidden=now)
+        self._hidden(now)
+        toast(self, "Hidden files are shown" if now else "Hidden files are hidden")
+
+    def _save(self, **changes: Any) -> None:
+        self.saved.update(changes)
+        try:
+            write_json(art("files.json"), self.saved)
+        except OSError:
+            log.debug("Could not save the view", exc_info=True)
+
+    def _count(self) -> None:
+        here = self.here()
+        chosen = self.chosen()
+        if self.stack.currentWidget() is self.home:
+            self.said.setText("")
+        elif chosen:
+            total = sum(os.path.getsize(p) for p in chosen if os.path.isfile(p))
+            self.said.setText(f"{len(chosen)} selected" + (f", {size(total)}" if total else ""))
+        elif self.stack.currentWidget() is not self.hits:
+            self.said.setText("")
+        if here:
+            try:
+                self.space.setText(f"{size(shutil.disk_usage(here).free)} free")
+            except OSError:
+                self.space.setText("")
+        else:
+            self.space.setText("")
+        path = chosen[-1] if chosen else here
+        self.preview.setVisible(bool(path) and self.saved.get("preview", True))
+        if path and self.saved.get("preview", True):
+            if path:
+                self.preview.show_file(path, self.icons.icon(QFileInfo(path)))
+
+    def chosen(self) -> list[str]:
+        if self.stack.currentWidget() is self.hits:
+            picks = self.hits.selectionModel()
+            return [i.data(Qt.ItemDataRole.UserRole) for i in picks.selectedRows(0)] if picks else []
+        picks = self.details.selectionModel()
+        if not picks or self.stack.currentWidget() is self.home:
+            return []
+        paths = dict.fromkeys(self.model.filePath(self.sorted.mapToSource(i.siblingAtColumn(0))) for i in picks.selectedIndexes())
+        return [os.path.normpath(p) for p in paths]
+
+    # ---- opening
+
+    def _open_index(self, index: QModelIndex) -> None:
+        self.open_path(os.path.normpath(self.model.filePath(self.sorted.mapToSource(index))))
+
+    def open_path(self, path: str) -> None:
+        if os.path.isdir(path):
+            self.go(path)
+            return
+        recent = [path, *(p for p in self.saved.get("recent", []) if p != path)][:20]
+        self._save(recent=recent)
+        win.open_it(path, folder=os.path.dirname(path))
+
+    # ---- search
+
+    def _stop_search(self) -> None:
+        if self.search:
+            self.search.stop.set()
+            self.search = None
+
+    def _search(self) -> None:
+        self._stop_search()
+        words = self.find.text().lower().split()
+        here = self.here() or os.path.expanduser("~")
+        if not words:
+            if self.stack.currentWidget() is self.hits:
+                self._show()
+            return
+        from PyQt6.QtGui import QStandardItem, QStandardItemModel
+
+        model = QStandardItemModel(self.hits)
+        model.setHorizontalHeaderLabels(["Name", "Folder"])
+        self.hits.setModel(model)
+        self.hits.setColumnWidth(0, 330)
+        self.hits.selectionModel().selectionChanged.connect(lambda *_: self._count())
+        self.stack.setCurrentWidget(self.hits)
+        self.said.setText("Searching...")
+        work = Work(self)
+        self.search = work
+
+        def add(paths: list[str]) -> None:
+            if work is not self.search:
+                return
+            for path in paths:
+                name = QStandardItem(self.icons.icon(QFileInfo(path)), os.path.basename(path))
+                name.setData(path, Qt.ItemDataRole.UserRole)
+                model.appendRow([name, QStandardItem(os.path.dirname(path))])
+            self.said.setText(f"{model.rowCount()} found so far")
+
+        def job(work: Work) -> str:
+            batch: list[str] = []
+            count, sent = 0, time.monotonic()
+            for folder, folders, names in os.walk(here):
+                if work.stop.is_set():
+                    return ""
+                folders[:] = [f for f in folders if f not in ("$Recycle.Bin", "System Volume Information")]
+                for name in folders + names:
+                    if all(word in name.lower() for word in words):
+                        batch.append(os.path.join(folder, name))
+                        count += 1
+                if batch and (len(batch) > 100 or time.monotonic() - sent > 0.25):
+                    work.found.emit(batch)
+                    batch, sent = [], time.monotonic()
+                if count >= 3000:
+                    break
+            if batch:
+                work.found.emit(batch)
+            return f"{count} found" if count < 3000 else "The first 3000 are shown"
+
+        work.found.connect(add)
+        work.done.connect(lambda text: self.said.setText(text) if work is self.search else None)
+        work.start(job)
+
+    # ---- changing files
+
+    def _after(self, job: Callable[[], Any]) -> None:
+        """Windows' own copy window needs a thread of its own, so that this window keeps working."""
+        win.in_background(job)
+
+    def copy(self, cut: bool = False) -> None:
+        paths = self.chosen()
+        if not paths:
+            return
+        data = QMimeData()
+        data.setUrls([QUrl.fromLocalFile(p) for p in paths])
+        data.setData('application/x-qt-windows-mime;value="Preferred DropEffect"', QByteArray(bytes([2 if cut else 5, 0, 0, 0])))
+        if board := QApplication.clipboard():
+            board.setMimeData(data)
+        toast(self, f"{len(paths)} {'cut' if cut else 'copied'}")
+
+    def paste(self) -> None:
+        board = QApplication.clipboard()
+        data = board.mimeData() if board else None
+        here = self.here()
+        if not data or not here or not data.hasUrls():
+            return
+        paths = [os.path.normpath(u.toLocalFile()) for u in data.urls() if u.isLocalFile()]
+        effect = data.data('application/x-qt-windows-mime;value="Preferred DropEffect"')
+        cut = bool(effect.size() and effect.at(0) == b"\x02")
+        self._after(lambda: win.file_job("move" if cut else "copy", paths, here))
+        if cut and board:
+            board.clear()
+
+    def delete(self, forever: bool = False) -> None:
+        paths = self.chosen()
+        if paths:
+            self._after(lambda: win.file_job("delete", paths, recycle=not forever))
+
+    def rename(self) -> None:
+        paths = self.chosen()
+        if not paths:
+            return
+        path = paths[0]
+        name = os.path.basename(path)
+
+        def do(new: str) -> None:
+            new = new.strip()
+            if not new or new == name:
+                return
+            try:
+                if os.path.exists(os.path.join(os.path.dirname(path), new)) and new.lower() != name.lower():
+                    toast(self, "That name is taken")
+                    return
+                os.rename(path, os.path.join(os.path.dirname(path), new))
+            except OSError as error:
+                toast(self, f"Could not rename it: {error.strerror}")
+
+        question = Ask(self, "Rename", "", [("Rename", do), ("Cancel", lambda *_: None)], name)
+        if question.field and os.path.isfile(path):
+            question.field.setSelection(0, len(os.path.splitext(name)[0]))
+
+    def _make_new(self, name: str, make: Callable[[str], Any]) -> None:
+        here = self.here()
+        if not here:
+            return
+
+        def do(text: str) -> None:
+            if not text.strip():
+                return
+            try:
+                make(free_name(os.path.join(here, text.strip())))
+            except OSError as error:
+                toast(self, f"Could not make it: {error.strerror}")
+
+        Ask(self, name, "", [("Make it", do), ("Cancel", lambda *_: None)], name + ("" if "folder" in name else ".txt"))
+
+    def new_folder(self) -> None:
+        self._make_new("New folder", os.mkdir)
+
+    def new_file(self) -> None:
+        self._make_new("New file", lambda path: open(path, "x", encoding="utf-8").close())
+
+    def _long(self, start: str, job: Callable[[], str]) -> None:
+        toast(self, start)
+        work = Work(self)
+        work.done.connect(lambda text: toast(self, text))
+        work.start(lambda _: job())
+
+    # ---- menus
+
+    def _more(self) -> None:
+        menu = QMenu(self)
+        here = self.here()
+        for name, action, on in (
+            ("New folder\tCtrl+Shift+N", self.new_folder, bool(here)),
+            ("New text file", self.new_file, bool(here)),
+            ("Paste\tCtrl+V", self.paste, bool(here)),
+            ("", None, True),
+            ("Hide hidden files\tCtrl+H" if self.saved.get("hidden") else "Show hidden files\tCtrl+H", self.toggle_hidden, True),
+            ("Terminal here", lambda: self.terminal(here), bool(here)),
+            ("Open in Windows' own Explorer", lambda: win.open_it("explorer.exe", f'"{here}"' if here else ""), True),
+        ):
+            self._add(menu, name, action, on)
+        spot = self.more.mapToGlobal(self.more.rect().bottomRight())
+        menu.exec(QPoint(spot.x() - menu.sizeHint().width(), spot.y() + 4))
+
+    def _add(self, menu: QMenu, name: str, action: Callable[[], Any] | None, on: bool = True) -> None:
+        if not name:
+            menu.addSeparator()
+            return
+        item = QAction(name, menu)
+        item.setEnabled(on)
+        if action:
+            item.triggered.connect(lambda _=False: action())
+        menu.addAction(item)
+
+    def terminal(self, folder: str) -> None:
+        win.open_it("wt.exe" if shutil.which("wt.exe") else "powershell.exe", f'-d "{folder.rstrip(chr(92)) or folder}"' if shutil.which("wt.exe") else "", folder=folder)
+
+    def _menu(self, view: QAbstractItemView, spot: Any) -> None:
+        index = view.indexAt(spot)
+        if not index.isValid():
+            if picks := view.selectionModel():
+                picks.clearSelection()
+        elif (picks := view.selectionModel()) and not picks.isSelected(index):
+            picks.select(index, QItemSelectionModel.SelectionFlag.ClearAndSelect | QItemSelectionModel.SelectionFlag.Rows)
+        paths = self.chosen()
+        menu = QMenu(self)
+        if not paths:
+            self._add(menu, "New folder", self.new_folder)
+            self._add(menu, "New text file", self.new_file)
+            self._add(menu, "Paste\tCtrl+V", self.paste)
+            menu.addSeparator()
+            self._add(menu, "Terminal here", lambda: self.terminal(self.here()))
+            self._add(menu, "Properties", lambda: win.properties(self.here()))
+        else:
+            one = paths[0]
+            folder = os.path.isdir(one)
+            single = len(paths) == 1
+            self._add(menu, "Open\tEnter", lambda: [self.open_path(p) for p in paths[:10]])
+            if folder and single:
+                self._add(menu, "Open in a new tab", lambda: self.new_tab(one))
+                pinned = list(self.saved.get("pinned", []))
+                if one in pinned:
+                    self._add(menu, "Take out of the side", lambda: (self._save(pinned=[p for p in pinned if p != one]), self._places()))
+                else:
+                    self._add(menu, "Keep in the side", lambda: (self._save(pinned=[*pinned, one]), self._places()))
+                self._add(menu, "Terminal here", lambda: self.terminal(one))
+            elif single:
+                self._add(menu, "Open with...", lambda: win.open_it("rundll32.exe", f"shell32.dll,OpenAs_RunDLL {one}"))
+                if one.lower().endswith((".exe", ".bat", ".cmd", ".msi")):
+                    self._add(menu, "Run as administrator", lambda: win.open_it(one, verb="runas"))
+                if self.stack.currentWidget() is self.hits:
+                    self._add(menu, "Go to its folder", lambda: self.go(os.path.dirname(one)))
+                if one.lower().rsplit(".", 1)[-1] in PICTURES:
+                    self._add(menu, "Use as wallpaper", lambda: win.set_wallpaper(one))
+            menu.addSeparator()
+            self._add(menu, "Cut\tCtrl+X", lambda: self.copy(True))
+            self._add(menu, "Copy\tCtrl+C", self.copy)
+            self._add(menu, "Copy path", lambda: QApplication.clipboard().setText("\n".join(paths)))  # type: ignore[union-attr]
+            self._add(menu, "Rename\tF2", self.rename, single)
+            self._add(menu, "Delete\tDel", self.delete)
+            menu.addSeparator()
+            if single and one.lower().endswith(".zip"):
+                self._add(menu, "Unpack here", lambda: self._long("Unpacking...", lambda: unzip(one)))
+            target = free_name(os.path.join(os.path.dirname(one), (os.path.splitext(os.path.basename(one))[0] if single else "Files") + ".zip"))
+            self._add(menu, "Pack into a zip", lambda: self._long("Packing...", lambda: zip_up(paths, target)))
+            self._add(menu, "Properties", lambda: win.properties(one), single)
+        menu.exec(view.viewport().mapToGlobal(spot))
+
+    # ---- keys, the back button of the mouse, and dragging files in and out
+
+    def eventFilter(self, a0: Any, a1: Any) -> bool:
+        kind = a1.type()
+        if not hasattr(self, "hits"):
+            return super().eventFilter(a0, a1)  # still being built
+        if a0 in (self.details, self.big, self.hits) and kind == QEvent.Type.KeyPress:
+            key, control = a1.key(), bool(a1.modifiers() & Qt.KeyboardModifier.ControlModifier)
+            if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                for path in self.chosen()[:10]:
+                    self.open_path(path)
+            elif key == Qt.Key.Key_Backspace:
+                self.go_up()
+            elif key == Qt.Key.Key_Delete:
+                self.delete(bool(a1.modifiers() & Qt.KeyboardModifier.ShiftModifier))
+            elif key == Qt.Key.Key_F2:
+                self.rename()
+            elif control and key == Qt.Key.Key_C:
+                self.copy()
+            elif control and key == Qt.Key.Key_X:
+                self.copy(True)
+            elif control and key == Qt.Key.Key_V:
+                self.paste()
+            else:
+                return False
+            return True
+        if a0 in (self.details.viewport(), self.big.viewport()):
+            if kind == QEvent.Type.MouseButtonPress:
+                if a1.button() == Qt.MouseButton.BackButton:
+                    self.step(-1)
+                    return True
+                if a1.button() == Qt.MouseButton.ForwardButton:
+                    self.step(1)
+                    return True
+                self._from = a1.position().toPoint() if a1.button() == Qt.MouseButton.LeftButton else None
+                view = self.details if a0 is self.details.viewport() else self.big
+                self._on_file = view.indexAt(a1.position().toPoint()).isValid()
+            elif kind == QEvent.Type.MouseMove and a1.buttons() & Qt.MouseButton.LeftButton and getattr(self, "_on_file", False) and self._from is not None:
+                if (a1.position().toPoint() - self._from).manhattanLength() > QApplication.startDragDistance():
+                    self._from = None
+                    self._drag_out()
+                return True
+            elif kind in (QEvent.Type.DragEnter, QEvent.Type.DragMove):
+                if a1.mimeData().hasUrls() and a1.source() is not self:
+                    a1.acceptProposedAction()
+                    return True
+            elif kind == QEvent.Type.Drop:
+                paths = [os.path.normpath(u.toLocalFile()) for u in a1.mimeData().urls() if u.isLocalFile()]
+                view = self.details if a0 is self.details.viewport() else self.big
+                index = view.indexAt(a1.position().toPoint())
+                target = os.path.normpath(self.model.filePath(self.sorted.mapToSource(index))) if index.isValid() else self.here()
+                if not os.path.isdir(target):
+                    target = self.here()
+                paths = [p for p in paths if os.path.normcase(p) != os.path.normcase(target) and os.path.normcase(os.path.dirname(p)) != os.path.normcase(target)]
+                if paths and target:
+                    move = os.path.splitdrive(paths[0])[0].lower() == os.path.splitdrive(target)[0].lower() and not a1.modifiers() & Qt.KeyboardModifier.ControlModifier
+                    self._after(lambda: win.file_job("move" if move else "copy", paths, target))
+                a1.acceptProposedAction()
+                return True
+        return super().eventFilter(a0, a1)
+
+    def _drag_out(self) -> None:
+        from PyQt6.QtGui import QDrag
+
+        paths = self.chosen()
+        if not paths:
+            return
+        drag = QDrag(self.stack.currentWidget())
+        data = QMimeData()
+        data.setUrls([QUrl.fromLocalFile(p) for p in paths])
+        drag.setMimeData(data)
+        drag.setPixmap(self.icons.icon(QFileInfo(paths[0])).pixmap(QSize(40, 40)))
+        drag.exec(Qt.DropAction.CopyAction | Qt.DropAction.MoveAction, Qt.DropAction.CopyAction)
+
+    def closeEvent(self, a0: Any) -> None:
+        self._stop_search()
+        super().closeEvent(a0)

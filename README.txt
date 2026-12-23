@@ -1,0 +1,207 @@
+NEBULAMAPPER TASKBAR for Windows 11
+
+INSTALL     Double-click Install.bat and click Yes if Windows asks.
+UPDATE      Nothing to do. It looks for new versions on GitHub every 3 hours and after
+            you sign in, and installs them by itself. Your settings stay. You can
+            turn that off in Settings > Nebula theme. More under UPDATES below.
+            Coming from version 9.0 or older? Run Update.bat once.
+UNDO        Windows Settings > Apps > NebulaMapper Taskbar > Uninstall. Or
+            double-click Uninstall.bat.
+
+If Windows shows "Windows protected your PC", click More info > Run anyway.
+
+WHAT'S ON THE BAR, LEFT TO RIGHT
+  Star             The apps below, your folders, sleep, restart, shut down
+  Nine dots        All your apps, in folders like on a phone. It fills itself.
+                   Drag to reorder, right-click for more. Also Ctrl+Alt+Space
+  Magnifier        Search. Tap the Windows key to open it (see below)
+  Two windows      Everything you have open, as live pictures. Also Alt+` (the key
+                   under Esc)
+  Heart            Status of your PC, all in one panel (see below). Also Ctrl+Alt+S.
+                   Right-click shows all the shortcuts. Turns red when something
+                   needs attention; hover over it to see what
+  1 to 5           Desktops. Right-click one to rename it
+  Weather          Click it once and pick your city
+  CPU, GPU, RAM    Rings that fill up. Click for live graphs. The number turns red
+                   under heavy load. Right-click opens the task manager
+  DISK             How full your C drive is. Click to see all drives (free / total),
+                   then click one to open it. Right-click shows the free space
+  Down arrow       Internet speed. Click for today's totals, right-click to switch
+                   between download and upload
+  Apps             One icon per app, with a number when it has several windows.
+                   Click or hover to pick a window. File Explorer groups too
+  Now playing      Shows up while something plays. Click the title for the player
+  Updates          Only there when some of your apps have an update. Click it to
+                   install them all
+  Checklist        To-do list with categories. Click a task for its details
+  Note             Quick notes. The square button makes the window float
+  Stopwatch        Focus timer: 25 minutes of work, 5 of break. Right-click starts
+                   it straight away
+  Scissors         Screenshot of a part of the screen
+  Picture          Scroll through your Pictures folder, double-click to set one
+                   as your wallpaper
+  Bin              Recycle bin. Click opens it, right-click empties it (asks first)
+  Up arrow         Apps running in the background, in a small window above the bar.
+                   Alt+click one to keep it on the bar
+  Microphone       Click for the level and the device, right-click to mute. Red
+                   means muted
+  Wi-Fi, Bluetooth, volume, battery (laptops only), notifications, clock
+  Sliders          Control center: do not disturb, mute, screenshot, dark mode,
+                   calculator, night light, second screen, brightness, volume,
+                   microphone, power mode
+
+THE APPS (star menu, Start menu, or the shortcut)
+  Settings         Ctrl+Alt+,   Screen, sound, dark mode, mouse, privacy, startup apps and
+                   more. Rows with an arrow in a box open the page of Windows, for things
+                   only Windows can change, like passwords, updates and pairing
+  Theme maker      Ctrl+Alt+.   Three colors or a ready-made theme, how see-through
+                   everything is, Alt+Tab, and which apps Win+E, Win+I and
+                   Ctrl+Shift+Esc open
+  Files            Ctrl+Alt+7   Ctrl+T new tab, Ctrl+F search, Ctrl+P preview,
+                   Ctrl+H hidden files, Alt+Up one folder up
+  Notepad          Ctrl+Alt+8   Ctrl+F find and replace, Ctrl+G go to a line,
+                   Ctrl+D date and time. Unsaved text is still there next time
+  Calculator       Ctrl+Alt+9   Type or click. Also converts units
+  Task manager     Ctrl+Alt+0   Delete ends the program you picked
+  Windows' own apps are all still there.
+
+ALT+TAB
+  Hold Alt and tap Tab. Shift goes back, arrow keys and the mouse work too, Delete
+  closes a window, Esc cancels. Above a program that runs as administrator you get the
+  menu of Windows. Turn it off in Settings > Nebula theme.
+
+SEARCH
+  Tap the Windows key, type, press Enter. Esc or another tap closes it.
+  Shortcuts like Win+E, Win+D and Win+L work as always. Alt+Space opens it too.
+  Just type        apps, Windows settings, sums like 12*7.5, web, shut down
+  Start with one of these, then a space, for more:
+    /  files          win  open windows     cb  clipboard history
+    :  emoji          bm   bookmarks        !   close a stuck program
+    $  currency       ~    units            tz  world clock      c:  colors
+  Clipboard history has to be on in Windows (Settings > System > Clipboard).
+  Want the Start menu back on the Windows key? Open a terminal in this folder:
+    .\Install.bat -WindowsKey start       (-WindowsKey search turns it on again)
+
+STATUS PANEL
+  Status       Processor, graphics card, memory, disks, internet and ping, the
+               busiest apps, sound, weather, to-do, updates and more. The line on
+               top tells you when something needs attention. "Test speed" measures
+               your internet and uses up to 100 MB for that. The switches are for
+               how clear everything is, glowing borders and keeping the PC awake
+  History      Graphs of the last 5 minutes
+  This PC      Your parts, screens and Windows version. The copy button copies them
+  Shortcuts    All of them
+  What's new   The same list as CHANGELOG.txt
+
+SHORTCUTS, with Ctrl+Alt (press Ctrl+Alt+/ to see them on screen)
+  S  status           T  history graphs    H  star menu        Space  all apps
+  O  weather          M  now playing       L  to-do list       N  notes
+  F  focus timer      U  wallpapers        W  Wi-Fi            B  Bluetooth
+  V  volume           K  mute microphone   I  notifications    D  calendar
+  C  control center
+  These you can change yourself, in shortcuts.txt in the settings folder below:
+  X  copy the color under the mouse        E  paste as plain text
+  1, 2, 3  window to a third of the screen Z  center the window
+  Y  see-through window, again for more    P  keep this window on top
+  Q  remember where all windows are        R  put them back, also after a restart
+  G  glowing window borders                A  keep the PC awake
+  Enter  Terminal     J  Downloads folder  ,  settings         .  theme maker
+  7  files            8  notepad           9  calculator       0  task manager
+  Add your own apps, folders and websites there, or a text to type for you. It
+  works as soon as you save.
+
+THE THEME, INSIDE YOUR APPS
+  Real themes are added to these when they are on your PC:
+    Terminal, VS Code   nothing to do
+    OBS 30.2 or newer   nothing to do if OBS was closed. Otherwise pick
+                        NebulaMapper in Settings > Appearance > Style
+    Discord             only with Vencord or Vesktop, which are not made by
+                        Discord and are against its rules. Not installed for you
+    Brave, Chrome, Edge double-click Browser-Theme.bat and follow the four steps
+  Installed one of these later? Run Update.bat.
+  Other apps keep their own colors inside, because they can't load a theme.
+
+  App icons on the bar, in search and in the tray are blue, violet and crimson.
+  Windows goes to dark mode with violet highlights and title bars. Some apps notice
+  this only after you sign out and in again.
+
+  To turn parts off, open a terminal in this folder:
+    .\Install.bat -AppThemes off          (-AppThemes on turns it on again)
+    .\Install.bat -Icons original         (-Icons nebula turns it on again)
+    .\Install.bat -Colors keep            (-Colors theme turns it on again)
+  Other colors? Use the theme maker.
+
+UPDATES
+- They come from github.com/GalaxyFSRP1/Nebula-Taskbar. Only install this if you trust
+  the owner of that page, because updates run on your PC without asking.
+- They are installed right after you sign in, or when nobody has used the PC for 5
+  minutes. The bar goes away for a moment. Never during a game, a full-screen video, or
+  while one of the NebulaMapper apps is open.
+- Every file is checked before it is used. If the new version does not start, the one you
+  had comes back.
+- If Windows has to give permission, you see a message above the bar. Click it to install.
+- To do it now: Settings > Nebula theme > Check now, or double-click Update.bat.
+- To turn it off: the switch right below that button.
+- What happened is in %LOCALAPPDATA%\VioletTaskbar\update\update.log
+
+SMALLER SCREENS
+On smaller screens the installer leaves out some widgets so everything fits.
+To choose yourself, open a terminal in this folder and run one of these:
+  .\Install.bat -Size full
+  .\Install.bat -Size large
+  .\Install.bat -Size medium
+  .\Install.bat -Size small
+Updates remember the size you picked.
+
+GOOD TO KNOW
+- Alt+Space does nothing? Another app (often Copilot or PowerToys) is using it.
+  Change "alt+space" in the settings file below, or click the magnifier.
+- Wi-Fi list empty? Windows needs Location turned on to list networks.
+- Icons too small or too big? Change icon_size under "apps" in the settings file.
+  24 is the size Windows uses.
+- No nine dots, heart or new apps? They need the permission that Windows asks for
+  during the install. Run Update.bat again and click Yes.
+- Celsius: change "imperial" to "metric" under weather in the settings file.
+
+SETTINGS FILES, in  %USERPROFILE%\.config\yasb
+  config.yaml   What is on the bar
+  styles.css    How it looks. --opacity near the top sets how see-through the bar
+                is: 0.25 is 75% see-through, 1 is solid. The theme maker sets
+                this for the popups and apps too
+  my-style.css  Your own look. Updates never touch this file
+  shortcuts.txt Your own shortcuts. Updates only add the ones that are new
+
+Updates replace config.yaml and styles.css, but carry over these settings:
+your theme, weather units, clock format, hidden tray icons, your star menu,
+search shortcut and web search engine, wallpaper folder, graphics card number.
+Anything else you changed is in %LOCALAPPDATA%\VioletTaskbar\previous.
+To start again with fresh settings: .\Install.bat -Reset
+
+WHAT IT CHANGES ON YOUR PC
+- Installs YASB 2.0.9, a free open-source bar for Windows (github.com/amnweb/yasb)
+- Replaces your YASB settings, if you had any (they are backed up)
+- Changes one file of YASB (lib\library.zip) for the colored icons, app drawer,
+  status panel and the apps, and adds nebula.exe, which is a copy of yasb.exe that
+  starts the apps. This needs permission once. The original is kept next to it. What
+  changed is readable in files\patch\source
+- Adds the apps to your Start menu. They keep running in the background for Alt+Tab,
+  which takes roughly 200 MB of memory
+- Lets your account change those files (library.zip, its original and nebula.exe), so that
+  updates don't need permission each time. The rest of YASB stays protected
+- Keeps a copy of itself in %LOCALAPPDATA%\VioletTaskbar\app, for updates
+- Asks GitHub every 3 hours for the newest version number. Nothing about you or your PC is
+  sent along
+- Sets dark mode, the accent color and title bar colors. The old values are saved
+- Adds a theme to Terminal, VS Code, OBS and Vencord if you have them, and picks it
+  there. Uninstall puts your old choice back
+- Adds 3 fonts for your user account
+- Adds virtual desktops until you have 5 (.\Install.bat -NoDesktops skips this)
+- Hides the Windows taskbar while the new bar is running. If the bar ever
+  closes, the Windows taskbar comes back by itself after a few seconds.
+- Listens for the Windows key so that a tap opens search, and for Alt+Tab. No keys
+  are saved or sent anywhere.
+- While the status panel is open, checks the internet by connecting to 1.1.1.1. The
+  speed test downloads from Cloudflare, only when you click it
+- Labels File Explorer windows so the bar can group them. Because of that, right-
+  clicking File Explorer on the bar shows the normal menu, without pinned folders.
+- Starts both when you sign in

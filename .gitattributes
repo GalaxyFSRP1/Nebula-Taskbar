@@ -1,0 +1,2 @@
+# Keep every file exactly as it is. Without this, Git changes line endings and the updater sees damaged files.
+* -text

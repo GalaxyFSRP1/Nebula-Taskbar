@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "NebulaMapper",
+  "version": "7.0",
+  "description": "Blue, violet and crimson, to match the NebulaMapper taskbar.",
+  "theme": {
+    "images": { "theme_ntp_background": "nebula.jpg" },
+    "colors": {
+      "frame": [8, 14, 40],
+      "frame_inactive": [6, 9, 25],
+      "frame_incognito": [38, 8, 26],
+      "frame_incognito_inactive": [24, 6, 18],
+      "toolbar": [26, 34, 82],
+      "toolbar_text": [238, 244, 255],
+      "toolbar_button_icon": [127, 220, 255],
+      "tab_text": [255, 255, 255],
+      "tab_background_text": [180, 192, 216],
+      "bookmark_text": [214, 224, 246],
+      "omnibox_background": [10, 15, 40],
+      "omnibox_text": [238, 244, 255],
+      "button_background": [26, 34, 82],
+      "ntp_background": [4, 8, 20],
+      "ntp_text": [238, 244, 255],
+      "ntp_link": [127, 220, 255]
+    },
+    "properties": { "ntp_background_alignment": "center", "ntp_background_repeat": "no-repeat" }
+  }
+}
