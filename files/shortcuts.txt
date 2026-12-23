@@ -1,4 +1,4 @@
-# Your own shortcuts. Save this file and they work right away.
+# Your own shortcuts. Easier: Settings > Shortcuts. Or save this file, and they work right away.
 # keys = what to do   # the text shown in the list of shortcuts (Ctrl+Alt+/)
 #
 # What to do can be an app, a file, a folder, a website, or one of these:
@@ -11,6 +11,8 @@
 #   @save-windows      remember where all windows are
 #   @restore-windows   put them back there, also after a restart
 #   @top               keep the window above all others
+#   @mini              make the window small, in a corner, above all others
+#   @spotlight         make everything dark but the window you use
 #   @glow              glowing window borders, on or off
 #   @awake             keep the PC awake, on or off
 #   @alt-tab           our own Alt+Tab menu, or the one from Windows
@@ -42,11 +44,16 @@ ctrl+alt+0 = nebula:tasks   # Task manager
 ctrl+alt+grave = nebula:wheel   # The wheel
 ctrl+alt+shift+v = nebula:clips   # Clipboard
 ctrl+alt+shift+o = nebula:do overlay   # Numbers in the corner
+ctrl+alt+shift+m = @mini   # Mini window
+ctrl+alt+shift+l = @spotlight   # Spotlight
+ctrl+alt+shift+t = nebula:clock   # Clock
+ctrl+alt+shift+s = nebula:shelf   # Shelf
+ctrl+alt+shift+q = nebula:qr   # QR code of what you copied
 
 # Take the # away from one of these, or add your own
 # ctrl+alt+minus = nebula:shot gif   # Record a GIF
 # ctrl+alt+equals = nebula:do cards   # Desktop cards on or off
-# ctrl+alt+shift+s = nebula:do routine Streaming   # Start a routine
+# ctrl+alt+shift+r = nebula:do routine Streaming   # Start a routine
 # ctrl+alt+bracketleft = https://www.youtube.com   # YouTube
 # ctrl+alt+bracketright = "C:\Program Files\OBS\obs.exe"   # My app
 # ctrl+alt+backslash = @type Thanks, talk to you later!   # Quick reply

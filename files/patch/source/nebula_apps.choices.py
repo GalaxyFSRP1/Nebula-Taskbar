@@ -387,7 +387,7 @@ def after_update(old_config: str, old_original: str) -> None:
 
 # ------------------------------------------------ whole setups
 
-FILES = ("theme.json", "icons.json", "windows.json", "choices.json")
+FILES = ("theme.json", "icons.json", "windows.json", "choices.json", "keys.json")
 OWN = ("my-style.css", "shortcuts.txt")
 
 
@@ -418,7 +418,7 @@ def save_setup(name: str, config: str = "", styles: str = "", auto: bool = False
     data = {
         "nebula": 1,
         "auto": auto,
-        "files": {f: read_json(art(f), {}) or None for f in FILES},
+        "files": {f: read_json(art(f), {}) or ({} if f == "keys.json" else None) for f in FILES},
         "own": {f: _read(os.path.join(config_dir(), f)) for f in OWN},
         "bar": {"share": float(share[1]) if share else themes.bar_share(), "clock24": "%H" in _clock(text), "date": "%d" in _clock(text)}
         | {"metric": 'units: "metric"' in text, "music": (re.search(r'(?m)^      style: "(bars|waves|dots)"', text) or ["", "bars"])[1], "parts": sorted(p for p in shown(text) if _saved()["parts"].get(p, True))},

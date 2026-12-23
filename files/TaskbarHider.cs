@@ -327,7 +327,7 @@ namespace VioletTaskbar
                 renew.Interval = 1000;
                 renew.Tick += delegate
                 {
-                    bool want = searchOn || altTabOn || oursOn || printOn || clipsOn;
+                    bool want = HookWanted();
                     if (++ticks < 60 && want == (keyHook != IntPtr.Zero)) return;
                     if (Down(VK_LWIN) || Down(VK_RWIN) || Down(VK_MENU)) return;
                     ticks = 0;
@@ -338,13 +338,15 @@ namespace VioletTaskbar
             }
         }
 
+        static bool HookWanted() { return searchOn || altTabOn || oursOn || printOn || clipsOn || caught.Count > 0; }
+
         static void SetKeyHook()
         {
             if (keyHook != IntPtr.Zero) UnhookWindowsHookEx(keyHook);
             keyHook = IntPtr.Zero;
             winAlone = false;
             menuOpen = false;
-            if (searchOn || altTabOn || oursOn || printOn || clipsOn) keyHook = SetWindowsHookEx(WH_KEYBOARD_LL, keyProc, GetModuleHandle(null), 0);
+            if (HookWanted()) keyHook = SetWindowsHookEx(WH_KEYBOARD_LL, keyProc, GetModuleHandle(null), 0);
         }
 
         static IntPtr OnKey(int code, IntPtr msg, IntPtr data)
@@ -358,7 +360,7 @@ namespace VioletTaskbar
                     if (k.vk != VK_LWIN && k.vk != VK_RWIN)
                     {
                         if (down) winAlone = false;
-                        if (OnAppKey((int)k.vk, (int)k.scan, down)) return new IntPtr(1);
+                        if (OnAppKey((int)k.vk, (int)k.scan, down) || (down && OnCaught((int)k.vk))) return new IntPtr(1);
                     }
                     else if (down)
                     {
@@ -529,6 +531,12 @@ namespace VioletTaskbar
         // F24. No normal keyboard has that key. The bar listens for it, see "f24" in config.yaml.
         static bool OpenSearch(ushort win)
         {
+            Target bar;
+            if (caught.TryGetValue(VK_F24, out bar) && bar.Press())   // somebody else has F24, so the bar is told directly
+            {
+                INPUT[] up = { Key(VK_NONE, false), Key(VK_NONE, true), Key(win, true) };
+                return SendInput((uint)up.Length, up, Marshal.SizeOf(typeof(INPUT))) > 0;
+            }
             INPUT[] keys = { Key(VK_NONE, false), Key(VK_NONE, true), Key(win, true), Key(VK_F24, false), Key(VK_F24, true) };
             return SendInput((uint)keys.Length, keys, Marshal.SizeOf(typeof(INPUT))) > 0;
         }
@@ -639,7 +647,7 @@ namespace VioletTaskbar
             focusProc = OnFocus;
             focusHook = SetWinEventHook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, IntPtr.Zero, focusProc, 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
             Application.AddMessageFilter(new HotkeyFilter());
-            LoadShortcuts(false);
+            uiThread = GetCurrentThreadId();
             ExtrasTick();
         }
 
@@ -648,7 +656,8 @@ namespace VioletTaskbar
             Guard(UpdateGlow);
             Guard(UpdateAwake);
             Guard(UpdateApps);
-            Guard(delegate { LoadShortcuts(true); });
+            Guard(LoadShortcuts);
+            Guard(UpdateSpotlight);
             Guard(UpdateItself);
         }
 
@@ -661,7 +670,8 @@ namespace VioletTaskbar
         static void StopExtras()
         {
             if (focusHook != IntPtr.Zero) UnhookWinEvent(focusHook);
-            for (int i = 1; i <= hotkeys.Count; i++) UnregisterHotKey(IntPtr.Zero, i);
+            FreeKeys();
+            Guard(delegate { foreach (IntPtr h in new List<IntPtr>(mini.Keys)) FlipMini(h); });
             Guard(delegate { foreach (IntPtr h in new List<IntPtr>(clear.Keys)) SetClear(h, 100); });
             foreach (IntPtr h in onTop) SetWindowPos(h, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_KEEP);
             ClearGlow();
@@ -700,6 +710,7 @@ namespace VioletTaskbar
         static void OnFocus(IntPtr h, uint ev, IntPtr hwnd, int idObject, int idChild, uint thread, uint time)
         {
             Guard(UpdateGlow);
+            Guard(UpdateSpotlight);
         }
 
         static bool IsAppWindow(IntPtr h)
@@ -753,8 +764,8 @@ namespace VioletTaskbar
 
         static void ToggleOnTop()
         {
-            IntPtr h = GetForegroundWindow();
-            if (!IsAppWindow(h)) { Tell("Click a window first"); return; }
+            IntPtr h;
+            if (!Front(out h)) return;
             bool add = !onTop.Contains(h);
             if (!SetWindowPos(h, add ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0, SWP_KEEP)) { Tell("This window does not allow it"); return; }
             if (add) onTop.Add(h); else onTop.Remove(h);
@@ -777,11 +788,23 @@ namespace VioletTaskbar
 
         static bool Front(out IntPtr h)
         {
-            h = GetForegroundWindow();
-            if (IsAppWindow(h)) return true;
+            h = GetAncestor(GetForegroundWindow(), 2);
+            if (IsAnyWindow(h)) return true;
             Tell("Click a window first");
             return false;
         }
+
+        [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint what);
+
+        // Also windows with a fixed size, like a dialog or some games
+        static bool IsAnyWindow(IntPtr h)
+        {
+            if (h == IntPtr.Zero || !IsWindowVisible(h) || IsNativeTaskbar(h) || ProcessName(h) == "yasb.exe") return false;
+            string c = ClassOf(h);
+            return c != "Progman" && c != "WorkerW" && (GetWindowLong(h, GWL_EXSTYLE) & 0x08000000) == 0;
+        }
+
+        static bool FixedSize(IntPtr h) { return (GetWindowLong(h, GWL_STYLE) & WS_SIZEBOX) == 0; }
 
         // Puts what you see of the window at this place. Windows adds an invisible edge around it, which has to be counted in.
         static bool Place(IntPtr h, Rectangle to)
@@ -803,6 +826,15 @@ namespace VioletTaskbar
             if (!Front(out h) || !GetMonitorInfo(MonitorFromWindow(h, 2), ref info)) return;
             Rectangle w = Rectangle.FromLTRB(info.work.Left, info.work.Top, info.work.Right, info.work.Bottom);
             Rectangle to;
+            if (FixedSize(h))
+            {
+                // Only the place can change
+                RECT r;
+                if (!GetWindowRect(h, out r)) return;
+                int left = part < 0 ? w.Left + (w.Width - r.Right + r.Left) / 2 : w.Left + w.Width * part / 3;
+                if (!SetWindowPos(h, IntPtr.Zero, left, part < 0 ? w.Top + Math.Max(0, (w.Height - r.Bottom + r.Top) / 2) : w.Top, 0, 0, SWP_MOVE | 1)) Tell("This window does not allow it");
+                return;
+            }
             if (part < 0) to = new Rectangle(w.Left + w.Width * 15 / 100, w.Top + w.Height * 9 / 100, w.Width * 70 / 100, w.Height * 82 / 100);
             else to = Rectangle.FromLTRB(w.Left + w.Width * part / 3, w.Top, w.Left + w.Width * (part + 1) / 3, w.Bottom);
             bool wasFull = IsZoomed(h);
@@ -843,6 +875,139 @@ namespace VioletTaskbar
             if (!SetClear(h, next)) Tell("This window does not allow it");
             else Tell(next == 100 ? "See-through: off" : "See-through: " + (100 - next) + "%");
         }
+
+        // ---------------------------------------------------------------- a small window in the corner
+
+        class Before { public RECT Place; public bool Full, Top; }
+        static readonly Dictionary<IntPtr, Before> mini = new Dictionary<IntPtr, Before>();
+
+        // Small, in the corner and above everything. Once more puts it back.
+        static void FlipMini(IntPtr h)
+        {
+            foreach (IntPtr old in new List<IntPtr>(mini.Keys)) if (!IsWindow(old)) mini.Remove(old);
+            Before was;
+            if (mini.TryGetValue(h, out was))
+            {
+                mini.Remove(h);
+                if (!was.Top) { onTop.Remove(h); SetWindowPos(h, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_KEEP); }
+                RECT r = was.Place;
+                SetWindowPos(h, IntPtr.Zero, r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top, SWP_MOVE);
+                if (was.Full) ShowWindow(h, SW_MAXIMIZE);
+                lastActive = IntPtr.Zero;
+                return;
+            }
+            MONITORINFO info = new MONITORINFO();
+            info.cbSize = Marshal.SizeOf(typeof(MONITORINFO));
+            if (FixedSize(h)) { Tell("This window has a fixed size"); return; }
+            if (!GetMonitorInfo(MonitorFromWindow(h, 2), ref info)) return;
+            was = new Before();
+            was.Full = IsZoomed(h);
+            was.Top = onTop.Contains(h);
+            if (was.Full) ShowWindow(h, SW_RESTORE);
+            if (!GetWindowRect(h, out was.Place)) return;
+            int wide = (info.work.Right - info.work.Left) * 27 / 100, high = wide * 9 / 16 + 30, taken = 0;
+            foreach (IntPtr other in mini.Keys) if (MonitorFromWindow(other, 2) == MonitorFromWindow(h, 2)) taken++;   // the next one goes above it
+            Rectangle to = new Rectangle(info.work.Right - wide - 14, info.work.Bottom - (high + 14) * (taken + 1), wide, high);
+            if (to.Top < info.work.Top) to.Y = info.work.Top + 14;
+            if (!Place(h, to)) { Tell("This window does not allow it"); return; }
+            SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0, SWP_KEEP);
+            onTop.Add(h);
+            mini[h] = was;
+            lastActive = IntPtr.Zero;
+            Tell("Mini window. Press it again to put it back");
+        }
+
+        // ---------------------------------------------------------------- spotlight: everything but your window gets dark
+
+        static Shade shade;
+        static IntPtr lit = IntPtr.Zero;
+
+        class Shade : Form
+        {
+            readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
+            double goal;
+
+            public Shade()
+            {
+                Text = "NebulaMapper spotlight";
+                FormBorderStyle = FormBorderStyle.None;
+                ShowInTaskbar = false;
+                StartPosition = FormStartPosition.Manual;
+                BackColor = Color.FromArgb(2, 3, 10);
+                Opacity = 0;
+                timer.Interval = 20;
+                timer.Tick += delegate
+                {
+                    double step = goal > Opacity ? 0.07 : -0.1;
+                    Opacity = Math.Abs(goal - Opacity) <= 0.1 ? goal : Opacity + step;
+                    if (Opacity != goal) return;
+                    timer.Stop();
+                    if (goal == 0) Hide();
+                };
+            }
+
+            public void Light(double to)
+            {
+                if (goal == to) return;
+                goal = to;
+                timer.Start();
+            }
+
+            protected override bool ShowWithoutActivation { get { return true; } }
+
+            protected override CreateParams CreateParams
+            {
+                get
+                {
+                    CreateParams p = base.CreateParams;
+                    p.ExStyle |= 0x08000000 | 0x80 | 0x20;   // never takes the focus, not in Alt+Tab, clicks go through
+                    return p;
+                }
+            }
+
+            protected override void Dispose(bool disposing)
+            {
+                if (disposing) timer.Dispose();
+                base.Dispose(disposing);
+            }
+        }
+
+        static void UpdateSpotlight()
+        {
+            bool want = ReadSetting("Spotlight", 0) != 0;
+            if (!want)
+            {
+                if (shade != null && lit != IntPtr.Zero) shade.Light(0);
+                lit = IntPtr.Zero;
+                return;
+            }
+            IntPtr h = GetForegroundWindow();
+            // The bar, its popups and our own messages leave it as it is
+            if (h == IntPtr.Zero || (shade != null && h == shade.Handle) || IsNativeTaskbar(h) || ProcessName(h) == "yasb.exe" || (GetWindowLong(h, GWL_EXSTYLE) & 0x80) != 0) return;
+            string c = ClassOf(h);
+            if (c == "Progman" || c == "WorkerW" || FullScreen())
+            {
+                if (shade != null) shade.Light(0);
+                lit = h;
+                return;
+            }
+            IntPtr whole = GetAncestor(h, 3);   // a question of a program stays together with its window
+            if (whole != IntPtr.Zero && IsWindowVisible(whole)) h = whole;
+            if (shade == null) { shade = new Shade(); SetProp(shade.Handle, "NonRudeHWND", new IntPtr(1)); }
+            Rectangle all = SystemInformation.VirtualScreen;
+            all.Height--;   // Windows must not take it for a game that fills the screen
+            if (shade.Bounds != all) shade.Bounds = all;
+            if (!shade.Visible) shade.Show();
+            shade.Light(0.6);
+            if (h == lit && GetWindow(h, 2) == shade.Handle) return;
+            lit = h;
+            // Right behind it. A window that stays on top would take the shade along above the others, so then it only goes to the front.
+            bool top = (GetWindowLong(h, GWL_EXSTYLE) & 8) != 0;
+            SetWindowPos(shade.Handle, top ? IntPtr.Zero : h, 0, 0, 0, 0, 0x0013);
+        }
+
+        [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint what);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool SetProp(IntPtr h, string name, IntPtr value);
 
         // ---------------------------------------------------------------- remembering where windows are
 
@@ -968,9 +1133,9 @@ namespace VioletTaskbar
             {
                 bool down = false;
                 foreach (int vk in new int[] { 0x10, 0x11, 0x12, 0x5B, 0x5C }) if (GetAsyncKeyState(vk) < 0) down = true;
-                if (down && ++tries < 150) return;
+                if (down && ++tries < 250) return;
                 wait.Dispose();
-                if (!down) Guard(job);
+                if (!down) Guard(job); else Tell("Let go of the keys and try again");
             };
             wait.Start();
         }
@@ -980,8 +1145,43 @@ namespace VioletTaskbar
         [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr h, int id, uint modifiers, uint vk);
         [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr h, int id);
 
-        static readonly List<string> hotkeys = new List<string>();   // what to do, by hotkey number
-        static DateTime shortcutsTime = DateTime.MinValue;
+        [DllImport("user32.dll")] static extern bool PostThreadMessage(uint thread, uint msg, IntPtr w, IntPtr l);
+        [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+
+        class Shortcut
+        {
+            public string Keys, What, State;   // State: ok, taken (by another program), twice, wrong (no such keys)
+            public uint Mods, Vk;
+            public int Id;
+            public bool Used;   // by the bar
+            public int Combo { get { return (int)(Mods << 16 | Vk); } }
+        }
+
+        // Where a key goes that the keyboard hook catches: to this program, or to the bar
+        class Target
+        {
+            public uint Thread, Program;
+            public int Id;
+
+            public bool Press()
+            {
+                if (!PostThreadMessage(Thread, 0x0312, new IntPtr(Id), IntPtr.Zero)) return false;
+                Unused();   // also gives us the right to open a window in front
+                if (Program != 0) AllowSetForegroundWindow(Program);
+                return true;
+            }
+        }
+
+        static readonly List<Shortcut> shortcuts = new List<Shortcut>();
+        static DateTime shortcutsTime = DateTime.MinValue, barKeysTime = DateTime.MinValue, nextTry = DateTime.MinValue;
+        static List<string[]> barKeys = new List<string[]>();   // number, name, keys, state, place, title: written by the bar
+        static uint uiThread, barThread, barProgram;
+        static int nextKey = 1;
+        static bool shortcutsRead;
+        static string keysWritten = "";
+
+        // Keys that Windows did not give us, because another program was first. Replaced as a whole, since the hook runs beside this.
+        static volatile Dictionary<int, Target> caught = new Dictionary<int, Target>();
 
         class HotkeyFilter : IMessageFilter
         {
@@ -989,10 +1189,25 @@ namespace VioletTaskbar
             {
                 if (m.Msg != 0x0312) return false;
                 int id = m.WParam.ToInt32();
-                if (id < 1 || id > hotkeys.Count) return false;
-                Guard(delegate { Do(hotkeys[id - 1]); });
+                Shortcut found = shortcuts.Find(delegate(Shortcut s) { return s.Id == id; });
+                if (found == null) return false;
+                try { Do(found.What); }
+                catch (Exception) { Guard(delegate { Tell("That did not work. Try it again"); }); }
                 return true;
             }
+        }
+
+        static bool OnCaught(int vk)
+        {
+            Dictionary<int, Target> now = caught;
+            if (now.Count == 0) return false;
+            int mods = (Down(VK_MENU) ? 1 : 0) | (Down(0x11) ? 2 : 0) | (Down(0x10) ? 4 : 0) | (Down(VK_LWIN) || Down(VK_RWIN) ? 8 : 0);
+            Target target;
+            if (!now.TryGetValue(mods << 16 | vk, out target)) return false;
+            if (kept.Contains(vk)) return true;   // held down
+            if (!target.Press()) return false;
+            kept.Add(vk);
+            return true;
         }
 
         static string ShortcutsFile()
@@ -1002,28 +1217,101 @@ namespace VioletTaskbar
             return Path.Combine(dir, "shortcuts.txt");
         }
 
-        static void LoadShortcuts(bool tell)
+        static void FreeKeys()
         {
-            string file = ShortcutsFile();
+            foreach (Shortcut s in shortcuts) UnregisterHotKey(IntPtr.Zero, s.Id);
+            shortcuts.Clear();
+            caught = new Dictionary<int, Target>();
+        }
+
+        // Reads shortcuts.txt when it changed, and tries keys again that another program had the last time
+        static void LoadShortcuts()
+        {
+            string file = ShortcutsFile(), dir = Path.Combine(Path.GetDirectoryName(file), "nebula");
             DateTime time = File.GetLastWriteTimeUtc(file);   // a date in 1601 when it is not there
-            if (time == shortcutsTime) return;
-            string[] lines = File.Exists(file) ? File.ReadAllLines(file) : new string[0];
-            shortcutsTime = time;
-            for (int i = 1; i <= hotkeys.Count; i++) UnregisterHotKey(IntPtr.Zero, i);
-            hotkeys.Clear();
-            string wrong = null;
-            foreach (string raw in lines)
+            bool fresh = !shortcutsRead || time != shortcutsTime;
+            if (fresh)
             {
-                string line = raw.Trim();
-                int at = line.IndexOf('=');
-                if (line.Length == 0 || line[0] == '#' || at < 1) continue;
-                string keys = line.Substring(0, at).Trim(), what = StripNote(line.Substring(at + 1));
-                uint mods, vk;
-                if (what.Length == 0) continue;
-                hotkeys.Add(what);
-                if (!ParseKeys(keys, out mods, out vk) || !RegisterHotKey(IntPtr.Zero, hotkeys.Count, mods | 0x4000, vk)) if (wrong == null) wrong = keys;
+                string[] lines = File.Exists(file) ? File.ReadAllLines(file) : new string[0];
+                FreeKeys();
+                foreach (string raw in lines)
+                {
+                    string line = raw.Trim();
+                    int at = line.IndexOf('=');
+                    if (line.Length == 0 || line[0] == '#' || at < 1) continue;
+                    Shortcut s = new Shortcut();
+                    s.Keys = line.Substring(0, at).Trim();
+                    s.What = StripNote(line.Substring(at + 1));
+                    if (s.What.Length == 0) continue;
+                    // A new number each time, so that a key pressed a moment ago can't start something else
+                    s.Id = nextKey;
+                    nextKey = nextKey % 40000 + 1;
+                    s.State = !ParseKeys(s.Keys, out s.Mods, out s.Vk) ? "wrong" : shortcuts.Exists(delegate(Shortcut o) { return o.State != "wrong" && o.Combo == s.Combo; }) ? "twice" : "new";
+                    shortcuts.Add(s);
+                }
             }
-            if (tell) Tell(wrong == null ? "Shortcuts updated" : wrong + " does not work or is in use");
+            bool bar = ReadBarKeys(Path.Combine(dir, "keys-bar.txt"));
+            if (!fresh && !bar && DateTime.UtcNow < nextTry) return;
+            nextTry = DateTime.UtcNow.AddSeconds(3);
+
+            Dictionary<int, Target> now = new Dictionary<int, Target>();
+            foreach (Shortcut s in shortcuts)
+            {
+                if (s.State == "ok" || s.State == "wrong" || (s.State == "twice" && !s.Used)) continue;
+                if (RegisterHotKey(IntPtr.Zero, s.Id, s.Mods | 0x4000, s.Vk)) { s.State = "ok"; s.Used = false; continue; }
+                s.Used = barKeys.Exists(delegate(string[] b) { uint m, v; return ParseKeys(b[2], out m, out v) && (int)(m << 16 | v) == s.Combo; });
+                s.State = s.Used ? "twice" : "taken";
+                if (s.State == "taken") now[s.Combo] = new Target { Thread = uiThread, Id = s.Id };
+            }
+            foreach (string[] b in barKeys)
+            {
+                uint m, v;
+                int id;
+                if (b[3] == "taken" && int.TryParse(b[0], out id) && ParseKeys(b[2], out m, out v) && !shortcuts.Exists(delegate(Shortcut s) { return s.State == "ok" && s.Combo == (int)(m << 16 | v); }))
+                    now[(int)(m << 16 | v)] = new Target { Thread = barThread, Program = barProgram, Id = id };
+            }
+            caught = now;
+            WriteKeys(Path.Combine(dir, "keys-own.txt"));
+            if (fresh && shortcutsRead)
+            {
+                Shortcut bad = shortcuts.Find(delegate(Shortcut s) { return s.State == "wrong"; }) ?? shortcuts.Find(delegate(Shortcut s) { return s.State == "twice"; });
+                int others = shortcuts.FindAll(delegate(Shortcut s) { return s.State == "wrong" || s.State == "twice"; }).Count - 1;
+                Tell(bad == null ? "Shortcuts updated" : bad.Keys + (bad.State == "wrong" ? " can't be used as a shortcut" : " is in use for something else") + (others > 0 ? ", and " + others + " more" : ""));
+            }
+            shortcutsTime = time;
+            shortcutsRead = true;
+        }
+
+        // The bar writes which of its keys it did not get. True when that changed.
+        static bool ReadBarKeys(string file)
+        {
+            DateTime time = File.GetLastWriteTimeUtc(file);
+            if (time == barKeysTime) return false;
+            List<string[]> found = new List<string[]>();
+            uint thread = 0, program = 0;
+            if (File.Exists(file))
+                foreach (string line in File.ReadAllLines(file))
+                {
+                    string[] p = line.Split('|');
+                    if (p.Length == 2) { uint.TryParse(p[0], out thread); uint.TryParse(p[1], out program); }
+                    else if (p.Length == 6) found.Add(p);
+                }
+            barKeysTime = time;
+            barThread = thread;
+            barProgram = program;
+            barKeys = found;
+            return true;
+        }
+
+        // Which ones work, for Settings > Shortcuts
+        static void WriteKeys(string file)
+        {
+            List<string> lines = new List<string>();
+            foreach (Shortcut s in shortcuts) lines.Add(s.Keys.ToLowerInvariant() + "|" + s.State);
+            string text = string.Join("\n", lines.ToArray()) + "\n";
+            if (text == keysWritten || !Directory.Exists(Path.GetDirectoryName(file))) return;
+            keysWritten = text;
+            try { File.WriteAllText(file, text); } catch (IOException) { keysWritten = ""; }   // read at this moment, so once more later
         }
 
         // The part after two or more spaces and a # is only a description
@@ -1041,15 +1329,15 @@ namespace VioletTaskbar
             foreach (string part in text.ToLowerInvariant().Split('+'))
             {
                 string k = part.Trim();
+                if (k.Length == 0) continue;
                 if (k == "alt") mods |= 1;
                 else if (k == "ctrl" || k == "control") mods |= 2;
                 else if (k == "shift") mods |= 4;
-                else if (k == "win" || k == "windows") mods |= 8;
+                else if (k == "win" || k == "windows" || k == "super" || k == "meta") mods |= 8;
                 else if (vk != 0) return false;
-                else vk = KeyCode(k);
-                if (vk == 0 && k != "alt" && k != "ctrl" && k != "control" && k != "shift" && k != "win" && k != "windows") return false;
+                else if ((vk = KeyCode(k)) == 0) return false;
             }
-            return vk != 0 && (mods != 0 || (vk >= 0x70 && vk <= 0x87));   // a single letter would make typing impossible
+            return vk != 0 && ((mods & ~4u) != 0 || (vk >= 0x70 && vk <= 0x87) || vk == 0x13 || vk == 0x91 || (vk >= 0xA6 && vk <= 0xB7));   // a single letter, or one with only Shift, would make typing impossible
         }
 
         static uint KeyCode(string k)
@@ -1057,6 +1345,7 @@ namespace VioletTaskbar
             if (k.Length == 1 && ((k[0] >= 'a' && k[0] <= 'z') || (k[0] >= '0' && k[0] <= '9'))) return char.ToUpperInvariant(k[0]);
             int f;
             if (k.Length > 1 && k[0] == 'f' && int.TryParse(k.Substring(1), out f) && f >= 1 && f <= 24) return (uint)(0x6F + f);
+            if (k.Length == 7 && k.StartsWith("numpad", StringComparison.Ordinal) && char.IsDigit(k[6])) return (uint)(0x60 + k[6] - '0');
             switch (k)
             {
                 case "space": return 0x20;
@@ -1068,8 +1357,8 @@ namespace VioletTaskbar
                 case "insert": case "ins": return 0x2D;
                 case "home": return 0x24;
                 case "end": return 0x23;
-                case "pageup": return 0x21;
-                case "pagedown": return 0x22;
+                case "pageup": case "pgup": return 0x21;
+                case "pagedown": case "pgdn": return 0x22;
                 case "left": return 0x25;
                 case "up": return 0x26;
                 case "right": return 0x27;
@@ -1080,11 +1369,34 @@ namespace VioletTaskbar
                 case "minus": case "-": return 0xBD;
                 case "period": case ".": return 0xBE;
                 case "slash": case "/": return 0xBF;
-                case "grave": case "`": return 0xC0;
+                case "grave": case "backquote": case "`": return 0xC0;
                 case "bracketleft": case "[": return 0xDB;
                 case "backslash": case "\\": return 0xDC;
                 case "bracketright": case "]": return 0xDD;
                 case "quote": case "'": return 0xDE;
+                case "pause": return 0x13;
+                case "capslock": case "caps": return 0x14;
+                case "numlock": return 0x90;
+                case "scrolllock": return 0x91;
+                case "printscreen": case "prtsc": return 0x2C;
+                case "multiply": return 0x6A;
+                case "add": return 0x6B;
+                case "subtract": return 0x6D;
+                case "decimal": return 0x6E;
+                case "divide": return 0x6F;
+                case "102": return 0xE2;   // the extra key next to the left Shift on many keyboards
+                case "browserback": return 0xA6;
+                case "browserforward": return 0xA7;
+                case "mute": return 0xAD;
+                case "volumedown": return 0xAE;
+                case "volumeup": return 0xAF;
+                case "nextsong": return 0xB0;
+                case "previoussong": return 0xB1;
+                case "stop": return 0xB2;
+                case "playpause": return 0xB3;
+                case "mail": return 0xB4;
+                case "launch1": return 0xB6;
+                case "launch2": return 0xB7;
             }
             return 0;
         }
@@ -1126,6 +1438,16 @@ namespace VioletTaskbar
                     return;
                 case "@top":
                     ToggleOnTop();
+                    return;
+                case "@spotlight":
+                    int light = ReadSetting("Spotlight", 0) != 0 ? 0 : 1;
+                    WriteSetting("Spotlight", light);
+                    UpdateSpotlight();
+                    Tell(light != 0 ? "Spotlight: on" : "Spotlight: off");
+                    return;
+                case "@mini":
+                    IntPtr small;
+                    if (Front(out small)) FlipMini(small);
                     return;
             }
             if (what.StartsWith("@type ", StringComparison.OrdinalIgnoreCase)) { TypeText(what.Substring(6).Trim()); return; }

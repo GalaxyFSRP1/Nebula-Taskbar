@@ -74,6 +74,8 @@ THE APPS (star menu, Start menu, or the shortcut)
                    The eye shows Markdown with its layout
   Calculator       Ctrl+Alt+9   Type or click. Also converts units, counts
                    days between dates, and does hex and binary
+  Clock            Ctrl+Alt+Shift+T   Other cities, timers, stopwatch and alarms. Timers
+                   and alarms go on when you close it. The PC has to be on
   Task manager     Ctrl+Alt+0   Delete ends the program you picked.
                    Right-click for priority and pause
   Screenshot       Ctrl+Alt+4   See SCREENSHOTS below
@@ -90,6 +92,7 @@ YOUR CHOICES (in Settings)
   Desktop cards    See below
   Routines         See below. Your reminders are there too
   The wheel        See below
+  Shortcuts        Click the keys of one and press others. Add your own there too
   Your time        See below
   Extras           Game mode, screenshots, Alt+Tab, Win+E, Win+I and Ctrl+Shift+Esc for our
                    own apps, the Windows key
@@ -121,6 +124,16 @@ THE WHEEL
   Hold Ctrl+Alt, press the key left of 1, move the mouse to one of the eight and let go.
   Or let go first and click it, or press 1 to 8. Right-click it to change what is on it.
 
+SHELF
+  Ctrl+Alt+Shift+S opens a small place for files, links and text. Drag them in, go to the
+  other folder or program, drag them out one by one or all at once. The copy button puts
+  what you copied on it. Files are only copied or moved when you drop them somewhere.
+
+MINI WINDOW, SPOTLIGHT AND QR CODE
+  Ctrl+Alt+Shift+M makes the window small, in a corner and above all others. Again puts it
+  back. Ctrl+Alt+Shift+L makes everything dark but the window you use. Ctrl+Alt+Shift+Q
+  makes a QR code of the link or text you copied, for your phone.
+
 YOUR TIME
   Settings > Your time counts which programs you use, once you switch it on. It counts the
   window you are using, and stops when you leave the PC for two minutes. A game or film
@@ -149,6 +162,7 @@ SEARCH
   Commands         game mode, next wallpaper, surprise colors, dark or light, keep awake,
                    desktop icons, restart the bar, clean up, screenshot, desktop cards,
                    clipboard, the wheel, your time, numbers in the corner,
+                   clock, new timer, shelf, QR code, shortcuts,
                    and the names of your routines
   Start with one of these, then a space, for more:
     /  files          win  open windows     cb  clipboard history
@@ -175,7 +189,6 @@ SHORTCUTS, with Ctrl+Alt (press Ctrl+Alt+/ to see them on screen)
   F  focus timer      U  wallpapers        W  Wi-Fi            B  Bluetooth
   V  volume           K  mute microphone   I  notifications    D  calendar
   C  control center
-  These you can change yourself, in shortcuts.txt in the settings folder below:
   X  copy the color under the mouse        E  paste as plain text
   1, 2, 3  window to a third of the screen Z  center the window
   Y  see-through window, again for more    P  keep this window on top
@@ -184,9 +197,12 @@ SHORTCUTS, with Ctrl+Alt (press Ctrl+Alt+/ to see them on screen)
   Enter  Terminal     J  Downloads folder  ,  settings         .  theme maker
   4  screenshot       5  copy text on the screen
   6  picture viewer   7  files             8  notepad          9  calculator
-  0  task manager
-  Add your own apps, folders and websites there, or a text to type for you. It
-  works as soon as you save.
+  0  task manager     key left of 1  the wheel
+  With Shift too:
+  V  clipboard        O  numbers           M  mini window      L  spotlight
+  T  clock            S  shelf             Q  QR code
+  Change any of them in Settings > Shortcuts, or add your own for apps, folders, websites,
+  or a text to type for you. They work at once.
 
 THE THEME, INSIDE YOUR APPS
   Real themes are added to these when they are on your PC:
@@ -232,8 +248,9 @@ To choose yourself, open a terminal in this folder and run one of these:
 Updates remember the size you picked.
 
 GOOD TO KNOW
-- Alt+Space does nothing? Another app (often Copilot or PowerToys) is using it.
-  Change "alt+space" in the settings file below, or click the magnifier.
+- A shortcut does nothing? Look in Settings > Shortcuts. One with a warning sign has the
+  same keys as another one: click them and press others. While a program that runs as
+  administrator is in front, keys that another program uses too don't reach the taskbar.
 - Wi-Fi list empty? Windows needs Location turned on to list networks.
 - Bar too small or too big? Change it in the theme maker.
 - An app or game is missing on the bar? See Settings > Open windows.

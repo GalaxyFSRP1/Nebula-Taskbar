@@ -985,6 +985,12 @@ class Files(NebulaWindow):
     def terminal(self, folder: str) -> None:
         win.open_it("wt.exe" if shutil.which("wt.exe") else "powershell.exe", f'-d "{folder.rstrip(chr(92)) or folder}"' if shutil.which("wt.exe") else "", folder=folder)
 
+    @staticmethod
+    def _shelve(paths: list[str]) -> None:
+        from nebula_apps import shelf
+
+        shelf.put(paths)
+
     def _menu(self, view: QAbstractItemView, spot: Any) -> None:
         index = view.indexAt(spot)
         if not index.isValid():
@@ -1029,6 +1035,7 @@ class Files(NebulaWindow):
             menu.addSeparator()
             self._add(menu, "Cut\tCtrl+X", lambda: self.copy(True))
             self._add(menu, "Copy\tCtrl+C", self.copy)
+            self._add(menu, "Put on the shelf", lambda: self._shelve(paths))
             self._add(menu, "Copy path", lambda: QApplication.clipboard().setText("\n".join(paths)))  # type: ignore[union-attr]
             self._add(menu, "Rename\tF2" if single else "Rename all...\tF2", self.rename)
             self._add(menu, "Delete\tDel", self.delete)

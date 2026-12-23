@@ -12,8 +12,9 @@ from PyQt6.QtWidgets import QApplication, QColorDialog, QFileDialog, QFrame, QGr
 
 from nebula_apps import choices, extras, pages, themes, win
 from nebula_apps.look import Ask, Combo, NebulaWindow, Switch, button, glyph_icon, label, look, mark, nav_button, toast, when
-from nebula_apps.pages import Row
+from nebula_apps.keys_page import KeyParts
 from nebula_apps.own_page import OwnParts
+from nebula_apps.pages import Row
 from nebula_apps.routine_page import MoreParts
 
 log = logging.getLogger("nebula")
@@ -223,7 +224,7 @@ class Preview(QWidget):
         paint.end()
 
 
-class Settings(MoreParts, OwnParts):
+class Settings(MoreParts, OwnParts, KeyParts):
     app_name, app_code = "Settings", "\ue713"
 
     def __init__(self, page: str = "home"):
@@ -568,8 +569,8 @@ class Settings(MoreParts, OwnParts):
             "widgets": "Clock, weather, music and more",
             "routines": "Your PC does things by itself",
             "wheel": "Eight things around your mouse",
+            "shortcuts": "Which keys, and what they do",
             "screentime": "Which programs, and how long",
-            "extras": "Games, screenshots and keys",
             "care": "Updates, a check, and clean-up",
         }
         for index, page in enumerate(page for page in self.pages if page.key in hints):

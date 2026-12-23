@@ -42,6 +42,10 @@ def _make(name: str, rest: str) -> NebulaWindow:
         from nebula_apps.tasks import Tasks
 
         return Tasks(rest)
+    if name == "clock":
+        from nebula_apps.clock import Clock
+
+        return Clock(rest)
     from nebula_apps.settings import Settings
 
     return Settings("theme" if name == "theme" else rest or "home")
@@ -185,6 +189,21 @@ def _reminders() -> None:
         win.beep()
 
 
+def _bells() -> None:
+    """The timers and alarms of the clock, every second."""
+    global _bell
+    if _bell is None:
+        if not os.path.exists(art("clock.json")):
+            return
+        from nebula_apps.clock import Bell
+
+        _bell = Bell()
+    for text in _bell.ring():
+        card.emit(text, "Time is up", "remind")
+        win.beep()
+
+
+_bell: Any = None
 _reminders.stamp = _reminders.next = None  # type: ignore[attr-defined]
 _watch: Any = None
 
@@ -245,9 +264,9 @@ def open_app(what: str) -> None:
     if what.lower().startswith("nebula:"):  # a link, like nebula:tasks or nebula:settings%20sound
         what = unquote(what[7:].strip("/ ")) or "settings"
         # A website may use such a link too, so it can't open files, or folders on somebody else's PC
-        if what.split(" ")[0].lower() not in ("settings", "theme", "files", "shot") or "\\\\" in what or "//" in what:
+        if what.split(" ")[0].lower() not in ("settings", "theme", "files", "shot", "clock") or "\\\\" in what or "//" in what:
             what = what.split(" ")[0]
-        if what.split(" ")[0].lower() == "do":
+        if what.split(" ")[0].lower() in ("do", "run", "say"):
             return
         if what.split(" ")[0].lower() == "shot" and what.lower() not in ("shot text", "shot gif", "shot pin"):
             what = "shot"
@@ -269,13 +288,34 @@ def open_app(what: str) -> None:
 
         wheel.toggle()
         return
+    if name == "shelf":
+        from nebula_apps import shelf
+
+        shelf.toggle()
+        return
+    if name == "qr":
+        from nebula_apps import qr
+
+        qr.of_clipboard()
+        return
+    if name == "say":  # from the bar, about a shortcut for example
+        card.emit(*(rest.split("|", 1) if "|" in rest else (rest,)))
+        return
+    if name == "run":  # what a place on the wheel does, from a shortcut
+        from nebula_apps import wheel
+
+        try:
+            wheel.run(rest)
+        except Exception:
+            log.exception("%s did not work", rest)
+        return
     if name in ("do", "shot"):  # a screenshot is in the star menu, so it has a name of its own
         try:
             do(rest if name == "do" else "shot " + rest)
         except Exception:
             log.exception("%s did not work", rest)
         return
-    if name not in ("settings", "theme", "files", "notepad", "calculator", "tasks", "pictures"):
+    if name not in ("settings", "theme", "files", "notepad", "calculator", "tasks", "pictures", "clock"):
         # A file or folder on its own
         path = os.path.expandvars(what.strip().strip('"'))
         picture = path.lower().rsplit(".", 1)[-1] in ("png", "jpg", "jpeg", "gif", "bmp", "webp", "ico", "jfif")
@@ -294,6 +334,8 @@ def open_app(what: str) -> None:
             window.new_tab(rest)  # type: ignore[attr-defined]
         elif key == "pictures" and rest:
             window.leave(lambda: window.open_path(rest))  # type: ignore[attr-defined]
+        elif key == "clock" and rest:
+            window.go(rest if rest in window.buttons else "world")  # type: ignore[attr-defined]
         elif key == "notepad" and rest:
             window.open_path(rest)  # type: ignore[attr-defined]
         window.come()
@@ -575,6 +617,7 @@ def main(arguments: list[str]) -> int:
     clock = QTimer()
     clock.setInterval(1000)
     clock.timeout.connect(_reminders)
+    clock.timeout.connect(_bells)
     clock.start()
     cards = QTimer()
     cards.setInterval(1000)

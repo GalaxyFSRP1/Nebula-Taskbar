@@ -1,6 +1,6 @@
 # NebulaMapper Taskbar
 
-A custom taskbar for Windows 11 in deep blue, violet and crimson, with its own settings, files, notepad, calculator, picture viewer, task manager, search, app drawer and Alt+Tab menu. It updates itself.
+A custom taskbar for Windows 11 in deep blue, violet and crimson, with its own settings, files, notepad, calculator, picture viewer, clock, task manager, search, app drawer and Alt+Tab menu. It updates itself.
 
 ![The desktop with the taskbar, cards, status panel, routines and task manager](preview-desktop.jpg)
 
@@ -32,6 +32,10 @@ Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninst
 - Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown and pictures
 - Screenshots of a part, a window or everything. Draw on them, pin them, record a GIF, or copy the text out of them
 - Clipboard history for text, links, pictures and files. Find it, press Enter, pasted
+- Settings > Shortcuts: every shortcut in one list. Click it, press other keys, or add your own
+- Clock with other cities, timers, stopwatch and alarms
+- A shelf for files, links and text on their way to somewhere else
+- Mini window, spotlight, and QR codes for your phone
 - The wheel: eight things of your choice around your mouse
 - Your time: which programs you used, hour by hour, with limits if you want
 - Numbers over games: processor, graphics card, heat and memory in a corner
@@ -44,7 +48,9 @@ Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninst
 - A theme maker with 12 ready themes. Pick three colors yourself, or take them from your wallpaper
 - Matching themes for Terminal, VS Code, OBS and browsers
 
-![New in 9.7: clipboard, the wheel, your time and numbers over games](preview-new.jpg)
+![New in 9.8: change your shortcuts, clock, shelf and QR codes](preview-new.jpg)
+
+![Clipboard, the wheel, your time and numbers over games](preview-tools.jpg)
 
 ![Desktop cards, screenshots and routines](preview-cards.jpg)
 

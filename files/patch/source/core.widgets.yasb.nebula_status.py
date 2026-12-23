@@ -36,6 +36,7 @@ from PyQt6.QtWidgets import (
 )
 
 from core.config import get_config_dir, get_config_path
+from core.utils import nebula_keys
 from core.utils.qobject import is_valid_qobject
 from core.utils.stat_popup import PinnablePopup
 from core.utils.tooltip import set_tooltip
@@ -83,34 +84,6 @@ APP_NAMES = {
     "yasb": "This taskbar",
 }
 
-# What each shortcut in config.yaml does, by widget type and action
-ACTION_NAMES = {
-    ("nebula_status", "toggle_menu"): "Status panel",
-    ("nebula_status", "toggle_shortcuts"): "This list",
-    ("nebula_status", "toggle_history"): "History graphs",
-    ("quick_launch", "toggle_quick_launch"): "Search",
-    ("launchpad", "toggle_launchpad"): "All apps",
-    ("window_switcher", "toggle_window_switcher"): "Open windows",
-    ("home", "toggle_menu"): "Star menu",
-    ("open_meteo", "toggle_card"): "Weather",
-    ("media", "toggle_media_menu"): "Now playing",
-    ("todo", "toggle_menu"): "To-do list",
-    ("notes", "toggle_menu"): "Notes",
-    ("pomodoro", "toggle_timer"): "Start focus timer",
-    ("pomodoro", "toggle_menu"): "Focus timer",
-    ("wallpapers", "toggle_gallery"): "Wallpapers",
-    ("wifi", "toggle_menu"): "Wi-Fi",
-    ("bluetooth", "toggle_menu"): "Bluetooth",
-    ("volume", "toggle_volume_menu"): "Volume for each app",
-    ("volume", "toggle_mute"): "Mute the sound",
-    ("microphone", "toggle_mute"): "Mute the microphone",
-    ("microphone", "toggle_mic_menu"): "Microphone",
-    ("notifications", "toggle_menu"): "Notifications",
-    ("clock", "toggle_calendar"): "Calendar",
-    ("clock", "toggle_timer"): "Timer",
-    ("control_center", "toggle_menu"): "Control center",
-    ("recycle_bin", "open_bin"): "Recycle bin",
-}
 KEY_NAMES = {
     "grave": "`", "backquote": "`", "slash": "/", "comma": ",", "period": ".", "minus": "-", "equal": "=", "equals": "=",
     "semicolon": ";", "quote": "'", "backslash": "\\", "bracketleft": "[", "bracketright": "]", "esc": "Esc",
@@ -891,19 +864,14 @@ class StatusPopup(PinnablePopup):
                 set_class(row, "ns-row ns-tight")
                 inside.addWidget(row)
             if title == "Your PC":
-                note = classed(QLabel("Add your own in shortcuts.txt.\nIt is in your settings folder."), "ns-small ns-note")
+                note = classed(QLabel("Change them, or add your own,\nin Settings > Shortcuts."), "ns-small ns-note")
                 inside.addWidget(note)
             inside.addStretch()
             columns.addWidget(card, 1)
         return body
 
     def _bar_keys(self) -> list[tuple[str, str]]:
-        found = []
-        for kind, options in on_the_bar():
-            for binding in options.get("keybindings") or []:
-                name = ACTION_NAMES.get((kind, binding.get("action")))
-                if name:
-                    found.append((pretty_keys(str(binding.get("keys", ""))), name))
+        found = [(pretty_keys(keys), name) for keys, name, _ in nebula_keys.listing()]
         found.sort(key=lambda k: (not k[0].startswith("Windows"), k[1]))
         return found
 
@@ -1230,7 +1198,7 @@ class StatusPopup(PinnablePopup):
         words = {
             1: "The last 5 minutes, also from before you opened this",
             2: "Copy it with the button on the right, for when someone asks for your specs",
-            3: "They work in every app. Change the middle ones in shortcuts.txt",
+            3: "They work in every app. Change them in Settings > Shortcuts",
             4: "Everything that changed in this taskbar",
         }.get(self.pages.currentIndex())
         if words:

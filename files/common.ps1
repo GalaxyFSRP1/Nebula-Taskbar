@@ -81,7 +81,7 @@ $AppsClass = 'HKCU:\Software\Classes\nebula'
 $AppsList  = [ordered]@{
     'Nebula Settings' = 'settings'; 'Nebula Files' = 'files'; 'Nebula Notepad' = 'notepad'
     'Nebula Calculator' = 'calculator'; 'Nebula Task Manager' = 'tasks'; 'Nebula Theme Maker' = 'theme'
-    'Nebula Pictures' = 'pictures'
+    'Nebula Pictures' = 'pictures'; 'Nebula Clock' = 'clock'
 }
 
 function Get-AppsExe($Yasb) {

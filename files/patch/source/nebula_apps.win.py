@@ -1081,3 +1081,71 @@ def signed_in_at() -> int:
             except psutil.Error:
                 continue
     return int(min(times)) if times else 0
+
+
+# ------------------------------------------------ catching keys, to choose a shortcut
+
+
+class _Pressed(ctypes.Structure):
+    _fields_ = [("vk", wintypes.DWORD), ("scan", wintypes.DWORD), ("flags", wintypes.DWORD), ("time", wintypes.DWORD), ("extra", ctypes.c_size_t)]
+
+
+MODIFIERS = {0xA0: "shift", 0xA1: "shift", 0x10: "shift", 0xA2: "ctrl", 0xA3: "ctrl", 0x11: "ctrl", 0xA4: "alt", 0xA5: "alt", 0x12: "alt", 0x5B: "win", 0x5C: "win"}
+
+
+class KeyCatch:
+    """While it is on, keys pressed in one window only come here. So Ctrl+Alt+S can be chosen without opening something."""
+
+    def __init__(self, window: int, pressed: Callable[[set[str], int], None]):
+        self.window, self.pressed = window, pressed
+        self.down: dict[int, str] = {}
+        self.kept: set[int] = set()
+        self.hook: Any = None
+        self._call = ctypes.WINFUNCTYPE(LRESULT, ctypes.c_int, wintypes.WPARAM, wintypes.LPARAM)(self._key)
+        self.own = ctypes.WinDLL("user32")  # its own functions, the shared ones may be set up differently
+        self.own.SetWindowsHookExW.argtypes = [ctypes.c_int, ctypes.c_void_p, wintypes.HINSTANCE, wintypes.DWORD]
+        self.own.SetWindowsHookExW.restype = wintypes.HANDLE
+        self.own.CallNextHookEx.argtypes = [wintypes.HANDLE, ctypes.c_int, wintypes.WPARAM, wintypes.LPARAM]
+        self.own.CallNextHookEx.restype = LRESULT
+        self.own.UnhookWindowsHookEx.argtypes = [wintypes.HANDLE]
+        self.own.GetForegroundWindow.restype = wintypes.HWND
+
+    def on(self) -> None:
+        """Also called again now and then, because the last hook that was set is asked first."""
+        self.off(forget=False)
+        kernel32.GetModuleHandleW.restype = wintypes.HMODULE
+        self.hook = self.own.SetWindowsHookExW(13, self._call, kernel32.GetModuleHandleW(None), 0)
+
+    def off(self, forget: bool = True) -> None:
+        if self.hook:
+            self.own.UnhookWindowsHookEx(self.hook)
+            self.hook = None
+        if forget:
+            self.down.clear()
+            self.kept.clear()
+
+    def _key(self, code: int, message: int, pointer: int) -> int:
+        try:
+            if code == 0 and self._mine(_Pressed.from_address(pointer).vk, message in (0x100, 0x104)):
+                return 1
+        except Exception:
+            log.exception("A key could not be read")
+        return self.own.CallNextHookEx(self.hook, code, message, pointer)
+
+    def _mine(self, vk: int, down: bool) -> bool:
+        if not down:
+            self.down.pop(vk, None)
+            if vk not in self.kept:
+                return False
+            self.kept.discard(vk)
+            self.pressed(set(self.down.values()), 0)
+            return True
+        if (self.own.GetForegroundWindow() or 0) != self.window:
+            return False
+        self.kept.add(vk)
+        if name := MODIFIERS.get(vk):
+            self.down[vk] = name
+            self.pressed(set(self.down.values()), 0)
+        else:
+            self.pressed(set(self.down.values()), vk)
+        return True

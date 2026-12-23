@@ -268,6 +268,7 @@ def pages() -> list[Page]:
             ],
         ),
         Page("wheel", "The wheel", "\ue739", [Row("Hold Ctrl+Alt and press the key left of 1. Move to one and let go, or click it.", kind="note"), Row("The wheel", kind="wheel", words="radial menu quick launch circle ring mouse")]),
+        Page("shortcuts", "Shortcuts", "\ue765", [Row("Click the keys of one to change them.", kind="note"), Row("Shortcuts", kind="keys", words="keyboard hotkeys keys shortcut change broken")]),
         Page("screentime", "Your time", "\ue9f9", [Row("Your time", kind="screentime", words="screen time usage hours programs limit break statistics how long")]),
         Page(
             "extras",
@@ -302,7 +303,6 @@ def pages() -> list[Page]:
                 ),
                 _own("Glow", "Glowing window borders", "The window you are using gets a glowing edge.", words="border glow"),
                 _own("Awake", "Keep the PC awake", "No sleep and no screen off while this is on.", 0, "caffeine sleep"),
-                Row("Your shortcuts", "The keys and what they open.", "button", set=lambda: win.open_it("notepad.exe", '"' + os.path.join(_config(), "shortcuts.txt") + '"'), more="Edit", words="keyboard hotkeys"),
             ],
         ),
         Page(

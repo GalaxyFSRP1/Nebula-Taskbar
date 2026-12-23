@@ -1,6 +1,26 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+9.8
+Shortcuts that keep working
+- The shortcut of a part that is not on the bar works too. Before, it did nothing when you had switched that part off, or when your screen had no room for it.
+- Keys that another program was holding are tried again until they are free. In the meantime they are caught for you, so they work anyway. Before, they were tried once, and dead until the next restart.
+- When something behind a shortcut does not work, a small card says so.
+- Muting the microphone says whether it is on or off.
+- Ctrl+Alt+Z and the thirds also move windows that can't change their size.
+Your own keys (Settings > Shortcuts)
+- All of them in one list, also the ones of the bar. Click the keys, press others, done. It tells you who has them already, and marks the ones that can't work.
+- Add one for an app, a website, words to type, or anything the taskbar can do.
+Clock (Ctrl+Alt+Shift+T, or the star menu)
+- The time in other cities, timers, a stopwatch with laps, and alarms for the days you pick. Timers and alarms go on when you close the window.
+Shelf (Ctrl+Alt+Shift+S)
+- A small place for files, links and text on their way to somewhere else. Drag them in, go where you need them, drag them out. Files stay where they are until you drop them.
+Also new
+- Mini window (Ctrl+Alt+Shift+M): makes the window small, in a corner, above all others. Good for a video. Again puts it back.
+- Spotlight (Ctrl+Alt+Shift+L): everything goes dark but the window you use.
+- QR code (Ctrl+Alt+Shift+Q): copy a link, press it, scan it with your phone. Made on your PC.
+- The clock, the shelf and the QR code can be on the wheel too, and the search finds them.
+
 9.7
 Clipboard (Win+V or Ctrl+Alt+Shift+V)
 - Everything you copied, to paste it again: text, links, colors, pictures and files. Type to find something, press Enter, and it is pasted where you were. Shift+Enter pastes without fonts and colors.
