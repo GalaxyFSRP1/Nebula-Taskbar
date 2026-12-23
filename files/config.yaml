@@ -25,7 +25,7 @@ bars:
       hide_on_fullscreen: true   # games and full-screen video cover it
     dimensions:
       width: "100%"
-      height: 52
+      height: 58
     padding:
       top: 4
       left: 10
@@ -65,6 +65,7 @@ widgets:
         - { title: "Task Manager", uri: "nebula:tasks" }
         - { title: "Notepad", uri: "nebula:notepad" }
         - { title: "Calculator", uri: "nebula:calculator" }
+        - { title: "Picture viewer", uri: "nebula:pictures" }
         - { title: "Theme maker", uri: "nebula:theme" }
         - { title: "Downloads", uri: "shell:Downloads" }
         - { title: "Documents", uri: "shell:Personal" }
@@ -211,7 +212,7 @@ widgets:
     options:
       label: "<span class='tag'>CPU</span> {info[percent][total]}%"
       label_alt: "<span class='tag'>CPU</span> {info[percent][total]}%"
-      progress_bar: &ring { enabled: true, size: 20, thickness: 3, color: ["#2eb4ff", "#8a5ae0", "#ff2a55"], background_color: "#2a3558", position: "left", animation: true }
+      progress_bar: &ring { enabled: true, size: 22, thickness: 3, color: ["#2eb4ff", "#8a5ae0", "#ff2a55"], background_color: "#2a3558", position: "left", animation: true }
       hide_decimal: true
       update_interval: 2000
       cpu_thresholds: { low: 30, medium: 60, high: 85 }
@@ -308,7 +309,7 @@ widgets:
   apps:
     type: "yasb.taskbar.TaskbarWidget"
     options:
-      icon_size: 24          # the size Windows uses
+      icon_size: 27          # Windows uses 24
       tooltip: true
       hide_empty: true
       animation:
@@ -337,7 +338,7 @@ widgets:
     type: "yasb.audio_visualizer.AudioVisualizerWidget"
     options:
       style: "bars"
-      height: 18
+      height: 20
       framerate: 30
       hide_idle: true
       hide_idle_after: 3000
@@ -401,7 +402,7 @@ widgets:
     type: "yasb.systray.SystrayWidget"
     options:
       class_name: "systray"
-      icon_size: 16
+      icon_size: 18
       # The up arrow opens a small window with your background apps, like in Windows.
       # Alt+click one, or drag it out, to keep it on the bar for good.
       show_in_popup: true
@@ -673,7 +674,7 @@ widgets:
       calendar:
         direction: "up"
         offset_top: 10
-        offset_left: 44          # lines the popup up with the edge of the island
+        offset_left: 48          # lines the popup up with the edge of the island
         border_color: "None"
         extended: true           # adds alarms, timers and upcoming holidays
         show_years: true
@@ -690,7 +691,7 @@ widgets:
       popup:
         direction: "up"
         offset_top: 10
-        offset_left: 7          # lines the popup up with the edge of the island
+        offset_left: 8          # lines the popup up with the edge of the island
         border_color: "None"
       sections:
         system_controls:

@@ -1,6 +1,25 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+9.3
+Fixed
+- Beat Saber with the debug console, and other games that open one: a click on the bar goes to the game now, not to the debug window. The console is still there when you hover over the icon. In Alt+Tab the game comes first.
+- Games that show their window late, or without telling Windows, get on the bar too.
+- Now playing follows what is really playing. If you play something else, it goes there by itself, and it no longer stays on a paused app you once picked.
+- The volume slider in the player belongs to the app you see there, also after it changed.
+The bar
+- It is bigger: 12% on everything, icons and text too. Pick small, normal, big or huge in the theme maker.
+- When it gets full, the least important parts make room for your apps, and come back when there is space.
+- Click the title or cover in the player to go to the app that plays.
+New app: Picture viewer (Ctrl+Alt+6)
+- Zoom, turn, mirror, crop and draw. Changes are saved as a copy. Slideshow, and all pictures of the folder at the bottom.
+- "Make a theme" gives the bar and all apps the colors of the picture.
+- Pictures you open in Files open here. Right-click one there to use the app of Windows instead.
+Theme maker
+- Colors from your wallpaper, from any picture, or by surprise.
+- "New wallpaper, new colors": the theme changes along with your wallpaper.
+- Keep your own themes, and four new ones: Saber, Mint, Candy and Ice.
+
 9.2
 - New: an installer. Download NebulaMapper-Taskbar.msi from the releases page and open it. No zip to extract.
 - The files on GitHub are only the taskbar itself now.

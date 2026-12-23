@@ -5,6 +5,7 @@ import colorsys
 import logging
 import os
 import re
+from typing import Any
 
 from PIL import Image, ImageDraw
 
@@ -22,7 +23,27 @@ THEMES = (
     ("Sakura", "#ff8ac8", "#c87aff", "#7a8cff"),
     ("Ember", "#ffcf4a", "#ff7a2e", "#e02a2a"),
     ("Violet", "#b08aff", "#8a5ae0", "#e05ac8"),
+    ("Saber", "#ff2a3c", "#a030d0", "#2e8bff"),
+    ("Mint", "#7affd4", "#4ac8ff", "#6a8aff"),
+    ("Candy", "#ff6ad5", "#ff9a6a", "#ffd84a"),
+    ("Ice", "#c8f0ff", "#7ab8ff", "#9a8aff"),
 )
+# How big the bar is. The files are made for the second one.
+SIZES = (("Small", 0.89), ("Normal", 1.0), ("Big", 1.13), ("Huge", 1.27))
+# The numbers in config.yaml that belong to it, as they are for the normal size
+_SIZED = tuple(
+    (re.compile(pattern), number)
+    for pattern, number in (
+        (r'(?m)(^    dimensions:[ \t]*\r?\n\s+width: [^\r\n]*\r?\n\s+height: )(\d+)', 58),
+        (r'(yasb\.taskbar\.TaskbarWidget"\r?\n\s+options:\r?\n\s+icon_size: )(\d+)', 27),
+        (r'(yasb\.systray\.SystrayWidget"\r?\n\s+options:\r?\n\s+class_name: "systray"\r?\n\s+icon_size: )(\d+)', 18),
+        (r"(progress_bar: &ring \{ enabled: true, size: )(\d+)", 22),
+        (r'(yasb\.audio_visualizer\.AudioVisualizerWidget"\r?\n\s+options:\r?\n\s+style: [^\r\n]*\r?\n\s+height: )(\d+)', 20),
+        (r'(calendar:[ \t]*\r?\n\s+direction: [^\r\n]*\r?\n\s+offset_top: \d+\r?\n\s+offset_left: )(\d+)', 48),
+        (r'(control_center\.ControlCenterWidget"(?:\r?\n[ \t]+[^\r\n]*){1,8}?\r?\n\s+offset_left: )(\d+)', 8),
+    )
+)
+_PIXELS = re.compile(r"\b(\d+(?:\.\d+)?)px\b")
 _BAR = re.compile(r"(--opacity:\s*)([\d.]+)(?=\s*;)")
 _COLOR = re.compile(r"#([0-9a-fA-F]{6})\b|(rgba?\(\s*)(\d+)(\s*,\s*)(\d+)(\s*,\s*)(\d+)")
 
@@ -107,6 +128,100 @@ def _picture(source: str, target: str, table: list[tuple[float, float]] | None, 
     os.replace(target + ".new", target)
 
 
+def scale_bar(text: str, size: float) -> str:
+    """Every size in the part of the style file that is about the bar. The popups stay as they are."""
+    if size == 1:
+        return text
+    start, end = text.find("THE BAR ="), text.find("= POPUPS =")
+    if not 0 <= start < end:
+        return text
+
+    def change(found: re.Match[str]) -> str:
+        pixels = float(found[1])
+        return found[0] if pixels <= 1 else f"{max(1, round(pixels * size))}px"
+
+    return text[:start] + _PIXELS.sub(change, text[start:end]) + text[end:]
+
+
+def _size_config(size: float) -> None:
+    path = os.path.join(config_dir(), "config.yaml")
+    with open(path, encoding="utf-8-sig", newline="") as file:
+        old = text = file.read()
+    for pattern, number in _SIZED:
+        text = pattern.sub(lambda m, number=number: f"{m[1]}{round(number * size)}", text, count=1)
+    if text != old:
+        write_text(path, text)
+
+
+def from_picture(path: str) -> tuple[str, str, str] | None:
+    """Three colors that go with a picture: its strongest ones, in the order of the rainbow, bright enough for the bar."""
+    from PyQt6.QtCore import QSize, Qt
+    from PyQt6.QtGui import QImageReader
+
+    reader = QImageReader(path)
+    reader.setDecideFormatFromContent(True)
+    if reader.size().isValid():
+        reader.setScaledSize(QSize(192, 108))
+    image = reader.read()
+    if image.isNull():
+        return None
+    small = image.scaled(96, 54, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
+    votes: dict[int, float] = {}
+    for y in range(54):
+        for x in range(96):
+            dot = small.pixel(x, y)
+            hue, light, sat = colorsys.rgb_to_hls((dot >> 16 & 255) / 255, (dot >> 8 & 255) / 255, (dot & 255) / 255)
+            strength = sat * (1 - abs(2 * light - 1))
+            if strength > 0.06:
+                votes[round(hue * 36) % 36] = votes.get(round(hue * 36) % 36, 0) + strength
+    picked: list[int] = []
+    for hue in sorted(votes, key=lambda h: -votes[h]):
+        if all(min((hue - other) % 36, (other - hue) % 36) >= 3 for other in picked):
+            picked.append(hue)
+        if len(picked) == 3:
+            break
+    if not picked:
+        return None  # black and white
+    while len(picked) < 3:
+        picked.append((picked[-1] + 4) % 36)
+    # Start after the widest gap, so that the three run into each other smoothly
+    picked.sort()
+    gaps = [((picked[i] - picked[i - 1]) % 36, i) for i in range(3)]
+    first = max(gaps)[1]
+    picked = picked[first:] + picked[:first]
+    return tuple("#{:02x}{:02x}{:02x}".format(*(round(c * 255) for c in colorsys.hls_to_rgb(h / 36, 0.60, 0.92))) for h in picked)  # type: ignore[return-value]
+
+
+def use(colors: tuple[str, str, str], over: Any, after: Any = None) -> None:
+    """Puts a theme on everything at once: the bar, its popups and our open windows."""
+    from PyQt6.QtWidgets import QApplication
+
+    from nebula_apps.look import NebulaWindow, toast
+    from nebula_apps.settings import Later
+
+    look.colors = colors
+    look.save()
+
+    def finished(good: bool) -> None:
+        for window in QApplication.topLevelWidgets():
+            if isinstance(window, NebulaWindow):
+                window.restyle()
+        if isinstance(over, NebulaWindow):
+            toast(over, "Your theme is on" if good else "The theme files are missing. Run Update.bat again.")
+        if after:
+            after()
+
+    Later(over, apply, finished)
+
+
+def surprise() -> tuple[str, str, str]:
+    """Three colors that nobody picked."""
+    import random
+
+    hue, step = random.random(), random.choice((-1, 1)) * random.uniform(0.09, 0.2)
+    return tuple("#{:02x}{:02x}{:02x}".format(*(round(c * 255) for c in colorsys.hls_to_rgb((hue + step * i) % 1, 0.60, 0.92))) for i in range(3))  # type: ignore[return-value]
+
+
 def bar_share() -> float:
     try:
         with open(os.path.join(config_dir(), "styles.css"), encoding="utf-8-sig") as file:
@@ -140,8 +255,10 @@ def apply(bar: float | None = None) -> bool:
         write_json(art("icons.json"), icons)
     # The style file goes last: saving it is what makes the bar load everything again
     with open(os.path.join(base, "styles.css"), encoding="utf-8-sig") as file:
-        text = _style(file.read(), table)
+        text = scale_bar(_style(file.read(), table), look.size)
     write_text(os.path.join(config_dir(), "styles.css"), _BAR.sub(lambda m: f"{m[1]}{share:.2f}", text, count=1))
+    if look.sized:
+        _size_config(look.size)
     return True
 
 

@@ -637,6 +637,11 @@ class Files(NebulaWindow):
             return
         recent = [path, *(p for p in self.saved.get("recent", []) if p != path)][:20]
         self._save(recent=recent)
+        if self.saved.get("ours", True) and path.lower().rsplit(".", 1)[-1] in PICTURES:
+            from nebula_apps.hub import open_app
+
+            open_app(f'pictures "{path}"')
+            return
         win.open_it(path, folder=os.path.dirname(path))
 
     # ---- search
@@ -845,6 +850,10 @@ class Files(NebulaWindow):
                     self._add(menu, "Keep in the side", lambda: (self._save(pinned=[*pinned, one]), self._places()))
                 self._add(menu, "Terminal here", lambda: self.terminal(one))
             elif single:
+                if one.lower().rsplit(".", 1)[-1] in PICTURES:
+                    ours = bool(self.saved.get("ours", True))
+                    self._add(menu, "Open with Windows' own app", lambda: win.open_it(one))
+                    self._add(menu, "Always use Windows' own app" if ours else "Always use Nebula Pictures", lambda: self._save(ours=not ours))
                 self._add(menu, "Open with...", lambda: win.open_it("rundll32.exe", f"shell32.dll,OpenAs_RunDLL {one}"))
                 if one.lower().endswith((".exe", ".bat", ".cmd", ".msi")):
                     self._add(menu, "Run as administrator", lambda: win.open_it(one, verb="runas"))

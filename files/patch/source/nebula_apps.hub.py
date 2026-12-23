@@ -34,6 +34,10 @@ def _make(name: str, rest: str) -> NebulaWindow:
         from nebula_apps.calculator import Calculator
 
         return Calculator(rest)
+    if name == "pictures":
+        from nebula_apps.pictures import Pictures
+
+        return Pictures(rest)
     if name == "tasks":
         from nebula_apps.tasks import Tasks
 
@@ -75,10 +79,11 @@ def open_app(what: str) -> None:
     if name == "look":
         set_look(rest)
         return
-    if name not in ("settings", "theme", "files", "notepad", "calculator", "tasks"):
+    if name not in ("settings", "theme", "files", "notepad", "calculator", "tasks", "pictures"):
         # A file or folder on its own
         path = os.path.expandvars(what.strip().strip('"'))
-        name, rest = ("files", path) if os.path.isdir(path) else ("notepad", path) if os.path.isfile(path) else ("settings", "home")
+        picture = path.lower().rsplit(".", 1)[-1] in ("png", "jpg", "jpeg", "gif", "bmp", "webp", "ico", "jfif")
+        name, rest = ("files", path) if os.path.isdir(path) else ("pictures" if picture else "notepad", path) if os.path.isfile(path) else ("settings", "home")
     if name == "files" and rest:
         rest = os.path.normpath(os.path.expandvars(win.known_folder(rest) if rest.isalpha() and not os.path.isdir(rest) else rest))
         if not os.path.isdir(rest):
@@ -91,6 +96,8 @@ def open_app(what: str) -> None:
             window.go("theme" if name == "theme" else rest)  # type: ignore[attr-defined]
         elif key == "files" and rest:
             window.new_tab(rest)  # type: ignore[attr-defined]
+        elif key == "pictures" and rest:
+            window.leave(lambda: window.open_path(rest))  # type: ignore[attr-defined]
         elif key == "notepad" and rest:
             window.open_path(rest)  # type: ignore[attr-defined]
         window.come()
@@ -173,6 +180,8 @@ class Hub(QWidget):
 def _leave() -> None:
     # Closing the windows lets the notepad keep what was not saved
     for window in list(_open.values()):
+        if keep := getattr(window, "keep", None):
+            keep()
         window.close()
     if app := QApplication.instance():
         app.quit()
@@ -191,6 +200,29 @@ def _notes() -> None:
         log.error("Something went wrong", exc_info=(kind, error, trace))
 
     sys.excepthook = oops
+
+
+def _follow_wallpaper() -> None:
+    """With "colors from my wallpaper" on, a new wallpaper brings a new theme."""
+    from nebula_apps import themes
+    from nebula_apps.look import look
+
+    if not look.follow:
+        return
+    path = win.wallpaper()
+    try:
+        now = (path, os.path.getmtime(path))
+    except OSError:
+        return
+    if _follow_wallpaper.last == now:  # type: ignore[attr-defined]
+        return
+    _follow_wallpaper.last = now  # type: ignore[attr-defined]
+    colors = themes.from_picture(path)
+    if colors and colors != tuple(look.colors):
+        themes.use(colors, QApplication.instance())
+
+
+_follow_wallpaper.last = None  # type: ignore[attr-defined]
 
 
 def main(arguments: list[str]) -> int:
@@ -224,6 +256,10 @@ def main(arguments: list[str]) -> int:
     hub = Hub()
     ears = Ears(int(hub.winId()))
     app.installNativeEventFilter(ears)
+    paper = QTimer()
+    paper.setInterval(15000)
+    paper.timeout.connect(_follow_wallpaper)
+    paper.start()
     if wish == "keep":
         QTimer.singleShot(1500, lambda: switcher().winId())  # ready before the first Alt+Tab
     else:

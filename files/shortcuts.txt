@@ -32,6 +32,7 @@ ctrl+alt+enter = wt.exe   # Terminal
 ctrl+alt+j = shell:Downloads   # Downloads folder
 ctrl+alt+comma = nebula:settings   # Settings
 ctrl+alt+period = nebula:theme   # Theme maker
+ctrl+alt+6 = nebula:pictures   # Picture viewer
 ctrl+alt+7 = nebula:files   # Files
 ctrl+alt+8 = nebula:notepad   # Notepad
 ctrl+alt+9 = nebula:calculator   # Calculator
@@ -40,4 +41,4 @@ ctrl+alt+0 = nebula:tasks   # Task manager
 # Take the # away from one of these, or add your own
 # ctrl+alt+4 = https://www.youtube.com   # YouTube
 # ctrl+alt+5 = "C:\Program Files\OBS\obs.exe"   # My app
-# ctrl+alt+6 = @type Thanks, talk to you later!   # Quick reply
+# ctrl+alt+backslash = @type Thanks, talk to you later!   # Quick reply

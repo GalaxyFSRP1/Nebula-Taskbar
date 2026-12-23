@@ -30,8 +30,12 @@ WHAT'S ON THE BAR, LEFT TO RIGHT
   Down arrow       Internet speed. Click for today's totals, right-click to switch
                    between download and upload
   Apps             One icon per app, with a number when it has several windows.
-                   Click or hover to pick a window. File Explorer groups too
-  Now playing      Shows up while something plays. Click the title for the player
+                   Click or hover to pick a window. File Explorer groups too. For a
+                   game with a debug console, a click goes to the game and hovering
+                   shows both
+  Now playing      Shows up while something plays and follows what plays now. Click it
+                   for the player, then the cover or title to go to that app. Scroll
+                   to pick another one
   Updates          Only there when some of your apps have an update. Click it to
                    install them all
   Checklist        To-do list with categories. Click a task for its details
@@ -55,9 +59,12 @@ THE APPS (star menu, Start menu, or the shortcut)
   Settings         Ctrl+Alt+,   Screen, sound, dark mode, mouse, privacy, startup apps and
                    more. Rows with an arrow in a box open the page of Windows, for things
                    only Windows can change, like passwords, updates and pairing
-  Theme maker      Ctrl+Alt+.   Three colors or a ready-made theme, how see-through
+  Theme maker      Ctrl+Alt+.   Three colors, a ready-made theme, or the colors of your
+                   wallpaper or a picture. How big the bar is, how see-through
                    everything is, Alt+Tab, and which apps Win+E, Win+I and
                    Ctrl+Shift+Esc open
+  Picture viewer   Ctrl+Alt+6   Left and Right, scroll to zoom, R turns, H mirrors, D
+                   draws, C crops, Space starts a slideshow, Ctrl+S saves a copy
   Files            Ctrl+Alt+7   Ctrl+T new tab, Ctrl+F search, Ctrl+P preview,
                    Ctrl+H hidden files, Alt+Up one folder up
   Notepad          Ctrl+Alt+8   Ctrl+F find and replace, Ctrl+G go to a line,
@@ -107,7 +114,8 @@ SHORTCUTS, with Ctrl+Alt (press Ctrl+Alt+/ to see them on screen)
   Q  remember where all windows are        R  put them back, also after a restart
   G  glowing window borders                A  keep the PC awake
   Enter  Terminal     J  Downloads folder  ,  settings         .  theme maker
-  7  files            8  notepad           9  calculator       0  task manager
+  6  picture viewer   7  files             8  notepad          9  calculator
+  0  task manager
   Add your own apps, folders and websites there, or a text to type for you. It
   works as soon as you save.
 
@@ -158,8 +166,11 @@ GOOD TO KNOW
 - Alt+Space does nothing? Another app (often Copilot or PowerToys) is using it.
   Change "alt+space" in the settings file below, or click the magnifier.
 - Wi-Fi list empty? Windows needs Location turned on to list networks.
-- Icons too small or too big? Change icon_size under "apps" in the settings file.
-  24 is the size Windows uses.
+- Bar too small or too big? Change it in the theme maker.
+- Something missing on the bar? When it is full, some parts make room for your apps:
+  internet speed first, then the bin, wallpapers and disk. They come back by themselves.
+- A game stands still and only its debug console moves or shows? A click inside a console
+  pauses the game. Click the console and press Esc.
 - No nine dots, heart or new apps? They need the permission that Windows asks for
   during the install. Run Update.bat again and click Yes.
 - Celsius: change "imperial" to "metric" under weather in the settings file.
@@ -173,7 +184,7 @@ SETTINGS FILES, in  %USERPROFILE%\.config\yasb
   shortcuts.txt Your own shortcuts. Updates only add the ones that are new
 
 Updates replace config.yaml and styles.css, but carry over these settings:
-your theme, weather units, clock format, hidden tray icons, your star menu,
+your theme, bar size, weather units, clock format, hidden tray icons, your star menu,
 search shortcut and web search engine, wallpaper folder, graphics card number.
 Anything else you changed is in %LOCALAPPDATA%\VioletTaskbar\previous.
 To start again with fresh settings: .\Install.bat -Reset

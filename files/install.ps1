@@ -97,6 +97,16 @@ function Set-PicturesFolder([string]$File) {
     [IO.File]::WriteAllText($File, $text.Replace('%USERPROFILE%\\Pictures', $folder.Replace('\', '\\')))
 }
 
+function Add-ToStarMenu([string]$File) {
+    # The star menu is yours, so an app that is new in this version is added to it only once
+    $text = [IO.File]::ReadAllText($File)
+    if ($text.Contains('uri: "nebula:pictures"')) { return }
+    $last = [regex]::Matches($text, '(?m)^(\s+- \{ title: [^\r\n]*uri: "nebula:(?:calculator|notepad|tasks|files|settings)" \})(\r?\n)') | Select-Object -Last 1
+    if (-not $last) { return }
+    $line = [regex]::Match($last.Value, '^\s+').Value + '- { title: "Picture viewer", uri: "nebula:pictures" }' + $last.Groups[2].Value
+    [IO.File]::WriteAllText($File, $text.Insert($last.Index + $last.Length, $line))
+}
+
 function Copy-Choices([string]$FromDir, [string]$ToDir, [bool]$NewLook) {
     # Carries over the settings people usually change. Group 2 of each pattern is the value that is kept.
     # $NewLook: coming from before version 9, which is clearer and has more in the star menu
@@ -234,15 +244,16 @@ try {
     foreach ($f in 'config.yaml', 'styles.css') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $ConfigDir -Force }
     $mine = Join-Path $ConfigDir 'my-style.css'
     if (-not (Test-Path -LiteralPath $mine)) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'my-style.css') -Destination $mine }
+    $newApp = -not $state.PSObject.Properties['Shortcuts'] -or $state.Shortcuts -ne '9.3'
     $keys = Join-Path $ConfigDir 'shortcuts.txt'
     $ours = Join-Path $PSScriptRoot 'shortcuts.txt'
     if ($Reset -or -not (Test-Path -LiteralPath $keys)) { Copy-Item -LiteralPath $ours -Destination $keys -Force }
-    elseif (-not $state.PSObject.Properties['Shortcuts'] -or $state.Shortcuts -ne '9') {
+    elseif ($newApp) {
         # Only once per version, so a shortcut you take out stays out
         $added = Add-NewShortcuts $keys $ours
-        if ($added) { Say "Added $added new shortcuts to your shortcuts.txt." }
+        if ($added) { Say "Added $added new $(if ($added -eq 1) { 'shortcut' } else { 'shortcuts' }) to your shortcuts.txt." }
     }
-    $state | Add-Member -NotePropertyName Shortcuts -NotePropertyValue '9' -Force
+    $state | Add-Member -NotePropertyName Shortcuts -NotePropertyValue '9.3' -Force
     Copy-Item -LiteralPath (Join-Path (Split-Path $PSScriptRoot) 'CHANGELOG.txt') -Destination $ArtDir -Force
     # Version 7 colored the whole screen. That is gone, and so is its setting.
     Remove-ItemProperty -Path 'HKCU:\Software\VioletTaskbar' -Name 'Tint' -ErrorAction SilentlyContinue
@@ -250,6 +261,7 @@ try {
     if (-not $fresh -and -not $Reset) {
         $newLook = -not $state.PSObject.Properties['Look']
         Copy-Choices $PreviousDir $ConfigDir $newLook
+        if ($newApp) { Add-ToStarMenu (Join-Path $ConfigDir 'config.yaml') }
         Say 'Kept your own settings, like units and clock style.'
         if ($newLook) { Say 'The bar is 75% see-through now. Change it in the theme maker, or with the heart on the bar.' }
         Say "Your old settings files are in $PreviousDir"
@@ -294,7 +306,7 @@ try {
             # Makes the popups see-through too, and puts your own theme back
             $p = Start-Process -FilePath $exe -ArgumentList '--apply' -PassThru
             if (-not $p.WaitForExit(60000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; throw 'the theme took too long.' }
-            Say 'Your own settings, files, notepad, calculator, task manager and theme maker are in the star menu.'
+            Say 'Your own settings, files, notepad, calculator, task manager, pictures and theme maker are in the star menu.'
         }
         catch { Note "The apps: $($_.Exception.Message)" }
     }

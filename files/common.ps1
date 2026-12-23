@@ -81,6 +81,7 @@ $AppsClass = 'HKCU:\Software\Classes\nebula'
 $AppsList  = [ordered]@{
     'Nebula Settings' = 'settings'; 'Nebula Files' = 'files'; 'Nebula Notepad' = 'notepad'
     'Nebula Calculator' = 'calculator'; 'Nebula Task Manager' = 'tasks'; 'Nebula Theme Maker' = 'theme'
+    'Nebula Pictures' = 'pictures'
 }
 
 function Get-AppsExe($Yasb) {
@@ -472,7 +473,7 @@ function Add-NewShortcuts([string]$Mine, [string]$Ours) {
     $keys = @{}; $does = @{}
     foreach ($l in $keep) { if ($l -match $line) { $keys[($Matches[1] -replace '\s').ToLower()] = 1; $does[$Matches[2].ToLower()] = 1 } }
     $new = @([IO.File]::ReadAllLines($Ours) | Where-Object { $_ -match $line -and -not $keys[($Matches[1] -replace '\s').ToLower()] -and -not $does[$Matches[2].ToLower()] })
-    if ($new) { $keep += @('', '# New in this version') + $new + @('# You can also let a shortcut type for you:', '# ctrl+alt+6 = @type Thanks, talk to you later!   # Quick reply') }
+    if ($new) { $keep += @('', '# New in this version') + $new }
     [IO.File]::WriteAllLines($Mine, [string[]]$keep, (New-Object Text.UTF8Encoding $false))
     return $new.Count
 }

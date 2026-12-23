@@ -66,17 +66,17 @@
 .media-island,
 .tools-island,
 .tray-island {
-    border-radius: 12px;
+    border-radius: 13px;
     border: 1px solid rgba(170, 195, 255, 0.13);
     border-top: 1px solid rgba(190, 215, 255, 0.34);
 }
-.launcher-island { padding: 0 4px; margin-right: 8px; background: var(--glass-1); }
-.windows-desktops { padding: 0 6px; background: var(--glass-2); }
-.stats-island { padding: 0 6px; margin-left: 8px; background: var(--glass-3); }
-.taskbar-widget { padding: 0 6px; background: var(--glass-4); }
-.media-island { padding: 0 7px 0 5px; margin-right: 8px; background: var(--glass-5); }
-.tools-island { padding: 0 5px; margin-right: 8px; background: var(--glass-6); }
-.tray-island { padding: 0 6px; background: var(--glass-7); }
+.launcher-island { padding: 0 4px; margin-right: 9px; background: var(--glass-1); }
+.windows-desktops { padding: 0 7px; background: var(--glass-2); }
+.stats-island { padding: 0 7px; margin-left: 9px; background: var(--glass-3); }
+.taskbar-widget { padding: 0 7px; background: var(--glass-4); }
+.media-island { padding: 0 8px 0 6px; margin-right: 9px; background: var(--glass-5); }
+.tools-island { padding: 0 6px; margin-right: 9px; background: var(--glass-6); }
+.tray-island { padding: 0 7px; background: var(--glass-7); }
 .launcher-island .widget,
 .stats-island .widget,
 .media-island .widget,
@@ -89,18 +89,18 @@
 .launchpad-widget .icon,
 .window-switcher-widget .icon,
 .quick-launch-widget .icon {
-    min-width: 30px;
-    max-width: 30px;
-    min-height: 30px;
-    max-height: 30px;
+    min-width: 34px;
+    max-width: 34px;
+    min-height: 34px;
+    max-height: 34px;
     margin: 0 1px;
-    border-radius: 8px;
-    font-size: 17px;
+    border-radius: 9px;
+    font-size: 19px;
     color: var(--text);
     background-color: rgba(120, 180, 255, 0);
     transition: background-color 160ms ease;
 }
-.home-widget .icon { color: #ffffff; font-size: 18px; background-color: rgba(46, 160, 255, 0.55); margin-right: 4px; }
+.home-widget .icon { color: #ffffff; font-size: 20px; background-color: rgba(46, 160, 255, 0.55); margin-right: 4px; }
 .home-widget .icon:hover { background-color: rgba(70, 185, 255, 0.85); }
 .launchpad-widget .icon:hover,
 .window-switcher-widget .icon:hover,
@@ -108,25 +108,25 @@
 
 /* Desktops: the one you are on is a wide pill that slides along */
 .windows-desktops .ws-btn {
-    min-width: 24px;
-    max-width: 24px;
-    min-height: 24px;
-    max-height: 24px;
+    min-width: 27px;
+    max-width: 27px;
+    min-height: 27px;
+    max-height: 27px;
     margin: 0 1px;
     padding: 0;
     border: none;
-    border-radius: 8px;
+    border-radius: 9px;
     background-color: rgba(120, 180, 255, 0);
     color: rgba(150, 168, 205, 0.75);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
     transition: min-width 220ms ease, max-width 220ms ease, background-color 160ms ease;
 }
 .windows-desktops .ws-btn.populated { color: var(--text); }
 .windows-desktops .ws-btn:hover { background-color: var(--card-hover); color: #ffffff; }
 .windows-desktops .ws-btn.active {
-    min-width: 40px;
-    max-width: 40px;
+    min-width: 45px;
+    max-width: 45px;
     background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #1a97ff, stop:1 #6f62ee);
     color: #ffffff;
 }
@@ -138,9 +138,9 @@
 .memory-widget .widget-container,
 .disk-widget .widget-container,
 .traffic-widget .widget-container {
-    padding: 0 7px;
+    padding: 0 8px;
     margin: 4px 0;
-    border-radius: 8px;
+    border-radius: 9px;
     background-color: rgba(120, 180, 255, 0);
     transition: background-color 160ms ease;
 }
@@ -150,32 +150,32 @@
 .memory-widget .widget-container:hover,
 .disk-widget .widget-container:hover,
 .traffic-widget .widget-container:hover { background-color: var(--card-hover); }
-.stats-island .label { font-size: 13px; font-weight: 700; }
-.stats-island .tag { font-size: 10px; font-weight: 700; color: #93a4c8; margin: 0 4px 0 6px; }
+.stats-island .label { font-size: 15px; font-weight: 700; }
+.stats-island .tag { font-size: 11px; font-weight: 700; color: #93a4c8; margin: 0 4px 0 7px; }
 .stats-island .cpu-widget .label,
 .stats-island .gpu-widget .label,
 .stats-island .memory-widget .label,
-.stats-island .disk-widget .label { min-width: 31px; }
+.stats-island .disk-widget .label { min-width: 35px; }
 .stats-island .label.status-high { color: var(--red-bright); }
 .stats-island .label.status-critical { color: var(--red); }
-.stats-island .icon { font-size: 16px; margin-right: 5px; color: var(--blue); }
+.stats-island .icon { font-size: 18px; margin-right: 6px; color: var(--blue); }
 .stats-island .icon.sunnyDay { color: #ffc861; }
 .stats-island .icon.clearNight { color: #c9d6ff; }
 .stats-island .icon.thunderstormDay,
 .stats-island .icon.thunderstormNight { color: #b79bff; }
-.stats-island .traffic-widget .label { min-width: 66px; }
-.stats-island .traffic-widget .icon { color: #a98bff; font-size: 14px; margin-right: 4px; }
+.stats-island .traffic-widget .label { min-width: 74px; }
+.stats-island .traffic-widget .icon { color: #a98bff; font-size: 16px; margin-right: 4px; }
 
 /* Middle: apps. A dot marks an open app, a glowing line marks the one you are using */
 .taskbar-widget .app-container {
-    min-width: 36px;
-    max-width: 36px;
-    min-height: 29px;
-    max-height: 29px;
-    padding-bottom: 5px;
+    min-width: 40px;
+    max-width: 40px;
+    min-height: 32px;
+    max-height: 32px;
+    padding-bottom: 6px;
     margin: 0 1px;
     border: none;
-    border-radius: 8px;
+    border-radius: 9px;
     background-color: transparent;
 }
 .taskbar-widget .app-container:hover { background-color: var(--card-hover); }
@@ -192,41 +192,41 @@
     background-repeat: no-repeat;
 }
 /* Several windows of one app share an icon, with a number that says how many */
-.taskbar-widget .app-container.grouped { min-width: 48px; max-width: 48px; }
+.taskbar-widget .app-container.grouped { min-width: 54px; max-width: 54px; }
 .taskbar-widget .app-count {
-    min-width: 14px;
-    max-width: 14px;
-    min-height: 14px;
-    max-height: 14px;
+    min-width: 16px;
+    max-width: 16px;
+    min-height: 16px;
+    max-height: 16px;
     margin: 0 3px 0 0;
-    border-radius: 7px;
+    border-radius: 8px;
     background-color: rgba(140, 120, 255, 0.60);
     color: #ffffff;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
 }
 .taskbar-widget .app-container.foreground .app-count { background-color: rgba(255, 42, 85, 0.90); }
 .taskbar-widget .app-container.flashing { background: rgba(255, 42, 85, 0.50); }
 
 /* Now playing. The cover shows behind the title */
-.audio-visualizer-widget .widget-container { padding: 0 4px 0 6px; }
+.audio-visualizer-widget .widget-container { padding: 0 4px 0 7px; }
 .audio-visualizer-widget .audio-visualizer-canvas {
     qproperty-fillbrush: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #2eb4ff, stop:0.5 #8a5ae0, stop:1 #ff2a55);
 }
 .media-widget .widget-container { margin: 4px 0; }
-.media-widget .label { font-size: 13px; font-weight: 700; padding: 0 10px 0 12px; }
+.media-widget .label { font-size: 15px; font-weight: 700; padding: 0 11px 0 13px; }
 .media-widget .label:hover { color: var(--blue-bright); }
 .media-widget .btn {
     font-family: var(--icon-font);
-    font-size: 16px;
+    font-size: 18px;
     color: var(--text-soft);
-    min-width: 24px;
-    max-width: 24px;
-    min-height: 28px;
-    max-height: 28px;
-    border-radius: 8px;
+    min-width: 27px;
+    max-width: 27px;
+    min-height: 31px;
+    max-height: 31px;
+    border-radius: 9px;
 }
-.media-widget .btn.play { color: #ffffff; font-size: 19px; }
+.media-widget .btn.play { color: #ffffff; font-size: 21px; }
 .media-widget .btn:hover { background-color: var(--card-hover); color: #ffffff; }
 .media-widget .btn.disabled { color: rgba(180, 192, 216, 0.30); }
 
@@ -234,7 +234,7 @@
 .systray .pinned-container { background: transparent; }
 .systray .button {
     border: none;
-    border-radius: 7px;
+    border-radius: 8px;
     padding: 4px 4px;
     background: transparent;
 }
@@ -243,15 +243,15 @@
 .systray .pinned-container.drop-target { background: rgba(46, 180, 255, 0.35); }
 .systray .unpinned-visibility-btn {
     font-family: var(--icon-font);
-    font-size: 19px;
+    font-size: 21px;
     color: #ffffff;
-    min-width: 26px;
-    max-width: 26px;
-    min-height: 26px;
-    max-height: 26px;
+    min-width: 29px;
+    max-width: 29px;
+    min-height: 29px;
+    max-height: 29px;
     margin: 0 2px;
     border: none;
-    border-radius: 8px;
+    border-radius: 9px;
     background-color: rgba(255, 150, 185, 0.12);
 }
 .systray .unpinned-visibility-btn:hover { background-color: rgba(255, 150, 185, 0.26); }
@@ -273,9 +273,9 @@
 .notification-widget .widget-container,
 .control-center-widget .widget-container,
 .clock-widget .widget-container {
-    padding: 0 7px;
+    padding: 0 8px;
     margin: 4px 0;
-    border-radius: 8px;
+    border-radius: 9px;
     background-color: rgba(120, 180, 255, 0);
     transition: background-color 160ms ease;
 }
@@ -294,21 +294,21 @@
 .notification-widget .widget-container:hover,
 .control-center-widget .widget-container:hover,
 .clock-widget .widget-container:hover { background-color: var(--card-hover); }
-.tools-island .icon { font-size: 16px; color: #c9b8f5; }
+.tools-island .icon { font-size: 18px; color: #c9b8f5; }
 .recycle-bin-widget .icon.bin-empty { color: rgba(201, 184, 245, 0.50); }
 .recycle-bin-widget .icon.bin-filled { color: var(--red-bright); }
 .pomodoro-widget .icon.work { color: var(--red-bright); }
 .pomodoro-widget .icon.break { color: var(--blue-bright); }
 .pomodoro-widget .icon.paused { color: #c9b8f5; }
-.pomodoro-widget .label { font-size: 13px; font-weight: 700; margin-left: 5px; }
+.pomodoro-widget .label { font-size: 15px; font-weight: 700; margin-left: 6px; }
 .update-check-widget .icon { color: var(--blue-bright); }
-.update-check-widget .label { font-size: 13px; font-weight: 700; margin-left: 4px; }
+.update-check-widget .label { font-size: 15px; font-weight: 700; margin-left: 4px; }
 
 /* Wi-Fi, Bluetooth, volume, battery, notifications, clock, control center */
 .volume-widget .label,
-.battery-widget .label { font-size: 13px; font-weight: 700; }
+.battery-widget .label { font-size: 15px; font-weight: 700; }
 .volume-widget .icon,
-.battery-widget .icon { margin-right: 5px; }
+.battery-widget .icon { margin-right: 6px; }
 .battery-widget .icon.status-charging { color: var(--blue-bright); }
 .battery-widget .icon.status-low { color: var(--red-bright); }
 .battery-widget .icon.status-critical { color: var(--red); }
@@ -318,10 +318,10 @@
 .microphone-widget .icon.muted { color: var(--red-bright); }
 .microphone-widget .icon.no-device { color: rgba(180, 192, 216, 0.45); }
 .notification-widget .icon.new-notification { color: var(--red); }
-.clock-widget .widget-container { padding: 0 10px; }
-.clock-widget .label { font-size: 13px; font-weight: 700; }
+.clock-widget .widget-container { padding: 0 11px; }
+.clock-widget .label { font-size: 15px; font-weight: 700; }
 .clock-widget .label.alarm { color: var(--red-bright); }
-.control-center-widget .icon { font-size: 17px; }
+.control-center-widget .icon { font-size: 19px; }
 
 
 /* ================================ POPUPS ================================= */

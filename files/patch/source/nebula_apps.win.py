@@ -432,6 +432,7 @@ def drives() -> list[tuple[str, str, int, int]]:
 
 def known_folder(name: str) -> str:
     """Desktop, Documents and the others, also when OneDrive moved them."""
+    name = name.capitalize()
     key = {"Documents": "Personal", "Pictures": "My Pictures", "Music": "My Music", "Videos": "My Video", "Downloads": "{374DE290-123F-4565-9164-39C4925E467B}"}.get(name, name)
     path = reg_get(r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders", key)
     return os.path.expandvars(str(path)) if path else os.path.join(os.path.expanduser("~"), name)
@@ -465,6 +466,9 @@ def to_front(hwnd: int) -> None:
         if theirs != ours and user32.AttachThreadInput(ours, theirs, True):
             user32.SetForegroundWindow(hwnd)
             user32.AttachThreadInput(ours, theirs, False)
+    if user32.GetForegroundWindow() != hwnd and not user32.IsIconic(hwnd):
+        # The active program does not answer, like a game that waits for its debug console. Windows' own Alt+Tab way.
+        user32.SwitchToThisWindow(wintypes.HWND(hwnd), True)
 
 
 def active_window() -> int:
@@ -483,7 +487,15 @@ def app_windows() -> list[Any]:
         window = ApplicationWindow(hwnd)
         if window.is_taskbar_window() and not window.is_cloaked():
             found.append(window)
-    return found
+    # A game with a debug console: the game comes first, wherever its console was
+    result: list[Any] = []
+    for window in found:
+        if window in result:
+            continue
+        if window.class_name in ("ConsoleWindowClass", "PseudoConsoleWindow"):
+            result += [w for w in found if w.process_pid == window.process_pid and w.class_name != window.class_name and w not in result]
+        result.append(window)
+    return result
 
 
 def close_window(hwnd: int) -> None:

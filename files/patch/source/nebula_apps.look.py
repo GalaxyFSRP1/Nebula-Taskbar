@@ -61,13 +61,20 @@ class Look:
         self.colors: tuple[str, str, str] = tuple(colors) if good else DEFAULT  # type: ignore[assignment]
         self.windows = self._share(saved.get("windows"))
         self.popups = self._share(saved.get("popups"))
+        size = saved.get("size")
+        # Of the bar. Until somebody picks one here, the numbers in config.yaml are left alone.
+        self.sized = isinstance(size, (int, float))
+        self.size = min(1.6, max(0.7, float(size))) if self.sized else 1.0
+        self.follow = bool(saved.get("follow"))  # the colors come from the wallpaper
+        mine = saved.get("mine")
+        self.mine: list[list[str]] = [m for m in mine if isinstance(m, list) and len(m) == 3 and all(isinstance(c, str) and QColor(c).isValid() for c in m)] if isinstance(mine, list) else []
 
     @staticmethod
     def _share(value: Any) -> float:
         return min(1.0, max(0.05, float(value))) if isinstance(value, (int, float)) else 0.25
 
     def save(self) -> None:
-        write_json(art("theme.json"), {"colors": list(self.colors), "windows": self.windows, "popups": self.popups})
+        write_json(art("theme.json"), {"colors": list(self.colors), "windows": self.windows, "popups": self.popups, "follow": self.follow, "mine": self.mine} | ({"size": self.size} if self.sized else {}))
 
     def gradient(self, x1: float, y1: float, x2: float, y2: float, alpha: int = 255) -> QLinearGradient:
         line = QLinearGradient(x1, y1, x2, y2)

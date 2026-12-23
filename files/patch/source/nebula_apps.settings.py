@@ -172,7 +172,7 @@ class Preview(QWidget):
         super().__init__()
         self.setMinimumHeight(170)
         self.colors = look.colors
-        self.bar, self.popups = 0.25, look.popups
+        self.bar, self.popups, self.size_ = 0.25, look.popups, look.size
         self.wall = QPixmap(win.wallpaper())
 
     def paintEvent(self, a0: Any) -> None:
@@ -205,14 +205,16 @@ class Preview(QWidget):
             at = 12.0
             total = wide - 24.0
             for share in (0.24, 0.34, 0.42):
-                island = QRectF(at, self.height() - 42, total * share - 8, 32)
+                high = 32 * self.size_
+                island = QRectF(at, self.height() - 10 - high, total * share - 8, high)
                 paint.setBrush(QColor(8, 14, 38, round(255 * self.bar)))
                 paint.drawRoundedRect(island, 9, 9)
                 paint.setBrush(look.gradient(12, 0, wide - 12, 0, round(130 * self.bar)))
                 paint.drawRoundedRect(island, 9, 9)
                 paint.setBrush(look.gradient(12, 0, wide - 12, 0))
-                for dot in range(int(island.width() // 34)):
-                    paint.drawRoundedRect(QRectF(island.left() + 11 + 34 * dot, island.top() + 8, 16, 16), 5, 5)
+                step, side = 34 * self.size_, 16 * self.size_
+                for dot in range(int((island.width() - 11) // step)):
+                    paint.drawRoundedRect(QRectF(island.left() + 11 + step * dot, island.top() + side / 2, side, side), 5, 5)
                 at += total * share
         finally:
             look.colors = kept
@@ -778,7 +780,7 @@ class Settings(NebulaWindow):
     def _part_theme(self, _: Row) -> list[QWidget]:
         preview = Preview()
         preview.bar = themes.bar_share()
-        state = {"colors": list(look.colors), "bar": preview.bar, "popups": look.popups, "windows": look.windows}
+        state = {"colors": list(look.colors), "bar": preview.bar, "popups": look.popups, "windows": look.windows, "size": look.size}
 
         made = QFrame()
         made.setObjectName("card")
@@ -791,7 +793,7 @@ class Settings(NebulaWindow):
 
         def show() -> None:
             preview.colors = tuple(state["colors"])
-            preview.bar, preview.popups = state["bar"], state["popups"]
+            preview.bar, preview.popups, preview.size_ = state["bar"], state["popups"], float(state["size"])
             preview.update()
             for well, color in zip(wells, state["colors"]):
                 well.setText(color.upper())
@@ -799,6 +801,7 @@ class Settings(NebulaWindow):
                 well.setStyleSheet(f"background: {color}; color: {'#ffffff' if dark else '#04101f'}; border: 2px solid rgba(255,255,255,0.35); padding: 9px 0;")
 
         def choose(index: int) -> None:
+            follow.set(False)
             box = QColorDialog(QColor(state["colors"][index]), self)
             box.setOption(QColorDialog.ColorDialogOption.DontUseNativeDialog)
             box.setWindowTitle("Pick a color")
@@ -819,15 +822,79 @@ class Settings(NebulaWindow):
             row.addLayout(column, 1)
         inside.addLayout(row)
 
+        def pick(colors: list[str]) -> None:
+            follow.set(False)
+            state["colors"] = list(colors)
+            show()
+
         ready = QGridLayout()
         ready.setSpacing(8)
         for index, (name, *colors) in enumerate(themes.THEMES):
-            tile = button(name, lambda colors=colors: (state.update(colors=list(colors)), show()))
+            tile = button(name, lambda colors=colors: pick(colors))
             tile.setStyleSheet(
-                f"background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {colors[0]}, stop:0.5 {colors[1]}, stop:1 {colors[2]}); color: #ffffff; border: 1px solid rgba(255,255,255,0.25); padding: 9px 0;"
+                f"background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {colors[0]}, stop:0.5 {colors[1]}, stop:1 {colors[2]}); color: {words_on(colors[1])}; border: 1px solid rgba(255,255,255,0.25); padding: 9px 0;"
             )
             ready.addWidget(tile, index // 4, index % 4)
+        for index, colors in enumerate(look.mine, len(themes.THEMES)):
+
+            def forget(_: Any, colors: list[str] = colors) -> None:
+                look.mine = [m for m in look.mine if m != colors]
+                look.save()
+                self.again()
+
+            tile = button("Mine", lambda colors=colors: pick(colors), "", "Right-click to remove it")
+            tile.setStyleSheet(
+                f"background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {colors[0]}, stop:0.5 {colors[1]}, stop:1 {colors[2]}); color: {words_on(colors[1])}; border: 1px solid rgba(255,255,255,0.6); padding: 9px 0;"
+            )
+            tile.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+            tile.customContextMenuRequested.connect(forget)
+            ready.addWidget(tile, index // 4, index % 4)
         inside.addLayout(ready)
+
+        def take(colors: tuple[str, str, str] | None) -> None:
+            if colors:
+                state["colors"] = list(colors)
+                show()
+            else:
+                toast(self, "That picture has no colors to use")
+
+        def from_file() -> None:
+            path, _ = QFileDialog.getOpenFileName(self, "Colors from a picture", win.known_folder("Pictures"), "Pictures (*.png *.jpg *.jpeg *.webp *.bmp *.gif)")
+            if path:
+                follow.set(False)
+                take(themes.from_picture(path))
+
+        def keep_mine() -> None:
+            if state["colors"] not in look.mine:
+                look.mine = [*look.mine, list(state["colors"])][-12:]
+                look.save()
+            self.again()
+            toast(self, "Kept. It is with the other themes now.")
+
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        for name, action in (
+            ("From my wallpaper", lambda: take(themes.from_picture(win.wallpaper()))),
+            ("From a picture...", from_file),
+            ("Surprise me", lambda: pick(list(themes.surprise()))),
+            ("Keep these colors", keep_mine),
+        ):
+            row.addWidget(button(name, action), 1)
+        inside.addLayout(row)
+
+        follow = Switch(look.follow)
+        follow.changed.connect(lambda on: take(themes.from_picture(win.wallpaper())) if on else None)
+        line = QHBoxLayout()
+        line.addWidget(label("New wallpaper, new colors"), 1)
+        line.addWidget(follow)
+        inside.addLayout(line)
+
+        line = QHBoxLayout()
+        line.addWidget(label("Size of the bar"), 1)
+        sizes = [part[1] for part in themes.SIZES]
+        chosen = Pick(list(themes.SIZES), min(sizes, key=lambda s: abs(s - look.size)), lambda value: (state.update(size=value), show()))
+        line.addWidget(chosen)
+        inside.addLayout(line)
 
         for key, name in (("bar", "Bar"), ("popups", "Popups and Alt+Tab"), ("windows", "Our app windows")):
             line = QHBoxLayout()
@@ -854,6 +921,8 @@ class Settings(NebulaWindow):
         def use() -> None:
             look.colors = tuple(state["colors"])  # type: ignore[assignment]
             look.popups, look.windows = float(state["popups"]), float(state["windows"])
+            look.sized = look.sized or state["size"] != look.size
+            look.size, look.follow = float(state["size"]), follow.on
             look.save()
             save.setEnabled(False)
             save.setText("One moment...")
@@ -876,7 +945,8 @@ class Settings(NebulaWindow):
             Later(self, work, finished)
 
         def reset() -> None:
-            state.update(colors=list(themes.DEFAULT), bar=0.25, popups=0.25, windows=0.25)
+            state.update(colors=list(themes.DEFAULT), bar=0.25, popups=0.25, windows=0.25, size=1.0)
+            follow.set(False)
             use()
 
         line = QHBoxLayout()
@@ -910,6 +980,12 @@ class Settings(NebulaWindow):
             self.go(self.now)
         else:
             super().keyPressEvent(a0)
+
+
+def words_on(color: str) -> str:
+    """White or dark words, whichever can be read better on this color."""
+    paint = QColor(color)
+    return "#04101f" if 0.3 * paint.red() + 0.59 * paint.green() + 0.11 * paint.blue() > 165 else "#ffffff"
 
 
 def size(number: float) -> str:
