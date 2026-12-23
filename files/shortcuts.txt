@@ -54,6 +54,8 @@ ctrl+alt+shift+r = nebula:ruler   # Ruler
 ctrl+alt+shift+c = nebula:do calm   # Calm sounds
 ctrl+alt+shift+e = nebula:emoji   # Emoji and signs
 ctrl+alt+shift+d = nebula:draw   # Draw on the screen
+ctrl+alt+shift+z = nebula:zoom   # Zoom in
+ctrl+alt+shift+x = nebula:texts   # Change copied text
 
 # Take the # away from one of these, or add your own
 # ctrl+alt+minus = nebula:shot gif   # Record a GIF

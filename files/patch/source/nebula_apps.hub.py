@@ -380,6 +380,16 @@ def open_app(what: str) -> None:
 
         draw.toggle()
         return
+    if name == "zoom":
+        from nebula_apps import zoom
+
+        zoom.toggle()
+        return
+    if name == "texts":
+        from nebula_apps import texts
+
+        texts.toggle()
+        return
     if name == "qr":
         from nebula_apps import qr
 

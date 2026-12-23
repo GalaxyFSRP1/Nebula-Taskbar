@@ -30,6 +30,8 @@ THINGS: dict[str, tuple[str, str]] = {
     "ruler": ("Ruler", "\ue70f"),
     "emoji": ("Emoji and signs", "\ue76e"),
     "draw": ("Draw on the screen", "\ue70f"),
+    "zoom": ("Zoom in", "\ue8a3"),
+    "texts": ("Change copied text", "\ue8d2"),
     "do password": ("New password", "\ue72e"),
     "do calm": ("Calm sounds", "\ue767"),
     "pictures": ("Picture viewer", "\ue8b9"),

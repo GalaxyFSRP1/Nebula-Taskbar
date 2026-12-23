@@ -3,6 +3,8 @@
 import ctypes
 import logging
 import os
+import re
+import shutil
 import subprocess
 import threading
 import winreg
@@ -272,6 +274,56 @@ def open_it(what: str, arguments: str = "", verb: str = "open", folder: str | No
             log.warning("Could not open %s (%s)", what, answer)
 
     threading.Thread(target=run, daemon=True).start()
+
+
+def clean_env() -> dict[str, str]:
+    """For other programs, without what is only meant for the bar."""
+    return {name: value for name, value in os.environ.items() if name.upper() not in ("PYTHONPATH", "PYTHONHOME", "QT_QPA_PLATFORM", "QT_PLUGIN_PATH")}
+
+
+def _old_letters() -> str:
+    import codecs
+
+    name = f"cp{ctypes.windll.kernel32.GetOEMCP()}"
+    try:
+        return codecs.lookup(name).name
+    except LookupError:
+        return "latin-1"
+
+
+OLD_LETTERS = _old_letters()  # what small, old programs write
+_SYSTEM32 = os.path.join(os.environ.get("SYSTEMROOT", r"C:\Windows"), "System32")
+
+
+def run_line(job: Any, line: str) -> None:
+    """Starts a QProcess with a line, the way the Command Prompt would."""
+    folder = job.workingDirectory()
+    if folder.startswith("\\\\"):  # cmd can't be in a folder of another PC, only when it gets a letter
+        job.setWorkingDirectory(_SYSTEM32)
+        line = f'pushd "{folder}" && ({line})'
+    job.setProgram(os.path.join(_SYSTEM32, "cmd.exe"))
+    job.setNativeArguments(f'/d /s /c "chcp 65001>nul & {line}"')
+    job.start()
+
+
+def shells() -> list[tuple[str, str]]:
+    return [("Command Prompt", "cmd"), ("PowerShell", "powershell"), *([("Terminal", "wt")] if shutil.which("wt.exe") else [])]
+
+
+def open_shell(folder: str, kind: str = "", line: str = "", admin: bool = False) -> bool:
+    """A command line in a folder. With full paths, so that a cmd.exe somebody left in the folder is not used."""
+    verb = "runas" if admin else "open"
+    if line or kind not in ("powershell", "wt"):
+        there = f'pushd "{folder}"' if admin or folder.startswith("\\\\") else ""  # an administrator starts somewhere else
+        what = " && ".join(part for part in (there, line) if part)
+        open_it(os.path.join(_SYSTEM32, "cmd.exe"), f'/s /k "{what}"' if what else "", verb, folder)
+    elif kind == "wt" and (program := shutil.which("wt.exe")):
+        place = folder.replace(";", "\\;") + ("\\" if folder.endswith("\\") else "")
+        open_it(program, f'-d "{place}"', verb, folder)
+    else:
+        quoted = re.sub("(['\u2018\u2019\u201a\u201b])", r"\1\1", folder)
+        open_it(shutil.which("pwsh.exe") or os.path.join(_SYSTEM32, "WindowsPowerShell", "v1.0", "powershell.exe"), f'-NoExit -Command "Set-Location -LiteralPath \'{quoted}\'"', verb, folder)
+    return True
 
 
 def properties(path: str) -> None:

@@ -9,7 +9,7 @@ import zipfile
 from collections.abc import Callable
 from typing import Any
 
-from PyQt6.QtCore import QByteArray, QDir, QEvent, QFileInfo, QItemSelectionModel, QMimeData, QModelIndex, QObject, QPoint, QRect, QSize, QSortFilterProxyModel, Qt, QTimer, QUrl, pyqtSignal
+from PyQt6.QtCore import QByteArray, QDir, QEvent, QFileInfo, QItemSelectionModel, QMimeData, QModelIndex, QObject, QPoint, QRect, QSize, QSortFilterProxyModel, QStringListModel, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QAction, QColor, QFileSystemModel, QFontMetrics, QIcon, QImageReader, QKeySequence, QPixmap, QShortcut, QTextLayout, QTextOption
 from PyQt6.QtWidgets import (
     QStyle,
@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (
     QStyleOptionViewItem,
     QAbstractItemView,
     QApplication,
+    QCompleter,
     QFileIconProvider,
     QFrame,
     QGridLayout,
@@ -28,6 +29,7 @@ from PyQt6.QtWidgets import (
     QMenu,
     QProgressBar,
     QScrollArea,
+    QSplitter,
     QStackedWidget,
     QTreeView,
     QVBoxLayout,
@@ -35,6 +37,7 @@ from PyQt6.QtWidgets import (
 )
 
 from nebula_apps import win
+from nebula_apps.files_more import SMALL, QuickLook, Thumbs, change_picture
 from nebula_apps.look import Ask, NebulaWindow, Tabs, button, fill, glyph_icon, label, mark, nav_button, read_json, toast, when, write_json, art
 from nebula_apps.settings import LinkCard, size
 
@@ -54,6 +57,10 @@ WORDS = set((KINDS["\ue943"] + " txt md log csv").split())
 RUNS = {"exe", "lnk", "url", "msi", "scr", "appref-ms"}
 PLACES = (("Desktop", "\ue7f9"), ("Downloads", "\ue896"), ("Documents", "\ue8a5"), ("Pictures", "\ue8b9"), ("Music", "\ue8d6"), ("Videos", "\ue714"))
 HOME = ""
+SHELLS = {"cmd": "cmd", "cmd.exe": "cmd", "powershell": "powershell", "powershell.exe": "powershell", "pwsh": "powershell", "wt": "wt", "wt.exe": "wt", "terminal": "", "bash": ""}
+SIZES = (56, 88, 128, 176)
+SKIP = ("$Recycle.Bin", "System Volume Information", ".git", "node_modules", "__pycache__")
+SORTS = (("Name", 0), ("Date", 3), ("Size", 1), ("Kind", 2))
 
 
 class Icons(QFileIconProvider):
@@ -62,9 +69,9 @@ class Icons(QFileIconProvider):
 
     def __init__(self) -> None:
         super().__init__()
-        self.folder = glyph_icon("\ue8b7")
-        self.plain = glyph_icon("\ue7c3", colored=False)
-        self.by_end = {end: icon for code, ends in KINDS.items() for icon in [glyph_icon(code)] for end in ends.split()}
+        self.folder = glyph_icon("\ue8b7", 90)
+        self.plain = glyph_icon("\ue7c3", 90, False)
+        self.by_end = {end: icon for code, ends in KINDS.items() for icon in [glyph_icon(code, 90)] for end in ends.split()}
 
     def icon(self, kind: Any) -> QIcon:  # type: ignore[override]
         if not isinstance(kind, QFileInfo):
@@ -226,6 +233,25 @@ def print_of(path: str, stop: threading.Event | None = None) -> str:
     return made.hexdigest()
 
 
+def branch_of(folder: str) -> str:
+    """The git branch of a folder, or nothing."""
+    for _ in range(40):
+        spot = os.path.join(folder, ".git")
+        try:
+            if os.path.isfile(spot):  # a second working folder says where the real one is
+                with open(spot, encoding="utf-8") as file:
+                    spot = os.path.join(folder, file.read(2000).partition("gitdir:")[2].strip())
+            with open(os.path.join(spot, "HEAD"), encoding="utf-8") as file:
+                text = file.read(500).strip()
+            return text.removeprefix("ref: refs/heads/") if text.startswith("ref:") else text[:7]
+        except (OSError, ValueError):
+            above = os.path.dirname(folder)
+            if above == folder:
+                break
+            folder = above
+    return ""
+
+
 class Preview(QFrame):
     def __init__(self) -> None:
         super().__init__()
@@ -299,8 +325,12 @@ class Preview(QFrame):
 class Tiles(QStyledItemDelegate):
     """Every big icon gets the same room, so that a long name can use two lines."""
 
+    def __init__(self, view: QListView, thumbs: Thumbs):
+        super().__init__(view)
+        self.view, self.thumbs = view, thumbs
+
     def sizeHint(self, option: Any, index: Any) -> QSize:
-        return QSize(112, 116)
+        return self.view.gridSize() - QSize(6, 6)
 
     def paint(self, painter: Any, option: Any, index: Any) -> None:
         full = QStyleOptionViewItem(option)
@@ -309,7 +339,13 @@ class Tiles(QStyledItemDelegate):
         full.text, full.icon = "", QIcon()
         full.widget.style().drawControl(QStyle.ControlElement.CE_ItemViewItem, full, painter, full.widget)
         high = full.decorationSize.height()
-        icon.paint(painter, QRect(room.left(), room.top(), room.width(), high))
+        if small := self.thumbs.of(index.data(QFileSystemModel.Roles.FilePathRole) or ""):
+            sharp = self.view.devicePixelRatioF()
+            wide = small.size().scaled(room.width(), high, Qt.AspectRatioMode.KeepAspectRatio) if max(small.width(), small.height()) > high else small.size()
+            shown = small.scaled(wide * sharp, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
+            painter.drawImage(QRect(room.center().x() - wide.width() // 2 + 1, room.top() + (high - wide.height()) // 2, wide.width(), wide.height()), shown)
+        else:
+            icon.paint(painter, QRect(room.left(), room.top(), room.width(), high))
         painter.save()
         painter.setFont(full.font)
         painter.setPen(QColor("#ffffff"))
@@ -358,6 +394,10 @@ class Files(NebulaWindow):
         self.tabs_: list[dict[str, Any]] = []
         self.search: Work | None = None
         self.results: list[str] = []
+        self.undos: list[tuple[str, list[tuple[str, str]]]] = []
+        self.shut: list[str] = []
+        self.console: Any = None
+        self.thumbs = Thumbs(self)
 
         self.tabs = Tabs(self.close_tab)
         self.tabs.setMovable(True)
@@ -378,6 +418,13 @@ class Files(NebulaWindow):
         self.path = QLineEdit()
         self.path.returnPressed.connect(self._typed_path)
         self.path.setAccessibleName("Folder")
+        self.path.setToolTip("A folder, or a command: cmd, powershell, git status...")
+        self.below = QStringListModel(self)
+        ending = QCompleter(self.below, self)
+        ending.setCompletionMode(QCompleter.CompletionMode.InlineCompletion)
+        ending.setCaseSensitivity(Qt.CaseSensitivity.CaseSensitive if win.LINUX else Qt.CaseSensitivity.CaseInsensitive)
+        self.path.setCompleter(ending)
+        self.path.textEdited.connect(self._folders_below)
         bar.addWidget(self.path, 3)
         self.find = QLineEdit()
         self.find.setPlaceholderText("Search here (Ctrl+F)")
@@ -391,12 +438,16 @@ class Files(NebulaWindow):
         self.grid_button = button("\ue8a9", lambda: self.set_view(True), "tool", "Big icons")
         self.list_button = button("\ue8fd", lambda: self.set_view(False), "tool", "Details")
         self.side_button = button("\ue946", self.toggle_preview, "tool", "Preview")
+        self.shell = button("\ue756", lambda: self.terminal(self.here()), "tool", "Terminal here (Shift+F4)" if win.LINUX else "Command Prompt here (Shift+F4). Right-click for more")
+        self.shell.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.shell.customContextMenuRequested.connect(lambda spot: self._shell_menu(self, self.here()).exec(self.shell.mapToGlobal(spot)))
         self.more = button("\ue712", self._more, "tool", "More")
-        for part in (self.grid_button, self.list_button, self.side_button, self.more):
+        for part in (self.grid_button, self.list_button, self.side_button, self.shell, self.more):
             bar.addWidget(part)
         self.body.addLayout(bar)
 
-        middle = QHBoxLayout()
+        upper = QWidget()
+        middle = QHBoxLayout(upper)
         middle.setContentsMargins(10, 0, 10, 0)
         middle.setSpacing(10)
         side = QScrollArea()
@@ -421,8 +472,10 @@ class Files(NebulaWindow):
         self.details.setModel(self.sorted)
         self.details.setIconSize(QSize(20, 20))
         self.details.setSortingEnabled(True)
-        self.details.sortByColumn(0, Qt.SortOrder.AscendingOrder)
+        column, up = self.saved.get("sort") or (0, True)
+        self.details.sortByColumn(column, Qt.SortOrder.AscendingOrder if up else Qt.SortOrder.DescendingOrder)
         head = self.details.header()
+        head.sortIndicatorChanged.connect(lambda column, order: self._save(sort=[column, order == Qt.SortOrder.AscendingOrder]))
         head.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         head.setStretchLastSection(False)
         for column, wide in ((1, 90), (2, 110), (3, 150)):
@@ -432,9 +485,9 @@ class Files(NebulaWindow):
         self.big.setResizeMode(QListView.ResizeMode.Adjust)
         self.big.setMovement(QListView.Movement.Snap)
         self.big.setWordWrap(True)
-        self.big.setIconSize(QSize(56, 56))
-        self.big.setGridSize(QSize(118, 122))
-        self.big.setItemDelegate(Tiles(self.big))
+        self.big.setItemDelegate(Tiles(self.big, self.thumbs))
+        self.thumbs.ready.connect(lambda: self.big.viewport().update())
+        self._size_icons(self.saved.get("size", SIZES[0]))
         self.big.setModel(self.sorted)
         self.big.setSelectionModel(self.details.selectionModel())
         for view in (self.details, self.big):
@@ -447,6 +500,12 @@ class Files(NebulaWindow):
             view.viewport().installEventFilter(self)
             view.viewport().setAcceptDrops(True)
         self.details.selectionModel().selectionChanged.connect(lambda *_: self._count())
+        self._soon = QTimer(self)
+        self._soon.setSingleShot(True)
+        self._soon.setInterval(150)
+        self._soon.timeout.connect(self._amount)
+        for change in (self.sorted.rowsInserted, self.sorted.rowsRemoved, self.model.directoryLoaded):
+            change.connect(lambda *_: self._soon.start())
         self.hits = QTreeView()
         self.hits.setRootIsDecorated(False)
         self.hits.setUniformRowHeights(True)
@@ -461,7 +520,12 @@ class Files(NebulaWindow):
         self.preview = Preview()
         self.preview.hide()
         middle.addWidget(self.preview)
-        self.body.addLayout(middle, 1)
+        self.halves = QSplitter(Qt.Orientation.Vertical)
+        self.halves.setChildrenCollapsible(False)
+        self.halves.setHandleWidth(8)
+        self.halves.setStyleSheet("QSplitter::handle { background: transparent; }")
+        self.halves.addWidget(upper)
+        self.body.addWidget(self.halves, 1)
 
         foot = QHBoxLayout()
         foot.setContentsMargins(16, 5, 16, 7)
@@ -484,13 +548,19 @@ class Files(NebulaWindow):
             "Ctrl+Shift+N": self.new_folder,
             "Ctrl+H": self.toggle_hidden,
             "Ctrl+P": self.toggle_preview,
+            "Ctrl+Shift+T": self.tab_again,
+            "Ctrl+Shift+F": self.search_inside,
+            "F4": self.toggle_console,
+            "Shift+F4": lambda: self.terminal(self.here()),
         }.items():
             QShortcut(QKeySequence(keys), self, action)
         for view in (self.details, self.big, self.hits):
             view.installEventFilter(self)
         mark(self.side_button, bool(self.saved.get("preview", True)))
         self.set_view(bool(self.saved.get("grid", True)))
-        self.new_tab(path)
+        kept = [p for p in self.saved.get("tabs", []) if os.path.isdir(p)] if self.saved.get("keep") and path == HOME else []
+        for one in kept[:12] or [path]:
+            self.new_tab(one)
 
     # ---- tabs and places
 
@@ -510,9 +580,15 @@ class Files(NebulaWindow):
         if len(self.tabs_) < 2:
             self.close()
             return
-        self.tabs_.pop(index)
+        gone = self.tabs_.pop(index)
+        self.shut = [*self.shut[-19:], gone["way"][gone["at"]]]
         self.tabs.removeTab(index)
         self._show()
+
+    def tab_again(self) -> None:
+        """The tab you closed last."""
+        if self.shut:
+            self.new_tab(self.shut.pop())
 
     def go(self, path: str) -> None:
         if path and not os.path.isdir(path):
@@ -549,20 +625,99 @@ class Files(NebulaWindow):
             self._show()
 
     def _typed_path(self) -> None:
-        text = os.path.expandvars(self.path.text().strip().strip('"'))
+        """A folder, a file, or a command that runs in this folder."""
+        line, here = self.path.text().strip(), self.here()
+        text = os.path.expanduser(os.path.expandvars(line.strip('"')))
+        if line.lower() in SHELLS:
+            self.path.setText(here or "Home")
+            self.terminal(here, SHELLS[line.lower()])
+            return
+        if line.startswith(">"):
+            self.command(line[1:].strip())
+            return
+        if len(text) == 2 and text[1] == ":":
+            text += "\\"
+        path = os.path.normpath(os.path.join(here, text))
         if not text or text.lower() == "home":
             self.go(HOME)
-        elif os.path.isfile(text):
-            self.open_path(text)
+        elif os.path.isfile(path):
+            self.open_path(path)
+        elif not os.path.isdir(path) and not os.path.isabs(text) and shutil.which(line.split()[0].strip('"')):
+            self.command(line)
+            return
         else:
-            self.go(os.path.normpath(text))
-        self.details.setFocus()
+            self.go(path)
+        self.stack.currentWidget().setFocus()
+
+    def _folders_below(self, text: str) -> None:
+        """Ends the name of a folder for you while you type a path."""
+        top = os.path.dirname(text)
+        if not os.path.isabs(text) or text.startswith("\\\\"):  # another PC may take long to answer
+            self.below.setStringList([])
+            return
+        try:
+            with os.scandir(top) as inside:
+                self.below.setStringList(sorted((os.path.join(top, e.name) for e in inside if e.is_dir()), key=str.lower)[:5000])
+        except OSError:
+            self.below.setStringList([])
+
+    # ---- the command line
+
+    def toggle_console(self) -> None:
+        if self.console is None:
+            from nebula_apps.console import Console
+
+            self.console = Console(lambda: self.here() or os.path.expanduser("~"), self.go, self._out_of_console, self.toggle_console)
+            holder = QWidget()
+            around = QVBoxLayout(holder)
+            around.setContentsMargins(10, 0, 10, 0)
+            around.addWidget(self.console)
+            self.console_box = holder
+            self.halves.addWidget(holder)
+            self.halves.setSizes([460, 230])
+            self.halves.setStretchFactor(0, 1)
+            self.halves.setStretchFactor(1, 0)
+        elif self.console_box.isVisible():
+            self.console_box.hide()
+            self.stack.currentWidget().setFocus()
+            return
+        self.console_box.show()
+        self.console.moved()
+        self.console.line.setFocus()
+
+    def command(self, line: str) -> None:
+        """Runs it in the command line under the files."""
+        self.path.setText(self.here() or "Home")
+        if self.console is None or not self.console_box.isVisible():
+            self.toggle_console()
+        self.console.line.setFocus()
+        if line:
+            self.console.run(line)
+
+    def _out_of_console(self, line: str) -> None:
+        if line == "close":
+            self.toggle_console()
+        else:
+            self.terminal(self.here(), "", line)
+
+    def run_file(self, path: str) -> None:
+        """A script, in the command line."""
+        end, name = path.lower().rsplit(".", 1)[-1], os.path.basename(path)
+        if win.LINUX:
+            import shlex
+
+            self.command({"py": "python3 ", "js": "node "}.get(end, "bash ") + shlex.quote("./" + name))
+            return
+        starts = {"py": "py " if shutil.which("py") else "python ", "js": "node ", "ps1": "powershell -NoProfile -ExecutionPolicy Bypass -File "}
+        self.command(starts.get(end, "") + f'".\\{name}"')
 
     def _show(self) -> None:
         index = self.tabs.currentIndex()
         if not 0 <= index < len(self.tabs_):
             return
         self._stop_search()
+        for big in self.findChildren(QuickLook):
+            big.leave()
         if self.find.text():
             self.find.blockSignals(True)
             self.find.clear()
@@ -589,6 +744,8 @@ class Files(NebulaWindow):
             self._home()
             self.stack.setCurrentWidget(self.home)
         self._count()
+        if self.console:
+            self.console.moved()
 
     def _places(self) -> None:
         while (item := self.places_list.takeAt(0)) is not None:
@@ -693,11 +850,12 @@ class Files(NebulaWindow):
         elif chosen:
             total = sum(os.path.getsize(p) for p in chosen if os.path.isfile(p))
             self.said.setText(f"{len(chosen)} selected" + (f", {size(total)}" if total else ""))
-        elif self.stack.currentWidget() is not self.hits:
-            self.said.setText("")
+        else:
+            self._amount()
         if here:
             try:
-                self.space.setText(f"{size(shutil.disk_usage(here).free)} free")
+                branch = branch_of(here)
+                self.space.setText((f"git: {branch}     " if branch else "") + f"{size(shutil.disk_usage(here).free)} free")
             except OSError:
                 self.space.setText("")
         else:
@@ -707,6 +865,44 @@ class Files(NebulaWindow):
         if path and self.saved.get("preview", True):
             if path:
                 self.preview.show_file(path, self.icons.icon(QFileInfo(path)))
+
+    def _amount(self) -> None:
+        """How many are in here, while none is chosen."""
+        if self.stack.currentWidget() in (self.details, self.big) and self.here() and not self.chosen():
+            count = self.sorted.rowCount(self.details.rootIndex())
+            self.said.setText("Empty" if not count else "1 item" if count == 1 else f"{count} items")
+
+    def _size_icons(self, wide: int) -> None:
+        wide = wide if wide in SIZES else SIZES[0]
+        self.big.setIconSize(QSize(wide, wide))
+        self.big.setGridSize(QSize(max(118, wide + 34), wide + 66))
+
+    def _bigger(self, by: int) -> None:
+        at = max(0, min(len(SIZES) - 1, SIZES.index(self.big.iconSize().width()) + by))
+        self._size_icons(SIZES[at])
+        self._save(size=SIZES[at])
+
+    def _sort(self, column: int) -> None:
+        head = self.details.header()
+        up = column in (0, 2)  # the newest and the biggest first
+        if head.sortIndicatorSection() == column:
+            up = head.sortIndicatorOrder() != Qt.SortOrder.AscendingOrder
+        self.details.sortByColumn(column, Qt.SortOrder.AscendingOrder if up else Qt.SortOrder.DescendingOrder)
+
+    def quick_look(self) -> None:
+        if paths := self.chosen():
+            QuickLook(self, paths[-1], self._next_file, WORDS)
+
+    def _next_file(self, by: int) -> str:
+        view = self.stack.currentWidget()
+        now = view.currentIndex()
+        after = now.sibling(now.row() + by, 0)
+        if not after.isValid():
+            return ""
+        picks = view.selectionModel()
+        picks.setCurrentIndex(after, QItemSelectionModel.SelectionFlag.ClearAndSelect | QItemSelectionModel.SelectionFlag.Rows)
+        view.scrollTo(after)
+        return next(iter(self.chosen()), "")
 
     def chosen(self) -> list[str]:
         if self.stack.currentWidget() is self.hits:
@@ -772,6 +968,44 @@ class Files(NebulaWindow):
             return f"{count} found" if count < 3000 else "The first 3000 are shown"
 
         self._hunt("Searching...", job)
+
+    def search_inside(self) -> None:
+        """Finds text files by what is written in them."""
+        start = self.here() or os.path.expanduser("~")
+
+        def look_for(text: str) -> None:
+            words = text.strip().lower()
+            if not words:
+                return
+            self._stop_search()
+
+            def job(work: Work) -> str:
+                count = 0
+                for folder, folders, names in os.walk(start):
+                    folders[:] = [f for f in folders if f not in SKIP]
+                    for name in names:
+                        if work.stop.is_set():
+                            return ""
+                        path = os.path.join(folder, name)
+                        if name.lower().rsplit(".", 1)[-1] not in WORDS:
+                            continue
+                        try:
+                            if not os.path.isfile(path) or os.path.getsize(path) > 8_000_000:
+                                continue
+                            with open(path, encoding="utf-8", errors="replace") as file:
+                                hit = words in file.read().lower()
+                        except OSError:
+                            continue
+                        if hit:
+                            work.found.emit([path])
+                            count += 1
+                            if count >= 2000:
+                                return "The first 2000 are shown"
+                return f"{count} with that text"
+
+            self._hunt("Reading files...", job)
+
+        Ask(self, "Search inside files", "Text and code, here and in all folders below.", [("Search", look_for), ("Cancel", lambda *_: None)], "")
 
     def _hunt(self, start: str, job: Callable[[Work], str]) -> None:
         """Runs a job that finds files, and lists them while it is still looking."""
@@ -900,14 +1134,56 @@ class Files(NebulaWindow):
         cut = bool(effect.size() and effect.at(0) == b"\x02")
         if win.LINUX:
             cut = bytes(data.data("x-special/gnome-copied-files").data()).startswith(b"cut") or bytes(data.data("application/x-kde-cutselection").data())[:1] == b"1"
-        self._after(lambda: win.file_job("move" if cut else "copy", paths, here))
+        self._after(lambda: self._move(paths, here) if cut else win.file_job("copy", paths, here))
         if cut and board:
             board.clear()
 
     def delete(self, forever: bool = False) -> None:
         paths = self.chosen()
         if paths:
+            self.undos.append(("That can't be undone" if forever else f"It is in the {win.BIN}. Get it back there", []))
             self._after(lambda: win.file_job("delete", paths, recycle=not forever))
+
+    def _move(self, paths: list[str], target: str) -> None:
+        """In the background. Remembers what it moved, for Ctrl+Z."""
+        ways = [(os.path.join(target, os.path.basename(p)), p) for p in paths]
+        ways = [(now, was) for now, was in ways if not os.path.lexists(now)]
+        win.file_job("move", paths, target)
+        if ways := [(now, was) for now, was in ways if os.path.lexists(now) and not os.path.lexists(was)]:
+            self.undos.append(("Moved back", ways))
+
+    def undo(self) -> None:
+        """The last rename, move or new file. Never writes over something."""
+        if not self.undos:
+            toast(self, "Nothing to undo")
+            return
+        text, ways = self.undos.pop()
+        if not ways:
+            toast(self, text)
+            return
+
+        def job() -> str:
+            if not ways[0][1]:
+                win.file_job("delete", [now for now, _ in ways], recycle=True)
+                return text
+            if all(os.path.dirname(now) == os.path.dirname(was) for now, was in ways):
+                answer = rename_many([now for now, _ in ways], [os.path.basename(was) for _, was in ways])
+                return text if answer.endswith(" renamed") else answer
+            left = 0
+            for now, was in ways:
+                if os.path.lexists(was) or not os.path.lexists(now):
+                    left += 1
+                else:
+                    win.file_job("move", [now], os.path.dirname(was))
+            return f"{left} could not go back" if left else text
+
+        self._long("Undoing...", job)
+
+    def _rename_all(self, paths: list[str], names: list[str]) -> None:
+        answer = rename_many(paths, names)
+        if answer.endswith(" renamed"):
+            self.undos.append(("The old names are back", [(os.path.join(os.path.dirname(p), n), p) for p, n in zip(paths, names)]))
+        toast(self, answer)
 
     def rename(self) -> None:
         paths = self.chosen()
@@ -918,7 +1194,7 @@ class Files(NebulaWindow):
                 self,
                 f"Rename {len(paths)} at once",
                 "# becomes a number, * becomes the old name. Like: Holiday ##",
-                [("Rename", lambda text: text.strip() and toast(self, rename_many(paths, many_names(paths, text.strip())))), ("Cancel", lambda *_: None)],
+                [("Rename", lambda text: text.strip() and self._rename_all(paths, many_names(paths, text.strip()))), ("Cancel", lambda *_: None)],
                 "* #",
             )
             return
@@ -934,6 +1210,7 @@ class Files(NebulaWindow):
                     toast(self, "That name is taken")
                     return
                 os.rename(path, os.path.join(os.path.dirname(path), new))
+                self.undos.append(("The old name is back", [(os.path.join(os.path.dirname(path), new), path)]))
             except OSError as error:
                 toast(self, f"Could not rename it: {error.strerror}")
 
@@ -950,7 +1227,9 @@ class Files(NebulaWindow):
             if not text.strip():
                 return
             try:
-                make(free_name(os.path.join(here, text.strip())))
+                made = free_name(os.path.join(here, text.strip()))
+                make(made)
+                self.undos.append((f"It is in the {win.BIN}", [(made, "")]))
             except OSError as error:
                 toast(self, f"Could not make it: {error.strerror}")
 
@@ -977,13 +1256,20 @@ class Files(NebulaWindow):
             ("New folder\tCtrl+Shift+N", self.new_folder, bool(here)),
             ("New text file", self.new_file, bool(here)),
             ("Paste\tCtrl+V", self.paste, bool(here)),
+            ("Undo\tCtrl+Z", self.undo, bool(self.undos)),
             ("", None, True),
             ("Hide hidden files\tCtrl+H" if self.saved.get("hidden") else "Show hidden files\tCtrl+H", self.toggle_hidden, True),
             ("Find files that are there twice", lambda: self.find_twins(here), bool(here)),
-            ("Terminal here", lambda: self.terminal(here), bool(here)),
+            ("Search inside files\tCtrl+Shift+F", self.search_inside, True),
+            ("Start empty next time" if self.saved.get("keep") else "Open with these tabs next time", lambda: self._save(keep=not self.saved.get("keep")), True),
+            ("", None, True),
+            ("Command line under the files\tF4", self.toggle_console, True),
             ("Open in the other file manager" if win.LINUX else "Open in Windows' own Explorer", lambda: win.open_it("explorer.exe", f'"{here}"' if here else ""), True),
         ):
             self._add(menu, name, action, on)
+        if here:
+            menu.insertMenu(menu.actions()[-1], self._shell_menu(menu, here))
+            menu.insertMenu(menu.actions()[6], self._sort_menu(menu))
         spot = self.more.mapToGlobal(self.more.rect().bottomRight())
         menu.exec(QPoint(spot.x() - menu.sizeHint().width(), spot.y() + 4))
 
@@ -997,11 +1283,46 @@ class Files(NebulaWindow):
             item.triggered.connect(lambda _=False: action())
         menu.addAction(item)
 
-    def terminal(self, folder: str) -> None:
-        if win.LINUX:
-            win.terminal(folder)
-            return
-        win.open_it("wt.exe" if shutil.which("wt.exe") else "powershell.exe", f'-d "{folder.rstrip(chr(92)) or folder}"' if shutil.which("wt.exe") else "", folder=folder)
+    def terminal(self, folder: str, kind: str = "", line: str = "", admin: bool = False) -> None:
+        """A window with a command line that is already in the folder."""
+        if not win.open_shell(folder or os.path.expanduser("~"), kind, line, admin):
+            toast(self, "No terminal program was found")
+
+    def _shell_menu(self, over: QWidget, folder: str) -> QMenu:
+        menu = QMenu("Terminal here" if win.LINUX else "Command line here", over)
+        for name, kind in win.shells():
+            self._add(menu, name, lambda kind=kind: self.terminal(folder, kind))
+        if not win.LINUX:
+            menu.addSeparator()
+            for name, kind in win.shells():
+                self._add(menu, f"{name} as administrator", lambda kind=kind: self.terminal(folder, kind, admin=True))
+        return menu
+
+    def _sort_menu(self, over: QWidget) -> QMenu:
+        menu = QMenu("Sort by", over)
+        head = self.details.header()
+        for name, column in SORTS:
+            self._add(menu, name, lambda column=column: self._sort(column))
+            item = menu.actions()[-1]
+            item.setCheckable(True)
+            item.setChecked(head.sortIndicatorSection() == column)
+        return menu
+
+    def _picture_menu(self, over: QWidget, path: str) -> QMenu:
+        """All of these make a new file. The picture itself stays as it is."""
+        menu = QMenu("Change the picture", over)
+        end = path.lower().rsplit(".", 1)[-1]
+        for name, what in (("Turn right", "right"), ("Turn left", "left"), ("Half as big", "half"), ("1920 wide", "1920"), ("As PNG", "png"), ("As JPG", "jpg"), ("As WEBP", "webp")):
+            if what != end and not (what == "jpg" and end == "jpeg"):
+                self._add(menu, name, lambda what=what: self._long("One moment...", lambda: change_picture(path, what, free_name)))
+        return menu
+
+    def _same(self, one: str, other: str) -> None:
+        def job() -> str:
+            same = os.path.getsize(one) == os.path.getsize(other) and print_of(one) == print_of(other)
+            return "Exactly the same" if same else "Not the same"
+
+        self._long("Comparing...", job)
 
     @staticmethod
     def _shelve(paths: list[str]) -> None:
@@ -1031,7 +1352,10 @@ class Files(NebulaWindow):
             self._add(menu, "New text file", self.new_file)
             self._add(menu, "Paste\tCtrl+V", self.paste)
             menu.addSeparator()
-            self._add(menu, "Terminal here", lambda: self.terminal(self.here()))
+            if self.undos:
+                self._add(menu, "Undo\tCtrl+Z", self.undo)
+            menu.addMenu(self._sort_menu(menu))
+            menu.addMenu(self._shell_menu(menu, self.here()))
             self._add(menu, "Properties", lambda: win.properties(self.here()))
         else:
             one = paths[0]
@@ -1045,19 +1369,24 @@ class Files(NebulaWindow):
                     self._add(menu, "Take out of the side", lambda: (self._save(pinned=[p for p in pinned if p != one]), self._places()))
                 else:
                     self._add(menu, "Keep in the side", lambda: (self._save(pinned=[*pinned, one]), self._places()))
-                self._add(menu, "Terminal here", lambda: self.terminal(one))
+                menu.addMenu(self._shell_menu(menu, one))
             elif single:
                 if one.lower().rsplit(".", 1)[-1] in PICTURES:
                     ours = bool(self.saved.get("ours", True))
                     self._add(menu, "Open with the other app" if win.LINUX else "Open with Windows' own app", lambda: win.open_it(one))
                     self._add(menu, ("Always use the other app" if win.LINUX else "Always use Windows' own app") if ours else "Always use Nebula Pictures", lambda: self._save(ours=not ours))
                 self._add(menu, "Open with...", lambda: win.open_with(one))
+                self._add(menu, "Quick look\tSpace", self.quick_look)
+                if one.lower().endswith((".py", ".js", ".sh") if win.LINUX else (".py", ".js", ".ps1", ".bat", ".cmd")) and self.stack.currentWidget() is not self.hits:
+                    self._add(menu, "Run it in the command line", lambda: self.run_file(one))
                 if one.lower().endswith((".exe", ".bat", ".cmd", ".msi")):
                     self._add(menu, "Run as administrator", lambda: win.open_it(one, verb="runas"))
                 if self.stack.currentWidget() is self.hits:
                     self._add(menu, "Go to its folder", lambda: self.go(os.path.dirname(one)))
                 if one.lower().rsplit(".", 1)[-1] in PICTURES:
                     self._add(menu, "Use as wallpaper", lambda: win.set_wallpaper(one))
+                if one.lower().rsplit(".", 1)[-1] in SMALL - {"gif"}:
+                    menu.addMenu(self._picture_menu(menu, one))
             menu.addSeparator()
             self._add(menu, "Cut\tCtrl+X", lambda: self.copy(True))
             self._add(menu, "Copy\tCtrl+C", self.copy)
@@ -1080,6 +1409,8 @@ class Files(NebulaWindow):
                 self._add(more, "How big is it?", lambda: self._how_big(one))
             elif single:
                 self._add(more, "Check it (SHA-256)", lambda: self._check_file(one))
+            elif len(paths) == 2 and all(os.path.isfile(p) for p in paths):
+                self._add(more, "Are these two the same?", lambda: self._same(*paths))
             menu.addMenu(more)
             self._add(menu, "Properties", lambda: win.properties(one), single)
         menu.exec(view.viewport().mapToGlobal(spot))
@@ -1101,6 +1432,12 @@ class Files(NebulaWindow):
                 self.delete(bool(a1.modifiers() & Qt.KeyboardModifier.ShiftModifier))
             elif key == Qt.Key.Key_F2:
                 self.rename()
+            elif key == Qt.Key.Key_Space and not control and self.chosen():
+                self.quick_look()
+            elif control and key == Qt.Key.Key_Z:
+                self.undo()
+            elif control and key in (Qt.Key.Key_Plus, Qt.Key.Key_Equal, Qt.Key.Key_Minus) and a0 is self.big:
+                self._bigger(-1 if key == Qt.Key.Key_Minus else 1)
             elif control and key == Qt.Key.Key_C:
                 self.copy()
             elif control and key == Qt.Key.Key_X:
@@ -1110,6 +1447,10 @@ class Files(NebulaWindow):
             else:
                 return False
             return True
+        if a0 is self.big.viewport() and kind == QEvent.Type.Wheel and a1.modifiers() & Qt.KeyboardModifier.ControlModifier:
+            if by := a1.angleDelta().y():
+                self._bigger(1 if by > 0 else -1)
+            return True
         if a0 in (self.details.viewport(), self.big.viewport()):
             if kind == QEvent.Type.MouseButtonPress:
                 if a1.button() == Qt.MouseButton.BackButton:
@@ -1117,6 +1458,12 @@ class Files(NebulaWindow):
                     return True
                 if a1.button() == Qt.MouseButton.ForwardButton:
                     self.step(1)
+                    return True
+                if a1.button() == Qt.MouseButton.MiddleButton:
+                    index = (self.details if a0 is self.details.viewport() else self.big).indexAt(a1.position().toPoint())
+                    path = os.path.normpath(self.model.filePath(self.sorted.mapToSource(index))) if index.isValid() else ""
+                    if os.path.isdir(path):
+                        self.new_tab(path)
                     return True
                 self._from = a1.position().toPoint() if a1.button() == Qt.MouseButton.LeftButton else None
                 view = self.details if a0 is self.details.viewport() else self.big
@@ -1140,7 +1487,7 @@ class Files(NebulaWindow):
                 paths = [p for p in paths if os.path.normcase(p) != os.path.normcase(target) and os.path.normcase(os.path.dirname(p)) != os.path.normcase(target)]
                 if paths and target:
                     move = _same_drive(paths[0], target) and not a1.modifiers() & Qt.KeyboardModifier.ControlModifier
-                    self._after(lambda: win.file_job("move" if move else "copy", paths, target))
+                    self._after(lambda: self._move(paths, target) if move else win.file_job("copy", paths, target))
                 a1.acceptProposedAction()
                 return True
         return super().eventFilter(a0, a1)
@@ -1160,4 +1507,9 @@ class Files(NebulaWindow):
 
     def closeEvent(self, a0: Any) -> None:
         self._stop_search()
+        self.thumbs.end()
+        if self.console:
+            self.console.end()
+        if self.saved.get("keep"):
+            self._save(tabs=[p for tab in self.tabs_ if (p := tab["way"][tab["at"]])])
         super().closeEvent(a0)

@@ -9,7 +9,7 @@ from typing import Any
 
 log = logging.getLogger("nebula")
 HELP = """nebula             starts the bar
-nebula settings    opens something: files, notepad, calculator, clock, pictures, tasks, theme, shot, clips, wheel, shelf, qr, phone, ruler, emoji, draw
+nebula settings    opens something: files, notepad, calculator, clock, pictures, tasks, theme, shot, clips, wheel, shelf, qr, phone, ruler, emoji, draw, zoom, texts
 nebula bar search  opens a part of the bar: drawer, search, status, weather, media, volume, wifi, clock, control_center...
 nebula do game     does something: game, wallpaper, colors, dark, cards, overlay, awake, calm, routine <name>
 nebula waybar add  puts our buttons on Waybar (remove takes them away, show only shows the lines)

@@ -27,6 +27,8 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Ruler", "Measures anything on the screen, in pixels", "\ue70f", "measure size pixel distance width height", "ruler"),
     ("Emoji and signs", "Find one, press Enter, pasted", "\ue76e", "smiley face heart arrow symbol special character euro emoticon", "emoji"),
     ("Draw on the screen", "Circle something, or use it as a board", "\ue70f", "pen marker paint annotate arrow whiteboard present", "draw"),
+    ("Zoom in", "The wheel makes the screen bigger", "\ue8a3", "magnifier magnify enlarge glass read small", "zoom"),
+    ("Change copied text", "Capitals, sort, tidy JSON, links, Base64", "\ue8d2", "uppercase lowercase convert format json base64 url encode clean clipboard", "texts"),
     ("New password", "A strong one, copied. Nobody keeps it", "\ue72e", "generate random secure passwort", "do password"),
     ("Rest your eyes", "A break every 20 minutes or every hour", "\ue708", "health pause remind stretch", "settings extras"),
     ("Calm sounds", "On or off: rain, waves, space or a fan", "\ue767", "white brown noise sleep focus relax ambient rain waves", "do calm"),

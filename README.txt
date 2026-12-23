@@ -71,7 +71,12 @@ THE APPS (star menu, Start menu, or the shortcut)
                    Also arrows, text, and hiding a part
   Files            Ctrl+Alt+7   Ctrl+T new tab, Ctrl+F search, Ctrl+P preview,
                    Ctrl+H hidden files, Alt+Up one folder up. Right-click for renaming
-                   many, folder sizes and finding the same file twice
+                   many, folder sizes and finding the same file twice.
+                   Shift+F4 opens cmd in this folder, F4 a command line under the
+                   files. Or type cmd, powershell or any command where the folder is
+                   written. Space shows a file big, Ctrl+Z takes back a rename or a
+                   move, Ctrl+Shift+F looks inside files, Ctrl+Shift+T opens the last
+                   closed tab, Ctrl and the wheel makes the icons bigger
   Notepad          Ctrl+Alt+8   Ctrl+F find and replace, Ctrl+G go to a line,
                    Ctrl+D date and time. Unsaved text is still there next time.
                    The eye shows Markdown with its layout
@@ -189,7 +194,8 @@ SEARCH
                    desktop icons, restart the bar, clean up, screenshot, desktop cards,
                    clipboard, the wheel, your time, numbers in the corner,
                    clock, new timer, shelf, QR code, phone, ruler, calm sounds, shortcuts,
-                   emoji, draw on the screen, new password, and the names of your routines
+                   emoji, draw on the screen, zoom in, change copied text,
+                   new password, and the names of your routines
   Start with one of these, then a space, for more:
     /  files          win  open windows     cb  clipboard history
     :  emoji          bm   bookmarks        !   close a stuck program
@@ -228,6 +234,7 @@ SHORTCUTS, with Ctrl+Alt (press Ctrl+Alt+/ to see them on screen)
   V  clipboard        O  numbers           M  mini window      L  spotlight
   T  clock            S  shelf             Q  QR code          P  phone
   R  ruler            C  calm sounds       E  emoji and signs  D  draw on the screen
+  Z  zoom in          X  change copied text
   Change any of them in Settings > Shortcuts, or add your own for apps, folders, websites,
   or a text to type for you. They work at once.
 

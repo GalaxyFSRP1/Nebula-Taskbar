@@ -1,6 +1,26 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+10.2
+Files: cmd in the folder you are in
+- The new button at the top right opens the Command Prompt in this folder (Shift+F4). Right-click it for PowerShell, Terminal, or as administrator. On Linux it opens your terminal.
+- Or type cmd, powershell or wt where the folder is written and press Enter, like in Windows' own Explorer. Other commands work there too, like git status.
+- F4 opens a command line under the files. It is always in the folder you look at, and cd .. takes the window with it. Tab ends names, arrow up brings back what you typed before.
+- Right-click a script (.bat, .ps1, .py, .js, .sh) > Run it in the command line.
+Files: more
+- Pictures show what is on them. Ctrl and the wheel makes the icons bigger, up to four sizes.
+- Space shows a file big, without opening it. The arrows go to the next one.
+- Ctrl+Z takes back the last rename, move or new file.
+- Ctrl+Shift+F finds text files by what is written in them.
+- Sort by name, date, size or kind, also with big icons. It is remembered.
+- Right-click a picture > Change the picture: turn it, make it smaller, or as PNG, JPG or WEBP. Always a new file.
+- Ctrl+Shift+T opens the tab you closed last, the middle mouse button opens a folder in a new tab, and Files can open with your tabs from last time (the three dots).
+- Folder names finish themselves while you type a path. At the bottom: how many items there are, and the git branch.
+- Pick two files, right-click > More > Are these two the same?
+New
+- Zoom in (Ctrl+Alt+Shift+Z): the wheel makes the screen bigger around the mouse.
+- Change copied text (Ctrl+Alt+Shift+X): capitals, sorting, no double lines, tidy JSON, links, Base64, then paste it.
+
 10.1
 New on Windows and Linux
 - Emoji and signs (Ctrl+Alt+Shift+E): type heart, laugh, arrow or euro, press Enter, and it is where you were writing. With Shift you pick more than one.

@@ -65,6 +65,8 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Take your whole setup to another PC, also between Windows and Linux
 - Emoji and signs: type a word, press Enter, pasted
 - Draw on the screen, or use it as a board
+- Files with `cmd` in the folder you are in, a command line under the files, quick look with Space, and undo
+- Zoom into the screen, and change copied text: capitals, sorting, tidy JSON and more
 - Ruler, and calm sounds: rain, waves, space or a fan
 - Clock with other cities, timers, stopwatch and alarms
 - A shelf for files, links and text on their way to somewhere else

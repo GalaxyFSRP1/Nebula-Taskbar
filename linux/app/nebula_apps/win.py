@@ -455,6 +455,26 @@ def terminal(folder: str = "", command: str = "") -> bool:
     return start([name, "-e", "bash", "-c", script], folder)
 
 
+def clean_env() -> dict[str, str]:
+    return _clean_env()
+
+
+OLD_LETTERS = "latin-1"
+
+
+def run_line(job: Any, line: str) -> None:
+    """Starts a QProcess with a line, the way a terminal would."""
+    job.start("bash" if shutil.which("bash") else "sh", ["-c", line])
+
+
+def shells() -> list[tuple[str, str]]:
+    return [("Terminal", "")]
+
+
+def open_shell(folder: str, kind: str = "", line: str = "", admin: bool = False) -> bool:
+    return terminal(folder, line)
+
+
 _PLACES = {"downloads": "Downloads", "personal": "Documents", "my pictures": "Pictures", "my music": "Music", "my video": "Videos", "desktop": "Desktop"}
 
 
