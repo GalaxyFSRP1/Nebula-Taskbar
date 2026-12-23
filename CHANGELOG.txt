@@ -1,6 +1,32 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+9.5
+In the search (tap the Windows key)
+- It knows everything of ours now: type "mouse", "game" or "clean" and the setting is there, without looking for the page.
+- Reminders: type "remind 10 min pizza" or "remind at 17:30 call Sam". Type "remind" to see them all.
+- Commands: Next wallpaper, Surprise colors, Dark or light, Keep awake, Desktop icons, Restart the bar.
+Games
+- Game mode, in the search, the status panel and Settings: do not disturb, best performance, no sleep, no glowing borders. Off brings back what you had. It can go on by itself in games: switch that on in Settings > Extras.
+Settings
+- Two new pages. Extras has games, keys and reminders. Updates and care has updates, a check that finds and fixes problems, a clean-up, and your biggest files.
+- Day and night: one setup for the day, another for the evening.
+- A new wallpaper every so often, from a folder you pick.
+- Copy your theme as a short code and send it to a friend. Theirs works here too.
+- Home shows only what you use most.
+The apps
+- Picture viewer: marker, arrows, frames, text, and hiding a part of a picture.
+- Notepad: read Markdown with its layout, stay on top, sort and tidy lines.
+- Files: rename many at once, find the same file twice, size of folders, check a download (SHA-256). The panel on the right says what is in a folder.
+- Calculator: days between two dates, and hex and binary.
+- Task manager: priority, pause and go on.
+Tidied up
+- The star menu has icons.
+- Weather: the three small buttons have names now and stand above the graph. The graph is no longer cut off.
+- The graphics card popup uses Fahrenheit when the taskbar does.
+- Dates in notes, to-do and holidays read like dates. Drives say what is free.
+- Shorter and plainer names in all the popups.
+
 9.4
 Fixed
 - Beat Saber should be on the bar now, and other games too. The bar left out every window without a minimize button, and many games in full screen have none. If one is still missing, set it to Always in Settings > Open windows.

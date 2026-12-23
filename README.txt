@@ -4,7 +4,7 @@ INSTALL     Open NebulaMapper-Taskbar.msi, or double-click Install.bat if you ha
             zip. Click Yes if Windows asks.
 UPDATE      Nothing to do. It looks for new versions on GitHub every 3 hours and after
             you sign in, and installs them by itself. Your settings stay. You can
-            turn that off in Settings > Nebula theme. More under UPDATES below.
+            turn that off in Settings > Updates and care. More under UPDATES below.
             Coming from version 9.0 or older? Run Update.bat once.
 UNDO        Windows Settings > Apps > NebulaMapper Taskbar > Uninstall. Or
             double-click Uninstall.bat.
@@ -25,8 +25,8 @@ WHAT'S ON THE BAR, LEFT TO RIGHT
   Weather          Click it once and pick your city
   CPU, GPU, RAM    Rings that fill up. Click for live graphs. The number turns red
                    under heavy load. Right-click opens the task manager
-  DISK             How full your C drive is. Click to see all drives (free / total),
-                   then click one to open it. Right-click shows the free space
+  DISK             How full your C drive is. Click to see all drives, then click one
+                   to open it. Right-click shows the free space
   Down arrow       Internet speed. Click for today's totals, right-click to switch
                    between download and upload
   Apps             One icon per app, with a number when it has several windows.
@@ -61,38 +61,48 @@ THE APPS (star menu, Start menu, or the shortcut)
                    only Windows can change, like passwords, updates and pairing
   Theme maker      Ctrl+Alt+.   Three colors, a ready-made theme, or the colors of your
                    wallpaper or a picture. How big the bar is, how see-through
-                   everything is, Alt+Tab, and which apps Win+E, Win+I and
-                   Ctrl+Shift+Esc open. Changes save by themselves
+                   everything is. "Copy as a code" is for sharing it. Changes save by
+                   themselves
   Picture viewer   Ctrl+Alt+6   Left and Right, scroll to zoom, R turns, H mirrors, D
-                   draws, C crops, Space starts a slideshow, Ctrl+S saves a copy
+                   draws, C crops, Space starts a slideshow, Ctrl+S saves a copy.
+                   Also arrows, text, and hiding a part
   Files            Ctrl+Alt+7   Ctrl+T new tab, Ctrl+F search, Ctrl+P preview,
-                   Ctrl+H hidden files, Alt+Up one folder up
+                   Ctrl+H hidden files, Alt+Up one folder up. Right-click for renaming
+                   many, folder sizes and finding the same file twice
   Notepad          Ctrl+Alt+8   Ctrl+F find and replace, Ctrl+G go to a line,
-                   Ctrl+D date and time. Unsaved text is still there next time
-  Calculator       Ctrl+Alt+9   Type or click. Also converts units
-  Task manager     Ctrl+Alt+0   Delete ends the program you picked
+                   Ctrl+D date and time. Unsaved text is still there next time.
+                   The eye shows Markdown with its layout
+  Calculator       Ctrl+Alt+9   Type or click. Also converts units, counts
+                   days between dates, and does hex and binary
+  Task manager     Ctrl+Alt+0   Delete ends the program you picked.
+                   Right-click for priority and pause
   Windows' own apps are all still there.
 
 YOUR CHOICES (in Settings)
   The bar          Switch parts of the bar off and on, 24-hour clock, date, Celsius. What
                    you switch off stays off, also after an update
   My setups        Save everything you chose under a name and go back to it later. One is
-                   made by itself before each update
+                   made by itself before each update. Can also change with day and night
   Open windows     Every window and why it is on the bar or not. Is a game missing? Start
                    it, look here and set it to Always. "Copy this list" helps if you want
                    to report a problem
+  Extras           Game mode, Alt+Tab, Win+E, Win+I and Ctrl+Shift+Esc for our own apps,
+                   the Windows key, reminders
+  Updates and care Updates, a check with "Fix it" buttons, a clean-up, the biggest files
 
 ALT+TAB
   Hold Alt and tap Tab. Shift goes back, arrow keys and the mouse work too, 1 to 9 goes
   straight to a window, the key above Tab to the next window of the same program, Delete
   closes a window, Esc cancels. It shows the windows of all desktops. Above a program that
-  runs as administrator you get the menu of Windows. Turn it off in Settings > Nebula
-  theme.
+  runs as administrator you get the menu of Windows. Turn it off in Settings > Extras.
 
 SEARCH
   Tap the Windows key, type, press Enter. Esc or another tap closes it.
   Shortcuts like Win+E, Win+D and Win+L work as always. Alt+Space opens it too.
-  Just type        apps, Windows settings, sums like 12*7.5, web, shut down
+  Just type        apps, all settings, sums like 12*7.5, web, shut down
+  Reminders        remind 10 min pizza, or: remind at 17:30 call Sam. "remind" shows them
+  Commands         game mode, next wallpaper, surprise colors, dark or light, keep awake,
+                   desktop icons, restart the bar, clean up
   Start with one of these, then a space, for more:
     /  files          win  open windows     cb  clipboard history
     :  emoji          bm   bookmarks        !   close a stuck program
@@ -106,7 +116,7 @@ STATUS PANEL
                busiest apps, sound, weather, to-do, updates and more. The line on
                top tells you when something needs attention. "Test speed" measures
                your internet and uses up to 100 MB for that. The switches are for
-               how clear everything is, glowing borders and keeping the PC awake
+               how clear everything is, game mode, glowing borders and keeping the PC awake
   History      Graphs of the last 5 minutes
   This PC      Your parts, screens and Windows version. The copy button copies them
   Shortcuts    All of them
@@ -160,7 +170,7 @@ UPDATES
 - Every file is checked before it is used. If the new version does not start, the one you
   had comes back.
 - If Windows has to give permission, you see a message above the bar. Click it to install.
-- To do it now: Settings > Nebula theme > Check now, or double-click Update.bat.
+- To do it now: Settings > Updates and care > Check now, or double-click Update.bat.
 - To turn it off: the switch right below that button.
 - What happened is in %LOCALAPPDATA%\VioletTaskbar\update\update.log
 

@@ -228,7 +228,7 @@ class OpenMeteoWidget(BaseWidget):
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(12)
 
-        title = QLabel("Setup Location")
+        title = QLabel("Your city")
         title.setProperty("class", "search-head")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
@@ -360,8 +360,9 @@ class OpenMeteoWidget(BaseWidget):
         buttons_container = QFrame(self.dialog)
         buttons_container.setProperty("class", "hourly-data-buttons")
         buttons_container.setContentsMargins(0, 0, 0, 0)
-        buttons_layout = QVBoxLayout()
+        buttons_layout = QHBoxLayout()
         buttons_layout.setContentsMargins(0, 0, 0, 0)
+        buttons_layout.addStretch()
         buttons_container.setLayout(buttons_layout)
 
         default_data_type = self.config.weather_card.hourly_forecast_buttons.default_view
@@ -391,10 +392,10 @@ class OpenMeteoWidget(BaseWidget):
             buttons: list[QLabel] = []
 
             for data_type, icon in button_configs:
-                btn = QLabel(icon)
+                btn = QLabel(f"{icon}  {data_type.capitalize()}")
                 btn.setProperty("class", f"hourly-data-button{' active' if data_type == default_data_type else ''}")
                 btn.setAlignment(Qt.AlignmentFlag.AlignCenter)
-                set_tooltip(btn, data_type.capitalize(), delay=400, position="top")
+                btn.setCursor(Qt.CursorShape.PointingHandCursor)
                 buttons_layout.addWidget(btn)
                 buttons.append(btn)
 
@@ -576,6 +577,8 @@ class OpenMeteoWidget(BaseWidget):
         main_layout.addLayout(days_layout)
 
         if self._hourly_data[0] and self.config.weather_card.show_hourly_forecast:
+            if buttons_config.enabled:
+                main_layout.addWidget(buttons_container)
             main_layout.addWidget(hourly_container_wrapper)
 
         self.dialog.setLayout(main_layout)
@@ -590,8 +593,6 @@ class OpenMeteoWidget(BaseWidget):
 
         # Position buttons absolutely
         if buttons_config.enabled and self.config.weather_card.show_hourly_forecast:
-            buttons_container.adjustSize()
-            buttons_container.move(0, 0)
             buttons_container.raise_()
 
         # Scroll to current hour

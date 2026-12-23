@@ -144,6 +144,17 @@ def read_reg(name: str, default: int) -> int:
         return default
 
 
+def is_on(name: str, default: int) -> bool:
+    if name != "Game":
+        return bool(read_reg(name, default))
+    try:
+        from nebula_apps.extras import game_on
+
+        return game_on()
+    except Exception:
+        return False
+
+
 def write_reg(name: str, value: int) -> None:
     try:
         import winreg
@@ -775,7 +786,7 @@ class StatusPopup(PinnablePopup):
         self.looks = [self._choice(name, line, lambda v=value: self._set_look(v)) for value, name in CLEARNESS]
         inside.addWidget(choice)
         self.toggles: dict[str, tuple[QPushButton, int]] = {}
-        for key, name, default in (("Glow", "Glowing window borders", 1), ("Awake", "Keep the PC awake", 0)):
+        for key, name, default in (("Game", "Game mode", 0), ("Glow", "Glowing window borders", 1), ("Awake", "Keep the PC awake", 0)):
             row = classed(QFrame(), "ns-row")
             line = QHBoxLayout(row)
             line.setContentsMargins(0, 0, 0, 0)
@@ -783,7 +794,7 @@ class StatusPopup(PinnablePopup):
             line.addStretch()
             button = classed(QPushButton("Off"), "ns-toggle")
             button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-            button.clicked.connect(lambda _=False, k=key, d=default: self._switch(k, 0 if read_reg(k, d) else 1))
+            button.clicked.connect(lambda _=False, k=key, d=default: self._switch(k, 0 if is_on(k, d) else 1))
             line.addWidget(button)
             inside.addWidget(row)
             self.toggles[key] = (button, default)
@@ -983,6 +994,13 @@ class StatusPopup(PinnablePopup):
         set_class(self.pin_button, "ns-button pinned" if self.is_pinned else "ns-button")
 
     def _switch(self, name: str, value: int) -> None:
+        if name == "Game":  # more than one value, so nebula.exe does it
+            apps = os.path.join(os.path.dirname(sys.executable), "nebula.exe")
+            if os.path.exists(apps):
+                subprocess.Popen([apps, "do", "game"])
+                for wait in (400, 1200, 2500):
+                    QTimer.singleShot(wait, self._show_switches)
+            return
         write_reg(name, value)  # the helper looks at these twice a second
         self._show_switches()
 
@@ -1203,7 +1221,7 @@ class StatusPopup(PinnablePopup):
         for i, button in enumerate(self.looks):
             set_class(button, "ns-tint on" if i == nearest else "ns-tint")
         for key, (button, default) in self.toggles.items():
-            on = bool(read_reg(key, default))
+            on = is_on(key, default)
             button.setText("On" if on else "Off")
             set_class(button, "ns-toggle on" if on else "ns-toggle")
 

@@ -1,14 +1,15 @@
-"""The notepad: tabs that come back after a restart, find and replace, line numbers, zoom."""
+"""The notepad: tabs that come back after a restart, find and replace, line numbers, zoom, work on lines, Markdown."""
 
 import logging
 import os
 import re
 import uuid
+from collections.abc import Callable
 from typing import Any
 
 from PyQt6.QtCore import QDateTime, QLocale, QRect, Qt, QTimer
-from PyQt6.QtGui import QColor, QFont, QFontMetrics, QKeySequence, QPainter, QShortcut, QTextCursor, QTextDocument, QTextOption
-from PyQt6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QLineEdit, QPlainTextEdit, QStackedWidget, QWidget
+from PyQt6.QtGui import QColor, QFont, QFontMetrics, QKeySequence, QPainter, QPalette, QShortcut, QTextCursor, QTextDocument, QTextOption
+from PyQt6.QtWidgets import QApplication, QFileDialog, QFrame, QHBoxLayout, QLineEdit, QMenu, QPlainTextEdit, QStackedWidget, QTextBrowser, QWidget
 
 from nebula_apps import win
 from nebula_apps.look import Ask, NebulaWindow, Tabs, button, config_dir, label, look, mark, read_json, toast, write_json
@@ -152,6 +153,11 @@ class Notepad(NebulaWindow):
         ):
             bar.addWidget(part)
         bar.addStretch(1)
+        self.pin = button("\ue718", self.toggle_pin, "tool", "Stay over other windows")
+        self.more = button("\ue712", self._more, "tool", "More")
+        self.reader = button("\ue890", self.toggle_read, "tool", "Read it as Markdown (Ctrl+M)")
+        for part in (self.reader, self.pin, self.more):
+            bar.addWidget(part)
         self.body.addLayout(bar)
         mark(self.wrap_button, True)
 
@@ -177,6 +183,14 @@ class Notepad(NebulaWindow):
         holder = QHBoxLayout()
         holder.setContentsMargins(10, 0, 10, 0)
         holder.addWidget(self.stack)
+        self.page = QTextBrowser()
+        self.page.setOpenLinks(False)
+        self.page.anchorClicked.connect(lambda url: win.open_it(url.toString()) if url.scheme() in ("http", "https", "mailto") else None)
+        colors = QApplication.palette()  # the reader of Markdown takes the color of links from here
+        colors.setColor(QPalette.ColorRole.Link, QColor(look.colors[0]))
+        QApplication.setPalette(colors)
+        self.page.hide()
+        holder.addWidget(self.page)
         self.body.addLayout(holder, 1)
         foot = QHBoxLayout()
         foot.setContentsMargins(16, 5, 16, 7)
@@ -206,6 +220,10 @@ class Notepad(NebulaWindow):
             "Shift+F3": lambda: self.next(True),
             "Ctrl+G": self.go_line,
             "Ctrl+D": self.stamp,
+            "Ctrl+M": self.toggle_read,
+            "Alt+Up": lambda: self.move_lines(-1),
+            "Alt+Down": lambda: self.move_lines(1),
+            "Ctrl+Shift+D": self.double_line,
             "Alt+Z": self.toggle_wrap,
             "Ctrl++": lambda: self.text().set_size(self.text().size_ + 1),
             "Ctrl+=": lambda: self.text().set_size(self.text().size_ + 1),
@@ -241,6 +259,8 @@ class Notepad(NebulaWindow):
             self.stack.setCurrentIndex(index)
             self._facts()
             self._names()
+            if not self.page.isHidden():
+                self.toggle_read()
             self.text().setFocus()
 
     def _names(self) -> None:
@@ -398,6 +418,104 @@ class Notepad(NebulaWindow):
         mark(self.wrap_button, self.wrap)
         for index in range(self.stack.count()):
             self.stack.widget(index).setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth if self.wrap else QPlainTextEdit.LineWrapMode.NoWrap)  # type: ignore[union-attr]
+
+    def toggle_pin(self) -> None:
+        on = self.pin.property("on") != "yes"
+        mark(self.pin, on)
+        win.on_top(int(self.winId()), on)
+
+    def toggle_read(self) -> None:
+        """Headings, lists and links the way they are meant, only to read."""
+        reading = self.page.isHidden()
+        if reading:
+            self.page.document().setDocumentMargin(6)  # type: ignore[union-attr]
+            self.page.document().setDefaultFont(self.text().font())  # type: ignore[union-attr]
+            self.page.document().setMarkdown(self.text().toPlainText(), QTextDocument.MarkdownFeature.MarkdownNoHTML)  # type: ignore[union-attr]
+        self.page.setVisible(reading)
+        self.stack.setVisible(not reading)
+        mark(self.reader, reading)
+        (self.page if reading else self.text()).setFocus()
+
+    def _more(self) -> None:
+        menu = QMenu(self)
+        for name, action in (
+            ("Sort the lines", lambda lines: sorted(lines, key=str.lower)),
+            ("Lines the other way round", lambda lines: lines[::-1]),
+            ("Take out double lines", lambda lines: list(dict.fromkeys(lines))),
+            ("Take out empty lines", lambda lines: [line for line in lines if line.strip()]),
+            ("Spaces off the ends", lambda lines: [line.rstrip() for line in lines]),
+            ("", None),
+            ("CAPITALS", lambda lines: [line.upper() for line in lines]),
+            ("small letters", lambda lines: [line.lower() for line in lines]),
+            ("First Letters", lambda lines: [re.sub(r"\b\w", lambda m: m[0].upper(), line) for line in lines]),
+            ("Checkboxes in front", lambda lines: [line if not line.strip() or line.lstrip().startswith("- [") else "- [ ] " + line for line in lines]),
+        ):
+            if action is None:
+                menu.addSeparator()
+                continue
+            item = menu.addAction(name)
+            item.triggered.connect(lambda _=False, action=action: self.on_lines(action))  # type: ignore[union-attr]
+        menu.addSeparator()
+        for name, action in (("Move a line\tAlt+Up, Alt+Down", lambda: self.move_lines(1)), ("Double a line\tCtrl+Shift+D", self.double_line), ("Save as...\tCtrl+Shift+S", self.save_as)):
+            item = menu.addAction(name)
+            item.triggered.connect(lambda _=False, action=action: action())  # type: ignore[union-attr]
+        spot = self.more.mapToGlobal(self.more.rect().bottomRight())
+        spot.setX(spot.x() - menu.sizeHint().width())
+        menu.exec(spot)
+
+    def _whole_lines(self, everything: bool = False) -> QTextCursor:
+        """A cursor over the full lines of what is chosen."""
+        text = self.text()
+        spot = text.textCursor()
+        if everything and not spot.hasSelection():
+            spot.select(QTextCursor.SelectionType.Document)
+            return spot
+        start, end = spot.selectionStart(), spot.selectionEnd()
+        spot.setPosition(start)
+        spot.movePosition(QTextCursor.MoveOperation.StartOfBlock)
+        first = spot.position()
+        spot.setPosition(end)
+        if end > start and spot.atBlockStart():
+            spot.movePosition(QTextCursor.MoveOperation.PreviousCharacter)  # the line below was not really chosen
+        spot.movePosition(QTextCursor.MoveOperation.EndOfBlock)
+        last = spot.position()
+        spot.setPosition(first)
+        spot.setPosition(last, QTextCursor.MoveMode.KeepAnchor)
+        return spot
+
+    def on_lines(self, change: Callable[[list[str]], list[str]]) -> None:
+        """Changes the chosen lines, or all of them. One undo brings them back."""
+        spot = self._whole_lines(True)
+        first = spot.selectionStart()
+        spot.insertText("\n".join(change(spot.selectedText().split("\u2029"))))
+        end = spot.position()
+        spot.setPosition(first)
+        spot.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+        self.text().setTextCursor(spot)
+
+    def move_lines(self, by: int) -> None:
+        text = self.text()
+        spot = self._whole_lines()
+        first, last = spot.selectionStart(), spot.selectionEnd()
+        other = text.document().findBlock(first).previous() if by < 0 else text.document().findBlock(last).next()  # type: ignore[union-attr]
+        if not other.isValid():
+            return
+        lines, beside = spot.selectedText(), other.text()
+        start = other.position() if by < 0 else first
+        spot.setPosition(start)
+        spot.setPosition(last if by < 0 else other.position() + len(beside), QTextCursor.MoveMode.KeepAnchor)
+        spot.insertText((lines + "\u2029" + beside if by < 0 else beside + "\u2029" + lines).replace("\u2029", "\n"))
+        at = start if by < 0 else start + len(beside) + 1
+        spot.setPosition(at)
+        spot.setPosition(at + len(lines), QTextCursor.MoveMode.KeepAnchor)
+        text.setTextCursor(spot)
+
+    def double_line(self) -> None:
+        spot = self._whole_lines()
+        lines = spot.selectedText().replace("\u2029", "\n")
+        spot.setPosition(spot.selectionEnd())
+        spot.insertText("\n" + lines)
+        self.text().setTextCursor(spot)
 
     def toggle_find(self) -> None:
         if self.finder.isVisible() and self.find.hasFocus():

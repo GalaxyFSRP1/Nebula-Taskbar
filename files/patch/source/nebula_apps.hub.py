@@ -8,12 +8,12 @@ from collections.abc import Callable
 from typing import Any
 from urllib.parse import unquote
 
-from PyQt6.QtCore import QAbstractNativeEventFilter, QTimer
+from PyQt6.QtCore import QAbstractNativeEventFilter, QObject, QTimer, pyqtSignal
 from PyQt6.QtGui import QFontDatabase
 from PyQt6.QtWidgets import QApplication, QWidget
 
 from nebula_apps import win
-from nebula_apps.look import NebulaWindow, config_dir
+from nebula_apps.look import NebulaWindow, art, config_dir, when
 
 log = logging.getLogger("nebula")
 _open: dict[str, NebulaWindow] = {}
@@ -63,6 +63,155 @@ def set_look(value: str) -> None:
         window.restyle()
 
 
+def do(what: str) -> None:
+    """One thing at once, without a window. The search on the bar and your own shortcuts ask for these."""
+    from nebula_apps import extras, themes
+    from nebula_apps.look import look
+
+    what, _, rest = what.partition(" ")
+    what = what.lower()
+
+    def game() -> None:
+        extras.set_game(not extras.game_on())
+        card.emit("Game mode is on", "Quiet, fast and awake.") if extras.game_on() else card.emit("Game mode is off", "Everything is as it was before.")
+
+    def paper() -> None:
+        if not extras.change_wallpaper():
+            card.emit("No other wallpaper", "There is no other picture in " + extras.slides_folder())
+
+    if what == "game":
+        win.in_background(game)
+    elif what == "wallpaper":
+        win.in_background(paper)
+    elif what == "colors":
+        themes.use(themes.surprise(), QApplication.instance())
+    elif what == "code":
+        text = QApplication.clipboard().text()  # type: ignore[union-attr]
+        found = extras.read_code(text)
+        if not found:
+            card.emit("No theme code", "Copy one first. It starts with Nebula:")
+            return
+        colors, (bar, popups, windows) = found
+        look.popups, look.windows = popups, windows
+        themes.set_bar_share(bar)
+        themes.use((colors[0], colors[1], colors[2]), QApplication.instance())
+    elif what == "dark":
+        path = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+        light = 0 if win.reg_get(path, "AppsUseLightTheme", 1) else 1
+        for name in ("AppsUseLightTheme", "SystemUsesLightTheme"):
+            win.reg_set(path, name, light)
+        win.tell("ImmersiveColorSet")
+    elif what == "icons":
+        win.toggle_desktop_icons()
+    elif what == "awake":
+        on = 0 if win.reg_get(win.OWN_KEY, "Awake", 0) else 1
+        win.reg_set(win.OWN_KEY, "Awake", on)
+        card.emit("The PC stays awake" if on else "The PC may sleep again", "No sleep and no screen off." if on else "")
+    elif what == "bar":
+        win.in_background(extras.restart_bar)
+    elif what == "remind":
+        found = extras.parse_reminder("remind " + rest)
+        if found:
+            extras.add_reminder(*found)
+            card.emit("I will remind you", f"{when(found[0])}   {found[1]}")
+        else:
+            card.emit("When?", "Try: remind 10 min tea, or remind at 17:30 call Sam")
+    elif what == "forget":
+        due, _, text = rest.partition(" ")
+        extras.drop_reminder(float(due), text)
+    else:
+        log.warning("Nobody knows how to do %s", what)
+
+
+class _Card(QObject):
+    """Shows a card, no matter which thread asks for it."""
+
+    said = pyqtSignal(str, str, str)
+
+    def emit(self, title: str, text: str = "", kind: str = "") -> None:
+        self.said.emit(title, text, kind)
+
+    def show(self, title: str, text: str, kind: str) -> None:
+        from nebula_apps.look import Note
+
+        Note(title, text, kind).come()
+
+
+card = _Card()
+
+
+def _reminders() -> None:
+    """Every second, but the list is only read again when it changed or when one is due."""
+    import time
+
+    from nebula_apps import extras
+
+    try:
+        stamp = os.stat(art("reminders.json")).st_mtime_ns
+    except OSError:
+        return
+    if stamp != _reminders.stamp:  # type: ignore[attr-defined]
+        first = extras.reminders()[:1]
+        _reminders.stamp, _reminders.next = stamp, first[0]["when"] if first else None  # type: ignore[attr-defined]
+    if _reminders.next is None or _reminders.next > time.time():  # type: ignore[attr-defined]
+        return
+    for one in extras.take_due():
+        card.emit(str(one.get("text") or "Time is up"), when(one["when"]), "remind")
+        win.beep()
+
+
+_reminders.stamp = _reminders.next = None  # type: ignore[attr-defined]
+_watch: Any = None
+
+
+def _slow_look() -> None:
+    """Every 15 seconds: the wallpaper, a game, the time of the day."""
+    from nebula_apps import choices, extras
+
+    global _watch
+    _follow_wallpaper()
+    _watch = _watch or extras.GameWatch()
+
+    def work() -> None:
+        _watch.look()
+        if not win.full_screen():  # not in the middle of a game or a film
+            if extras.slides_due():
+                extras.change_wallpaper()
+            setup = extras.follow_day()
+            if setup:
+                choices.use_setup(setup)
+                fresh.emit()
+
+    if not _slow_look.busy:  # type: ignore[attr-defined]
+        _slow_look.busy = True  # type: ignore[attr-defined]
+
+        def run() -> None:
+            try:
+                work()
+            finally:
+                _slow_look.busy = False  # type: ignore[attr-defined]
+
+        win.in_background(run)
+
+
+_slow_look.busy = False  # type: ignore[attr-defined]
+
+
+class _Fresh(QObject):
+    said = pyqtSignal()
+
+    def emit(self) -> None:
+        self.said.emit()
+
+
+def _restyle() -> None:
+    for window in _open.values():
+        window.restyle()
+
+
+fresh = _Fresh()
+
+
 def open_app(what: str) -> None:
     """what is the name of an app, and for some a page, folder or file behind it."""
     what = what.strip()
@@ -71,6 +220,8 @@ def open_app(what: str) -> None:
         # A website may use such a link too, so it can't open files, or folders on somebody else's PC
         if what.split(" ")[0].lower() not in ("settings", "theme", "files") or "\\\\" in what or "//" in what:
             what = what.split(" ")[0]
+        if what.split(" ")[0].lower() == "do":
+            return
     name, _, rest = what.partition(" ")
     name, rest = name.lower(), rest.strip().strip('"')
     if name in ("alttab", "windows"):
@@ -78,6 +229,12 @@ def open_app(what: str) -> None:
         return
     if name == "look":
         set_look(rest)
+        return
+    if name == "do":
+        try:
+            do(rest)
+        except Exception:
+            log.exception("%s did not work", rest)
         return
     if name not in ("settings", "theme", "files", "notepad", "calculator", "tasks", "pictures"):
         # A file or folder on its own
@@ -275,8 +432,14 @@ def main(arguments: list[str]) -> int:
     app.installNativeEventFilter(ears)
     paper = QTimer()
     paper.setInterval(15000)
-    paper.timeout.connect(_follow_wallpaper)
+    paper.timeout.connect(_slow_look)
     paper.start()
+    card.said.connect(card.show)
+    fresh.said.connect(_restyle)
+    clock = QTimer()
+    clock.setInterval(1000)
+    clock.timeout.connect(_reminders)
+    clock.start()
     if wish == "keep":
         QTimer.singleShot(1500, lambda: switcher().winId())  # ready before the first Alt+Tab
     else:

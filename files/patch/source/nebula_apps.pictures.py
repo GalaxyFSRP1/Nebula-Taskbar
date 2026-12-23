@@ -1,20 +1,21 @@
-"""The picture viewer: every picture of a folder, zoom, turn, crop, draw, and make a theme from one."""
+"""The picture viewer: every picture of a folder, zoom, turn, crop, draw, hide parts of it, make it smaller, and make a theme from one."""
 
 import logging
 import os
 from collections.abc import Callable
 from typing import Any
 
-from PyQt6.QtCore import QMimeData, QPointF, QRectF, QSize, Qt, QTimer, QUrl
-from PyQt6.QtGui import QColor, QIcon, QImage, QImageReader, QMovie, QPainter, QPainterPath, QPen, QPixmap, QTransform
-from PyQt6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QListWidget, QListWidgetItem, QWidget
+from PyQt6.QtCore import QLineF, QMimeData, QPointF, QRectF, QSize, Qt, QTimer, QUrl
+from PyQt6.QtGui import QColor, QFont, QIcon, QImage, QImageReader, QMovie, QPainter, QPainterPath, QPen, QPixmap, QTransform
+from PyQt6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QListWidget, QListWidgetItem, QMenu, QWidget
 
 from nebula_apps import win
 from nebula_apps.files import PICTURES, free_name, natural
-from nebula_apps.look import Ask, NebulaWindow, button, fill, label, look, mark, toast
+from nebula_apps.look import Ask, Combo, NebulaWindow, button, fill, label, look, mark, toast
 from nebula_apps.settings import size
 
 log = logging.getLogger("nebula")
+SHAPES = (("Pen", "pen"), ("Marker", "marker"), ("Arrow", "arrow"), ("Frame", "box"), ("Text", "words"), ("Hide a part", "hide"))
 READS = PICTURES | {"tif", "tiff", "jfif"}
 QImageReader.setAllocationLimit(1024)  # MB, for very large photos
 
@@ -45,7 +46,9 @@ class View(QWidget):
         self.zoom = 0.0
         self.middle = QPointF()
         self.tool = ""  # "", "draw" or "crop"
+        self.shape = "pen"
         self.ink = QColor(look.colors[0])
+        self.ask: Callable[[QPointF], None] = lambda _: None  # where words should go
         self.line: list[QPointF] = []
         self.frame = QRectF()
         self.before: list[QImage] = []
@@ -145,6 +148,9 @@ class View(QWidget):
             a0.ignore()
             return
         spot = self._to_image(a0.position())
+        if self.tool == "draw" and self.shape == "words":
+            self.ask(spot)
+            return
         if self.tool == "draw":
             self.line = [spot]
         elif self.tool == "crop":
@@ -158,7 +164,8 @@ class View(QWidget):
             self.setCursor(Qt.CursorShape.CrossCursor if self.tool else Qt.CursorShape.OpenHandCursor if self.zoom else Qt.CursorShape.ArrowCursor)
             return
         if self.tool == "draw":
-            self.line.append(self._to_image(a0.position()))
+            spot = self._to_image(a0.position())
+            self.line = [*self.line, spot] if self.shape in ("pen", "marker") else [self.line[0], spot]
         elif self.tool == "crop":
             self.frame.setBottomRight(self._to_image(a0.position()))
         else:
@@ -186,15 +193,89 @@ class View(QWidget):
     def _ink(self, paint: QPainter) -> None:
         paint.setRenderHint(QPainter.RenderHint.Antialiasing)
         wide = max(2.0, 4 / self.scale())
-        paint.setPen(QPen(self.ink, wide, cap=Qt.PenCapStyle.RoundCap, join=Qt.PenJoinStyle.RoundJoin))
+        frame = QRectF(self.line[0], self.line[-1]).normalized()
+        if self.shape == "hide":
+            self._hide(paint, frame)
+            return
+        ink = QColor(self.ink)
+        if self.shape == "marker":
+            ink.setAlpha(95)
+            wide *= 4.5
+        paint.setPen(QPen(ink, wide, cap=Qt.PenCapStyle.RoundCap, join=Qt.PenJoinStyle.RoundJoin))
+        if self.shape == "box":
+            paint.drawRoundedRect(frame, wide, wide)
+            return
         if len(self.line) == 1:
             paint.drawPoint(self.line[0])
+            return
+        if self.shape == "arrow":
+            line = QLineF(self.line[-1], self.line[0])
+            paint.drawLine(line)
+            for turn in (28, -28):
+                side = QLineF(line)
+                side.setLength(min(line.length() * 0.5, wide * 6))
+                side.setAngle(line.angle() + turn)
+                paint.drawLine(side)
             return
         path = QPainterPath(self.line[0])
         for one, two in zip(self.line[1:], self.line[2:]):
             path.quadTo(one, (one + two) / 2)
         path.lineTo(self.line[-1])
         paint.drawPath(path)
+
+    def _hide(self, paint: QPainter, frame: QRectF) -> None:
+        """Big squares instead of what is there. The mean of each square is all that is left, so it can't be read again."""
+        room = frame.toAlignedRect().intersected(self.image.rect())
+        if room.width() < 2 or room.height() < 2:
+            return
+        across = max(2, min(12, round(room.width() / max(8, min(room.width(), room.height()) / 3))))
+        down = max(1, round(across * room.height() / room.width()))
+        few = self.image.copy(room).scaled(across, down, Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
+        paint.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, False)
+        paint.drawImage(room, few)
+
+    def words(self, spot: QPointF, text: str) -> None:
+        self.remember()
+        self.image = self.image.convertToFormat(QImage.Format.Format_ARGB32_Premultiplied)
+        paint = QPainter(self.image)
+        paint.setRenderHint(QPainter.RenderHint.Antialiasing)
+        font = QFont("Nebula UI")
+        font.setPixelSize(max(12, round(26 / self.scale())))
+        font.setBold(True)
+        path = QPainterPath()
+        path.addText(spot, font, text)
+        edge = QColor("#000000" if self.ink.lightness() > 90 else "#ffffff")
+        paint.strokePath(path, QPen(edge, max(2.0, 4 / self.scale()), join=Qt.PenJoinStyle.RoundJoin))
+        paint.fillPath(path, self.ink)
+        paint.end()
+        self.shown = QPixmap.fromImage(self.image)
+        self.changed()
+        self.update()
+
+    def resized(self, wide: int) -> None:
+        self.remember()
+        self.show_image(self.image.scaledToWidth(wide, Qt.TransformationMode.SmoothTransformation))
+
+    def gray(self) -> None:
+        self.remember()
+        self.show_image(self.image.convertToFormat(QImage.Format.Format_Grayscale8).convertToFormat(QImage.Format.Format_RGB32), True)
+
+    def light(self, by: float) -> None:
+        """Brighter above 1, darker below."""
+        self.remember()
+        made = self.image.convertToFormat(QImage.Format.Format_ARGB32_Premultiplied)
+        paint = QPainter(made)
+        if by > 1:
+            paint.setCompositionMode(QPainter.CompositionMode.CompositionMode_ColorDodge)
+            level = round(255 * (1 - 1 / by))
+        else:
+            paint.setCompositionMode(QPainter.CompositionMode.CompositionMode_Multiply)
+            level = round(255 * by)
+        paint.fillRect(made.rect(), QColor(level, level, level))
+        paint.end()
+        if self.image.hasAlphaChannel():
+            made.setAlphaChannel(self.image.convertToFormat(QImage.Format.Format_Alpha8))
+        self.show_image(made, True)
 
     def paintEvent(self, a0: Any) -> None:
         if self.shown.isNull():
@@ -257,12 +338,21 @@ class Pictures(NebulaWindow):
             ink.hide()
             self.inks.append(ink)
             bar.addWidget(ink)
+        self.shapes = Combo()
+        for name, shape in SHAPES:
+            self.shapes.addItem(name, shape)
+        self.shapes.currentIndexChanged.connect(self._shape)
+        self.shapes.setToolTip("What to draw")
+        self.shapes.hide()
+        bar.addWidget(self.shapes)
         self.done = button("Crop it", self.finish_crop, "main")
         self.done.hide()
         bar.addWidget(self.done)
         bar.addStretch(1)
         self.playing = button("\ue768", self.play, "tool", "Slideshow (Space)")
         bar.addWidget(self.playing)
+        self.more = button("\ue712", self._more, "tool", "More")
+        bar.addWidget(self.more)
         bar.addWidget(button("Wallpaper", self.wallpaper, "", "Use it as your wallpaper"))
         bar.addWidget(button("Make a theme", self.theme, "", "The bar and all windows in the colors of this picture"))
         self.body.addLayout(bar)
@@ -271,6 +361,7 @@ class Pictures(NebulaWindow):
         middle.setContentsMargins(6, 0, 6, 0)
         middle.setSpacing(4)
         self.view = View(self._facts)
+        self.view.ask = self._words
         middle.addWidget(button("\ue76b", lambda: self.step(-1), "tool", "The one before (Left)"))
         middle.addWidget(fill(self.view), 1)
         middle.addWidget(button("\ue76c", lambda: self.step(1), "tool", "The next one (Right)"))
@@ -433,6 +524,7 @@ class Pictures(NebulaWindow):
             mark(part, name == self.view.tool)
         for ink in self.inks:
             ink.setVisible(self.view.tool == "draw")
+        self.shapes.setVisible(self.view.tool == "draw")
         self.done.setVisible(self.view.tool == "crop")
         self._pause()
         self.view.changed = self._drawn if self.view.tool == "draw" else self._facts
@@ -441,6 +533,65 @@ class Pictures(NebulaWindow):
     def _drawn(self) -> None:
         self.changed = self.changed or bool(self.view.before)
         self._facts()
+
+    def _shape(self, index: int) -> None:
+        self.view.shape = self.shapes.itemData(index)
+        for ink in self.inks:
+            ink.setVisible(self.view.tool == "draw" and self.view.shape != "hide")
+
+    def _words(self, spot: QPointF) -> None:
+        Ask(self, "Write on the picture", "", [("Write it", lambda text: text.strip() and self.view.words(spot, text.strip())), ("Cancel", lambda *_: None)], "")
+
+    def _more(self) -> None:
+        menu = QMenu(self)
+        image = self.view.image
+        for name, action in (
+            ("Other size...", self._resize),
+            ("Brighter", lambda: self.change(lambda: self.view.light(1.15))),
+            ("Darker", lambda: self.change(lambda: self.view.light(0.87))),
+            ("Black and white", lambda: self.change(self.view.gray)),
+            ("Save as...", self.save_as),
+            ("Show it in its folder", self._folder),
+        ):
+            item = menu.addAction(name)
+            item.setEnabled(not image.isNull())  # type: ignore[union-attr]
+            item.triggered.connect(lambda _=False, action=action: action())  # type: ignore[union-attr]
+        spot = self.more.mapToGlobal(self.more.rect().bottomRight())
+        spot.setX(spot.x() - menu.sizeHint().width())
+        menu.exec(spot)
+
+    def _resize(self) -> None:
+        now = self.view.image
+
+        def do(text: str) -> None:
+            text = text.strip().lower().removesuffix("px").strip()
+            try:
+                wide = round(now.width() * float(text[:-1]) / 100) if text.endswith("%") else int(text)
+            except ValueError:
+                wide = 0
+            if not 1 <= wide <= 16000 or wide * now.height() / max(1, now.width()) > 16000:
+                toast(self, "Type a width like 1280, or 50%")
+                return
+            self.change(lambda: self.view.resized(wide))
+
+        Ask(self, "Other size", f"It is {now.width()} x {now.height()} now. Type a new width, or a part like 50%.", [("Change it", do), ("Cancel", lambda *_: None)], str(now.width()))
+
+    def save_as(self) -> None:
+        kinds = "PNG (*.png);;JPG (*.jpg);;WebP (*.webp);;BMP (*.bmp)"
+        path, _ = QFileDialog.getSaveFileName(self, "Save as", os.path.splitext(self.path)[0] + ".png", kinds)
+        if not path:
+            return
+        if not self.view.image.save(path, quality=92):
+            toast(self, "It could not be saved like that")
+            return
+        self.changed = False
+        self._facts()
+        toast(self, "Saved as " + os.path.basename(path))
+
+    def _folder(self) -> None:
+        from nebula_apps.hub import open_app
+
+        open_app("files " + os.path.dirname(self.path))
 
     def pick_ink(self, index: int) -> None:
         colors = [*look.colors, "#ffffff"]

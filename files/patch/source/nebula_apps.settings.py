@@ -6,12 +6,12 @@ import threading
 from collections.abc import Callable
 from typing import Any
 
-from PyQt6.QtCore import QDateTime, QLocale, QObject, QRectF, Qt, QTimer, QTimeZone, pyqtSignal
+from PyQt6.QtCore import QDateTime, QLocale, QObject, QRectF, Qt, QTime, QTimer, QTimeZone, pyqtSignal
 from PyQt6.QtGui import QColor, QGuiApplication, QPainter, QPainterPath, QPixmap
 from PyQt6.QtWidgets import QApplication, QColorDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QScrollArea, QSlider, QVBoxLayout, QWidget
 
-from nebula_apps import choices, pages, themes, win
-from nebula_apps.look import Ask, Combo, NebulaWindow, Switch, button, glyph_icon, label, look, mark, nav_button, toast
+from nebula_apps import choices, extras, pages, themes, win
+from nebula_apps.look import Ask, Combo, NebulaWindow, Switch, button, glyph_icon, label, look, mark, nav_button, toast, when
 from nebula_apps.pages import Row
 
 log = logging.getLogger("nebula")
@@ -191,7 +191,7 @@ class Preview(QWidget):
         kept, look.colors = look.colors, self.colors
         try:
             wide = self.width()
-            popup = QRectF(wide / 2 - 150, 16, 300, self.height() - 70)
+            popup = QRectF(18, 14, min(210.0, wide / 3), self.height() - 68)  # on the left, so that it does not cover a logo
             paint.setPen(Qt.PenStyle.NoPen)
             paint.setBrush(QColor(5, 8, 22, round(255 * self.popups)))
             paint.drawRoundedRect(popup, 9, 9)
@@ -557,10 +557,22 @@ class Settings(NebulaWindow):
         grid = QGridLayout(tiles)
         grid.setContentsMargins(0, 6, 0, 0)
         grid.setSpacing(8)
-        for index, page in enumerate(self.pages[1:]):
-            tile = LinkCard(page.title, "", lambda key=page.key: self.go(key), "\ue76c", page.icon)
+        # The rest is in the list on the left, so only what is ours is here again
+        hints = {
+            "theme": "Colors and see-through",
+            "bar": "What is on it",
+            "windows": "Which ones you see",
+            "setups": "Save everything, go back to it",
+            "extras": "Games, keys and reminders",
+            "care": "Updates, a check, and clean-up",
+        }
+        for index, page in enumerate(page for page in self.pages if page.key in hints):
+            tile = LinkCard(page.title, hints[page.key], lambda key=page.key: self.go(key), "\ue76c", page.icon)
             grid.addWidget(tile, index // 2, index % 2)
-        return [top, tiles]
+        title = label("Quick switches", "h2")
+        title.setContentsMargins(4, 12, 0, 2)
+        quick = [part for key, names in (("extras", ("Game mode", "Keep the PC awake")), ("look", ("Dark mode in apps",))) for page in self.pages if page.key == key for row in page.rows if row.title in names for part in self._make(row)]
+        return [top, tiles, title, *quick]
 
     def _part_screens(self, _: Row) -> list[QWidget]:
         parts: list[QWidget] = []
@@ -909,6 +921,45 @@ class Settings(NebulaWindow):
             row.addWidget(button(name, action), 1)
         inside.addLayout(row)
 
+        def copy_code() -> None:
+            if board := QApplication.clipboard():
+                board.setText(extras.theme_code(state["colors"], float(state["bar"]), float(state["popups"]), float(state["windows"])))  # type: ignore[arg-type]
+            toast(self, "Copied. Send it to a friend who has this taskbar too.")
+
+        def paste_code() -> None:
+            board = QApplication.clipboard()
+            there = board.text() if board else ""
+
+            def do(text: str) -> None:
+                found = extras.read_code(text)
+                if not found:
+                    toast(self, "That is not a theme code")
+                    return
+                state.update(colors=found[0], bar=found[1][0], popups=found[1][1], windows=found[1][2], follow=False)
+                use()
+
+            Ask(self, "Use a theme code", "It starts with Nebula:", [("Use it", do), ("Cancel", None)], there if extras.read_code(there) else "")
+
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        row.addWidget(button("Copy as a code", copy_code), 1)
+        row.addWidget(button("Use a code...", paste_code), 1)
+        inside.addLayout(row)
+        parts: list[QWidget] = [made]
+
+        def next_card(title: str) -> QVBoxLayout:
+            name = label(title, "h2")
+            name.setContentsMargins(4, 12, 0, 2)
+            box = QFrame()
+            box.setObjectName("card")
+            room = QVBoxLayout(box)
+            room.setContentsMargins(16, 12, 16, 12)
+            room.setSpacing(12)
+            parts.extend((name, box))
+            return room
+
+        inside = next_card("What gets these colors")
+
         def follow_it(on: bool) -> None:
             state["follow"] = on
             if on:
@@ -922,6 +973,8 @@ class Settings(NebulaWindow):
         line.addWidget(follow)
         inside.addLayout(line)
 
+        later = inside
+        inside = next_card("Size and see-through")
         line = QHBoxLayout()
         line.addWidget(label("Size of the bar"), 1)
         sizes = [part[1] for part in themes.SIZES]
@@ -941,6 +994,7 @@ class Settings(NebulaWindow):
             line.addWidget(Slide(0, 95, "%", round(100 - 100 * float(state[key])), slide, 260))
             inside.addLayout(line)
 
+        inside = later
         icons = Switch(bool(state["icons"]))
         icons.changed.connect(lambda on: (state.update(icons=on), changed()))
         line = QHBoxLayout()
@@ -997,14 +1051,16 @@ class Settings(NebulaWindow):
         wait.setInterval(1400)
         wait.timeout.connect(self.keep)
         first["colors"] = list(look.colors)
-        inside.addWidget(label("Changes are used and saved by themselves.", "dim"))
         line = QHBoxLayout()
+        line.setContentsMargins(4, 10, 0, 0)
         line.addWidget(button("Undo my changes", undo))
         line.addWidget(button("Back to the first one", reset))
+        line.addWidget(label("Changes are used and saved by themselves.", "dim"))
         line.addStretch(1)
-        inside.addLayout(line)
+        last = QWidget()
+        last.setLayout(line)
         show()
-        return [made]
+        return [*parts, last]
 
     def _part_openwindows(self, _: Row) -> list[QWidget]:
         """Every open window, and why it is on the bar or not."""
@@ -1083,7 +1139,7 @@ class Settings(NebulaWindow):
         line.addWidget(name)
         line.addWidget(button("Save", save, "main"))
         parts.append(card("Save how it is now", "", box))
-        for setup, when in choices.setups():
+        for setup, made_at in choices.setups():
 
             def use(setup: str = setup) -> None:
                 def finished(good: bool) -> None:
@@ -1102,8 +1158,210 @@ class Settings(NebulaWindow):
             line.setContentsMargins(0, 0, 0, 0)
             line.addWidget(button("Use", use))
             line.addWidget(button("Delete", forget))
-            parts.append(card(setup, QLocale().toString(QDateTime.fromSecsSinceEpoch(int(when)), QLocale.FormatType.ShortFormat), box))
+            parts.append(card(setup, when(made_at), box))
         return parts
+
+    # ---- extras
+
+    def _part_game(self, _: Row) -> list[QWidget]:
+        part = Switch(extras.game_on())
+
+        def flip(on: bool) -> None:
+            Later(part, lambda: (extras.set_game(on), extras.game_on())[1], lambda now: part.set(now) if now != part.on else None)
+
+        part.changed.connect(flip)
+        return [card("Game mode", "Do not disturb, best performance, no sleep and no glowing borders. Off brings back what you had.", part)]
+
+    def _part_reminders(self, _: Row) -> list[QWidget]:
+        field = QLineEdit()
+        field.setPlaceholderText("10 min tea, or at 17:30 call Sam")
+        field.setFixedWidth(260)
+
+        def add() -> None:
+            found = extras.parse_reminder("remind " + field.text())
+            if not found:
+                toast(self, "Say when first, like 10 min tea")
+                return
+            extras.add_reminder(*found)
+            self.again()
+
+        field.returnPressed.connect(add)
+        box = QWidget()
+        line = QHBoxLayout(box)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.addWidget(field)
+        line.addWidget(button("Add", add, "main"))
+        parts: list[QWidget] = [card("Remind me", "Typing remind 10 min tea in the search does the same.", box)]
+        for one in extras.reminders():
+
+            def drop(one: dict[str, Any] = one) -> None:
+                extras.drop_reminder(one["when"], one.get("text", ""))
+                self.again()
+
+            parts.append(card(str(one.get("text")), when(one["when"]), button("Delete", drop)))
+        return parts
+
+    def _part_daynight(self, _: Row) -> list[QWidget]:
+        names = [name for name, _when in choices.setups()]
+        if not names:
+            return [label("Save a setup first. Then one can go on by itself in the morning, and another one in the evening.", "dim", True)]
+        plan = extras.day_plan()
+        hours = [(QLocale.system().toString(QTime(h, 0), QLocale.FormatType.ShortFormat), h) for h in range(24)]
+        on = Switch(bool(plan["on"]))
+
+        def flip(now: bool) -> None:
+            plan_now = extras.day_plan()
+            if now and not (plan_now["day"] in names and plan_now["night"] in names):
+                on.set(False)
+                toast(self, "Pick a setup for the day and one for the night first")
+                return
+            extras.set_day_plan(on=now)
+
+        on.changed.connect(flip)
+        parts: list[QWidget] = [card("Change setups by the time of day", "What you change by hand stays until the next change, so save it in the setup to keep it.", on)]
+        for key, start, title in (("day", "from", "During the day"), ("night", "to", "In the evening and at night")):
+            box = QWidget()
+            line = QHBoxLayout(box)
+            line.setContentsMargins(0, 0, 0, 0)
+            line.addWidget(Pick([(n, n) for n in names], plan[key], lambda v, key=key: extras.set_day_plan(**{key: v})))
+            line.addWidget(label("from", "dim"))
+            line.addWidget(Pick(hours, plan[start], lambda v, start=start: extras.set_day_plan(**{start: v})))
+            parts.append(card(title, "", box))
+        return parts
+
+    def _part_slides(self, _: Row) -> list[QWidget]:
+        def pick() -> None:
+            path = QFileDialog.getExistingDirectory(self, "Folder with wallpapers", extras.slides_folder())
+            if path:
+                win.reg_set(win.OWN_KEY, "SlidesFolder", os.path.normpath(path))
+                self.again()
+
+        def now() -> None:
+            Later(self, extras.change_wallpaper, lambda good: (self.again(), toast(self, "A new wallpaper is on" if good else "There is no other picture in that folder")))
+
+        box = QWidget()
+        line = QHBoxLayout(box)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.addWidget(button("Next one now", now))
+        line.addWidget(button("Pick a folder", pick))
+        return [card("Folder with wallpapers", extras.slides_folder(), box)]
+
+    # ---- care
+
+    def _part_check(self, _: Row) -> list[QWidget]:
+        box = QFrame()
+        box.setObjectName("card")
+        column = QVBoxLayout(box)
+        column.setContentsMargins(16, 12, 14, 12)
+        column.setSpacing(8)
+        said = label("One moment...", "dim")
+        column.addWidget(said)
+
+        def show(found: list[tuple[str, bool, str, str]]) -> None:
+            bad = sum(not good for _t, good, _w, _r in found)
+            said.setText("Everything is all right." if not bad else "One thing needs a look." if bad == 1 else f"{bad} things need a look.")
+            for title, good, wrong, repair in found:
+                line = QHBoxLayout()
+                line.setSpacing(12)
+                sign = label("\ue73e" if good else "\ue7ba", "icon")
+                sign.setFixedWidth(22)
+                if not good:
+                    sign.setStyleSheet("color: #ffb45e;")
+                line.addWidget(sign, 0, Qt.AlignmentFlag.AlignTop)
+                words = QVBoxLayout()
+                words.setSpacing(1)
+                words.addWidget(label(title, "", True))
+                if wrong:
+                    words.addWidget(label(wrong, "dim", True))
+                line.addLayout(words, 1)
+                if repair and repair != "update":
+                    line.addWidget(button({"config": "Open it"}.get(repair, "Fix it"), lambda repair=repair: mend(repair)))
+                column.addLayout(line)
+
+        def mend(what: str) -> None:
+            toast(self, "One moment...")
+            Later(self, lambda: extras.repair(what), lambda good: toast(self, "Done" if good else "That did not work. Run Update.bat again.") if what == "config" or not good else QTimer.singleShot(2500, lambda: self.now == "care" and self.again()))
+
+        def copy() -> None:
+            def give(text: str) -> None:
+                if board := QApplication.clipboard():
+                    board.setText(text)
+                toast(self, "Copied. Your name is not in it.")
+
+            Later(self, extras.report, give)
+
+        Later(box, extras.check_all, show)
+        both = QWidget()
+        line = QHBoxLayout(both)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.addWidget(button("Restart the bar", lambda: (toast(self, "The bar is back in a moment"), Later(self, extras.restart_bar, lambda _a: None))))
+        line.addWidget(button("Copy a report", copy))
+        return [box, card("Something looks wrong?", "Restarting the bar helps most of the time.", both)]
+
+    def _part_clean(self, _: Row) -> list[QWidget]:
+        box = QWidget()
+        column = QVBoxLayout(box)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(6)
+        rows: dict[str, tuple[QLabel, Any]] = {}
+        for kind, (title, hint) in extras.KINDS.items():
+            total = label("...")
+            total.setMinimumWidth(80)
+            total.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            clean = button("Clean", lambda kind=kind: go(kind))
+            clean.setEnabled(False)
+            both = QWidget()
+            line = QHBoxLayout(both)
+            line.setContentsMargins(0, 0, 0, 0)
+            line.setSpacing(12)
+            line.addWidget(total)
+            line.addWidget(clean)
+            column.addWidget(card(title, hint, both))
+            rows[kind] = (total, clean)
+
+        def show(found: dict[str, tuple[int, int]]) -> None:
+            for kind, (total, clean) in rows.items():
+                total.setText(size(found[kind][0]) if found[kind][1] else "Empty")
+                clean.setEnabled(bool(found[kind][1]))
+
+        def work(kind: str) -> None:
+            rows[kind][0].setText("...")
+            rows[kind][1].setEnabled(False)
+
+            def finished(freed: int) -> None:
+                toast(self, f"{size(freed)} free again" if freed else "Nothing could be removed. It is still in use.")
+                Later(box, extras.rubbish, show)
+
+            Later(box, lambda: extras.clean_up(kind), finished)
+
+        def go(kind: str) -> None:
+            if kind == "bin":
+                Ask(self, "Empty the recycle bin?", "What is in it can't be brought back.", [("Empty it", lambda: work(kind)), ("Cancel", None)])
+            else:
+                work(kind)
+
+        def big() -> None:
+            finder.setEnabled(False)
+            finder.setText("Looking...")
+
+            def show_big(found: list[tuple[str, int]]) -> None:
+                finder.setText("Look again")
+                finder.setEnabled(True)
+                while column.count() > len(rows) + 1:
+                    if old := column.takeAt(len(rows) + 1).widget():  # type: ignore[union-attr]
+                        old.deleteLater()
+                for path, total in found:
+                    where = os.path.dirname(path).replace(os.path.expanduser("~"), "").strip("\\/") or "Your folder"
+                    column.addWidget(LinkCard(f"{os.path.basename(path)}   {size(total)}", where, lambda path=path: _open_folder(path), "\ue76c"))
+                if not found:
+                    column.addWidget(label("Nothing over 50 MB in your folders.", "dim"))
+
+            Later(box, extras.biggest, show_big)
+
+        finder = button("Find them", big)
+        column.addWidget(card("Biggest files", "In your own folders. Nothing is deleted, you only see where they are.", finder))
+        Later(box, extras.rubbish, show)
+        return [box]
 
     @staticmethod
     def _icon_style() -> str:
@@ -1127,6 +1385,12 @@ class Settings(NebulaWindow):
             self.go(self.now)
         else:
             super().keyPressEvent(a0)
+
+
+def _open_folder(path: str) -> None:
+    from nebula_apps.hub import open_app
+
+    open_app("files " + os.path.dirname(path))
 
 
 def words_on(color: str) -> str:

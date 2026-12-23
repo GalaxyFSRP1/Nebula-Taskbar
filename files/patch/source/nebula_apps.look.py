@@ -10,7 +10,7 @@ import os
 from collections.abc import Callable
 from typing import Any
 
-from PyQt6.QtCore import QEvent, QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer, QVariantAnimation, pyqtSignal
+from PyQt6.QtCore import QDate, QDateTime, QEvent, QLocale, QPoint, QPointF, QRect, QRectF, QSize, QTimer, QVariantAnimation, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QCursor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
 from PyQt6.QtWidgets import QApplication, QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QTabBar, QVBoxLayout, QWidget
 
@@ -50,6 +50,16 @@ def read_json(path: str, default: Any) -> Any:
         return data if isinstance(data, type(default)) else default
     except (OSError, ValueError):
         return default
+
+
+def when(moment: float) -> str:
+    """A day and time the way Windows writes them on this PC. Today and yesterday are called that."""
+    then = QDateTime.fromMSecsSinceEpoch(int(moment * 1000))
+    clock = QLocale.system().toString(then.time(), QLocale.FormatType.ShortFormat)
+    days = then.date().daysTo(QDate.currentDate())
+    if days in (0, 1, -1):
+        return {0: "Today", 1: "Yesterday", -1: "Tomorrow"}[days] + ", " + clock
+    return QLocale.system().toString(then.date(), QLocale.FormatType.ShortFormat) + ", " + clock
 
 
 def write_text(path: str, text: str) -> None:
@@ -169,6 +179,9 @@ QPushButton#calcop {{ font-size: 19px; border-radius: 10px; padding: 0; backgrou
 QPushButton#calceq {{ font-size: 21px; border-radius: 10px; padding: 0; background: {line}; border: none; color: #ffffff; }}
 QLineEdit {{ background: {card2}; border: 1px solid {rgba(a, 0.25)}; border-radius: 8px; padding: 7px 11px; selection-background-color: {a}; selection-color: #04101f; }}
 QLineEdit:focus {{ border-color: {a}; }}
+QDateEdit, QSpinBox {{ background: {card2}; border: 1px solid {rgba(a, 0.25)}; border-radius: 8px; padding: 7px 11px; min-width: 130px; }}
+QDateEdit::up-button, QDateEdit::down-button, QSpinBox::up-button, QSpinBox::down-button {{ width: 0; border: none; }}
+QTextBrowser {{ background: {card}; border: 1px solid {rgba(a, 0.14)}; border-radius: 9px; padding: 14px 18px; }}
 QPlainTextEdit {{ background: {card}; border: 1px solid {rgba(a, 0.14)}; border-radius: 9px; padding: 8px; selection-background-color: {rgba(a, 0.55)}; }}
 QComboBox {{ background: {card2}; border: 1px solid {rgba(a, 0.25)}; border-radius: 7px; padding: 6px 26px 6px 12px; min-width: 116px; }}
 QComboBox:hover {{ border-color: {a}; }}
@@ -727,6 +740,87 @@ class Ask(QWidget):
         paint.setPen(Qt.PenStyle.NoPen)
         paint.setBrush(QColor(2, 4, 14, 150))
         paint.drawRoundedRect(self.rect(), 8, 8)
+
+
+class Note(QWidget):
+    """A card in the corner of the screen, over everything, that never takes the keyboard."""
+
+    showing: list["Note"] = []
+
+    def __init__(self, title: str, text: str = "", kind: str = ""):
+        super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowDoesNotAcceptFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.setStyleSheet(style())
+        self.setFixedWidth(360)
+        self.kind = kind
+        row = QHBoxLayout(self)
+        row.setContentsMargins(18, 14, 14, 14)
+        row.setSpacing(14)
+        if kind == "remind":
+            row.addWidget(label("\ue823", "icon"), 0, Qt.AlignmentFlag.AlignTop)
+        words = QVBoxLayout()
+        words.setSpacing(3)
+        words.addWidget(label(title, "title", True))
+        if text:
+            words.addWidget(label(text, "dim", True))
+        row.addLayout(words, 1)
+        if kind == "remind":
+            words.addSpacing(6)
+            line = QHBoxLayout()
+            line.addWidget(button("5 more minutes", lambda: self._later(title)))
+            line.addWidget(button("Done", self.close, "main"))
+            line.addStretch(1)
+            words.addLayout(line)
+        else:
+            QTimer.singleShot(4200, self.close)
+
+    def _later(self, title: str) -> None:
+        import time
+
+        from nebula_apps import extras
+
+        extras.add_reminder(time.time() + 300, title)
+        self.close()
+
+    def come(self) -> None:
+        if self.kind != "remind":  # only the last one of these is worth reading
+            for other in [n for n in Note.showing if n.kind != "remind"]:
+                other.close()
+        Note.showing.append(self)
+        self.adjustSize()
+        self.show()
+        Note.place()
+
+    @staticmethod
+    def place() -> None:
+        screen = QApplication.primaryScreen()
+        if not screen:
+            return
+        room = screen.availableGeometry()
+        bottom = room.bottom() - 14
+        for note in Note.showing:
+            note.move(room.right() - note.width() - 14, bottom - note.height())
+            bottom -= note.height() + 8
+
+    def closeEvent(self, a0: Any) -> None:
+        if self in Note.showing:
+            Note.showing.remove(self)
+        Note.place()
+        super().closeEvent(a0)
+
+    def mousePressEvent(self, a0: Any) -> None:
+        if self.kind != "remind":
+            self.close()
+
+    def paintEvent(self, a0: Any) -> None:
+        paint = QPainter(self)
+        paint.setRenderHint(QPainter.RenderHint.Antialiasing)
+        paint.setPen(QColor(look.colors[0]))
+        paint.setBrush(QColor(*dark(look.colors[0], 0.075)))
+        paint.drawRoundedRect(self.rect().adjusted(1, 1, -1, -1), 11, 11)
+        paint.end()
 
 
 def toast(over: QWidget, text: str) -> None:

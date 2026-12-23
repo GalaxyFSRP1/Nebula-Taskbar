@@ -233,7 +233,7 @@ try {
     Copy-Item -Path (Join-Path $PSScriptRoot 'nebula\*.png') -Destination $base -Force
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'styles.css') -Destination $base -Force
     Copy-Item -Path (Join-Path $PSScriptRoot 'fonts\*.ttf') -Destination (Join-Path $ArtDir 'fonts') -Force
-    if ($Reset) { foreach ($f in 'theme.json', 'choices.json', 'windows.json') { Remove-Item -LiteralPath (Join-Path $ArtDir $f) -Force -ErrorAction SilentlyContinue } }
+    if ($Reset) { foreach ($f in 'theme.json', 'choices.json', 'windows.json', 'day.json') { Remove-Item -LiteralPath (Join-Path $ArtDir $f) -Force -ErrorAction SilentlyContinue } }
     if (-not $fresh) {
         New-Item -ItemType Directory -Force -Path $PreviousDir | Out-Null
         foreach ($f in 'config.yaml', 'styles.css') {
@@ -424,10 +424,10 @@ try {
     if ($fresh) { Write-Host 'Done. Your new taskbar is at the bottom of the screen.' -ForegroundColor Green }
     else { Write-Host "Done. You now have version $version." -ForegroundColor Green }
     if ($hiderOk) { Say $(if ((Get-RegValue 'HKCU:\Software\VioletTaskbar' 'WindowsKey') -eq 'start') { 'Press Alt+Space to search.' } else { 'Tap the Windows key to search.' }) }
-    if ($patched) { Say 'Alt+Tab has its own menu now. Win+E can open the new Files: turn that on in Settings > Nebula theme.' }
+    if ($patched) { Say 'Alt+Tab has its own menu now. Win+E can open the new Files: turn that on in Settings > Extras.' }
     if ($patched) { Say 'Ctrl+Alt+S shows the status of your PC, Ctrl+Alt+/ all the shortcuts.' }
     if (-not $fresh) { Say 'What is new: click the heart on the bar, then What''s new. It is also in CHANGELOG.txt.' }
-    if ((Get-RegValue 'HKCU:\Software\VioletTaskbar' 'AutoUpdate') -ne 0) { Say 'It updates itself. You can turn that off in Settings > Nebula theme.' }
+    if ((Get-RegValue 'HKCU:\Software\VioletTaskbar' 'AutoUpdate') -ne 0) { Say 'It updates itself. You can turn that off in Settings > Updates and care.' }
     Say 'To undo everything: Windows Settings > Apps > NebulaMapper Taskbar.'
     exit 0
 }

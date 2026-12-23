@@ -182,6 +182,16 @@ def _own(name: str, title: str, hint: str, start: int = 1, words: str = "") -> R
     return value(title, win.OWN_KEY, name, start=start, hint=hint, words=words)
 
 
+SLIDES = [("Never", 0), ("Every 15 minutes", 15), ("Every hour", 60), ("Every 6 hours", 360), ("Every day", 1440)]
+
+
+def _set_slides(minutes: int) -> None:
+    import time
+
+    win.reg_set(win.OWN_KEY, "SlidesLast", int(time.time()))
+    win.reg_set(win.OWN_KEY, "Slides", int(minutes))
+
+
 def _bar() -> list[Row]:
     from nebula_apps import choices
 
@@ -215,16 +225,34 @@ def pages() -> list[Page]:
             "\ue790",
             [
                 Row("Theme maker", kind="theme", words="colors color theme maker transparent transparency opacity popups bar icons preset"),
-                head("Updates"),
-                Row("NebulaMapper Taskbar", kind="updates", words="update version new github check automatic"),
-                _own("AutoUpdate", "Install new versions by itself", "Right after you sign in, or when nobody has used the PC for 5 minutes. Never during a game or video.", words="update automatic github"),
-                head("Extras"),
+                Row("Your own style", "For anything the theme maker does not have.", "button", set=lambda: win.open_it("notepad.exe", '"' + os.path.join(_config(), "my-style.css") + '"'), more="Edit", words="css"),
+            ],
+        ),
+        Page("bar", "The bar", "\ue7f4", _bar()),
+        Page("windows", "Open windows", "\ue8a9", [Row("Which windows you see", kind="openwindows", words="game missing bar alt tab hide show window beat saber")]),
+        Page(
+            "setups",
+            "My setups",
+            "\ue74e",
+            [
+                Row("Your setups", kind="setups", words="backup save restore profile export settings"),
+                head("Day and night"),
+                Row("Day and night", kind="daynight", words="schedule time automatic dark light evening morning"),
+            ],
+        ),
+        Page(
+            "extras",
+            "Extras",
+            "\ue945",
+            [
+                head("Games"),
+                Row("Game mode", kind="game", words="fps performance quiet do not disturb play"),
+                _own("GameAuto", "Game mode by itself", "When a game fills the screen, and off again after it. Browsers and video players don't count.", 0, "game mode automatic"),
+                _own("Rest", "The bar rests during games", "While a game or video fills the screen, the bar does less and leaves more power to it.", words="game mode performance fps optimize"),
+                head("Keys and windows"),
                 _own("AltTab", "Our own Alt+Tab menu", "Off gives you the normal one back.", words="alt tab window switcher"),
                 _own("AltTabAll", "Alt+Tab shows all desktops", "Off shows only the windows of the desktop you are on.", words="alt tab window switcher virtual desktop everything"),
                 _own("OurApps", "Windows keys open our apps", "Win+E: our files. Win+I: our settings. Ctrl+Shift+Esc: our task manager.", 0, "explorer task manager keys default replace"),
-                _own("Glow", "Glowing window borders", "The window you are using gets a glowing edge.", words="border glow"),
-                _own("Rest", "The bar rests during games", "While a game or video fills the screen, the bar does less and leaves more power to it.", words="game mode performance fps optimize"),
-                _own("Awake", "Keep the PC awake", "No sleep and no screen off while this is on.", 0, "caffeine sleep"),
                 Row(
                     "Windows key opens the search",
                     "Off opens the normal Start menu.",
@@ -233,13 +261,26 @@ def pages() -> list[Page]:
                     lambda on: win.reg_set(win.OWN_KEY, "WindowsKey", "search" if on else "start"),
                     words="start menu win key",
                 ),
+                _own("Glow", "Glowing window borders", "The window you are using gets a glowing edge.", words="border glow"),
+                _own("Awake", "Keep the PC awake", "No sleep and no screen off while this is on.", 0, "caffeine sleep"),
                 Row("Your shortcuts", "The keys and what they open.", "button", set=lambda: win.open_it("notepad.exe", '"' + os.path.join(_config(), "shortcuts.txt") + '"'), more="Edit", words="keyboard hotkeys"),
-                Row("Your own style", "For anything the theme maker does not have.", "button", set=lambda: win.open_it("notepad.exe", '"' + os.path.join(_config(), "my-style.css") + '"'), more="Edit", words="css"),
+                head("Reminders"),
+                Row("Reminders", kind="reminders", words="timer alarm remind me"),
             ],
         ),
-        Page("bar", "The bar", "\ue7f4", _bar()),
-        Page("windows", "Open windows", "\ue8a9", [Row("Which windows you see", kind="openwindows", words="game missing bar alt tab hide show window beat saber")]),
-        Page("setups", "My setups", "\ue74e", [Row("Your setups", kind="setups", words="backup save restore profile export settings")]),
+        Page(
+            "care",
+            "Updates and care",
+            "\ue90f",
+            [
+                Row("NebulaMapper Taskbar", kind="updates", words="update version new github check automatic"),
+                _own("AutoUpdate", "Install new versions by itself", "Right after you sign in, or when nobody has used the PC for 5 minutes. Never during a game or video.", words="update automatic github"),
+                head("Is everything all right?"),
+                Row("Check the taskbar", kind="check", words="health problem broken repair fix restart bar log error report"),
+                head("Make room"),
+                Row("Clean up", kind="clean", words="temporary files junk recycle bin disk space delete free"),
+            ],
+        ),
         Page(
             "system",
             "System",
@@ -349,9 +390,11 @@ def pages() -> list[Page]:
         Page(
             "look",
             "Personalization",
-            "\ue771",
+            "\ue8b9",
             [
                 Row("Wallpaper", kind="wallpaper", words="background picture desktop image"),
+                Row("Change it by itself", "Takes a picture from the folder below, but never during a game.", "choice", lambda: win.reg_get(win.OWN_KEY, "Slides", 0), _set_slides, SLIDES, "wallpaper slideshow automatic"),
+                Row("Folder with wallpapers", kind="slides", words="wallpaper slideshow"),
                 link("Background", "personalization-background", "Slideshow and fit.", "wallpaper slideshow spotlight"),
                 head("Colors"),
                 value("Dark mode in apps", PERSONAL, "AppsUseLightTheme", on=0, off=1, start=1, after=_colors, words="light theme"),

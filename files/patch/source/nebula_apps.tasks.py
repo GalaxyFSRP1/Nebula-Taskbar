@@ -5,6 +5,7 @@ import os
 import threading
 import time
 from collections import deque
+from collections.abc import Callable
 from typing import Any
 
 import psutil
@@ -403,7 +404,30 @@ class Tasks(NebulaWindow):
             item = menu.addAction(name)
             item.setEnabled(on)  # type: ignore[union-attr]
             item.triggered.connect(lambda _=False, action=action: action())  # type: ignore[union-attr]
+        vital = any(row["name"].lower() in VITAL for row in rows)
+        speed = QMenu("How important it is", menu)
+        speed.setEnabled(not vital and hasattr(psutil, "HIGH_PRIORITY_CLASS"))
+        for name, level in (("More than others", "HIGH_PRIORITY_CLASS"), ("Normal", "NORMAL_PRIORITY_CLASS"), ("Less than others", "BELOW_NORMAL_PRIORITY_CLASS"), ("Only when nothing else runs", "IDLE_PRIORITY_CLASS")):
+            item = speed.addAction(name)
+            item.triggered.connect(lambda _=False, level=level: self._each(rows, lambda p: p.nice(getattr(psutil, level)), "Done, until it is closed"))  # type: ignore[union-attr]
+        menu.addMenu(speed)
+        for name, step in (("Pause it", "suspend"), ("Go on again", "resume")):
+            item = menu.addAction(name)
+            item.setEnabled(not vital)  # type: ignore[union-attr]
+            item.triggered.connect(lambda _=False, step=step: self._each(rows, lambda p: getattr(p, step)(), "Paused. It does nothing until you let it go on." if step == "suspend" else "It goes on"))  # type: ignore[union-attr]
         menu.exec(self.view.viewport().mapToGlobal(spot))
+
+    def _each(self, rows: list[dict[str, Any]], what: Callable[[psutil.Process], Any], said: str) -> None:
+        failed = 0
+        for pid in (pid for row in rows for pid in row["pids"]):
+            try:
+                if pid != os.getpid():  # this window can't wake itself up again
+                    what(psutil.Process(pid))
+            except psutil.NoSuchProcess:
+                pass
+            except (psutil.Error, OSError):
+                failed += 1
+        toast(self, "Windows did not allow that. It may need admin rights." if failed else said)
 
     def closeEvent(self, a0: Any) -> None:
         self.watcher.stop.set()

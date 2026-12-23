@@ -18,7 +18,7 @@ No .msi? Click **Code** > **Download ZIP** above, extract it and double-click **
 
 You don't have to do anything. The taskbar looks here for a new version every 3 hours and after you sign in. It installs it right after you sign in, or when nobody has used the PC for 5 minutes, and never during a game or a full-screen video. Your settings stay.
 
-Updates run on your PC without asking. If you don't want that, turn them off in **Settings > Nebula theme**, and click **Check now** there when you do.
+Updates run on your PC without asking. If you don't want that, turn them off in **Settings > Updates and care**, and click **Check now** there when you do.
 
 ## Remove it
 
@@ -27,7 +27,8 @@ Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninst
 ## What you get
 
 - A bar with desktops 1 to 5, weather, live CPU, GPU, memory and disk rings, internet speed, music controls, to-do list, notes, focus timer and more
-- Tap the Windows key to search apps, files and the web
+- Tap the Windows key to search apps, files, every setting and the web, or type `remind 10 min pizza`
+- Game mode: quiet, fast and awake, with one click or by itself
 - A status panel with everything about your PC in one place
 - Its own Settings, Files, Notepad, Calculator, Picture Viewer and Task Manager
 - Alt+Tab with live pictures of every window, on all desktops
@@ -36,7 +37,7 @@ Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninst
 - A theme maker with 12 ready themes. Pick three colors yourself, or take them from your wallpaper
 - Matching themes for Terminal, VS Code, OBS and browsers
 
-![New in 9.4: Alt+Tab for all desktops, the bar, open windows and setups](preview-new.jpg)
+![New in 9.5: search, star menu, settings, and the tidied popups](preview-new.jpg)
 
 ![The apps](preview-apps.jpg)
 

@@ -58,7 +58,7 @@ SIDES = {"left": ("launcher_island", "desktops", "stats_island"), "right": ("med
 PARTS = ("desktops", *(name for parts in ISLANDS.values() for name, _, _ in parts))
 FIXED = ("home",)  # the way back to these settings
 HIDDEN = ("search", "status")  # only hidden when off, because their keys must keep working. nebula_fit.py does that.
-SWITCHES = ("AltTab", "AltTabAll", "OurApps", "AutoUpdate", "Glow", "Awake", "WindowsKey", "Rest", "ThemeColors")
+SWITCHES = ("AltTab", "AltTabAll", "OurApps", "AutoUpdate", "Glow", "Awake", "WindowsKey", "Rest", "ThemeColors", "GameAuto", "Slides", "SlidesFolder")
 DATE = "<font color='#93a4c8'>%a %b %d</font>&nbsp;&nbsp;&nbsp;"
 _lock = threading.RLock()
 

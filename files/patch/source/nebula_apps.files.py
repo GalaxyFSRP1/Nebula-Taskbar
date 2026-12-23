@@ -35,7 +35,7 @@ from PyQt6.QtWidgets import (
 )
 
 from nebula_apps import win
-from nebula_apps.look import Ask, NebulaWindow, Tabs, button, fill, glyph_icon, label, mark, nav_button, read_json, toast, write_json, art
+from nebula_apps.look import Ask, NebulaWindow, Tabs, button, fill, glyph_icon, label, mark, nav_button, read_json, toast, when, write_json, art
 from nebula_apps.settings import LinkCard, size
 
 log = logging.getLogger("nebula")
@@ -170,6 +170,62 @@ def unzip(path: str) -> str:
     return f"Unpacked to {os.path.basename(target)}"
 
 
+def many_names(paths: list[str], pattern: str) -> list[str]:
+    """New names from one pattern: # is a number, * is the old name. The end of each file stays."""
+    import re
+
+    made = []
+    wide = len(str(len(paths)))
+    if "#" not in pattern and "*" not in pattern:
+        pattern += " #"
+    for number, path in enumerate(paths, 1):
+        name = os.path.basename(path)
+        root, end = (name, "") if os.path.isdir(path) else os.path.splitext(name)
+        made.append(re.sub(r"#+", lambda m: str(number).zfill(max(wide, len(m[0]))), pattern).replace("*", root).strip() + end)
+    return made
+
+
+def rename_many(paths: list[str], names: list[str]) -> str:
+    """All or nothing. First to names nobody has, so that a and b can also change places."""
+    targets = [os.path.join(os.path.dirname(p), n) for p, n in zip(paths, names)]
+    low = [os.path.normcase(t) for t in targets]
+    if any(not n or set(n) & set('<>:"/\\|?*') or n[-1] in " ." for n in names):
+        return "A name can't have any of these: < > : \" / \\ | ? *"
+    if len(set(low)) != len(low):
+        return "Two of them would get the same name"
+    own = {os.path.normcase(p) for p in paths}
+    if any(os.path.exists(t) and os.path.normcase(t) not in own for t in targets):
+        return "One of these names is taken"
+    done: list[tuple[str, str]] = []
+    try:
+        for step in (lambda i: (paths[i], f"{paths[i]}.nebula-{i}"), lambda i: (f"{paths[i]}.nebula-{i}", targets[i])):
+            for index in range(len(paths)):
+                was, now = step(index)
+                os.rename(was, now)
+                done.append((was, now))
+    except OSError as error:
+        for was, now in reversed(done):
+            try:
+                os.rename(now, was)
+            except OSError:
+                log.warning("%s could not get its old name back", now)
+        return f"Nothing was renamed: {error.strerror}"
+    return f"{len(paths)} renamed"
+
+
+def print_of(path: str, stop: threading.Event | None = None) -> str:
+    """The SHA-256 of a file."""
+    import hashlib
+
+    made = hashlib.sha256()
+    with open(path, "rb") as file:
+        while part := file.read(1 << 20):
+            if stop and stop.is_set():
+                return ""
+            made.update(part)
+    return made.hexdigest()
+
+
 class Preview(QFrame):
     def __init__(self) -> None:
         super().__init__()
@@ -189,14 +245,36 @@ class Preview(QFrame):
             inside.addWidget(part)
         inside.addWidget(self.words, 1)
 
+    def _folder(self, path: str) -> tuple[str, str]:
+        """How much is in a folder, and what changed last. Stops counting at 2000, so a huge folder is no wait."""
+        folders, files = 0, []
+        try:
+            with os.scandir(path) as here:
+                for one in here:
+                    if one.is_dir():
+                        folders += 1
+                    elif not one.name.startswith(("desktop.ini", ".")):
+                        files.append((one.stat().st_mtime, one.name))
+                    if folders + len(files) >= 2000:
+                        return "More than 2000 things inside", ""
+        except OSError:
+            return "Can't look inside", ""
+        said = [f"{n} {word if n == 1 else word + 's'}" for n, word in ((folders, "folder"), (len(files), "file")) if n]
+        last = [name for _, name in sorted(files, reverse=True)[:6]]
+        return ", ".join(said) or "Empty", "Changed last:\n" + "\n".join(last) if last else ""
+
     def show_file(self, path: str, icon: QIcon) -> None:
         info = QFileInfo(path)
         end = info.suffix().lower()
         self.words.clear()
         self.name.setText(info.fileName() or path)
-        facts = [info.lastModified().toString("MMM d yyyy  HH:mm")]
+        facts = [when(info.lastModified().toMSecsSinceEpoch() / 1000)]
         if not info.isDir():
             facts.insert(0, size(info.size()))
+        else:
+            inside, newest = self._folder(path)
+            facts.insert(0, inside)
+            self.words.setText(newest)
         picture = QPixmap()
         if end in PICTURES and info.size() < 80_000_000:
             reader = QImageReader(path)
@@ -522,14 +600,19 @@ class Files(NebulaWindow):
                 add(name, icon, path)
         pinned = [p for p in self.saved.get("pinned", []) if os.path.isdir(p)]
         if pinned:
-            self.places_list.addWidget(label("Pinned", "h2"))
+            self._heading("Pinned")
             for path in pinned:
                 add(os.path.basename(path) or path, "\ue718", path)
-        self.places_list.addWidget(label("Drives", "h2"))
+        self._heading("Drives")
         for letter, name, _, _ in win.drives():
             add(f"{name or 'Drive'} ({letter})", "\ueda2", letter + "\\")
         self.places_list.addWidget(nav_button("\ue74d", "Recycle bin", lambda: win.open_it("shell:RecycleBinFolder")))
         self.places_list.addStretch(1)
+
+    def _heading(self, text: str) -> None:
+        heading = label(text, "h2")
+        heading.setContentsMargins(12, 10, 0, 2)  # in line with the signs under it
+        self.places_list.addWidget(heading)
 
     def _home(self) -> None:
         inside = QWidget()
@@ -659,27 +742,6 @@ class Files(NebulaWindow):
             if self.stack.currentWidget() is self.hits:
                 self._show()
             return
-        from PyQt6.QtGui import QStandardItem, QStandardItemModel
-
-        model = QStandardItemModel(self.hits)
-        model.setHorizontalHeaderLabels(["Name", "Folder"])
-        self.hits.setModel(model)
-        self.hits.setColumnWidth(0, 330)
-        self.hits.selectionModel().selectionChanged.connect(lambda *_: self._count())
-        self.stack.setCurrentWidget(self.hits)
-        self.said.setText("Searching...")
-        work = Work(self)
-        self.search = work
-
-        def add(paths: list[str]) -> None:
-            if work is not self.search:
-                return
-            for path in paths:
-                name = QStandardItem(self.icons.icon(QFileInfo(path)), os.path.basename(path))
-                name.setData(path, Qt.ItemDataRole.UserRole)
-                model.appendRow([name, QStandardItem(os.path.dirname(path))])
-            self.said.setText(f"{model.rowCount()} found so far")
-
         def job(work: Work) -> str:
             batch: list[str] = []
             count, sent = 0, time.monotonic()
@@ -700,9 +762,102 @@ class Files(NebulaWindow):
                 work.found.emit(batch)
             return f"{count} found" if count < 3000 else "The first 3000 are shown"
 
+        self._hunt("Searching...", job)
+
+    def _hunt(self, start: str, job: Callable[[Work], str]) -> None:
+        """Runs a job that finds files, and lists them while it is still looking."""
+        from PyQt6.QtGui import QStandardItem, QStandardItemModel
+
+        model = QStandardItemModel(self.hits)
+        model.setHorizontalHeaderLabels(["Name", "Folder"])
+        self.hits.setModel(model)
+        self.hits.setColumnWidth(0, 330)
+        self.hits.selectionModel().selectionChanged.connect(lambda *_: self._count())
+        self.stack.setCurrentWidget(self.hits)
+        self.said.setText(start)
+        work = Work(self)
+        self.search = work
+
+        def add(paths: list[str]) -> None:
+            if work is not self.search:
+                return
+            for path in paths:
+                name = QStandardItem(self.icons.icon(QFileInfo(path)), os.path.basename(path))
+                name.setData(path, Qt.ItemDataRole.UserRole)
+                model.appendRow([name, QStandardItem(os.path.dirname(path))])
+            self.said.setText(f"{model.rowCount()} found so far")
+
         work.found.connect(add)
         work.done.connect(lambda text: self.said.setText(text) if work is self.search else None)
         work.start(job)
+
+    def find_twins(self, folder: str) -> None:
+        """Files with exactly the same content. The ones that belong together are listed one after the other."""
+        self._stop_search()
+
+        def job(work: Work) -> str:
+            sizes: dict[int, list[str]] = {}
+            for here, folders, names in os.walk(folder):
+                if work.stop.is_set():
+                    return ""
+                folders[:] = [f for f in folders if f not in ("$Recycle.Bin", "System Volume Information", ".git", "node_modules")]
+                for name in names:
+                    path = os.path.join(here, name)
+                    try:
+                        total = os.path.getsize(path)
+                    except OSError:
+                        continue
+                    if total and not os.path.islink(path):
+                        sizes.setdefault(total, []).append(path)
+            count = spare = 0
+            for total, paths in sorted(((t, p) for t, p in sizes.items() if len(p) > 1), reverse=True):
+                same: dict[str, list[str]] = {}
+                for path in paths:
+                    try:
+                        mark_ = print_of(path, work.stop)
+                    except OSError:
+                        continue
+                    if work.stop.is_set():
+                        return ""
+                    same.setdefault(mark_, []).append(path)
+                for twins in same.values():
+                    if len(twins) > 1:
+                        work.found.emit(twins)
+                        count += len(twins) - 1
+                        spare += total * (len(twins) - 1)
+            return f"{count} files are there more than once. Without them you have {size(spare)} more" if count else "No file is there twice"
+
+        self._hunt("Comparing files...", job)
+
+    def _check_file(self, path: str) -> None:
+        def give(text: str) -> None:
+            if len(text) != 64:
+                toast(self, text)
+                return
+
+            def compare(other: str) -> None:
+                toast(self, "The same. The file is fine." if other.strip().lower() == text else "Not the same")
+
+            Ask(self, "SHA-256 of this file", text + "\n\nPaste the one from the website to compare them.", [("Compare", compare), ("Copy it", lambda _: QApplication.clipboard().setText(text)), ("Close", lambda *_: None)], "")  # type: ignore[union-attr]
+
+        toast(self, "Reading the file...")
+        work = Work(self)
+        work.done.connect(give)
+        work.start(lambda _: print_of(path))
+
+    def _how_big(self, folder: str) -> None:
+        def job() -> str:
+            total = count = 0
+            for here, _, names in os.walk(folder):
+                for name in names:
+                    try:
+                        total += os.lstat(os.path.join(here, name)).st_size
+                        count += 1
+                    except OSError:
+                        continue
+            return f"{size(total)} in {count} files"
+
+        self._long("Counting...", job)
 
     # ---- changing files
 
@@ -742,6 +897,15 @@ class Files(NebulaWindow):
     def rename(self) -> None:
         paths = self.chosen()
         if not paths:
+            return
+        if len(paths) > 1:
+            Ask(
+                self,
+                f"Rename {len(paths)} at once",
+                "# becomes a number, * becomes the old name. Like: Holiday ##",
+                [("Rename", lambda text: text.strip() and toast(self, rename_many(paths, many_names(paths, text.strip())))), ("Cancel", lambda *_: None)],
+                "* #",
+            )
             return
         path = paths[0]
         name = os.path.basename(path)
@@ -800,6 +964,7 @@ class Files(NebulaWindow):
             ("Paste\tCtrl+V", self.paste, bool(here)),
             ("", None, True),
             ("Hide hidden files\tCtrl+H" if self.saved.get("hidden") else "Show hidden files\tCtrl+H", self.toggle_hidden, True),
+            ("Find files that are there twice", lambda: self.find_twins(here), bool(here)),
             ("Terminal here", lambda: self.terminal(here), bool(here)),
             ("Open in Windows' own Explorer", lambda: win.open_it("explorer.exe", f'"{here}"' if here else ""), True),
         ):
@@ -865,13 +1030,22 @@ class Files(NebulaWindow):
             self._add(menu, "Cut\tCtrl+X", lambda: self.copy(True))
             self._add(menu, "Copy\tCtrl+C", self.copy)
             self._add(menu, "Copy path", lambda: QApplication.clipboard().setText("\n".join(paths)))  # type: ignore[union-attr]
-            self._add(menu, "Rename\tF2", self.rename, single)
+            self._add(menu, "Rename\tF2" if single else "Rename all...\tF2", self.rename)
             self._add(menu, "Delete\tDel", self.delete)
             menu.addSeparator()
             if single and one.lower().endswith(".zip"):
                 self._add(menu, "Unpack here", lambda: self._long("Unpacking...", lambda: unzip(one)))
             target = free_name(os.path.join(os.path.dirname(one), (os.path.splitext(os.path.basename(one))[0] if single else "Files") + ".zip"))
             self._add(menu, "Pack into a zip", lambda: self._long("Packing...", lambda: zip_up(paths, target)))
+            more = QMenu("More", menu)
+            self._add(more, "Make a copy here", lambda: self._after(lambda: win.file_job("copy", paths, os.path.dirname(one))))
+            self._add(more, "Copy the name", lambda: QApplication.clipboard().setText("\n".join(os.path.basename(p) for p in paths)))  # type: ignore[union-attr]
+            if folder and single:
+                self._add(more, "Find files that are there twice", lambda: self.find_twins(one))
+                self._add(more, "How big is it?", lambda: self._how_big(one))
+            elif single:
+                self._add(more, "Check it (SHA-256)", lambda: self._check_file(one))
+            menu.addMenu(more)
             self._add(menu, "Properties", lambda: win.properties(one), single)
         menu.exec(view.viewport().mapToGlobal(spot))
 

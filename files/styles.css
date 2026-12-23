@@ -1264,12 +1264,11 @@
 .open-meteo-card .hourly-data.snow { background-color: #bcd8ff; }
 .open-meteo-card .hourly-data .hourly-rain-animation { color: rgba(127, 220, 255, 40); background: transparent; }
 .open-meteo-card .hourly-data .hourly-snow-animation { color: rgba(255, 255, 255, 150); background: transparent; }
-.open-meteo-card .hourly-data-buttons { margin-top: 8px; margin-left: 8px; }
+.open-meteo-card .hourly-data-buttons { margin-top: 8px; margin-right: 4px; }
 .open-meteo-card .hourly-data-button {
-    font-family: var(--icon-font);
-    font-size: 15px;
-    min-width: 26px;
-    max-width: 26px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 0 10px;
     min-height: 26px;
     max-height: 26px;
     border-radius: 7px;
@@ -1696,7 +1695,7 @@
 .traffic-menu .today-section,
 .traffic-menu .alltime-section { margin: 8px 14px 0 14px; padding: 0 0 8px 0; border-bottom: 1px solid var(--line); }
 .traffic-menu .alltime-section { border-bottom: none; }
-.traffic-menu .section-title { font-size: 12px; font-weight: 700; color: var(--red-bright); margin-bottom: 2px; }
+.traffic-menu .section-title { font-size: 12px; font-weight: 700; color: var(--text-dim); margin-bottom: 2px; }
 .traffic-menu .data-text { font-size: 13px; color: var(--text-soft); padding: 2px 0; }
 .traffic-menu .data-value { font-size: 13px; font-weight: 700; color: var(--text); padding: 2px 0; }
 .traffic-menu .interface-info { font-size: 12px; color: var(--text-dim); padding: 4px 0 12px 0; }

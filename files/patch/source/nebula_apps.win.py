@@ -413,6 +413,33 @@ def file_job(kind: str, sources: list[str], target: str | None = None, recycle: 
         log.warning("%s gave code %s", kind, code)
 
 
+class _Bin(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.DWORD), ("size", ctypes.c_longlong), ("count", ctypes.c_longlong)]
+
+
+def recycle_bin() -> tuple[int, int]:
+    """Bytes and number of things in the recycle bin."""
+    facts = _Bin(ctypes.sizeof(_Bin))
+    if ctypes.WinDLL("shell32").SHQueryRecycleBinW(None, ctypes.byref(facts)):
+        return 0, 0
+    return facts.size, facts.count
+
+
+def empty_recycle_bin() -> None:
+    ctypes.WinDLL("shell32").SHEmptyRecycleBinW(None, None, 7)  # no question, no window, no sound
+
+
+def start_command(command: str) -> None:
+    """Starts what is written in the list of startup apps."""
+    subprocess.Popen(os.path.expandvars(command), creationflags=getattr(subprocess, "DETACHED_PROCESS", 0), close_fds=True)
+
+
+def beep() -> None:
+    import winsound
+
+    winsound.PlaySound("SystemExclamation", winsound.SND_ALIAS | winsound.SND_ASYNC)
+
+
 def drives() -> list[tuple[str, str, int, int]]:
     """Letter, name, total and free bytes of every drive that is ready."""
     found = []
@@ -596,6 +623,36 @@ def minimize_window(hwnd: int) -> None:
 def above_all(hwnd: int) -> None:
     """Over every other window, without taking the keyboard from the active one."""
     user32.SetWindowPos(wintypes.HWND(hwnd), wintypes.HWND(-1), 0, 0, 0, 0, 0x0013)
+
+
+def on_top(hwnd: int, on: bool) -> None:
+    """Keeps one of our windows over the others, or lets it go."""
+    user32.SetWindowPos(wintypes.HWND(hwnd), wintypes.HWND(-1 if on else -2), 0, 0, 0, 0, 0x0013)
+
+
+def full_screen() -> str:
+    """The program that fills a whole screen right now, like "game.exe". Empty when there is none."""
+    import psutil
+
+    front = user32.GetForegroundWindow()
+    if not front or user32.IsIconic(front):
+        return ""
+    name = ctypes.create_unicode_buffer(256)
+    user32.GetClassNameW(front, name, 256)
+    if name.value in ("Progman", "WorkerW", "XamlExplorerHostIslandWindow", "Windows.UI.Core.CoreWindow", "Shell_TrayWnd"):
+        return ""
+    try:
+        from core.utils import nebula_windows
+
+        if not nebula_windows.size(front)[2]:
+            return ""
+        owner = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(front, ctypes.byref(owner))
+        if owner.value == os.getpid():
+            return ""
+        return psutil.Process(owner.value).name().lower()
+    except (psutil.Error, OSError):
+        return ""
 
 
 def glass(hwnd: int) -> None:

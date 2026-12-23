@@ -191,7 +191,7 @@ class AppDialog(QDialog):
         self.show_only_group = show_only_group
         self.default_group = default_group
 
-        self.setWindowTitle(title or ("Edit App" if self.is_edit_mode else "Add New App"))
+        self.setWindowTitle(title or ("Edit app" if self.is_edit_mode else "Add an app"))
         self.setMinimumSize(460, 200)
         self.setProperty("class", "app-dialog")
         self.setWindowFlags(
@@ -1085,7 +1085,7 @@ class LaunchpadWidget(BaseWidget):
                 admin_action.triggered.connect(lambda: self._launch_app_elevated(app_data))
                 menu.addAction(admin_action)
 
-        add_action = QAction("Add New App", menu_parent)
+        add_action = QAction("Add an app", menu_parent)
         add_action.triggered.connect(self._add_new_app)
         menu.addAction(add_action)
 
@@ -1134,10 +1134,10 @@ class LaunchpadWidget(BaseWidget):
 
         menu.addSeparator()
 
-        order_action_az = QAction("Order A-Z", menu_parent)
+        order_action_az = QAction("Sort A to Z", menu_parent)
         order_action_az.triggered.connect(lambda: self._order_apps("az"))
         menu.addAction(order_action_az)
-        order_action_za = QAction("Order Z-A", menu_parent)
+        order_action_za = QAction("Sort Z to A", menu_parent)
         order_action_za.triggered.connect(lambda: self._order_apps("za"))
         menu.addAction(order_action_za)
         order_action_recent = QAction("Order by Recent", menu_parent)
@@ -1155,7 +1155,7 @@ class LaunchpadWidget(BaseWidget):
             menu.addAction(delete_action)
             menu.addSeparator()
 
-        exit_action = QAction("Exit Launchpad", menu_parent)
+        exit_action = QAction("Close", menu_parent)
         exit_action.triggered.connect(self._hide_launchpad)
         menu.addAction(exit_action)
 
@@ -1169,7 +1169,7 @@ class LaunchpadWidget(BaseWidget):
         if self._num_drag_items > 1:
             overlay_label = f"Drop {self._num_drag_items} Apps Here"
         else:
-            overlay_label = "Drop App Here"
+            overlay_label = "Drop the app here"
 
         if self._drop_overlay:
             # Update label text if overlay already exists
@@ -1862,13 +1862,13 @@ class LaunchpadWidget(BaseWidget):
 
         menu.addSeparator()
 
-        rename_action = QAction("Rename Group", menu_parent)
+        rename_action = QAction("Rename folder", menu_parent)
         rename_action.triggered.connect(lambda: self._rename_group(group_name))
         menu.addAction(rename_action)
 
         menu.addSeparator()
 
-        exit_action = QAction("Exit Launchpad", menu_parent)
+        exit_action = QAction("Close", menu_parent)
         exit_action.triggered.connect(self._hide_launchpad)
         menu.addAction(exit_action)
 
@@ -1880,7 +1880,7 @@ class LaunchpadWidget(BaseWidget):
         dialog = AppDialog(
             parent=self._launchpad_popup,
             app_data={"group": old_group},
-            title="Rename Group",
+            title="Rename folder",
             all_groups=self._get_all_groups(),
             show_only_group=True,
         )
@@ -2143,7 +2143,7 @@ class LaunchpadWidget(BaseWidget):
     def _delete_app(self, app_data: AppData):
         """Delete an app with modern styled confirmation dialog"""
         dialog = QDialog(self._launchpad_popup if self._launchpad_popup else None)
-        dialog.setWindowTitle("Delete App")
+        dialog.setWindowTitle("Delete app")
         dialog.setMinimumSize(400, 150)
         dialog.setWindowFlags(
             Qt.WindowType.Dialog

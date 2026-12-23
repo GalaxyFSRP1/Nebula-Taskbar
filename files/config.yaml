@@ -57,19 +57,19 @@ widgets:
       offset_left: -5
       border_color: "None"
       system_menu: false     # true adds Windows' own Settings and Task Manager
-      menu_labels: { shutdown: "Shut down", logout: "Sign out", system: "Settings", task_manager: "Task Manager", about: "About this PC" }
+      menu_labels: { hibernate: "\uE823   Hibernate", sleep: "\uE708   Sleep", restart: "\uE72C   Restart", shutdown: "\uE7E8   Shut down", lock: "\uE72E   Lock", logout: "\uE77B   Sign out", system: "Settings", task_manager: "Task manager", about: "About this PC" }
       power_menu: true
       menu_list:             # add your own: { title: "My game", path: "D:\\Games\\game.exe" }
-        - { title: "Settings", uri: "nebula:settings" }
-        - { title: "Files", uri: "nebula:files" }
-        - { title: "Task Manager", uri: "nebula:tasks" }
-        - { title: "Notepad", uri: "nebula:notepad" }
-        - { title: "Calculator", uri: "nebula:calculator" }
-        - { title: "Picture viewer", uri: "nebula:pictures" }
-        - { title: "Theme maker", uri: "nebula:theme" }
-        - { title: "Downloads", uri: "shell:Downloads" }
-        - { title: "Documents", uri: "shell:Personal" }
-        - { title: "Pictures", uri: "shell:My Pictures" }
+        - { title: "\uE713   Settings", uri: "nebula:settings" }
+        - { title: "\uE8B7   Files", uri: "nebula:files" }
+        - { title: "\uE9D9   Task manager", uri: "nebula:tasks" }
+        - { title: "\uE70B   Notepad", uri: "nebula:notepad" }
+        - { title: "\uE8EF   Calculator", uri: "nebula:calculator" }
+        - { title: "\uE8B9   Picture viewer", uri: "nebula:pictures" }
+        - { title: "\uE790   Theme maker", uri: "nebula:theme" }
+        - { title: "\uE896   Downloads", uri: "shell:Downloads" }
+        - { title: "\uE8A5   Documents", uri: "shell:Personal" }
+        - { title: "\uE91B   Pictures", uri: "shell:My Pictures" }
 
   drawer:                    # all your apps, with folders. It fills itself; drag to reorder, right-click for more
     type: "yasb.launchpad.LaunchpadWidget"
@@ -191,6 +191,7 @@ widgets:
         show_hourly_forecast: true
         time_format: "12h"
         hourly_icon_size: 22
+        hourly_point_spacing: 82
         current_line_color: "#7fdcff"
         hourly_forecast_buttons:
           enabled: true
@@ -719,6 +720,8 @@ widgets:
           microphone: { icon: "\uE720", show_source_selector: true, source_selector_icon: "\uE972" }
         power:
           button_menu_icon: "\uE76C"
+          power_plan_title: "Power plan"
+          power_mode_title: "Power mode"
         media:
           thumbnail_size: 52
           icons: *media_icons

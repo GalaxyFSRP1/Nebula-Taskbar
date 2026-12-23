@@ -1,4 +1,4 @@
-"""The calculator: normal, scientific and converting, with a list of what you worked out before."""
+"""The calculator: normal, scientific, converting, dates and numbers for programmers, with a list of what you worked out before."""
 
 import ast
 import math
@@ -6,8 +6,8 @@ from collections.abc import Callable
 from decimal import Decimal, localcontext
 from typing import Any
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QFrame, QGridLayout, QHBoxLayout, QLineEdit, QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtCore import QDate, QLocale, Qt
+from PyQt6.QtWidgets import QApplication, QDateEdit, QFrame, QGridLayout, QHBoxLayout, QLineEdit, QScrollArea, QSizePolicy, QSpinBox, QStackedWidget, QVBoxLayout, QWidget
 
 from nebula_apps.look import Combo, NebulaWindow, button, label, mark, toast
 
@@ -100,6 +100,43 @@ class Math:
         return Decimal(repr(round(do[name](float(x)), 14)))
 
 
+def whole(text: str) -> int:
+    """Whole numbers in any base, and the few things programmers do with them."""
+    do: dict[type, Callable[[int, int], int]] = {
+        ast.Add: lambda a, b: a + b,
+        ast.Sub: lambda a, b: a - b,
+        ast.Mult: lambda a, b: a * b,
+        ast.FloorDiv: lambda a, b: a // b,
+        ast.Div: lambda a, b: a // b,
+        ast.Mod: lambda a, b: a % b,
+        ast.BitAnd: lambda a, b: a & b,
+        ast.BitOr: lambda a, b: a | b,
+        ast.BitXor: lambda a, b: a ^ b,
+        ast.LShift: lambda a, b: a << b if 0 <= b <= 128 else 1 // 0,
+        ast.RShift: lambda a, b: a >> b if 0 <= b <= 128 else 1 // 0,
+    }
+
+    def at(part: ast.AST) -> int:
+        if isinstance(part, ast.Constant) and type(part.value) is int:
+            return part.value
+        if isinstance(part, ast.UnaryOp) and isinstance(part.op, (ast.USub, ast.Invert)):
+            return -at(part.operand) if isinstance(part.op, ast.USub) else ~at(part.operand)
+        if isinstance(part, ast.BinOp) and type(part.op) in do:
+            result = do[type(part.op)](at(part.left), at(part.right))
+            if abs(result) >= 1 << 128:
+                raise OverflowError
+            return result
+        raise ValueError
+
+    if len(text) > 120:
+        raise ValueError
+    text = text.strip().replace("#", "0x")
+    value = at(ast.parse(text, mode="eval").body)
+    if abs(value) >= 1 << 128:
+        raise OverflowError
+    return value
+
+
 def show(number: float | Decimal) -> str:
     with localcontext() as here:
         here.prec = 15
@@ -125,7 +162,7 @@ class Calculator(NebulaWindow):
     app_name, app_code = "Calculator", "\ue8ef"
 
     def __init__(self, _: str = ""):
-        super().__init__("Calculator", (640, 600), (380, 480))
+        super().__init__("Calculator", (680, 600), (480, 480))
         self.math = Math()
         self.fresh = False
         whole = QVBoxLayout()
@@ -134,7 +171,7 @@ class Calculator(NebulaWindow):
         modes = QHBoxLayout()
         modes.setSpacing(4)
         self.modes = {}
-        for name in ("Normal", "Scientific", "Convert"):
+        for name in ("Normal", "Scientific", "Convert", "Dates", "Code"):
             self.modes[name] = button(name, lambda name=name: self.mode(name), "nav")
             modes.addWidget(self.modes[name])
         modes.addStretch(1)
@@ -227,6 +264,8 @@ class Calculator(NebulaWindow):
         form.addWidget(self.turned)
         form.addStretch(1)
         self.pages.addWidget(self.units)
+        self.pages.addWidget(self._dates())
+        self.pages.addWidget(self._code())
         self.body.addLayout(whole, 1)
         self._new_kind("Length")
         self.mode("Normal")
@@ -234,10 +273,96 @@ class Calculator(NebulaWindow):
     def mode(self, name: str) -> None:
         for key, part in self.modes.items():
             mark(part, key == name)
-        self.pages.setCurrentIndex(1 if name == "Convert" else 0)
+        self.pages.setCurrentIndex({"Convert": 1, "Dates": 2, "Code": 3}.get(name, 0))
         self.science.setVisible(name == "Scientific")
         self.turn.setVisible(name == "Scientific")
-        (self.amount if name == "Convert" else self.line).setFocus()
+        {"Convert": self.amount, "Dates": self.first, "Code": self.number}.get(name, self.line).setFocus()
+
+    def _dates(self) -> QWidget:
+        """How long between two days, and which day is so many days later."""
+        page = QWidget()
+        form = QVBoxLayout(page)
+        form.setContentsMargins(0, 6, 0, 0)
+        form.setSpacing(10)
+        self.first, self.second = QDateEdit(QDate.currentDate()), QDateEdit(QDate(QDate.currentDate().year() + 1, 1, 1))
+        self.later = QSpinBox()
+        self.later.setRange(-99999, 99999)
+        self.later.setValue(30)
+        self.later.setSuffix(" days")
+        for name, part in (("From", self.first), ("To", self.second)):
+            part.setDisplayFormat(QLocale.system().dateFormat(QLocale.FormatType.ShortFormat).replace("yyyy", "yy").replace("yy", "yyyy"))
+            part.dateChanged.connect(lambda _: self._count_days())
+            line = QHBoxLayout()
+            line.addWidget(label(name, "dim"))
+            line.addStretch(1)
+            line.addWidget(part)
+            form.addLayout(line)
+        self.between = label("", "h1", True)
+        self.between_small = label("", "dim", True)
+        form.addWidget(self.between)
+        form.addWidget(self.between_small)
+        form.addSpacing(16)
+        line = QHBoxLayout()
+        line.addWidget(label("The first day and", "dim"))
+        line.addStretch(1)
+        line.addWidget(self.later)
+        self.later.valueChanged.connect(lambda _: self._count_days())
+        form.addLayout(line)
+        self.after = label("", "big", True)
+        form.addWidget(self.after)
+        form.addStretch(1)
+        self._count_days()
+        return page
+
+    def _count_days(self) -> None:
+        one, two = self.first.date(), self.second.date()
+        days = one.daysTo(two)
+        self.between.setText(f"{abs(days)} day" + ("" if abs(days) == 1 else "s"))
+        work = sum(1 for d in range(min(abs(days), 40000)) if (one if days > 0 else two).addDays(d).dayOfWeek() < 6)
+        weeks, rest = divmod(abs(days), 7)
+        self.between_small.setText(f"{weeks} week{'' if weeks == 1 else 's'} and {rest} day{'' if rest == 1 else 's'}. {work} of them are Monday to Friday.")
+        self.after.setText(QLocale.system().toString(one.addDays(self.later.value()), QLocale.FormatType.LongFormat))
+
+    def _code(self) -> QWidget:
+        """One number, written the four ways a programmer needs."""
+        page = QWidget()
+        form = QVBoxLayout(page)
+        form.setContentsMargins(0, 6, 0, 0)
+        form.setSpacing(8)
+        self.number = QLineEdit("255")
+        self.number.setStyleSheet("font-size: 24px; font-weight: 700;")
+        self.number.setAccessibleName("Number")
+        self.number.setToolTip("255, 0xff, 0b1010 or 0o17. Also with + - * // % & | ^ << >>")
+        self.number.textChanged.connect(lambda _: self._bases())
+        form.addWidget(self.number)
+        form.addWidget(label("Also 0xff, 0b1010 and sums like 1 << 8 or 0xf0 | 3", "dim"))
+        self.bases = {}
+        for name in ("Decimal", "Hex", "Binary", "Octal"):
+            made = button("", lambda name=name: self._take(name), "", "Click to copy")
+            made.setStyleSheet("text-align: left; padding: 9px 12px; font-weight: 400;")
+            self.bases[name] = made
+            form.addWidget(made)
+        form.addStretch(1)
+        self._bases()
+        return page
+
+    def _take(self, name: str) -> None:
+        if board := QApplication.clipboard():
+            board.setText(self.bases[name].text().split("   ", 1)[-1].replace(" ", ""))
+        toast(self, "Copied")
+
+    def _bases(self) -> None:
+        try:
+            value = whole(self.number.text())
+        except Exception:
+            for name, part in self.bases.items():
+                part.setText(name)
+            return
+        sign = "-" if value < 0 else ""
+        bits = f"{abs(value):b}"
+        bits = " ".join(bits.zfill(-(-len(bits) // 4) * 4)[i : i + 4] for i in range(0, -(-len(bits) // 4) * 4, 4))
+        for name, text in (("Decimal", str(value)), ("Hex", f"{sign}0x{abs(value):X}"), ("Binary", sign + bits), ("Octal", f"{sign}0o{abs(value):o}")):
+            self.bases[name].setText(f"{name}   {text}")
 
     def _turn(self) -> None:
         self.math.degrees = not self.math.degrees
@@ -315,7 +440,7 @@ class Calculator(NebulaWindow):
             self.clear()
         elif a0.key() == Qt.Key.Key_C and a0.modifiers() & Qt.KeyboardModifier.ControlModifier:
             if board := QApplication.clipboard():
-                board.setText(self.turned.text() if self.pages.currentIndex() else self.line.text())
+                board.setText({1: self.turned.text(), 2: self.between.text(), 3: self.number.text()}.get(self.pages.currentIndex(), self.line.text()))
             toast(self, "Copied")
         else:
             super().keyPressEvent(a0)
