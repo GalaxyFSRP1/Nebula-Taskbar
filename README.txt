@@ -59,9 +59,10 @@ WHAT'S ON THE BAR, LEFT TO RIGHT
                    microphone, power mode
 
 THE APPS (star menu, Start menu, or the shortcut)
-  Settings         Ctrl+Alt+,   Screen, sound, dark mode, mouse, privacy, startup apps and
-                   more. Rows with an arrow in a box open the page of Windows, for things
-                   only Windows can change, like passwords, updates and pairing
+  Settings         Ctrl+Alt+,   Wi-Fi, Bluetooth, screen, night light, sound, power, printers,
+                   VPN, users, privacy, updates and more, all in one place. Only your PIN,
+                   face, Microsoft account and default programs open a window of Windows,
+                   because it lets no other program change them
   Theme maker      Ctrl+Alt+.   Three colors, a ready-made theme, or the colors of your
                    wallpaper or a picture. How big the bar is, how see-through
                    everything is. "Copy as a code" is for sharing it. Changes save by
@@ -119,7 +120,8 @@ YOUR CHOICES (in Settings)
   Updates and care Updates, a check with "Fix it" buttons, a clean-up, the biggest files
 
 DESKTOP CARDS
-  Clock, weather, music, your PC, calendar, to-do list, note, countdown and pictures, on
+  Clock, weather, music, your PC, calendar, to-do list, note, countdown, pictures,
+  quick switches, internet speed, battery, drives, clocks of the world and screen time, on
   the desktop under your windows. Switch them on in Settings > Desktop cards. Drag to
   move, right-click for size and choices. Lock them there so that they can't move.
 

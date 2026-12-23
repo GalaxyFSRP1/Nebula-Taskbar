@@ -411,6 +411,17 @@ def set_startup(name: str, on: bool) -> None:
     reg_set(APPROVED, name, bytes([2 if on else 3]) + bytes(11))
 
 
+def network_name() -> str:
+    """What the network you are in is called, or nothing."""
+    from winrt.windows.networking.connectivity import NetworkInformation
+
+    try:
+        now = NetworkInformation.get_internet_connection_profile()
+        return str(now.profile_name) if now else ""
+    except OSError:
+        return ""
+
+
 def radios() -> list[tuple[str, bool]]:
     """Wi-Fi and Bluetooth, and whether they are on."""
     import asyncio

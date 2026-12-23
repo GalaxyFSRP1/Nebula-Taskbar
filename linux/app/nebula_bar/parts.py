@@ -1022,7 +1022,7 @@ class Wifi(Part):
         now = self.watch.now
         signs = self.options.get("wifi_icons") or ["\ue871", "\ue872", "\ue873", "\ue874", "\ue701"]
         kind = now.get("kind")
-        self.sign.setText(signs[min(4, int(now.get("strength", 0)) // 20)] if kind == "wifi" else str(self.options.get("ethernet_icon", "\ue839")) if kind else "\ueb55" if now else signs[0])
+        self.sign.setText(signs[min(4, int(now.get("strength", 0)) // 20)] if kind == "wifi" else str(self.options.get("ethernet_icon", "\ue839")) if kind else "\ue774" if now else signs[0])
         self.sign.setToolTip(str(now.get("name") or "Not connected"))
         self.number.setText(str(now.get("name", "")))
 

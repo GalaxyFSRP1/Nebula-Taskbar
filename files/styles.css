@@ -1753,3 +1753,41 @@
 .todo-menu .header .tab-buttons { background-color: var(--well); color: #ffffff; margin-left: 3px; }
 .todo-menu .header .tab-buttons:checked { background-color: rgba(20, 90, 180, 0.75); }
 .open-meteo-card .hourly-data-button { background-color: var(--well); color: #ffffff; }
+
+/* ---------- Wi-Fi and Bluetooth, rounder and clearer ---------- */
+.wifi-menu { min-width: 384px; max-width: 384px; min-height: 520px; max-height: 520px; }
+.bluetooth-menu { min-width: 384px; max-width: 384px; min-height: 520px; }
+.wifi-menu .header { font-size: 22px; padding: 16px 10px 14px 10px; }
+.bluetooth-menu .header .title { font-size: 22px; }
+.wifi-menu .wifi-item { min-height: 46px; padding: 5px 12px 5px 8px; margin: 3px 10px; border-radius: 11px; }
+.bluetooth-menu .bluetooth-item { min-height: 48px; margin: 3px 10px; border-radius: 11px; }
+.wifi-menu .wifi-item .icon {
+    font-size: 19px;
+    background-color: var(--card);
+    border-radius: 10px;
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    margin-right: 12px;
+}
+.bluetooth-menu .bluetooth-item .icon { border-radius: 10px; }
+.wifi-menu .wifi-item[active=true] { min-height: 96px; }
+.wifi-menu .wifi-item[active=true] .icon,
+.bluetooth-menu .bluetooth-item.active .icon { background-color: var(--blue-fill); color: #ffffff; }
+.wifi-menu .wifi-item .connect,
+.bluetooth-menu .bluetooth-item .connect { border-radius: 9px; padding: 8px 20px; }
+.wifi-menu .wifi-item .password { border-radius: 9px; padding: 7px 11px; }
+.wifi-menu .error-message,
+.bluetooth-menu .error-message { border-radius: 10px; margin: 8px 12px; padding: 10px 12px; }
+.wifi-menu .footer,
+.bluetooth-menu .footer { border-radius: 11px; padding: 6px 8px 6px 12px; }
+.wifi-menu .footer .refresh-icon,
+.bluetooth-menu .footer .scan-icon { min-width: 34px; min-height: 34px; border-radius: 10px; color: var(--blue-bright); }
+.wifi-menu .footer .refresh-icon:pressed,
+.bluetooth-menu .footer .scan-icon:pressed { background-color: var(--blue-fill); color: #ffffff; }
+.control-center-menu .section.quick-actions .button .icon { border-radius: 12px; }
+.control-center-menu .section.quick-actions .button .icon:hover { border: 1px solid rgba(135, 215, 255, 0.55); }
+.audio-menu .device,
+.microphone-menu .device,
+.home-menu .menu-item { border-radius: 9px; }

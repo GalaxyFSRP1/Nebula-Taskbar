@@ -669,6 +669,13 @@ def set_startup(name: str, on: bool) -> None:
 # ------------------------------------------------ Wi-Fi and Bluetooth on or off
 
 
+def network_name() -> str:
+    """What the network you are in is called, or nothing."""
+    from nebula_bar import net
+
+    return str(net.state().get("name", ""))
+
+
 def radios() -> list[tuple[str, bool]]:
     from nebula_bar import net
 

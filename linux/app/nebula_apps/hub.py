@@ -132,6 +132,35 @@ def _password(rest: str) -> None:
 _rest = [0.0, 0.0]  # how many seconds you have looked at the screen, and when we counted last
 
 
+class _Codes(QObject):
+    made = pyqtSignal(str)
+
+
+_codes = _Codes()
+
+
+def _wifi_code() -> None:
+    """The Wi-Fi you are in as a code for a phone."""
+    from nebula_apps import qr
+    from nebula_apps.set_page import side, wifi_code
+
+    if not _codes.receivers(_codes.made):
+        _codes.made.connect(lambda text: qr.Card(text).come())
+
+    def work() -> None:
+        do = side()
+        now = next((n["name"] for n in do.wifi_list()[0] if n["on"]), "")
+        password = do.wifi_password(now) if now else None
+        if not now:
+            card.emit("You are not on Wi-Fi", "")
+        elif password is None:
+            card.emit("No code for this Wi-Fi", f"{win.SYSTEM} does not tell its password.")
+        else:
+            _codes.made.emit(wifi_code(now, password))
+
+    win.in_background(work)
+
+
 def _eyes() -> None:
     """Every now and then: look at something far away."""
     import time
@@ -183,6 +212,21 @@ def do(what: str) -> None:
         _password(rest)
     elif what == "dark":
         win.set_dark_mode(not win.dark_mode())
+    elif what == "night":
+        from nebula_apps import warm
+
+        on = warm.flip()
+        card.emit("Night light is on" if on else "Night light is off", "Less blue, easier on your eyes." if on else "")
+    elif what == "wificode":
+        _wifi_code()
+    elif what == "quiet":
+
+        def quiet() -> None:
+            on = extras._quiet() in ("", "disabled")
+            extras._quiet("priority" if on else "disabled")
+            card.emit("Do not disturb is on" if on else "Do not disturb is off", "Messages wait." if on else "")
+
+        win.in_background(quiet)
     elif what == "cards":
         flip_cards()
     elif what == "shot":
@@ -318,8 +362,14 @@ def _slow_look() -> None:
 
     global _watch
     _watch = _watch or extras.GameWatch()
+    from nebula_apps import warm
+
+    if not win.LINUX:
+        warm.look()
 
     def work() -> None:
+        if win.LINUX:
+            warm.look()
         _watch.look()
         if not win.full_screen():  # not in the middle of a game or a film
             if extras.slides_due():
@@ -367,8 +417,11 @@ def open_app(what: str) -> None:
     if what.lower().startswith("nebula:"):  # a link, like nebula:tasks or nebula:settings%20sound
         what = unquote(what[7:].strip("/ ")) or "settings"
         # A website may use such a link too, so it can't open files, or folders on somebody else's PC
-        if what.split(" ")[0].lower() not in ("settings", "theme", "files", "shot", "clock", "notes") or "\\\\" in what or "//" in what:
+        if what.split(" ")[0].lower() not in ("settings", "theme", "files", "shot", "clock", "notes", "do") or "\\\\" in what or "//" in what:
             what = what.split(" ")[0]
+        if what.lower() in ("do night", "do wificode", "do game", "do awake", "do dark"):  # the buttons of the bar use these
+            do(what)
+            return
         if what.split(" ")[0].lower() in ("do", "run", "say"):
             return
         if what.split(" ")[0].lower() == "shot" and what.lower() not in ("shot text", "shot gif", "shot pin"):
@@ -669,8 +722,10 @@ def _leave() -> None:
         if keep := getattr(window, "keep", None):
             keep()
         window.close()
-    from nebula_apps import calm, choices, notes
+    from nebula_apps import calm, choices, notes, warm
     from nebula_apps.times import Count
+
+    warm.close()
 
     if notes._store:
         notes._store.write()

@@ -10,7 +10,7 @@ from PyQt6.QtCore import QDate, QLocale, QRectF, QSize, QTimer, Qt
 from PyQt6.QtGui import QColor, QImageReader, QPainter, QPainterPath, QPixmap
 from PyQt6.QtWidgets import QApplication, QGridLayout, QLineEdit, QPlainTextEdit, QPushButton, QStackedWidget, QTextBrowser, QVBoxLayout, QWidget
 
-from nebula_apps import win
+from nebula_apps import warm, win
 from nebula_apps.look import TEXT, Combo, button, config_dir, label, look, mark, read_json, write_json
 from nebula_bar import net, power
 from nebula_bar.facts import amount, facts, speed
@@ -260,7 +260,7 @@ class Wallpapers(Popup):
 
         self.places = [p for p in dict.fromkeys((slides_folder(), os.path.join(win.known_folder("Pictures"), "Wallpapers"), win.known_folder("Pictures"), "/usr/share/backgrounds", "/usr/share/wallpapers")) if os.path.isdir(p)]
         self.said = label("", "dim")
-        self.head("Wallpapers", self.said, tool("\ue8b1", self._any, "Any of them"))
+        self.head("Wallpapers", self.said, tool("\ue8b9", self._any, "Any of them"))
         inside = QWidget()
         self.grid = QGridLayout(inside)
         self.grid.setContentsMargins(0, 0, 6, 0)
@@ -386,7 +386,7 @@ class Weather(Popup):
             self.fresh()
             return
         now, day = here.now(), here.data.get("daily") or {}
-        self.inside.addLayout(line(label(here.place, "big"), None, tool("\ue72c", here.fetch, "Look again"), tool("\ue707", self._ask, "Another place")))
+        self.inside.addLayout(line(label(here.place, "big"), None, tool("\ue72c", here.fetch, "Look again"), tool("\ue774", self._ask, "Another place")))
         if not now:
             self.inside.addWidget(label("One moment. This needs the internet.", "dim"))
             self.fresh()
@@ -437,7 +437,7 @@ class Weather(Popup):
                 self.asking = False
                 weather().choose(one)
 
-            self.places.addWidget(row_button("\ue707", f"{one.get('name')}   {where}", use))
+            self.places.addWidget(row_button("\ue774", f"{one.get('name')}   {where}", use))
         self.fresh()
 
 
@@ -596,7 +596,7 @@ class Center(Popup):
     def _read(self) -> dict[str, Any]:
         from nebula_apps import extras
 
-        found = {"wifi": net.wifi_on() if net.has_wifi() else None, "blue": net.blue_on(), "quiet": power.quiet(), "dark": win.dark_mode(), "night": night(), "awake": bool(win.reg_get(win.OWN_KEY, "Awake", 0)), "game": extras.game_on()}
+        found = {"wifi": net.wifi_on() if net.has_wifi() else None, "blue": net.blue_on(), "quiet": power.quiet(), "dark": win.dark_mode(), "night": warm.is_on(), "awake": bool(win.reg_get(win.OWN_KEY, "Awake", 0)), "game": extras.game_on()}
         found["modes"], found["mode"] = power.modes(), power.mode()
         found["screens"] = [(key, name, power.bright(key)) for key, name in power.screens()]
         return found
@@ -664,7 +664,7 @@ class Center(Popup):
         self._flip("dark", win.set_dark_mode)
 
     def _night(self) -> None:
-        self._flip("night", set_night)
+        self._flip("night", lambda on: warm.put("on" if on else "off"))
 
     def _awake(self) -> None:
         self._flip("awake", lambda on: win.reg_set(win.OWN_KEY, "Awake", int(on)))
@@ -673,26 +673,6 @@ class Center(Popup):
         from nebula_apps import extras
 
         self._flip("game", extras.set_game)
-
-
-_COLOR = "org.gnome.settings-daemon.plugins.color"
-
-
-def night() -> bool | None:
-    """Warm colors in the evening. None where the desktop has no such thing."""
-    where = win._desktop()
-    if where == "kde":
-        return win.quiet("kreadconfig6", "--file", "kwinrc", "--group", "NightColor", "--key", "Active").strip() == "true"
-    found = win.setting(_COLOR, "night-light-enabled")
-    return None if found is None else bool(found)
-
-
-def set_night(on: bool) -> None:
-    if win._desktop() == "kde":
-        win.works("kwriteconfig6", "--notify", "--file", "kwinrc", "--group", "NightColor", "--key", "Active", "true" if on else "false")
-        win.works("dbus-send", "--session", "--type=method_call", "--dest=org.kde.KWin", "/KWin", "org.kde.KWin.reconfigure")
-        return
-    win.set_setting(_COLOR, "night-light-enabled", on)
 
 
 # ------------------------------------------------ the state of the computer

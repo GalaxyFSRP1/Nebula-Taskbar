@@ -1,0 +1,280 @@
+"""More cards for the desktop: quick switches, internet speed, battery, drives, clocks of other cities and screen time."""
+
+import logging
+import time
+from collections import deque
+from typing import Any
+
+from PyQt6.QtCore import QDateTime, QLocale, QPointF, QRectF, Qt, QTimeZone
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
+from PyQt6.QtWidgets import QMenu
+
+from nebula_apps import win
+from nebula_apps.look import SOFT, look
+from nebula_apps.widgets import WIDE, Tile, _Post, _speed, change
+
+log = logging.getLogger("nebula")
+MIDDLE, RIGHT = Qt.AlignmentFlag.AlignHCenter, Qt.AlignmentFlag.AlignRight
+
+
+class Asking(Tile):
+    """A card that asks for something slow in the background, and draws what it knew last."""
+
+    every = 5  # seconds
+
+    def __init__(self, desk: Any, item: dict[str, Any]):
+        super().__init__(desk, item)
+        self.facts: Any = None
+        self._busy = False
+        self._post = _Post(self)
+        self._post.said.connect(self._got)
+
+    def ask(self) -> Any:
+        raise NotImplementedError
+
+    def _got(self, facts: Any) -> None:
+        self._busy = False
+        if facts is not None:
+            self.facts = facts
+        self.update()
+
+    def again(self) -> None:
+        if self._busy:
+            return
+        self._busy = True
+
+        def work() -> None:
+            facts = None
+            try:
+                facts = self.ask()
+            except Exception:
+                log.debug("The %s card got no answer", self.item["kind"], exc_info=True)
+            try:
+                self._post.said.emit(facts)
+            except RuntimeError:
+                pass  # the card is gone
+
+        win.in_background(work)
+
+    def tick(self) -> None:
+        if self.facts is None or self.desk.beat % self.every == 0:
+            self.again()
+
+    def bar(self, paint: QPainter, room: QRectF, share: float, bad: bool = False) -> None:
+        paint.setPen(Qt.PenStyle.NoPen)
+        paint.setBrush(QColor(255, 255, 255, 30))
+        half = room.height() / 2
+        paint.drawRoundedRect(room, half, half)
+        full = QRectF(room.x(), room.y(), max(room.height(), room.width() * min(1.0, max(0.0, share))), room.height())
+        paint.setBrush(QColor("#ff5b78") if bad else look.gradient(room.left(), 0, room.right(), 0))
+        paint.drawRoundedRect(full, half, half)
+
+
+class Switches(Asking):
+    room = (WIDE, 172)
+    THINGS = (("night", "\ue793", "Night light"), ("quiet", "\ue7ed", "Quiet"), ("dark", "\ue708", "Dark"), ("awake", "\uec32", "Awake"), ("game", "\ue7fc", "Game mode"), ("wificode", "\ue8ea", "Wi-Fi code"))
+
+    def ask(self) -> dict[str, bool]:
+        from nebula_apps import extras, warm
+
+        return {"night": warm.is_on(), "quiet": extras._quiet() not in ("", "disabled"), "dark": bool(win.dark_mode()), "awake": bool(win.reg_get(win.OWN_KEY, "Awake", 0)), "game": extras.game_on()}
+
+    def press(self, what: str) -> None:
+        from nebula_apps import hub
+
+        if self.facts and what in self.facts:
+            self.facts[what] = not self.facts[what]
+            self.update()
+        hub.do(what)
+
+    def draw(self, paint: QPainter) -> None:
+        for i, (key, sign, name) in enumerate(self.THINGS):
+            room = QRectF(12 + i % 3 * 107, 12 + i // 3 * 76, 101, 70)
+            on = bool((self.facts or {}).get(key))
+            paint.setPen(Qt.PenStyle.NoPen)
+            paint.setBrush(look.gradient(room.left(), room.top(), room.right(), room.bottom(), 190) if on else QColor(255, 255, 255, 38 if room.contains(self.over) else 18))
+            paint.drawRoundedRect(room, 11, 11)
+            self.text(paint, QRectF(room.x(), room.y() + 9, room.width(), 28), sign, 20, "#ffffff", at=MIDDLE)
+            self.text(paint, QRectF(room.x() + 4, room.y() + 42, room.width() - 8, 18), name, 12, "#ffffff" if on else SOFT, at=MIDDLE)
+            self.spots.append((room, lambda key=key: self.press(key)))
+
+
+class Internet(Tile):
+    room = (WIDE, 150)
+
+    def __init__(self, desk: Any, item: dict[str, Any]):
+        super().__init__(desk, item)
+        self.down: deque[float] = deque([0.0] * 60, maxlen=60)
+        self.up: deque[float] = deque([0.0] * 60, maxlen=60)
+        self._last: tuple[float, int, int] | None = None
+
+    def looked_at(self, seen: bool) -> None:
+        self._last = None
+
+    def tick(self) -> None:
+        import psutil
+
+        now, net = time.monotonic(), psutil.net_io_counters()
+        if self._last and now - self._last[0] > 0.5:
+            span = now - self._last[0]
+            self.down.append(max(0, net.bytes_recv - self._last[1]) / span)
+            self.up.append(max(0, net.bytes_sent - self._last[2]) / span)
+        self._last = (now, net.bytes_recv, net.bytes_sent)
+        self.update()
+
+    def _line(self, paint: QPainter, values: deque[float], top: float, color: str, fill: bool) -> None:
+        path, step = QPainterPath(), (WIDE - 32) / 59
+        for i, value in enumerate(values):
+            spot = QPointF(16 + i * step, 138 - 78 * min(1.0, value / top))
+            path.lineTo(spot) if i else path.moveTo(spot)
+        if fill:
+            under = QPainterPath(path)
+            under.lineTo(WIDE - 16, 138)
+            under.lineTo(16, 138)
+            paint.fillPath(under, look.gradient(16, 60, WIDE - 16, 138, 70))
+        paint.setBrush(Qt.BrushStyle.NoBrush)
+        paint.setPen(QPen(QColor(color), 1.8))
+        paint.drawPath(path)
+
+    def draw(self, paint: QPainter) -> None:
+        top = max(64 * 1024.0, max(self.down), max(self.up)) * 1.1
+        self._line(paint, self.down, top, look.colors[0], True)
+        self._line(paint, self.up, top, look.colors[1], False)
+        self.text(paint, QRectF(16, 12, 150, 26), "\ue74b  " + _speed(self.down[-1]), 18, bold=True)
+        self.text(paint, QRectF(174, 12, 150, 26), "\ue74a  " + _speed(self.up[-1]), 18, SOFT, True, RIGHT)
+        self.text(paint, QRectF(16, 36, 200, 16), "The last minute", 11, SOFT)
+
+
+class Battery(Asking):
+    room = (WIDE, 120)
+    every = 10
+
+    def ask(self) -> Any:
+        import psutil
+
+        return psutil.sensors_battery() or False
+
+    def draw(self, paint: QPainter) -> None:
+        now = self.facts
+        if not now:
+            self.text(paint, QRectF(16, 34, 308, 26), "One moment..." if now is None else "No battery", 17, bold=True)
+            self.text(paint, QRectF(16, 60, 308, 20), "" if now is None else "This PC is always plugged in.", 12, SOFT)
+            return
+        self.text(paint, QRectF(16, 14, 200, 48), f"{now.percent:.0f}%", 40, display=True)
+        left = now.secsleft
+        words = "Full" if now.power_plugged and now.percent >= 99 else "Charging" if now.power_plugged else f"{left // 3600} h {left // 60 % 60} min left" if left and 0 < left < 200000 else "On battery"
+        self.text(paint, QRectF(150, 26, 174, 24), words, 14, SOFT, at=RIGHT)
+        self.bar(paint, QRectF(16, 78, 308, 14), now.percent / 100, now.percent <= 15 and not now.power_plugged)
+        self.spots.append((QRectF(0, 0, WIDE, 120), lambda: self.desk.open("settings power" if not win.LINUX else "settings system battery")))
+
+
+class Drives(Asking):
+    room = (WIDE, 172)
+    every = 60
+
+    def ask(self) -> list[Any]:
+        return [d for d in win.drives() if d[2]][:3]
+
+    def draw(self, paint: QPainter) -> None:
+        for i, (letter, name, total, free) in enumerate(self.facts or []):
+            y = 12 + i * 52
+            share = 1 - free / total
+            self.text(paint, QRectF(16, y, 180, 22), win.drive_title(letter, name), 14, bold=True)
+            self.text(paint, QRectF(170, y, 154, 22), f"{free / 1024**3:.0f} GB free", 12, SOFT, at=RIGHT)
+            self.bar(paint, QRectF(16, y + 27, 308, 9), share, share > 0.93)
+            self.spots.append((QRectF(8, y, 324, 46), lambda letter=letter: self.desk.open(f"files {letter}:\\" if len(letter) == 1 and letter.isalpha() else f"files {letter}")))
+
+
+CITIES = (("Los Angeles", "America/Los_Angeles"), ("Denver", "America/Denver"), ("Chicago", "America/Chicago"), ("New York", "America/New_York"), ("Sao Paulo", "America/Sao_Paulo"), ("London", "Europe/London"), ("Paris", "Europe/Paris"), ("Berlin", "Europe/Berlin"), ("Athens", "Europe/Athens"), ("Cairo", "Africa/Cairo"), ("Lagos", "Africa/Lagos"), ("Moscow", "Europe/Moscow"), ("Dubai", "Asia/Dubai"), ("Mumbai", "Asia/Kolkata"), ("Bangkok", "Asia/Bangkok"), ("Singapore", "Asia/Singapore"), ("Shanghai", "Asia/Shanghai"), ("Tokyo", "Asia/Tokyo"), ("Seoul", "Asia/Seoul"), ("Sydney", "Australia/Sydney"), ("Auckland", "Pacific/Auckland"))
+
+
+class World(Tile):
+    room = (WIDE, 172)
+
+    def cities(self) -> list[str]:
+        saved = self.item.get("cities")
+        known = [name for name, _ in CITIES]
+        return [c for c in saved if c in known][:4] if isinstance(saved, list) and saved else ["New York", "London", "Tokyo"]
+
+    def tick(self) -> None:
+        if self.desk.beat % 10 == 0:
+            self.update()
+
+    def draw(self, paint: QPainter) -> None:
+        now, place, mine = QDateTime.currentDateTime(), QLocale.system(), self.cities()
+        high = 160 / len(mine)
+        for i, name in enumerate(mine):
+            there = now.toTimeZone(QTimeZone(dict(CITIES)[name].encode()))
+            y = 6 + i * high
+            away = (there.offsetFromUtc() - now.offsetFromUtc()) / 3600
+            day = now.date().daysTo(there.date())
+            hint = ("same time as you" if not away else f"{abs(away):g} h {'ahead' if away > 0 else 'behind'}") + (", tomorrow" if day > 0 else ", yesterday" if day < 0 else "")
+            light = 7 <= there.time().hour() < 19
+            self.text(paint, QRectF(16, y, 26, high), "\ue706" if light else "\ue708", 17, look.colors[1] if light else look.colors[0])
+            self.text(paint, QRectF(48, y + high / 2 - 19, 150, 20), name, 15, bold=True)
+            self.text(paint, QRectF(48, y + high / 2 + 1, 170, 16), hint, 11, SOFT)
+            self.text(paint, QRectF(180, y, 144, high), place.toString(there.time(), QLocale.FormatType.ShortFormat), 21, at=RIGHT, display=True)
+
+    def more(self, menu: QMenu) -> None:
+        if inside := menu.addMenu("Cities, up to 4"):
+            now = self.cities()
+            for name, _ in CITIES:
+                if one := inside.addAction(name):
+                    one.setCheckable(True)
+                    one.setChecked(name in now)
+                    one.triggered.connect(lambda on, name=name: self._pick(name, on))
+
+    def _pick(self, name: str, on: bool) -> None:
+        now = [c for c in self.cities() if c != name] + ([name] if on else [])
+        now = now[-4:] or [name]
+        self.item["cities"] = now
+        self.desk.quietly(lambda: change(self.item["id"], cities=now))
+        self.update()
+
+
+class Used(Asking):
+    """How long you were at the screen today, and what with."""
+
+    room = (WIDE, 172)
+    every = 30
+
+    def ask(self) -> Any:
+        from datetime import date
+
+        from nebula_apps import times
+
+        if not times.is_on():
+            return False
+        today = times.day(date.today())
+        apps = today.get("apps", {})
+        listed = sorted(((name, float(seconds)) for name, seconds in apps.items()), key=lambda a: -a[1])[:3] if isinstance(apps, dict) else []
+        return times.total(today), listed
+
+    def draw(self, paint: QPainter) -> None:
+        from nebula_apps import times
+
+        self.spots.append((QRectF(0, 0, WIDE, 172), lambda: self.desk.open("settings screentime")))
+        if not self.facts:
+            self.text(paint, QRectF(16, 60, 308, 26), "One moment..." if self.facts is None else "Screen time is off", 17, bold=True)
+            self.text(paint, QRectF(16, 86, 308, 20), "" if self.facts is None else "Click here to turn it on.", 12, SOFT)
+            return
+        total, apps = self.facts
+        self.text(paint, QRectF(16, 10, 220, 38), times.said(total), 28, display=True)
+        self.text(paint, QRectF(200, 16, 124, 26), "today", 13, SOFT, at=RIGHT)
+        for i, (name, seconds) in enumerate(apps):
+            y = 54 + i * 38
+            title = name.removesuffix(".exe")
+            self.text(paint, QRectF(16, y, 200, 20), title[:1].upper() + title[1:], 13)
+            self.text(paint, QRectF(200, y, 124, 20), times.said(seconds), 12, SOFT, at=RIGHT)
+            self.bar(paint, QRectF(16, y + 23, 308, 6), seconds / max(1.0, apps[0][1]))
+
+
+KINDS: dict[str, tuple[str, str, str]] = {
+    "switches": ("Quick switches", "Night light, quiet, dark, awake, game mode, and a code for your Wi-Fi.", "\ue793"),
+    "internet": ("Internet speed", "What goes in and out, as a line.", "\ue74b"),
+    "battery": ("Battery", "How full it is and how long it lasts.", "\ue83f"),
+    "drives": ("Drives", "How full they are. Click one to open it.", "\ueda2"),
+    "world": ("Clocks of the world", "Right-click it to pick up to four cities.", "\ue774"),
+    "used": ("Screen time", "How long today, and what with.", "\ue823"),
+}
+TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used}

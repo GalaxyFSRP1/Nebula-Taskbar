@@ -1043,6 +1043,11 @@ class Picture(Tile):
 
 TILES: dict[str, type[Tile]] = {"clock": Clock, "weather": Weather, "music": Music, "pc": Pc, "calendar": Calendar, "todo": Todo, "note": Paper, "countdown": Countdown, "picture": Picture}
 
+from nebula_apps import widgets_more  # noqa: E402  they need what is above
+
+KINDS |= widgets_more.KINDS
+TILES |= widgets_more.TILES
+
 
 # ------------------------------------------------ all of them together
 

@@ -611,8 +611,18 @@ class Wifi(Popup):
         if one["on"]:
             self.list.addLayout(line(button("Disconnect", lambda: self._do(lambda: net.leave(name) or "", "")), button("Forget it", lambda: self._do(lambda: net.forget(name) or "", "")), None))
         elif one["company"] and not one["known"]:
-            self.list.addWidget(label("This one asks for a name and a password. Add it in the network settings of your desktop.", "dim", True))
-            self.list.addLayout(line(button("Open them", lambda: win.open_it("ms-settings:network-wifi"), "main"), None))
+            from nebula_bar import sets
+
+            who, secret = QLineEdit(), QLineEdit()
+            who.setPlaceholderText("Your name there")
+            secret.setPlaceholderText("Password")
+            secret.setEchoMode(QLineEdit.EchoMode.Password)
+            enter = lambda: self._do(lambda: sets.wifi_company(name, who.text().strip(), secret.text()), name) if who.text().strip() and secret.text() else self.said.setText("It needs your name and password.")  # noqa: E731
+            secret.returnPressed.connect(enter)
+            self.list.addWidget(who)
+            self.list.addWidget(secret)
+            self.list.addLayout(line(button("Connect", enter, "main"), None))
+            who.setFocus()
         elif one["locked"] and not one["known"]:
             field = QLineEdit()
             field.setEchoMode(QLineEdit.EchoMode.Password)

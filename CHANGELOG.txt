@@ -1,6 +1,28 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+10.4
+Settings of its own for everything
+- "More Wi-Fi settings" and every other button on the bar now open our Settings, on the right page, not the ones of Windows.
+- Network: join, forget and hide Wi-Fi, see saved passwords, a QR code to share it, DNS, adapters, hotspot, VPN and proxy.
+- Devices: pair and remove Bluetooth devices, printers and their queue.
+- Screen and sound: scale, HDR and where your screens are, night light, color filter, microphone, which programs may send messages.
+- Power and system: battery health, what the lid and the power button do, health of your drives, services, restore points, what went wrong lately, environment variables, the name of the PC.
+- Apps and updates: Windows Update with pause and hours, updates for your programs, apps from the Store, extra parts of Windows, default programs.
+- You, time and privacy: users, time zone, languages, virus protection, encryption, who used the camera and the microphone.
+- Only Windows itself can change your PIN, face, fingerprint, Microsoft account and default programs. Those buttons open its own window for it.
+- On Linux the same pages for what a Linux PC can do. The size and order of screens, keyboard layouts and a few others still open the settings of your desktop.
+Six new desktop cards
+- Quick switches, internet speed as a line, battery, drives, clocks of the world and screen time. Switch them on in Settings > Desktop cards.
+Popups
+- Wi-Fi: bigger and clearer, with buttons for a QR code and for sharing your internet. Errors say what to do.
+- Bluetooth: the same look, and it opens our page for adding devices.
+- Control center: night light, game mode, stay awake and hotspot.
+More
+- Our own night light: off, always, or by itself in the evening, as warm as you want.
+- Routines can start when you join or leave a Wi-Fi, and can change the night light, Wi-Fi, Bluetooth and calm sounds.
+- The search and the wheel know Night light, Do not disturb and Wi-Fi code.
+
 10.3
 The bar stays readable
 - When something white is behind the bar, like a browser, its parts get darker by themselves, and clear again when it is gone. Our own windows do the same.

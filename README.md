@@ -57,7 +57,8 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - A bar with desktops 1 to 5, weather, live CPU, GPU, memory and disk rings, internet speed, music controls, to-do list, notes, focus timer and more
 - Tap the Windows key to search apps, files, every setting and the web, or type `remind 10 min pizza`
 - Game mode: quiet, fast and awake, with one click or by itself
-- Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown and pictures
+- Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown, pictures, quick switches, internet speed, battery, drives, clocks of the world and screen time
+- Settings of its own for Wi-Fi, Bluetooth, printers, VPN, hotspot, night light, updates, users and more
 - Screenshots of a part, a window or everything. Draw on them, pin them, record a GIF, or copy the text out of them
 - Clipboard history for text, links, pictures and files. Find it, press Enter, pasted
 - Settings > Shortcuts: every shortcut in one list. Click it, press other keys, or add your own

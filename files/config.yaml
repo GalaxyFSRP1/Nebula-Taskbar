@@ -719,10 +719,13 @@ widgets:
             - { id: "screenshot", label: "Screenshot", icon: "\uE91B" }
             - { id: "toggle_theme", label: "Dark mode", icon: "\uE708" }
             - { id: "touch_keyboard", label: "Keyboard", icon: "\uE765" }
-            # add your own like these three: any id, plus a command
+            # add your own like these: any id, plus a command
             - { id: "calculator", label: "Calculator", icon: "\uE8EF", command: "nebula:calculator" }
-            - { id: "night_light", label: "Night light", icon: "\uE793", command: "ms-settings:nightlight" }
-            - { id: "screens", label: "Screens", icon: "\uE977", command: "displayswitch.exe" }
+            - { id: "night_light", label: "Night light", icon: "\uE793", command: "nebula:do%20night" }
+            - { id: "screens", label: "Screens", icon: "\uE977", command: "nebula:settings%20screen" }
+            - { id: "game_mode", label: "Game mode", icon: "\uE7FC", command: "nebula:do%20game" }
+            - { id: "stay_awake", label: "Stay awake", icon: "\uEC32", command: "nebula:do%20awake" }
+            - { id: "hotspot", label: "Hotspot", icon: "\uE88A", command: "nebula:settings%20network%20hotspot" }
         sliders:
           brightness: { icon: "\uE706", show_source_selector: true, source_selector_icon: "\uE972" }
           volume: { icon: "\uE767", show_source_selector: true, source_selector_icon: "\uE972" }

@@ -16,6 +16,7 @@ from nebula_apps.keys_page import KeyParts
 from nebula_apps.own_page import OwnParts
 from nebula_apps.pages import Row
 from nebula_apps.routine_page import MoreParts
+from nebula_apps.set_more import SetMore
 
 log = logging.getLogger("nebula")
 
@@ -224,7 +225,7 @@ class Preview(QWidget):
         paint.end()
 
 
-class Settings(MoreParts, OwnParts, KeyParts):
+class Settings(MoreParts, OwnParts, KeyParts, SetMore):
     app_name, app_code = "Settings", "\ue713"
 
     def __init__(self, page: str = "home"):
@@ -285,8 +286,10 @@ class Settings(MoreParts, OwnParts, KeyParts):
     # ---- pages and search
 
     def go(self, key: str) -> None:
+        """A page, or a page and one part of it, as in "screen night"."""
         self.keep()
-        page = next((p for p in self.pages if p.key == key), None)
+        name, _, spot = key.partition(" ")
+        page = next((p for p in self.pages if p.key == name), None)
         if page is None:
             # Not a page, so look for it, as in "nebula.exe settings sound"
             self.go("home")
@@ -300,6 +303,22 @@ class Settings(MoreParts, OwnParts, KeyParts):
             self.find.clear()
             self.find.blockSignals(False)
         self._show(page.title, page.rows)
+        if spot and spot in self.spots:
+            self._jump(spot)
+
+    def _jump(self, spot: str) -> None:
+        """Rolls to a part of the page. Twice, because the parts above it may still grow."""
+
+        def roll() -> None:
+            try:
+                bar = self.scroll.verticalScrollBar()
+                if bar and (part := self.spots.get(spot)):
+                    bar.setValue(max(0, part.y() - 12))
+            except RuntimeError:
+                pass  # another page by now
+
+        for wait in (30, 700, 1800):
+            QTimer.singleShot(wait, roll)
 
     def keep(self) -> None:
         """Puts on what was changed in the theme maker, so that leaving the page never loses it."""
@@ -335,8 +354,16 @@ class Settings(MoreParts, OwnParts, KeyParts):
         for nav in self.navs.values():
             mark(nav, False)
         shown: list[Row] = []
-        for _, page, row in ranked[:40]:
-            if row.kind not in ("radios",) or row not in shown:
+        seen: set[tuple[str, str]] = set()
+        for _, page, row in ranked:
+            if len(shown) >= 40:
+                break
+            if (row.title, row.kind) in seen:
+                continue
+            seen.add((row.title, row.kind))
+            if hasattr(SetMore, "_part_" + row.kind):  # these ask the system, so not all of them at once
+                shown.append(Row(row.title, f"In {page.title}", "go", more=f"{page.key} {row.kind}"))
+            else:
                 shown.append(row)
         self._show(f"{len(ranked)} found" if ranked else "Nothing found", shown)
 
@@ -347,9 +374,11 @@ class Settings(MoreParts, OwnParts, KeyParts):
         column = QVBoxLayout(inside)
         column.setContentsMargins(0, 2, 14, 16)
         column.setSpacing(6)
+        self.spots: dict[str, QWidget] = {}
         for row in rows:
             for part in self._make(row):
                 column.addWidget(part)
+                self.spots.setdefault(row.kind, part)
         column.addStretch(1)
         self.scroll.setWidget(inside)
 
@@ -360,6 +389,8 @@ class Settings(MoreParts, OwnParts, KeyParts):
             title = label(row.title, "h2")
             title.setContentsMargins(4, 12, 0, 2)
             return [title]
+        if row.kind == "go":
+            return [LinkCard(row.title, row.hint, lambda: self.go(row.more), "\ue76c")]
         if row.kind == "link":
             if isinstance(row.more, tuple):
                 return [LinkCard(row.title, row.hint, lambda: win.open_it(*row.more))]

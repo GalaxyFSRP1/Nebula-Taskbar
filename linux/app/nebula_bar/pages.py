@@ -35,6 +35,10 @@ def panel(title: str, gnome: str = "", kde: str = "", xfce: str = "", cinnamon: 
     return tool(title, ways.get(kind, ()), hint, words)
 
 
+def _none(*_: Any, **__: Any) -> list[Row]:
+    return []
+
+
 def gset(title: str, area: str, key: str, hint: str = "", on: Any = True, off: Any = False, words: str = "") -> list[Row]:
     """A switch of GNOME, Budgie or Cinnamon, if this desktop has it."""
     kind = win._desktop()
@@ -123,15 +127,9 @@ def about() -> list[tuple[str, str]]:
     return [(name, value) for name, value in found if value]
 
 
-def _night() -> list[Row]:
-    kind = win._desktop()
-    schema = {"gnome": "org.gnome.settings-daemon.plugins.color", "cinnamon": "org.cinnamon.settings-daemon.plugins.color"}.get(kind, "")
-    if not schema or win.setting(schema, "night-light-enabled") is None:
-        return []
-    return [
-        Row("Night light", "Warmer colors in the evening, easier on your eyes.", "switch", lambda: win.setting(schema, "night-light-enabled") is True, lambda on: win.set_setting(schema, "night-light-enabled", on), words="blue light warm evening"),
-        Row("How warm", "Lower is warmer.", "slider", lambda: int(win.setting(schema, "night-light-temperature") or 4000), lambda v: win.set_setting(schema, "night-light-temperature", v), (1700, 4700, " K"), "night light color temperature"),
-    ]
+def _other() -> bool:
+    """Desktops whose mouse and keyboard we can't set ourselves."""
+    return win._desktop() not in ("gnome", "cinnamon")
 
 
 def _sleep() -> list[Row]:
@@ -226,36 +224,40 @@ def pages() -> list[Page]:
         head("Screens"),
         Row("Screens", kind="screens", words="resolution refresh rate monitor hz display size"),
         *_brightness(),
-        *_night(),
-        *panel("All screen settings", "display", "kcm_kscreen", "xfce4-display-settings", "display", "mate-display-properties", words="scale arrange monitor"),
+        Row("Night light", kind="night", words="blue light warm evening color temperature"),
+        *panel("Size and order of your screens", "display", "kcm_kscreen", "xfce4-display-settings", "display", "mate-display-properties", words="scale arrange monitor"),
         head("Sound"),
         Row("Sound", kind="sound", words="volume speaker output mute headphones"),
         Row("Volume of every program", kind="mixer", words="mixer app volume louder quieter"),
-        *panel("All sound settings", "sound", "kcm_pulseaudio", "pavucontrol", "sound", "mate-volume-control", words="input microphone"),
+        Row("Microphone", kind="microphone", words="mic input record level mute"),
         head("Notifications"),
         Row("Do not disturb", "Messages wait in the list until this is off.", "switch", power.quiet, power.set_quiet, words="quiet focus notifications"),
         *panel("Notifications per program", "notifications", "kcm_notifications", "xfce4-notifyd-config", "notifications", "mate-notification-properties"),
         head("Power"),
         *_modes(),
         *_sleep(),
-        *panel("All power settings", "power", "kcm_powerdevilprofilesconfig", "xfce4-power-manager-settings", "power", "mate-power-preferences", words="battery lid suspend"),
+        Row("Battery", kind="battery", words="health capacity cycles charge laptop"),
         head("Storage"),
         Row("Drives", kind="drives", words="disk space storage free full ssd"),
         *tool("What takes up space", ("baobab", "filelight", "qdirstat"), words="disk usage big files"),
-        *tool("Disks", ("gnome-disks", "partitionmanager", "gparted"), words="partition format usb"),
+        Row("Health of your drives", kind="disks", words="smart broken ssd hard drive"),
         head("This PC"),
         Row("About this PC", kind="about", words="version kernel specs processor memory name graphics motherboard"),
+        Row("Name of this PC", kind="name", words="rename computer hostname"),
+        Row("What went wrong lately", kind="problems", words="errors journal log crash"),
+        Row("Services", kind="services", words="background systemd start stop"),
     ]
     devices = [
         Row("Radios", kind="radios", more="blue", words="bluetooth on off"),
-        *panel("Bluetooth devices", "bluetooth", "kcm_bluetooth", "blueman-manager", "blueberry", "blueman-manager", words="pair connect headphones controller"),
-        *panel("Printers", "printers", "kcm_printer_manager", "system-config-printer", "printers", "system-config-printer", words="print scanner"),
+        Row("Bluetooth devices", kind="bluetooth", words="pair connect headphones controller remove battery"),
+        head("Printers"),
+        Row("Printers", kind="printers", words="print scanner queue"),
         head("Mouse"),
         *slide("Pointer speed", "peripherals.mouse", "speed", -100, 100, "", 100, words="mouse sensitivity"),
         *pick("Mouse acceleration", "peripherals.mouse", "accel-profile", [("As the mouse wants", "default"), ("Off, for games", "flat"), ("On", "adaptive")], "Off moves the same distance however fast you are.", "flat adaptive precision"),
         *gset("Scroll the other way", "peripherals.mouse", "natural-scroll", "The page follows your finger, like on a phone.", words="natural reverse"),
         *gset("Swap the left and right button", "peripherals.mouse", "left-handed", words="left handed"),
-        *panel("All mouse settings", "mouse", "kcm_mouse", "xfce4-mouse-settings", "mouse", "mate-mouse-properties"),
+        *(panel if _other() else _none)("Mouse", "mouse", "kcm_mouse", "xfce4-mouse-settings", "mouse", "mate-mouse-properties"),
         head("Touchpad"),
         *gset("Tap to click", "peripherals.touchpad", "tap-to-click", words="laptop"),
         *gset("Two fingers scroll", "peripherals.touchpad", "two-finger-scrolling-enabled", words="laptop"),
@@ -264,13 +266,17 @@ def pages() -> list[Page]:
         *slide("Repeat delay", "peripherals.keyboard", "delay", 150, 1000, " ms", words="keyboard"),
         *slide("Time between repeats", "peripherals.keyboard", "repeat-interval", 10, 100, " ms", hint="Lower is faster.", words="keyboard speed"),
         *gset("Num Lock stays as it was", "peripherals.keyboard", "remember-numlock-state", words="numlock"),
-        *panel("All keyboard settings", "keyboard", "kcm_keyboard", "xfce4-keyboard-settings", "keyboard", "mate-keyboard-properties", words="layout language"),
+        *panel("Keyboard layouts", "keyboard", "kcm_keyboard", "xfce4-keyboard-settings", "keyboard", "mate-keyboard-properties", words="layout language"),
     ]
     network = [
         Row("Your connections", kind="addresses", words="ip address speed"),
         Row("Wi-Fi", kind="radios", more="wifi", words="wifi wireless on off"),
-        *panel("Wi-Fi networks", "wifi", "kcm_networkmanagement", "nm-connection-editor", "network", "nm-connection-editor", words="password connect"),
-        *panel("All network settings", "network", "kcm_networkmanagement", "nm-connection-editor", "network", "nm-connection-editor", words="vpn proxy dns ethernet"),
+        Row("Wi-Fi networks", kind="wifi", words="wireless network password connect saved qr code hidden"),
+        Row("Adapters", kind="adapters", words="ethernet cable dns ip mac adapter"),
+        head("Share and hide"),
+        Row("Hotspot", kind="hotspot", words="tethering share internet phone"),
+        Row("VPN", kind="vpn", words="vpn tunnel wireguard openvpn"),
+        Row("Proxy", kind="proxy", words="proxy server"),
         *tool("Firewall", ("firewall-config", "gufw"), words="security ports"),
     ]
     looks = [
@@ -292,17 +298,19 @@ def pages() -> list[Page]:
         Row("Startup apps", kind="startup", words="autostart boot begin"),
         head("Installed"),
         *tool("Get and remove programs", ("gnome-software", "plasma-discover", "mintinstall", "pamac-manager", "snap-store", "software-center", "octopi", "cosmic-store"), words="uninstall install store software flatpak"),
-        *panel("Which program opens what", "applications", "kcm_componentchooser", "xfce4-mime-settings", "default", "mate-default-applications-properties", words="default browser mail"),
+        head("Which program opens what"),
+        Row("Which program opens what", kind="defaults", words="default browser mail music player pictures pdf"),
     ]
     update = [Row("Updates of your system", kind="osupdates", words="upgrade packages security apt dnf pacman flatpak")]
     account = [
         Row("You", kind="you", words="account name user lock"),
-        *panel("Your account", "users", "kcm_users", "mugshot", "user", "mate-about-me", words="password picture"),
+        head("Users"),
+        Row("Users", kind="users", words="add user remove administrator password"),
         *gset("Lock when the screen turns off", "screensaver", "lock-enabled", words="password security"),
     ]
     time = [
         Row("Clock", kind="clock", words="time date"),
-        *panel("Date and time", "datetime", "kcm_clock", "time-admin", "calendar", "time-admin", words="time zone"),
+        Row("Time zone and clock", kind="zone", words="time zone automatic sync internet set date"),
         *panel("Region and language", "region", "kcm_regionandlang", "", "", "", words="format locale"),
         *gset("Week numbers in the calendar", "calendar", "show-weekdate"),
     ]
@@ -312,7 +320,6 @@ def pages() -> list[Page]:
         *gset("Delete temporary files by itself", "privacy", "remove-old-temp-files", words="clean"),
         *gset("Programs may use the camera", "privacy", "disable-camera", on=False, off=True, words="webcam"),
         *gset("Programs may use the microphone", "privacy", "disable-microphone", on=False, off=True),
-        *panel("All privacy settings", "privacy", "kcm_recentFiles", "", "privacy", ""),
     ]
     access = [
         *gset("Bigger contrast", "a11y.interface", "high-contrast", words="see eyes"),
@@ -320,7 +327,7 @@ def pages() -> list[Page]:
         *gset("Read the screen aloud", "a11y.applications", "screen-reader-enabled", words="orca voice blind"),
         *gset("Keyboard on the screen", "a11y.applications", "screen-keyboard-enabled", words="touch"),
         *gset("Sticky keys", "a11y.keyboard", "stickykeys-enable", "Press Shift, Ctrl and Alt one after the other."),
-        *panel("All of it", "universal-access", "kcm_access", "xfce4-accessibility-settings", "universal-access", "mate-at-properties", words="accessibility"),
+        *(panel if _other() else _none)("All of it", "universal-access", "kcm_access", "xfce4-accessibility-settings", "universal-access", "mate-at-properties", words="accessibility"),
     ]
     tools = [
         Row("Terminal", "", "link", more=("terminal", ""), words="console shell command"),

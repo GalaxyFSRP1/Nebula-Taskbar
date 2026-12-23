@@ -20,7 +20,7 @@ GROUPS: tuple[tuple[str, tuple[tuple[str, str, str, str], ...]], ...] = (
     )),
     ("Tools", (
         ("tasks", "Task manager", "What is running", "\ue9d9"), ("space", "What fills the drive", "Folders as blocks", "\ue9d2"), ("runbox", "Run", "A program, folder or website", "\ue768"),
-        ("clips", "Clipboard", "What you copied before", "\ue8c8"), ("emoji", "Emoji and signs", "Find one and paste it", "\ue76e"), ("texts", "Change copied text", "Capitals, sort, tidy", "\ue8ab"),
+        ("clips", "Clipboard", "What you copied before", "\ue8c8"), ("emoji", "Emoji and signs", "Find one and paste it", "\ue734"), ("texts", "Change copied text", "Capitals, sort, tidy", "\ue8ab"),
         ("shelf", "Shelf", "Files on their way", "\ue838"), ("ruler", "Ruler", "Measures in pixels", "\ue70f"), ("zoom", "Zoom in", "Makes the screen bigger", "\ue8a3"),
         ("draw", "Draw on the screen", "Circle something", "\ue70e"), ("qr", "QR code", "Of the link you copied", "\ue8ea"), ("wheel", "The wheel", "Eight things at the mouse", "\ue739"),
     )),

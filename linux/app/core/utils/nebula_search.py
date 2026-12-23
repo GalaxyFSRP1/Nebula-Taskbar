@@ -25,7 +25,7 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("QR code", "Of the link you copied, for your phone", "\ue8ea", "scan phone link share", "qr"),
     ("Phone", "Send files and text to it, or get them from it", "\ue8ea", "send share transfer photos android iphone wifi airdrop upload", "phone"),
     ("Ruler", "Measures anything on the screen, in pixels", "\ue70f", "measure size pixel distance width height", "ruler"),
-    ("Emoji and signs", "Find one, press Enter, pasted", "\ue76e", "smiley face heart arrow symbol special character euro emoticon", "emoji"),
+    ("Emoji and signs", "Find one, press Enter, pasted", "\ue734", "smiley face heart arrow symbol special character euro emoticon", "emoji"),
     ("Draw on the screen", "Circle something, or use it as a board", "\ue70f", "pen marker paint annotate arrow whiteboard present", "draw"),
     ("Zoom in", "The wheel makes the screen bigger", "\ue8a3", "magnifier magnify enlarge glass read small", "zoom"),
     ("Change copied text", "Capitals, sort, tidy JSON, links, Base64", "\ue8d2", "uppercase lowercase convert format json base64 url encode clean clipboard", "texts"),
@@ -53,6 +53,9 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Surprise colors", "A theme nobody picked, on everything", "\ue790", "random theme color shuffle", "do colors"),
     ("Use the copied theme code", "From a friend. It starts with Nebula:", "\ue8c8", "paste import share theme", "do code"),
     ("Dark or light", "Switches your programs", "\ue708", "dark mode light mode theme night", "do dark"),
+    ("Night light", "Less blue light, or not", "\ue793", "night light blue warm evening eyes f.lux", "do night"),
+    ("Wi-Fi code", "Your phone scans it and is online", "\ue8ea", "wifi qr code password share phone guest", "do wificode"),
+    ("Do not disturb", "On or off: messages wait", "\ue7ed", "quiet silent notifications focus", "do quiet"),
     ("Keep awake", "On or off: no sleep and no screen off", "\uec32", "caffeine sleep screen", "do awake"),
     ("Desktop icons", "Hides them, or shows them again", "\ue7f9", "hide show desktop", "do icons"),
     ("Restart the bar", "When something looks wrong", "\ue72c", "reload taskbar fix broken yasb", "do bar"),
@@ -135,7 +138,7 @@ class NebulaProvider(BaseProvider):
                     if page.key != "home":
                         found.append((page.title, "Settings", "", page.key, page.icon))
                     for row in page.rows:
-                        # The search already has the pages of Windows and its programs, so links stay out
+                        # The search has the programs of Windows already, so links stay out
                         if row.kind not in ("head", "home", "note", "link"):
                             found.append((row.title, row.hint, row.words, page.title, page.icon))
             except Exception:

@@ -5,12 +5,13 @@ import os
 import queue
 import re
 import threading
+import time
 from datetime import datetime
 from typing import Any
 
 from PyQt6.QtCore import QLocale, QTime
 
-from nebula_apps import win
+from nebula_apps import calm, win
 from nebula_apps.look import art, read_json, write_json
 
 log = logging.getLogger("nebula")
@@ -26,6 +27,8 @@ WHENS: dict[str, tuple[str, str]] = {
     "battery": ("When the battery is below", "percent"),
     "unplugged": ("When I pull out the charger", ""),
     "plugged": ("When I plug in the charger", ""),
+    "wifi": ("When I join the Wi-Fi", "network"),
+    "left": ("When I leave the Wi-Fi", "network"),
     "never": ("Only when I start it", ""),
 }
 # What it can do, in the order of the list
@@ -42,12 +45,18 @@ DOES: dict[str, tuple[str, str]] = {
     "cards": ("Desktop cards", "onoff"),
     "overlay": ("Numbers in the corner", "onoff"),
     "power": ("Power mode", "power"),
+    "night": ("Night light", "night"),
+    "wifi": ("Wi-Fi", "onoff"),
+    "blue": ("Bluetooth", "onoff"),
+    "calm": ("Calm sound", "calm"),
     "wallpaper": ("Next wallpaper", ""),
     "say": ("Say", "words"),
     "lock": ("Lock the PC", ""),
 }
 VALUES: dict[str, tuple[tuple[str, str], ...]] = {
     "onoff": (("on", "on"), ("off", "off")),
+    "night": (("on", "on"), ("off", "off"), ("in the evening", "auto")),
+    "calm": (*((name, kind) for kind, name in calm.KINDS.items()), ("off", "off")),
     "mute": (("off", "off"), ("on", "on")),
     "dark": (("dark", "dark"), ("light", "light")),
     "power": (("Best performance", "Best performance"), ("Balanced", "Balanced"), ("Best power efficiency", "Best power efficiency")),
@@ -59,6 +68,7 @@ IDEAS: tuple[dict[str, Any], ...] = (
     {"name": "Good night", "when": "time", "value": "23:00", "days": "1234567", "do": [["dark", "dark"], ["quiet", "on"], ["volume", "20"]]},
     {"name": "Streaming", "when": "opens", "value": "obs" if win.LINUX else "obs64.exe", "do": [["quiet", "on"], ["awake", "on"], ["power", "Best performance"]]},
     {"name": "Stream is over", "when": "closes", "value": "obs" if win.LINUX else "obs64.exe", "do": [["quiet", "off"], ["awake", "off"], ["power", "Balanced"]]},
+    {"name": "At home", "when": "wifi", "value": "The name of your Wi-Fi", "do": [["volume", "50"], ["blue", "on"]]},
     {"name": "Lunch", "when": "away", "value": "10", "do": [["mute", "off"], ["lock", ""]]},
 )
 
@@ -162,6 +172,8 @@ def when_words(one: dict[str, Any]) -> str:
         "closes": f"When {_nice(value)} closes",
         "away": f"When I am away for {value} minutes",
         "battery": f"When the battery is below {value}%",
+        "wifi": f"When I join {value}",
+        "left": f"When I leave {value}",
     }.get(kind, WHENS[kind][0])
 
 
@@ -179,6 +191,10 @@ def do_words(what: str, value: str) -> str:
         "cards": f"desktop cards {value}",
         "overlay": f"numbers in the corner {value}",
         "power": value.lower(),
+        "night": f"night light {'in the evening' if value == 'auto' else value}",
+        "wifi": f"Wi-Fi {value}",
+        "blue": f"Bluetooth {value}",
+        "calm": "no calm sound" if value == "off" else f"play {calm.KINDS.get(value, value).lower()}",
         "wallpaper": "next wallpaper",
         "say": f"say \u201c{value[:40]}\u201d",
         "lock": "lock the PC",
@@ -272,6 +288,20 @@ def act(what: str, value: str) -> None:
         win.reg_set(win.OWN_KEY, "Overlay", int(value == "on"))
     elif what == "power":
         _after(lambda: extras._power(value))
+    elif what == "night":
+        from nebula_apps import warm
+
+        warm.put(value)
+    elif what in ("wifi", "blue"):
+
+        def radio() -> None:
+            for name, _ in win.radios():
+                if ("blue" in name.lower()) == (what == "blue"):
+                    win.set_radio(name, value == "on")
+
+        _after(radio)
+    elif what == "calm":
+        _after(lambda: calm.play("" if value == "off" else value))
     elif what == "wallpaper":
         _after(extras.change_wallpaper)
     elif what == "say":
@@ -308,6 +338,8 @@ class Watch:
         self._power: tuple[int, bool] | None = None
         self._low: set[str] = set()
         self._started = False
+        self._wifi: str | None = None
+        self._next = 0.0
 
     def _read(self) -> None:
         try:
@@ -372,6 +404,12 @@ class Watch:
                         self._low.add(one["name"])
                         due.append(one)
             self._power = power or self._power
+        if kinds & {"wifi", "left"} and time.monotonic() > self._next:
+            self._next = time.monotonic() + 10
+            here = win.network_name()
+            if self._wifi is not None and here != self._wifi:
+                due += [r for r in self.list if (r["when"] == "wifi" and r["value"].lower() == here.lower()) or (r["when"] == "left" and r["value"].lower() == self._wifi.lower())]
+            self._wifi = here
         if not self._started:
             self._started = True
             if first:

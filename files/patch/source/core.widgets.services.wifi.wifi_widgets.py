@@ -43,6 +43,7 @@ from core.widgets.services.wifi.wifi_managers import (
     WiFiManager,
     WifiState,
 )
+from core.utils.nebula_go import ours
 
 logger = logging.getLogger("wifi_widget")
 
@@ -478,7 +479,7 @@ class WifiMenu(QObject):
         footer_layout.setSpacing(0)
         footer_layout.setContentsMargins(0, 0, 0, 0)
 
-        more_settings_button = QPushButton("More Wi-Fi settings")
+        more_settings_button = QPushButton("All network settings")
         more_settings_button.setProperty("class", "settings-button")
 
         more_settings_button.clicked.connect(partial(self._run_and_hide, "ms-settings:network-wifi"))  # pyright: ignore[reportUnknownMemberType]
@@ -490,6 +491,15 @@ class WifiMenu(QObject):
 
         footer_layout.addWidget(more_settings_button)
         footer_layout.addStretch()
+        for sign, tip, address in (
+            ("\ue8ea", "Let a phone join with a QR code", "nebula:do%20wificode"),
+            ("\ue88a", "Share your internet", "nebula:settings%20network%20hotspot"),
+        ):
+            extra = QPushButton(sign)
+            extra.setProperty("class", "refresh-icon")
+            extra.setToolTip(tip)
+            extra.clicked.connect(partial(self._run_and_hide, address))  # pyright: ignore[reportUnknownMemberType]
+            footer_layout.addWidget(extra)
         footer_layout.addWidget(refresh_icon)
 
         main_layout.addWidget(header_label)
@@ -644,7 +654,7 @@ class WifiMenu(QObject):
         if is_valid_qobject(self.popup_window):
             if result != ScanResultStatus.SUCCESS:
                 if result == ScanResultStatus.ACCESS_DENIED:
-                    self.error_message.setText("Error: Location services are disabled...")
+                    self.error_message.setText("Windows only shows networks when apps may see your location. Click here")
                     self.error_message.clickable = True
                     if self.error_connection:
                         self.error_message.disconnect(self.error_connection)
@@ -652,7 +662,7 @@ class WifiMenu(QObject):
                         partial(self._run_and_hide, "ms-settings:privacy-location"),
                     )
                 elif result == ScanResultStatus.POWER_STATE_INVALID:
-                    self.error_message.setText("Error: WiFi adapter is disabled...")
+                    self.error_message.setText("Wi-Fi is off. Click here to turn it on")
                     self.error_message.clickable = True
                     if self.error_connection:
                         self.error_message.disconnect(self.error_connection)
@@ -757,4 +767,4 @@ class WifiMenu(QObject):
         """Run a command and hide the popup window if exists"""
         if is_valid_qobject(self.popup_window):
             self.popup_window.hide()
-        os.startfile(command)
+        os.startfile(ours(command))
