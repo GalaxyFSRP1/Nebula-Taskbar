@@ -1,4 +1,7 @@
-NEBULAMAPPER TASKBAR for Windows 11
+NEBULAMAPPER TASKBAR for Windows 11 and Linux
+
+This text is about Windows. The one for Linux is linux/README-LINUX.txt. What the parts of
+the bar and the apps do is the same on both.
 
 INSTALL     Open NebulaMapper-Taskbar.msi, or double-click Install.bat if you have the
             zip. Click Yes if Windows asks.
@@ -76,6 +79,8 @@ THE APPS (star menu, Start menu, or the shortcut)
                    days between dates, and does hex and binary
   Clock            Ctrl+Alt+Shift+T   Other cities, timers, stopwatch and alarms. Timers
                    and alarms go on when you close it. The PC has to be on
+  Phone            Ctrl+Alt+Shift+P   Sends files and text to your phone, and gets them
+                   from it. See PHONE below
   Task manager     Ctrl+Alt+0   Delete ends the program you picked.
                    Right-click for priority and pause
   Screenshot       Ctrl+Alt+4   See SCREENSHOTS below
@@ -134,6 +139,27 @@ MINI WINDOW, SPOTLIGHT AND QR CODE
   back. Ctrl+Alt+Shift+L makes everything dark but the window you use. Ctrl+Alt+Shift+Q
   makes a QR code of the link or text you copied, for your phone.
 
+PHONE
+  Ctrl+Alt+Shift+P shows a code. Scan it with the camera of your phone, and a page opens
+  there. It needs no app and no account, for iPhone and Android. Pictures and files you pick
+  on the phone land in Downloads, and text is copied, ready to paste. Drop files on the
+  window to get them on the phone. In Files: right-click > Send to my phone.
+  Both have to be on the same Wi-Fi. If Windows asks, allow it for private networks.
+  Everything stays in your own network, but it is not encrypted, so don't use it on a Wi-Fi
+  you share with strangers. The address is new each time and stops working when you close
+  the window, or after half an hour without anybody.
+
+RULER AND CALM SOUNDS
+  Ctrl+Alt+Shift+R measures: hold the mouse over something and it finds the edges, or drag a
+  box. A click copies the size. In real pixels.
+  Ctrl+Alt+Shift+C plays rain, waves, space or a fan, and stops it again. Pick which one and
+  how loud in Settings > Extras.
+
+ANOTHER PC
+  Settings > My setups > Save as a file. Open that file in the same place on the other PC,
+  with Windows or Linux, and it has your theme, bar, shortcuts, routines and wheel. Between
+  Windows and Linux, shortcuts that open a program are left out: those have other names.
+
 YOUR TIME
   Settings > Your time counts which programs you use, once you switch it on. It counts the
   window you are using, and stops when you leave the PC for two minutes. A game or film
@@ -162,7 +188,7 @@ SEARCH
   Commands         game mode, next wallpaper, surprise colors, dark or light, keep awake,
                    desktop icons, restart the bar, clean up, screenshot, desktop cards,
                    clipboard, the wheel, your time, numbers in the corner,
-                   clock, new timer, shelf, QR code, shortcuts,
+                   clock, new timer, shelf, QR code, phone, ruler, calm sounds, shortcuts,
                    and the names of your routines
   Start with one of these, then a space, for more:
     /  files          win  open windows     cb  clipboard history
@@ -200,7 +226,8 @@ SHORTCUTS, with Ctrl+Alt (press Ctrl+Alt+/ to see them on screen)
   0  task manager     key left of 1  the wheel
   With Shift too:
   V  clipboard        O  numbers           M  mini window      L  spotlight
-  T  clock            S  shelf             Q  QR code
+  T  clock            S  shelf             Q  QR code          P  phone
+  R  ruler            C  calm sounds
   Change any of them in Settings > Shortcuts, or add your own for apps, folders, websites,
   or a text to type for you. They work at once.
 
@@ -285,6 +312,7 @@ WHAT IT CHANGES ON YOUR PC
   status panel and the apps, and adds nebula.exe, which is a copy of yasb.exe that
   starts the apps. This needs permission once. The original is kept next to it. What
   changed is readable in files\patch\source
+- Opens a page for your phone in your own network, only while the Phone window is open
 - Adds the apps to your Start menu. They keep running in the background for Alt+Tab,
   which takes roughly 200 MB of memory
 - Lets your account change those files (library.zip, its original and nebula.exe), so that

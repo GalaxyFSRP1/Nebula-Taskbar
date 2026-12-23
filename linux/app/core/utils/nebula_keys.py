@@ -1,0 +1,30 @@
+"""The names of the shortcuts of the bar."""
+
+# What each shortcut in config.yaml does, by widget type and action
+ACTION_NAMES = {
+    ("nebula_status", "toggle_menu"): "Status panel",
+    ("nebula_status", "toggle_shortcuts"): "List of shortcuts",
+    ("nebula_status", "toggle_history"): "History graphs",
+    ("quick_launch", "toggle_quick_launch"): "Search",
+    ("launchpad", "toggle_launchpad"): "All apps",
+    ("window_switcher", "toggle_window_switcher"): "Open windows",
+    ("home", "toggle_menu"): "Star menu",
+    ("open_meteo", "toggle_card"): "Weather",
+    ("media", "toggle_media_menu"): "Now playing",
+    ("todo", "toggle_menu"): "To-do list",
+    ("notes", "toggle_menu"): "Notes",
+    ("pomodoro", "toggle_timer"): "Start focus timer",
+    ("pomodoro", "toggle_menu"): "Focus timer",
+    ("wallpapers", "toggle_gallery"): "Wallpapers",
+    ("wifi", "toggle_menu"): "Wi-Fi",
+    ("bluetooth", "toggle_menu"): "Bluetooth",
+    ("volume", "toggle_volume_menu"): "Volume for each app",
+    ("volume", "toggle_mute"): "Mute the sound",
+    ("microphone", "toggle_mute"): "Mute the microphone",
+    ("microphone", "toggle_mic_menu"): "Microphone",
+    ("notifications", "toggle_menu"): "Notifications",
+    ("clock", "toggle_calendar"): "Calendar",
+    ("clock", "toggle_timer"): "Timer",
+    ("control_center", "toggle_menu"): "Control center",
+    ("recycle_bin", "open_bin"): "Recycle bin",
+}

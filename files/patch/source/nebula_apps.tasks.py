@@ -19,7 +19,7 @@ from nebula_apps.settings import size
 
 log = logging.getLogger("nebula")
 # Ending one of these takes Windows down with it
-VITAL = {"system", "registry", "csrss.exe", "wininit.exe", "winlogon.exe", "services.exe", "lsass.exe", "smss.exe", "system idle process", "memory compression", "secure system", "dwm.exe"}
+VITAL = {"systemd", "init", "xorg", "xwayland", "gnome-shell", "kwin_x11", "kwin_wayland", "dbus-daemon", "dbus-broker", "gdm", "sddm", "lightdm", "systemd-logind", "kthreadd"} if win.LINUX else {"system", "registry", "csrss.exe", "wininit.exe", "winlogon.exe", "services.exe", "lsass.exe", "smss.exe", "system idle process", "memory compression", "secure system", "dwm.exe"}
 
 
 class Watcher(QObject):
@@ -408,7 +408,7 @@ class Tasks(NebulaWindow):
         if not rows:
             return
         if vital := [r["name"] for r in rows if r["name"].lower() in VITAL]:
-            Ask(self, "Windows needs this one", f"Ending {vital[0]} would crash your PC, so it stays.", [("OK", None)])
+            Ask(self, f"{win.SYSTEM} needs this one", f"Ending {vital[0]} would crash your PC, so it stays.", [("OK", None)])
             return
 
         def end() -> None:
@@ -420,7 +420,7 @@ class Tasks(NebulaWindow):
                     pass
                 except (psutil.Error, OSError):
                     failed += 1
-            toast(self, "Windows did not allow that. It may need admin rights." if failed else "Ended")
+            toast(self, f"{win.SYSTEM} did not allow that. It may need admin rights." if failed else "Ended")
 
         names = ", ".join(r["name"] for r in rows[:3]) + (f" and {len(rows) - 3} more" if len(rows) > 3 else "")
         Ask(self, f"End {names}?", "Anything you did not save in it is lost.", [("End it", end), ("Cancel", None)])
@@ -468,7 +468,7 @@ class Tasks(NebulaWindow):
                 pass
             except (psutil.Error, OSError):
                 failed += 1
-        toast(self, "Windows did not allow that. It may need admin rights." if failed else said)
+        toast(self, f"{win.SYSTEM} did not allow that. It may need admin rights." if failed else said)
 
     def closeEvent(self, a0: Any) -> None:
         self.watcher.stop.set()

@@ -18,7 +18,7 @@ log = logging.getLogger("nebula")
 
 KEEP = 35  # days
 AWAY = 120  # seconds without mouse and keyboard before it stops counting
-NOBODY = ("", "lockapp.exe", "logonui.exe", "searchhost.exe", "startmenuexperiencehost.exe", "shellexperiencehost.exe", "nebula.exe", "yasb.exe", "taskbarhider.exe")
+NOBODY = ("", "nebula-taskbar", "gnome-shell", "plasmashell", "lockapp.exe", "logonui.exe", "searchhost.exe", "startmenuexperiencehost.exe", "shellexperiencehost.exe", "nebula.exe", "yasb.exe", "taskbarhider.exe")
 LIMITS = [("No limit", 0), ("30 minutes", 30), ("1 hour", 60), ("2 hours", 120), ("3 hours", 180), ("4 hours", 240), ("6 hours", 360)]
 _lock = threading.RLock()
 

@@ -66,6 +66,7 @@ widgets:
         - { title: "\uE70B   Notepad", uri: "nebula:notepad" }
         - { title: "\uE8EF   Calculator", uri: "nebula:calculator" }
         - { title: "\uE823   Clock", uri: "nebula:clock" }
+        - { title: "\uE8EA   Phone", uri: "nebula:phone" }
         - { title: "\uE8B9   Picture viewer", uri: "nebula:pictures" }
         - { title: "\uE722   Screenshot", uri: "nebula:shot" }
         - { title: "\uE790   Theme maker", uri: "nebula:theme" }

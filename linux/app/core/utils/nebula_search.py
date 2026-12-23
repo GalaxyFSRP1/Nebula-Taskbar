@@ -1,0 +1,203 @@
+"""NebulaMapper: our apps, our settings, quick commands and reminders in the search of the bar."""
+
+import logging
+import os
+import subprocess
+import sys
+from typing import Any
+
+from core.widgets.services.quick_launch.base_provider import BaseProvider, ProviderResult
+
+DEFAULT = ("#1ea0ff", "#8a54e8", "#ff2e5c")
+
+# Title, what it does, sign, other words for it, what nebula.exe should do
+COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
+    ("Game mode", "On or off: quiet, fast and awake", "\ue7fc", "gaming performance fps do not disturb", "do game"),
+    ("Screenshot", "A part, a window or everything", "\ue722", "snip capture screen print picture", "shot"),
+    ("Copy text from the screen", "Reads the words in a picture or a video", "\ue8d2", "ocr read scan recognize", "shot text"),
+    ("Record a GIF", "Of a part of the screen, up to a minute", "\ue768", "screen recording video capture clip", "shot gif"),
+    ("Pin a part of the screen", "It stays above your windows", "\ue718", "float keep on top sticky", "shot pin"),
+    ("Desktop cards", "On or off: clock, weather, music, your PC", "\ue7f9", "widgets gadgets", "do cards"),
+    ("Clipboard", "What you copied before, to paste it again", "\ue8c8", "history copy paste clips", "clips"),
+    ("Clock", "Other cities, timers, stopwatch, alarms", "\ue823", "world time zone timer alarm stopwatch countdown", "clock"),
+    ("New timer", "Rings when the time is up", "\ue823", "countdown egg minutes alarm", "clock timers"),
+    ("Shelf", "A place for files on their way somewhere else", "\ue8b7", "drop drag basket collect files", "shelf"),
+    ("QR code", "Of the link you copied, for your phone", "\ue8ea", "scan phone link share", "qr"),
+    ("Phone", "Send files and text to it, or get them from it", "\ue8ea", "send share transfer photos android iphone wifi airdrop upload", "phone"),
+    ("Ruler", "Measures anything on the screen, in pixels", "\ue70f", "measure size pixel distance width height", "ruler"),
+    ("Calm sounds", "On or off: rain, waves, space or a fan", "\ue767", "white brown noise sleep focus relax ambient rain waves", "do calm"),
+    ("Take my setup to another PC", "A file for Windows and Linux", "\ue8c8", "export import backup move sync settings", "settings setups"),
+    ("Shortcuts", "All keys: change them, or add your own", "\ue765", "keyboard hotkeys keys hotkey", "settings shortcuts"),
+    ("The wheel", "Eight things around your mouse", "\ue739", "radial menu quick launch circle", "wheel"),
+    ("Your time", "Which programs you used today, and how long", "\ue9f9", "screen time usage hours limit", "settings screentime"),
+    ("Numbers in the corner", "On or off: processor, graphics card, heat", "\uec4a", "overlay fps monitor temperature hud game", "do overlay"),
+    ("New routine", "When something happens, your PC does the rest", "\ue916", "automation automatic schedule trigger", "settings routines"),
+    ("Next wallpaper", "Another picture from your wallpaper folder", "\ue8b9", "change background random picture", "do wallpaper"),
+    ("Surprise colors", "A theme nobody picked, on everything", "\ue790", "random theme color shuffle", "do colors"),
+    ("Use the copied theme code", "From a friend. It starts with Nebula:", "\ue8c8", "paste import share theme", "do code"),
+    ("Dark or light", "Switches your programs", "\ue708", "dark mode light mode theme night", "do dark"),
+    ("Keep awake", "On or off: no sleep and no screen off", "\uec32", "caffeine sleep screen", "do awake"),
+    ("Desktop icons", "Hides them, or shows them again", "\ue7f9", "hide show desktop", "do icons"),
+    ("Restart the bar", "When something looks wrong", "\ue72c", "reload taskbar fix broken yasb", "do bar"),
+    ("Files", "Your folders", "\ue8b7", "explorer folder", "files"),
+    ("Downloads", "What you downloaded", "\ue896", "folder files", "files downloads"),
+    ("Notepad", "Text and notes", "\ue70b", "text editor markdown", "notepad"),
+    ("Calculator", "Also converts, dates and hex", "\ue8ef", "math sum convert units days hex binary", "calculator"),
+    ("Picture viewer", "Look, draw, crop, hide a part", "\ue8b9", "photos pictures image edit blur", "pictures"),
+    ("Task manager", "What is running", "\ue9d9", "processes kill performance cpu", "tasks"),
+    ("Theme maker", "Your colors, how see-through it is", "\ue790", "color theme transparent opacity", "theme"),
+    ("Clean up", "Temporary files, crash reports, recycle bin", "\ue74d", "junk disk space free storage", "settings care"),
+    ("Check the taskbar", "Is everything all right?", "\ue90f", "health repair fix update version", "settings care"),
+    ("My setups", "Save how it is, or go back", "\ue74e", "backup restore profile", "settings setups"),
+)
+
+
+def _colors() -> tuple[str, str, str]:
+    try:
+        from nebula_apps.look import art, read_json
+
+        found = read_json(art("icons.json"), {}).get("colors")
+        if isinstance(found, list) and len(found) == 3:
+            return found[0], found[1], found[2]
+    except Exception:
+        logging.debug("No theme colors for the search", exc_info=True)
+    return DEFAULT
+
+
+def picture(sign: str, colors: tuple[str, str, str]) -> str:
+    a, b, c = colors
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0" stop-color="{a}"/><stop offset=".5" stop-color="{b}"/><stop offset="1" stop-color="{c}"/></linearGradient></defs>'
+        '<rect x="3" y="3" width="42" height="42" rx="11" fill="url(#g)"/>'
+        f'<text x="24" y="35" font-family="Nebula UI" font-size="23" fill="#ffffff" text-anchor="middle">{sign}</text></svg>'
+    )
+
+
+def fits(query: list[str], title: str, more: str) -> int:
+    """0 when it is not meant, more when it fits better. Every word has to be the start of a word in the title, or one
+    of the other words. Those need four letters or all of it, so that they don't show up while you type something else."""
+    here = title.lower().replace("-", " ").split()
+    there = more.lower().replace("-", " ").split()
+    score = 1
+    for word in query:
+        if any(w.startswith(word) for w in here):
+            score += 3
+        elif word not in there and (len(word) < 4 or not any(w.startswith(word) for w in there)):
+            return 0
+    return score + (4 if title.lower().startswith(" ".join(query)) else 0)
+
+
+def start(what: str) -> None:
+    exe = os.path.join(os.path.dirname(sys.executable), "nebula.exe")
+    if os.path.exists(exe):
+        subprocess.Popen([exe, *what.split(" ")])
+    elif not what.startswith("do "):
+        os.startfile("nebula:" + what)
+
+
+class NebulaProvider(BaseProvider):
+    name = "nebula"
+    display_name = "NebulaMapper"
+    input_placeholder = "Search NebulaMapper..."
+    icon = picture("\ue734", DEFAULT)
+
+    _pages: list[tuple[str, str, str, str, str]] | None = None
+
+    def match(self, text: str) -> bool:
+        return len(text.strip()) >= 2
+
+    def _settings(self) -> list[tuple[str, str, str, str, str]]:
+        """Every setting we have: title, hint, other words, page, sign."""
+        if NebulaProvider._pages is None:
+            found = []
+            try:
+                from nebula_apps import pages
+
+                for page in pages.pages():
+                    if page.key != "home":
+                        found.append((page.title, "Settings", "", page.key, page.icon))
+                    for row in page.rows:
+                        # The search already has the pages of Windows and its programs, so links stay out
+                        if row.kind not in ("head", "home", "note", "link"):
+                            found.append((row.title, row.hint, row.words, page.title, page.icon))
+            except Exception:
+                logging.warning("Our settings are not in the search", exc_info=True)
+            NebulaProvider._pages = found
+        return NebulaProvider._pages
+
+    def _reminder(self, text: str) -> list[ProviderResult]:
+        from nebula_apps import extras
+        from nebula_apps.look import when
+
+        sign = picture("\ue823", _colors())
+        found = extras.parse_reminder(text)
+        if found:
+            due, words = found
+            return [ProviderResult(title=f"Remind me: {words}", description=when(due), icon_char=sign, provider=self.name, action_data={"add": [due, words]})]
+        if text.split(" ")[0].lower() not in ("remind", "reminder", "reminders", "timer", "alarm"):
+            return []
+        results = [ProviderResult(title="Remind me", description="Type when and what, like: remind 10 min tea, or: remind at 17:30 call Sam", icon_char=sign, provider=self.name)]
+        for one in extras.reminders()[:8]:
+            words = str(one.get("text", ""))
+            results.append(ProviderResult(title=words, description=when(one["when"]) + "   Enter deletes it", icon_char=sign, provider=self.name, action_data={"drop": [one["when"], words]}))
+        return results
+
+    def _routines(self, query: list[str], colors: tuple[str, str, str]) -> list[tuple[int, ProviderResult]]:
+        """Your own routines, to start one by hand."""
+        try:
+            from nebula_apps import routines
+
+            return [
+                (score + 2, ProviderResult(title=one["name"], description="Routine:  " + ", ".join(routines.do_words(*d) for d in one["do"]), icon_char=picture("\ue916", colors), provider=self.name, action_data={"do": "do routine " + one["name"]}))
+                for one in routines.every()
+                if (score := fits(query, one["name"], "routine"))
+            ]
+        except Exception:
+            logging.warning("Routines are not in the search", exc_info=True)
+            return []
+
+    def get_results(self, text: str, **kwargs: Any) -> list[ProviderResult]:
+        text = self.get_query_text(text)
+        query = text.lower().split()
+        if not query:
+            return []
+        try:
+            results = self._reminder(text)
+        except Exception:
+            logging.warning("Reminders are not in the search", exc_info=True)
+            results = []
+        if results and results[0].action_data:
+            return results
+        colors = _colors()
+        ranked = []
+        for title, hint, sign, words, action in COMMANDS:
+            if score := fits(query, title, words):
+                ranked.append((score + 1, ProviderResult(title=title, description=hint, icon_char=picture(sign, colors), provider=self.name, action_data={"do": action})))
+        ranked += [(score, result) for score, result in self._routines(query, colors)]
+        taken = {result.title.lower() for _, result in ranked}
+        for title, hint, words, page, sign in self._settings():
+            if title.lower() in taken:
+                continue
+            if score := fits(query, title, words):
+                taken.add(title.lower())
+                about = "Settings" if hint == "Settings" else f"Settings > {page}" + (f".  {hint}" if hint else "")
+                action = {"do": "settings " + (page if hint == "Settings" else title)}
+                ranked.append((score, ProviderResult(title=title, description=about, icon_char=picture(sign, colors), provider=self.name, action_data=action)))
+        ranked.sort(key=lambda item: -item[0])
+        return results + [result for _, result in ranked[:5]]
+
+    def execute(self, result: ProviderResult) -> bool | None:
+        data = result.action_data
+        if "add" in data or "drop" in data:
+            from nebula_apps import extras
+
+            if "add" in data:
+                extras.add_reminder(*data["add"])
+                return True
+            extras.drop_reminder(*data["drop"])
+            return False
+        if "do" in data:
+            start(data["do"])
+            return True
+        return None

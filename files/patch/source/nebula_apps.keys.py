@@ -30,10 +30,10 @@ SAID = {"grave": "`", "slash": "/", "comma": ",", "period": ".", "minus": "-", "
         "printscreen": "Print Screen", "multiply": "Num *", "add": "Num +", "subtract": "Num -", "decimal": "Num .", "divide": "Num /"}  # fmt: skip
 # Windows keeps these for itself, or they are needed for typing and copying
 NEVER = {
-    "win+l": "Windows always locks the PC with these.",
-    "ctrl+alt+delete": "Windows always keeps these for itself.",
+    "win+l": f"{win.SYSTEM} always locks the PC with these.",
+    "ctrl+alt+delete": f"{win.SYSTEM} always keeps these for itself.",
     "alt+f4": "These close a window.",
-    "ctrl+alt+shift+delete": "Windows always keeps these for itself.",
+    "ctrl+alt+shift+delete": f"{win.SYSTEM} always keeps these for itself.",
     "alt+tab": "These switch between windows.",
     "ctrl+c": "These copy.",
     "ctrl+v": "These paste.",
@@ -60,7 +60,7 @@ HELPER = {
     "@restore-windows": "Put all windows back",
     "@glow": "Glowing window borders",
     "@awake": "Keep the PC awake",
-    "@alt-tab": "Our own Alt+Tab or the one from Windows",
+    "@alt-tab": "Our own Alt+Tab menu" if win.LINUX else "Our own Alt+Tab or the one from Windows",
     "@update": "Look for a new version",
     "wt.exe": "Terminal",
     "shell:Downloads": "Downloads folder",
@@ -165,7 +165,9 @@ def _config() -> dict[str, tuple[str, str]]:
     return found
 
 
-def bar() -> list[Key]:
+def bar(plain: bool = False) -> list[Key]:
+    """plain: the keys as they are written, not the spare ones that Linux took instead."""
+    spare = {(row[1], row[2]): row[4] for row in _rows("keys-bar.txt") if len(row) == 6 and row[4]} if win.LINUX and not plain else {}
     states = {row[1]: row[3] for row in _rows("keys-bar.txt") if len(row) == 6 and row[2] != "f24"}
     mine = _mine()
     found = []
@@ -173,6 +175,8 @@ def bar() -> list[Key]:
         now = tidy(mine.get(name, keys))
         # Not told by the bar at all: another one has the same keys
         state = "off" if not now else states.get(name, "twice" if states else "")
+        if instead := spare.get((name, now)):
+            now, state = instead, "ok"
         found.append(Key(name, now, title, state))
     return sorted(found, key=lambda k: k.title.lower())
 
@@ -224,7 +228,7 @@ def describe(what: str) -> str:
     if what.startswith("nebula:"):
         inner = what[7:].strip()
         inner = inner[4:] if inner.startswith("run ") else inner[3:] if inner.startswith("do routine ") else inner
-        return wheel.facts(inner)[0] or {"clock": "Clock", "shelf": "Shelf", "wheel": "The wheel"}.get(inner, inner)
+        return wheel.facts(inner)[0] or {"clock": "Clock", "shelf": "Shelf", "wheel": "The wheel", "phone": "Phone", "ruler": "Ruler"}.get(inner, inner)
     return wheel.facts("open " + what.strip('"'))[0] or what
 
 

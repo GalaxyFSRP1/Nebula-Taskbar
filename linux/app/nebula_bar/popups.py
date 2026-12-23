@@ -1,0 +1,394 @@
+"""What opens above the bar. One at a time, in the look of our apps; a click somewhere else closes it."""
+
+import importlib
+import logging
+import time
+from collections.abc import Callable
+from typing import Any
+
+from PyQt6.QtCore import QEasingCurve, QEvent, QPoint, QPointF, QPropertyAnimation, QRectF, QTimer, Qt
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QRegion
+from PyQt6.QtWidgets import QFrame, QHBoxLayout, QScrollArea, QSlider, QTabBar, QVBoxLayout, QWidget
+
+from nebula_apps import win
+from nebula_apps.look import button, label, look, paint_back, style
+from nebula_bar.desk import clear, desk
+
+log = logging.getLogger("nebula")
+now: "Popup | None" = None
+_closed: tuple[str, float] = ("", 0.0)
+
+# Which popup is where
+PLACES = {
+    "home": "small.Home", "systray": "small.Tray", "cpu": "small.Cpu", "gpu": "small.Gpu", "memory": "small.Memory", "drives": "small.Drives",
+    "traffic": "small.Traffic", "media": "small.Media", "volume": "small.Volume", "microphone": "small.Microphone", "wifi": "small.Wifi",
+    "bluetooth": "small.Bluetooth", "notifications": "small.Bell", "bin": "small.Bin", "updates": "small.Updates", "todo": "panels.Todo",
+    "notes": "panels.Notes", "focus": "panels.Focus", "wallpapers": "panels.Wallpapers", "weather": "panels.Weather", "clock": "panels.Calendar",
+    "control_center": "panels.Center", "status": "panels.Status", "shortcuts": "panels.Shortcuts", "history": "panels.History",
+    "drawer": "finder.Drawer", "search": "finder.Search", "windows": "finder.TaskView",
+}  # fmt: skip
+
+
+def toggle(name: str, part: Any = None) -> None:
+    """Opens it, or closes it when it is the one that is open."""
+    from nebula_bar import bar
+
+    global now
+    open_now = now.name if now is not None and now.isVisible() and not now.leaving else ""
+    # The click that closed it a moment ago was the one on its own button
+    just = _closed[0] == name and time.monotonic() - _closed[1] < 0.25
+    close()
+    if open_now == name or just:
+        return
+    place = PLACES.get(name)
+    if not place:
+        return
+    here = part.bar if part is not None and hasattr(part, "bar") else bar.here()
+    if here is None:
+        return
+    here.preview_close()
+    if part is None:
+        part = here.parts.get(name if name not in ("shortcuts", "history") else "status")
+    module, _, kind = place.partition(".")
+    try:
+        made: Popup = getattr(importlib.import_module("nebula_bar." + module), kind)(name)
+    except Exception:
+        log.exception("%s did not open", name)
+        return
+    now = made
+    made.come(here, part)
+
+
+def close() -> None:
+    if now is not None:
+        try:
+            now.leave()
+        except RuntimeError:
+            pass
+
+
+class Popup(QWidget):
+    wide, tall = 340, 0  # tall 0: as much as it needs
+    title = ""
+    middle = False  # in the middle of the screen, not above a button
+    sky = "panel-status.png"
+
+    def __init__(self, name: str):
+        super().__init__(None, Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.setWindowTitle(self.title or "NebulaMapper")
+        self.setStyleSheet(style() + EXTRA())
+        self.name, self.leaving, self.stay = name, False, False
+        self.setFixedWidth(self.wide)
+        self.page = QVBoxLayout(self)
+        self.page.setContentsMargins(16, 14, 16, 16)
+        self.page.setSpacing(10)
+        self._anchor: tuple[Any, Any] = (None, None)
+        self._since = time.monotonic()
+        self._watch = QTimer(self)
+        self._watch.setInterval(120)
+        self._watch.timeout.connect(self._outside)
+        self._down = True
+        self.build()
+
+    def build(self) -> None: ...
+
+    def head(self, text: str, *more: QWidget) -> QHBoxLayout:
+        line = QHBoxLayout()
+        line.addWidget(label(text, "big"))
+        line.addStretch(1)
+        for one in more:
+            line.addWidget(one)
+        self.page.addLayout(line)
+        return line
+
+    # ---- coming and going
+
+    def come(self, bar: Any, part: Any) -> None:
+        self._anchor = (bar, part)
+        self.setScreen(bar.on)
+        if self.tall:
+            self.setFixedHeight(min(self.tall, bar.on.geometry().height() - bar.tall - 30))
+        self.sit()
+        end = self.pos()
+        self.setWindowOpacity(0.0)
+        self.move(end + QPoint(0, 14))
+        self.show()
+        self.raise_()
+        self.activateWindow()
+        win.to_front(int(self.winId()))
+        win.glass(int(self.winId()))
+        self._move = QPropertyAnimation(self, b"pos", self)
+        self._move.setDuration(170)
+        self._move.setStartValue(end + QPoint(0, 14))
+        self._move.setEndValue(end)
+        self._move.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self._fade = QPropertyAnimation(self, b"windowOpacity", self)
+        self._fade.setDuration(130)
+        self._fade.setStartValue(0.0)
+        self._fade.setEndValue(1.0)
+        self._move.start()
+        self._fade.start()
+        self._watch.start()
+
+    def sit(self) -> None:
+        """Above its button, but never outside the screen."""
+        bar, part = self._anchor
+        if bar is None:
+            return
+        if not self.tall:
+            if line := self.layout():
+                line.activate()
+            self.adjustSize()
+            most = bar.on.geometry().height() - bar.tall - 30
+            if self.height() > most:
+                self.resize(self.width(), most)
+        room, spot = bar.on.geometry(), bar.spot(part)
+        x = room.center().x() - self.width() // 2 if self.middle else spot.center().x() - self.width() // 2
+        x = max(room.x() + 10, min(x, room.right() - self.width() - 9))
+        self.move(x, bar.y() - self.height() - 8)
+
+    def fresh(self) -> None:
+        """After something in it became bigger or smaller."""
+        QTimer.singleShot(0, lambda: None if self.leaving else self.sit())
+
+    def leave(self) -> None:
+        global now, _closed
+        if self.leaving:
+            return
+        self.leaving = True
+        _closed = (self.name, time.monotonic())
+        self._watch.stop()
+        self.gone()
+        if now is self:
+            now = None
+        self.close()
+
+    def gone(self) -> None: ...
+
+    def _outside(self) -> None:
+        """A click on another window or on the desktop. Not every desktop says that by taking the keyboard away."""
+        if self.stay:
+            return
+        side = getattr(desk(), "x", desk())
+        if not hasattr(side, "root"):
+            return
+        from PyQt6.QtGui import QCursor
+        from PyQt6.QtWidgets import QApplication
+
+        try:
+            with side.lock:
+                mask = side.root.query_pointer().mask
+        except Exception:
+            return
+        down = bool(mask & (side.X.Button1Mask | side.X.Button3Mask))
+        spot = QCursor.pos()
+        if down and not self._down and not QApplication.activePopupWidget():
+            bar = self._anchor[0]
+            if not self.geometry().contains(spot) and not (bar and bar.geometry().contains(spot)) and QApplication.topLevelAt(spot) is None:
+                self.leave()
+                return
+        self._down = down
+
+    def event(self, a0: Any) -> bool:
+        if a0.type() == QEvent.Type.WindowDeactivate and not self.stay and not self.leaving:
+            QTimer.singleShot(60, self._maybe)
+        return super().event(a0)
+
+    def _maybe(self) -> None:
+        from PyQt6.QtWidgets import QApplication
+
+        try:
+            if self.leaving or self.stay or self.isActiveWindow() or QApplication.activePopupWidget() or QApplication.activeModalWidget():
+                return
+            if time.monotonic() - self._since < 0.5:  # the window manager is still busy with showing it
+                QTimer.singleShot(400, self._maybe)
+                return
+            self.leave()
+        except RuntimeError:
+            pass
+
+    def keyPressEvent(self, a0: Any) -> None:
+        if a0.key() == Qt.Key.Key_Escape:
+            self.leave()
+        else:
+            super().keyPressEvent(a0)
+
+    def resizeEvent(self, a0: Any) -> None:
+        super().resizeEvent(a0)
+        if not clear():
+            path = QPainterPath()
+            path.addRoundedRect(QRectF(self.rect()), 13, 13)
+            self.setMask(QRegion(path.toFillPolygon().toPolygon()))
+
+    def paintEvent(self, a0: Any) -> None:
+        paint_back(self, max(look.popups, 0.05), 13, self.sky)
+
+
+def EXTRA() -> str:
+    a = QColor(look.colors[0])
+    soft = f"rgba({a.red()}, {a.green()}, {a.blue()}, "
+    return f"""
+QPushButton#line {{ background: transparent; border: 1px solid transparent; border-radius: 9px; text-align: left; padding: 8px 10px; font-weight: 400; font-size: 14px; }}
+QPushButton#line:hover {{ background: {soft}0.18); }}
+QPushButton#line[on="yes"] {{ background: {soft}0.24); border-color: {soft}0.45); }}
+QPushButton#tileb {{ background: rgba(9, 16, 42, 0.50); border: 1px solid {soft}0.18); border-radius: 10px; padding: 9px 6px; font-weight: 400; font-size: 12px; }}
+QPushButton#tileb:hover {{ background: {soft}0.24); }}
+QPushButton#tileb[on="yes"] {{ background: {soft}0.42); border-color: {soft}0.7); font-weight: 700; }}
+QPushButton#chip {{ background: transparent; border: 1px solid {soft}0.22); border-radius: 8px; padding: 6px 12px; font-weight: 400; font-size: 13px; }}
+QPushButton#chip:hover {{ background: {soft}0.20); }}
+QPushButton#chip[on="yes"] {{ background: {soft}0.30); border-color: {soft}0.6); font-weight: 700; }}
+#huge {{ font-family: "Nebula Display"; font-size: 40px; }}
+#line2 {{ color: #b9c4dc; font-size: 12px; }}
+"""
+
+
+# ------------------------------------------------ pieces they share
+
+
+def card(*rows: Any, space: int = 8) -> QFrame:
+    made = QFrame()
+    made.setObjectName("card")
+    line = QVBoxLayout(made)
+    line.setContentsMargins(12, 10, 12, 10)
+    line.setSpacing(space)
+    for one in rows:
+        line.addWidget(one) if isinstance(one, QWidget) else line.addLayout(one)
+    return made
+
+
+def line(*things: Any, space: int = 8) -> QHBoxLayout:
+    """Next to each other. None is a gap that stretches."""
+    made = QHBoxLayout()
+    made.setSpacing(space)
+    for one in things:
+        if one is None:
+            made.addStretch(1)
+        elif isinstance(one, QWidget):
+            made.addWidget(one, 1 if isinstance(one, QSlider) else 0)
+        else:
+            made.addLayout(one)
+    return made
+
+
+def slider(value: int, change: Callable[[int], Any], low: int = 0, high: int = 100) -> QSlider:
+    made = QSlider(Qt.Orientation.Horizontal)
+    made.setRange(low, high)
+    made.setValue(value)
+    made.setPageStep(max(1, (high - low) // 10))
+    made.valueChanged.connect(change)
+    return made
+
+
+def quietly(widget: QSlider, value: int) -> None:
+    """Moves it without asking for a change, and never while it is held."""
+    if not widget.isSliderDown():
+        widget.blockSignals(True)
+        widget.setValue(value)
+        widget.blockSignals(False)
+        widget.update()
+
+
+def scroll(inside: QWidget) -> QScrollArea:
+    made = QScrollArea()
+    made.setWidgetResizable(True)
+    made.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    made.setWidget(inside)
+    return made
+
+
+def empty(layout: Any) -> None:
+    while layout.count():
+        item = layout.takeAt(0)
+        if widget := item.widget():
+            widget.hide()
+            widget.deleteLater()
+        elif item.layout():
+            empty(item.layout())
+
+
+def tool(sign: str, call: Callable[[], Any], tip: str) -> Any:
+    return button(sign, call, "tool", tip)
+
+
+def short(widget: Any, text: str, wide: int) -> None:
+    widget.setText(widget.fontMetrics().elidedText(text, Qt.TextElideMode.ElideRight, wide))
+    widget.setToolTip(text)
+
+
+class Pages(QTabBar):
+    """Tabs without a cross."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setExpanding(False)
+        self.setUsesScrollButtons(False)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+
+class Graph(QWidget):
+    """The last while as a line, with the theme's colors."""
+
+    def __init__(self, tall: int, read: Callable[[], list[list[float]]], most: float = 100, text: Callable[[float], str] = lambda v: f"{v:.0f}%"):
+        super().__init__()
+        self.setFixedHeight(tall)
+        self.read, self.most, self.text = read, most, text
+        self.setMouseTracking(True)
+        self.at: float | None = None
+
+    def mouseMoveEvent(self, a0: Any) -> None:
+        self.at = a0.position().x()
+        self.update()
+
+    def leaveEvent(self, a0: Any) -> None:
+        self.at = None
+        self.update()
+
+    def paintEvent(self, a0: Any) -> None:
+        paint = QPainter(self)
+        paint.setRenderHint(QPainter.RenderHint.Antialiasing)
+        room = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        frame = QPainterPath()
+        frame.addRoundedRect(room, 9, 9)
+        paint.fillPath(frame, QColor(5, 9, 27, 130))
+        paint.setClipPath(frame)
+        paint.setPen(QPen(QColor(140, 180, 255, 24), 1))
+        for i in range(1, 4):
+            y = room.top() + room.height() * i / 4
+            paint.drawLine(QPointF(room.left(), y), QPointF(room.right(), y))
+        lines = self.read()
+        most = self.most or max([1.0, *(max(v, default=0) for v in lines)]) * 1.15
+        for number, values in enumerate(lines):
+            if len(values) < 2:
+                continue
+            step = room.width() / (len(values) - 1)
+            dots = [QPointF(room.left() + i * step, room.bottom() - 2 - min(1.0, v / most) * (room.height() - 6)) for i, v in enumerate(values)]
+            path = QPainterPath(dots[0])
+            for a, b in zip(dots, dots[1:]):
+                middle = (a.x() + b.x()) / 2
+                path.cubicTo(QPointF(middle, a.y()), QPointF(middle, b.y()), b)
+            if number == 0:
+                below = QPainterPath(path)
+                below.lineTo(room.right(), room.bottom())
+                below.lineTo(room.left(), room.bottom())
+                paint.fillPath(below, look.gradient(room.left(), 0, room.right(), 0, 60))
+            paint.setPen(QPen(look.gradient(room.left(), 0, room.right(), 0) if number == 0 else QColor(look.colors[2]), 2))
+            paint.setBrush(Qt.BrushStyle.NoBrush)
+            paint.drawPath(path)
+        if self.at is not None and lines and len(lines[0]) > 1:
+            values = lines[0]
+            i = min(len(values) - 1, max(0, round((self.at - room.left()) / room.width() * (len(values) - 1))))
+            x = room.left() + i * room.width() / (len(values) - 1)
+            paint.setPen(QPen(QColor(255, 255, 255, 90), 1))
+            paint.drawLine(QPointF(x, room.top()), QPointF(x, room.bottom()))
+            words = "  ".join(self.text(v[i]) for v in lines if i < len(v))
+            wide = paint.fontMetrics().horizontalAdvance(words) + 14
+            box = QRectF(min(max(room.left() + 4, x - wide / 2), room.right() - wide - 4), room.top() + 4, wide, 22)
+            paint.setPen(Qt.PenStyle.NoPen)
+            paint.setBrush(QColor(5, 9, 27, 220))
+            paint.drawRoundedRect(box, 6, 6)
+            paint.setPen(QColor("#eef4ff"))
+            paint.drawText(box, Qt.AlignmentFlag.AlignCenter, words)
+
+

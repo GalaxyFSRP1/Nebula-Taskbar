@@ -1,0 +1,7 @@
+{
+  "uuid": "nebula-taskbar@nebulamapper",
+  "name": "NebulaMapper Taskbar",
+  "description": "Lets NebulaMapper Taskbar see and move your windows, and use its shortcuts. It does nothing while the bar is not running.",
+  "shell-version": ["45", "46", "47", "48", "49"],
+  "url": "https://github.com/GalaxyFSRP1/Nebula-Taskbar"
+}

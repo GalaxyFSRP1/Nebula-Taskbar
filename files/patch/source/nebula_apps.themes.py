@@ -214,7 +214,7 @@ def use(colors: tuple[str, str, str], over: Any, after: Any = None) -> None:
             if isinstance(window, NebulaWindow):
                 window.restyle()
         if isinstance(over, NebulaWindow):
-            toast(over, "Your theme is on" if good else "The theme files are missing. Run Update.bat again.")
+            toast(over, "Your theme is on" if good else f"The theme files are missing. Run {win.UPDATER} again.")
         if after:
             after()
 

@@ -397,14 +397,14 @@ class Settings(MoreParts, OwnParts, KeyParts):
             return getattr(self, "_part_" + row.kind)(row)
         except Exception:
             log.warning("Part %s of the settings did not work", row.kind, exc_info=True)
-            return [card(row.title, "Windows did not answer. Try again in a moment.")]
+            return [card(row.title, f"{win.SYSTEM} did not answer. Try again in a moment.")]
 
     def _check(self, part: Switch, row: Row) -> None:
         try:
             now = bool(safe(row.get, otherwise=part.on))
             if now != part.on:
                 part.set(now)
-                toast(self, "Windows did not allow that change")
+                toast(self, f"{win.SYSTEM} did not allow that change")
         except RuntimeError:
             pass  # the page is gone already
 
@@ -450,6 +450,33 @@ class Settings(MoreParts, OwnParts, KeyParts):
     def _part_about(self, _: Row) -> list[QWidget]:
         return self._later_pairs(pages.about, True)
 
+    def _part_osupdates(self, _: Row) -> list[QWidget]:
+        """Linux only: what the package managers have ready."""
+        box = QWidget()
+        column = QVBoxLayout(box)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(6)
+        waiting = card("Looking...")
+        column.addWidget(waiting)
+
+        def look() -> tuple[list[str], str]:
+            from nebula_bar import power
+
+            return power.updates()
+
+        def fill(found: tuple[list[str], str]) -> None:
+            names, command = found
+            waiting.deleteLater()
+            if not names:
+                column.addWidget(card("Everything is up to date", "Checked just now.", None, "\ue73e"))
+                return
+            install = button("Install all", lambda: win.terminal("", command))
+            column.addWidget(card(f"{len(names)} updates are ready", "A terminal opens and asks for your password.", install, "\ue895"))
+            column.addWidget(label(", ".join(names[:120]) + ("..." if len(names) > 120 else ""), "dim", True))
+
+        Later(box, look, fill)
+        return [box]
+
     def _part_updates(self, _: Row) -> list[QWidget]:
         said = label("", "dim", True)
         check = button("Check now", lambda: start("-Auto", "check"))
@@ -471,7 +498,7 @@ class Settings(MoreParts, OwnParts, KeyParts):
             install.setVisible(state in ("ready", "ask", "waiting", "stopped") and version != mine)
             install.setEnabled(not busy)
             if not mine:
-                text = "The updater was not found. Run Update.bat once."
+                text = f"The updater was not found. Run {win.UPDATER} once."
             elif busy:
                 text = running[0][1]
             elif state in ("ready", "ask"):
@@ -510,8 +537,8 @@ class Settings(MoreParts, OwnParts, KeyParts):
         return self._later_pairs(pages.addresses)
 
     def _part_you(self, _: Row) -> list[QWidget]:
-        name = win.reg_get(r"Software\Microsoft\Windows\CurrentVersion\Explorer", "LastLoggedOnDisplayName") or os.environ.get("USERNAME", "You")
-        return [card(str(name), os.path.expanduser("~"), button("Lock", lambda: win.user32.LockWorkStation()), "\ue77b")]
+        name = win.user_name()
+        return [card(str(name), os.path.expanduser("~"), button("Lock", win.lock), "\ue77b")]
 
     def _part_clock(self, _: Row) -> list[QWidget]:
         big = label("", "h1")
@@ -555,7 +582,7 @@ class Settings(MoreParts, OwnParts, KeyParts):
         words.addWidget(line)
         words.addStretch(1)
         row.addLayout(words, 1)
-        Later(top, pages.about, lambda all_: line.setText("\n".join(text for name, text in all_ if name in ("Windows", "Processor", "Graphics", "Memory"))))
+        Later(top, pages.about, lambda all_: line.setText("\n".join(text for name, text in all_ if name in ("Windows", "System", "Processor", "Graphics", "Memory"))))
         tiles = QWidget()
         grid = QGridLayout(tiles)
         grid.setContentsMargins(0, 6, 0, 0)
@@ -584,7 +611,7 @@ class Settings(MoreParts, OwnParts, KeyParts):
     def _part_screens(self, _: Row) -> list[QWidget]:
         parts: list[QWidget] = []
         for index, screen in enumerate(QGuiApplication.screens()):
-            device = screen.name() if screen.name().startswith("\\\\") else f"\\\\.\\DISPLAY{index + 1}"
+            device = screen.name() if win.LINUX or screen.name().startswith("\\\\") else f"\\\\.\\DISPLAY{index + 1}"
             now = win.screen_mode(device)
             modes = win.screen_modes(device) or [now]
             sizes = list(dict.fromkeys((w, h) for w, h, _ in modes))
@@ -602,7 +629,7 @@ class Settings(MoreParts, OwnParts, KeyParts):
 
             parts.append(card(f"{title}: resolution", f"{now[0]} x {now[1]} now", Pick([(f"{w} x {h}", (w, h)) for w, h in sizes], now[:2], pick_size), "\ue7f4"))
             rates = [r for w, h, r in modes if (w, h) == now[:2]]
-            parts.append(card("Refresh rate", "Higher looks smoother.", Pick([(f"{r} Hz", r) for r in rates], now[2], lambda r, change=change, now=now: change(now[0], now[1], r))))
+            parts.append(card("Refresh rate", "Higher looks smoother.", Pick([(f"{r} Hz" if r else "Automatic", r) for r in rates], now[2], lambda r, change=change, now=now: change(now[0], now[1], r))))
         try:
             from core.widgets.services.brightness.service import BrightnessService
 
@@ -714,7 +741,7 @@ class Settings(MoreParts, OwnParts, KeyParts):
             inside.setContentsMargins(16, 11, 16, 13)
             inside.setSpacing(7)
             line = QHBoxLayout()
-            line.addWidget(label(f"{name or 'Drive'} ({letter})"), 1)
+            line.addWidget(label(win.drive_title(letter, name)), 1)
             line.addWidget(label(f"{size(free)} free of {size(total)}", "dim"))
             inside.addLayout(line)
             bar = QProgressBar()
@@ -1014,7 +1041,7 @@ class Settings(MoreParts, OwnParts, KeyParts):
         windows = Switch(bool(state["paint"]))
         windows.changed.connect(lambda on: (state.update(paint=on), changed()))
         line = QHBoxLayout()
-        line.addWidget(label("Also color Windows' own menus and title bars"), 1)
+        line.addWidget(label("Also color the desktop itself" if win.LINUX else "Also color Windows' own menus and title bars"), 1)
         line.addWidget(windows)
         inside.addLayout(line)
 
@@ -1042,7 +1069,7 @@ class Settings(MoreParts, OwnParts, KeyParts):
                         window.restyle()
                 if loud and self.now == "theme":
                     self.again()
-                toast(self, ("Your theme is on" if loud else "Saved") if good else "The theme files are missing. Run Update.bat again.")
+                toast(self, ("Your theme is on" if loud else "Saved") if good else f"The theme files are missing. Run {win.UPDATER} again.")
 
             Later(self, work, finished)
 
@@ -1149,6 +1176,36 @@ class Settings(MoreParts, OwnParts, KeyParts):
         line.addWidget(name)
         line.addWidget(button("Save", save, "main"))
         parts.append(card("Save how it is now", "", box))
+
+        def everywhere(good: bool, words: str) -> None:
+            for window in QApplication.topLevelWidgets():
+                if isinstance(window, NebulaWindow):
+                    window.restyle()
+            self.again()
+            toast(self, words if good else "This file can't be read")
+
+        def pack() -> None:
+            self.keep()
+            path, _ = QFileDialog.getSaveFileName(self, "For another PC", os.path.join(os.path.expanduser("~"), "My taskbar.nebula"), "Taskbar setup (*.nebula)")
+            if path:
+                path += "" if path.lower().endswith(".nebula") else ".nebula"
+                try:
+                    choices.pack(path)
+                    toast(self, "Saved. Open it on the other PC, in this same place")
+                except OSError:
+                    toast(self, "It could not be saved there")
+
+        def unpack() -> None:
+            path, _ = QFileDialog.getOpenFileName(self, "From another PC", os.path.expanduser("~"), "Taskbar setup (*.nebula)")
+            if path:
+                Ask(self, "Use this file?", "It replaces your theme, bar, shortcuts, routines and wheel. How it is now is saved as a setup first. Only use files that you made: shortcuts and routines can start programs.", [("Use it", lambda: Later(self, lambda: choices.unpack(path), lambda good: everywhere(good, "Everything is as on the other PC"))), ("Cancel", None)])
+
+        box = QWidget()
+        line = QHBoxLayout(box)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.addWidget(button("Save as a file", pack))
+        line.addWidget(button("Open a file", unpack))
+        parts.append(card("Take it to another PC", "Works between Windows and Linux.", box))
         for setup, made_at in choices.setups():
 
             def use(setup: str = setup) -> None:
@@ -1290,7 +1347,7 @@ class Settings(MoreParts, OwnParts, KeyParts):
 
         def mend(what: str) -> None:
             toast(self, "One moment...")
-            Later(self, lambda: extras.repair(what), lambda good: toast(self, "Done" if good else "That did not work. Run Update.bat again.") if what == "config" or not good else QTimer.singleShot(2500, lambda: self.now == "care" and self.again()))
+            Later(self, lambda: extras.repair(what), lambda good: toast(self, "Done" if good else f"That did not work. Run {win.UPDATER} again.") if what == "config" or not good else QTimer.singleShot(2500, lambda: self.now == "care" and self.again()))
 
         def copy() -> None:
             def give(text: str) -> None:

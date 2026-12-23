@@ -189,8 +189,8 @@ def rename_many(paths: list[str], names: list[str]) -> str:
     """All or nothing. First to names nobody has, so that a and b can also change places."""
     targets = [os.path.join(os.path.dirname(p), n) for p, n in zip(paths, names)]
     low = [os.path.normcase(t) for t in targets]
-    if any(not n or set(n) & set('<>:"/\\|?*') or n[-1] in " ." for n in names):
-        return "A name can't have any of these: < > : \" / \\ | ? *"
+    if any(not n or set(n) & set("/" if win.LINUX else '<>:"/\\|?*') or n in (".", "..") or (n[-1] in " ." and not win.LINUX) for n in names):
+        return "A name can't have a / in it" if win.LINUX else "A name can't have any of these: < > : \" / \\ | ? *"
     if len(set(low)) != len(low):
         return "Two of them would get the same name"
     own = {os.path.normcase(p) for p in paths}
@@ -328,6 +328,15 @@ class Tiles(QStyledItemDelegate):
             painter.drawText(QRect(room.left(), y, room.width(), fits.height()), Qt.AlignmentFlag.AlignCenter, text)
             y += fits.height()
         painter.restore()
+
+
+def _same_drive(one: str, other: str) -> bool:
+    if win.LINUX:
+        try:
+            return os.stat(one).st_dev == os.stat(other).st_dev
+        except OSError:
+            return False
+    return os.path.splitdrive(one)[0].lower() == os.path.splitdrive(other)[0].lower()
 
 
 class Files(NebulaWindow):
@@ -605,8 +614,8 @@ class Files(NebulaWindow):
                 add(os.path.basename(path) or path, "\ue718", path)
         self._heading("Drives")
         for letter, name, _, _ in win.drives():
-            add(f"{name or 'Drive'} ({letter})", "\ueda2", letter + "\\")
-        self.places_list.addWidget(nav_button("\ue74d", "Recycle bin", lambda: win.open_it("shell:RecycleBinFolder")))
+            add(win.drive_title(letter, name), "\ueda2", win.drive_folder(letter))
+        self.places_list.addWidget(nav_button("\ue74d", win.BIN, lambda: win.open_it("shell:RecycleBinFolder")))
         self.places_list.addStretch(1)
 
     def _heading(self, text: str) -> None:
@@ -628,7 +637,7 @@ class Files(NebulaWindow):
         column.addLayout(grid)
         column.addWidget(label("Drives", "h2"))
         for letter, name, total, free in win.drives():
-            tile = LinkCard(f"{name or 'Drive'} ({letter})", f"{size(free)} free of {size(total)}", lambda letter=letter: self.go(letter + "\\"), "\ue76c", "\ueda2")
+            tile = LinkCard(win.drive_title(letter, name), f"{size(free)} free of {size(total)}", lambda letter=letter: self.go(win.drive_folder(letter)), "\ue76c", "\ueda2")
             bar = QProgressBar()
             bar.setTextVisible(False)
             bar.setRange(0, 1000)
@@ -872,6 +881,10 @@ class Files(NebulaWindow):
         data = QMimeData()
         data.setUrls([QUrl.fromLocalFile(p) for p in paths])
         data.setData('application/x-qt-windows-mime;value="Preferred DropEffect"', QByteArray(bytes([2 if cut else 5, 0, 0, 0])))
+        if win.LINUX:  # what the file managers of GNOME, Xfce and KDE look at
+            links = "\n".join(bytes(QUrl.fromLocalFile(p).toEncoded().data()).decode() for p in paths)
+            data.setData("x-special/gnome-copied-files", QByteArray(f"{'cut' if cut else 'copy'}\n{links}".encode()))
+            data.setData("application/x-kde-cutselection", QByteArray(b"1" if cut else b"0"))
         if board := QApplication.clipboard():
             board.setMimeData(data)
         toast(self, f"{len(paths)} {'cut' if cut else 'copied'}")
@@ -885,6 +898,8 @@ class Files(NebulaWindow):
         paths = [os.path.normpath(u.toLocalFile()) for u in data.urls() if u.isLocalFile()]
         effect = data.data('application/x-qt-windows-mime;value="Preferred DropEffect"')
         cut = bool(effect.size() and effect.at(0) == b"\x02")
+        if win.LINUX:
+            cut = bytes(data.data("x-special/gnome-copied-files").data()).startswith(b"cut") or bytes(data.data("application/x-kde-cutselection").data())[:1] == b"1"
         self._after(lambda: win.file_job("move" if cut else "copy", paths, here))
         if cut and board:
             board.clear()
@@ -966,7 +981,7 @@ class Files(NebulaWindow):
             ("Hide hidden files\tCtrl+H" if self.saved.get("hidden") else "Show hidden files\tCtrl+H", self.toggle_hidden, True),
             ("Find files that are there twice", lambda: self.find_twins(here), bool(here)),
             ("Terminal here", lambda: self.terminal(here), bool(here)),
-            ("Open in Windows' own Explorer", lambda: win.open_it("explorer.exe", f'"{here}"' if here else ""), True),
+            ("Open in the other file manager" if win.LINUX else "Open in Windows' own Explorer", lambda: win.open_it("explorer.exe", f'"{here}"' if here else ""), True),
         ):
             self._add(menu, name, action, on)
         spot = self.more.mapToGlobal(self.more.rect().bottomRight())
@@ -983,6 +998,9 @@ class Files(NebulaWindow):
         menu.addAction(item)
 
     def terminal(self, folder: str) -> None:
+        if win.LINUX:
+            win.terminal(folder)
+            return
         win.open_it("wt.exe" if shutil.which("wt.exe") else "powershell.exe", f'-d "{folder.rstrip(chr(92)) or folder}"' if shutil.which("wt.exe") else "", folder=folder)
 
     @staticmethod
@@ -990,6 +1008,14 @@ class Files(NebulaWindow):
         from nebula_apps import shelf
 
         shelf.put(paths)
+
+    @staticmethod
+    def _to_phone(paths: list[str]) -> None:
+        from nebula_apps import hub
+
+        hub.open_app("phone")
+        if window := hub._open.get("phone"):
+            window.give([p for p in paths if os.path.isfile(p)])  # type: ignore[attr-defined]
 
     def _menu(self, view: QAbstractItemView, spot: Any) -> None:
         index = view.indexAt(spot)
@@ -1023,9 +1049,9 @@ class Files(NebulaWindow):
             elif single:
                 if one.lower().rsplit(".", 1)[-1] in PICTURES:
                     ours = bool(self.saved.get("ours", True))
-                    self._add(menu, "Open with Windows' own app", lambda: win.open_it(one))
-                    self._add(menu, "Always use Windows' own app" if ours else "Always use Nebula Pictures", lambda: self._save(ours=not ours))
-                self._add(menu, "Open with...", lambda: win.open_it("rundll32.exe", f"shell32.dll,OpenAs_RunDLL {one}"))
+                    self._add(menu, "Open with the other app" if win.LINUX else "Open with Windows' own app", lambda: win.open_it(one))
+                    self._add(menu, ("Always use the other app" if win.LINUX else "Always use Windows' own app") if ours else "Always use Nebula Pictures", lambda: self._save(ours=not ours))
+                self._add(menu, "Open with...", lambda: win.open_with(one))
                 if one.lower().endswith((".exe", ".bat", ".cmd", ".msi")):
                     self._add(menu, "Run as administrator", lambda: win.open_it(one, verb="runas"))
                 if self.stack.currentWidget() is self.hits:
@@ -1036,6 +1062,8 @@ class Files(NebulaWindow):
             self._add(menu, "Cut\tCtrl+X", lambda: self.copy(True))
             self._add(menu, "Copy\tCtrl+C", self.copy)
             self._add(menu, "Put on the shelf", lambda: self._shelve(paths))
+            if any(os.path.isfile(p) for p in paths):
+                self._add(menu, "Send to my phone", lambda: self._to_phone(paths))
             self._add(menu, "Copy path", lambda: QApplication.clipboard().setText("\n".join(paths)))  # type: ignore[union-attr]
             self._add(menu, "Rename\tF2" if single else "Rename all...\tF2", self.rename)
             self._add(menu, "Delete\tDel", self.delete)
@@ -1111,7 +1139,7 @@ class Files(NebulaWindow):
                     target = self.here()
                 paths = [p for p in paths if os.path.normcase(p) != os.path.normcase(target) and os.path.normcase(os.path.dirname(p)) != os.path.normcase(target)]
                 if paths and target:
-                    move = os.path.splitdrive(paths[0])[0].lower() == os.path.splitdrive(target)[0].lower() and not a1.modifiers() & Qt.KeyboardModifier.ControlModifier
+                    move = _same_drive(paths[0], target) and not a1.modifiers() & Qt.KeyboardModifier.ControlModifier
                     self._after(lambda: win.file_job("move" if move else "copy", paths, target))
                 a1.acceptProposedAction()
                 return True

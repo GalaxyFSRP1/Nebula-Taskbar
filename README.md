@@ -1,10 +1,10 @@
 # NebulaMapper Taskbar
 
-A custom taskbar for Windows 11 in deep blue, violet and crimson, with its own settings, files, notepad, calculator, picture viewer, clock, task manager, search, app drawer and Alt+Tab menu. It updates itself.
+A custom taskbar for **Windows 11 and Linux** in deep blue, violet and crimson, with its own settings, files, notepad, calculator, picture viewer, clock, task manager, search, app drawer and Alt+Tab menu. It updates itself.
 
 ![The desktop with the taskbar, cards, status panel, routines and task manager](preview-desktop.jpg)
 
-## Install
+## Install on Windows
 
 1. **[Download NebulaMapper-Taskbar.msi](https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar.msi)**
 2. Open it. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
@@ -14,15 +14,35 @@ You need Windows 11. The installer also downloads [YASB](https://github.com/amnw
 
 No .msi? Click **Code** > **Download ZIP** above, extract it and double-click **Install.bat**.
 
+## Install on Linux
+
+Paste this in a terminal and press Enter:
+
+```
+curl -fL https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar-Linux.tar.gz | tar xz && bash nebula-taskbar/linux/install.sh
+```
+
+It is the same bar with the same apps, and only for your own account. You need Python 3.10 or newer (Ubuntu 22.04, Mint 21, Debian 12, Fedora, Arch and newer). If something is missing, it shows the command that adds it and asks first.
+
+| Desktop | |
+| --- | --- |
+| Any desktop on X11: Xfce, Cinnamon, MATE, KDE, GNOME on Xorg | Everything works |
+| KDE Plasma on Wayland, GNOME 45 to 49 on Wayland | Almost everything. On GNOME, sign out and in once after installing |
+| Hyprland, Sway and other Wayland desktops | Only a part: they don't show other programs which windows are open |
+
+More about it: [README-LINUX.txt](linux/README-LINUX.txt)
+
+![The same bar on Linux](preview-linux.jpg)
+
 ## Updates
 
-You don't have to do anything. The taskbar looks here for a new version every 3 hours and after you sign in. It installs it right after you sign in, or when nobody has used the PC for 5 minutes, and never during a game or a full-screen video. Your settings stay.
+You don't have to do anything. Windows and Linux get new versions at the same moment. The taskbar looks here for a new version every 3 hours and after you sign in. It installs it right after you sign in, or when nobody has used the PC for 5 minutes, and never during a game or a full-screen video. Your settings stay.
 
 Updates run on your PC without asking. If you don't want that, turn them off in **Settings > Updates and care**, and click **Check now** there when you do.
 
 ## Remove it
 
-Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninstall**. You get the Windows taskbar and your old settings back.
+On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninstall**. You get the Windows taskbar and your old settings back.
 
 ## What you get
 
@@ -33,6 +53,9 @@ Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninst
 - Screenshots of a part, a window or everything. Draw on them, pin them, record a GIF, or copy the text out of them
 - Clipboard history for text, links, pictures and files. Find it, press Enter, pasted
 - Settings > Shortcuts: every shortcut in one list. Click it, press other keys, or add your own
+- Phone: scan a code and send files, photos and text both ways, with no app and no account
+- Take your whole setup to another PC, also between Windows and Linux
+- Ruler, and calm sounds: rain, waves, space or a fan
 - Clock with other cities, timers, stopwatch and alarms
 - A shelf for files, links and text on their way to somewhere else
 - Mini window, spotlight, and QR codes for your phone
@@ -48,7 +71,7 @@ Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninst
 - A theme maker with 12 ready themes. Pick three colors yourself, or take them from your wallpaper
 - Matching themes for Terminal, VS Code, OBS and browsers
 
-![New in 9.8: change your shortcuts, clock, shelf and QR codes](preview-new.jpg)
+![New in 10.0: phone, ruler, calm sounds and setups for another PC](preview-new.jpg)
 
 ![Clipboard, the wheel, your time and numbers over games](preview-tools.jpg)
 
@@ -62,4 +85,4 @@ Go to **Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninst
 
 ## Credits
 
-The bar runs on [YASB](https://github.com/amnweb/yasb) by amnweb (MIT license), with some changed parts that you can read in [files/patch/source](files/patch/source). Fonts: Rubik, Montserrat and Nerd Fonts. Their licenses are in [files/licenses](files/licenses).
+On Windows the bar runs on [YASB](https://github.com/amnweb/yasb) by amnweb (MIT license), with some changed parts that you can read in [files/patch/source](files/patch/source). The Linux version has its own bar, and uses [jeepney](https://gitlab.com/takluyver/jeepney), [python-xlib](https://github.com/python-xlib/python-xlib) and [PyQt6](https://www.riverbankcomputing.com/software/pyqt/). Fonts: Rubik, Montserrat and Nerd Fonts. Their licenses are in [files/licenses](files/licenses).

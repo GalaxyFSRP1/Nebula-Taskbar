@@ -156,7 +156,7 @@ class Numbers:
                     cards = gpu.collect() if gpu else []
                     if cards:
                         found |= {"gpu": cards[0].utilization, "heat": cards[0].temp}
-                    system = next((d for d in win.drives() if d[0] == os.environ.get("SYSTEMDRIVE", "C:")), None)
+                    system = next((d for d in win.drives() if d[0] == win.MAIN_DRIVE), None)
                     if system and system[2]:
                         found |= {"disk": 100 * (1 - system[3] / system[2]), "free": system[3]}
                     self.past.append(found["cpu"])
@@ -205,6 +205,10 @@ class Player:
     async def _listen(self) -> None:
         import asyncio
 
+        if win.LINUX:
+            await self._linux()
+            return
+
         from winrt.windows.media.control import GlobalSystemMediaTransportControlsSessionManager as Sessions
 
         manager = await Sessions.request_async()
@@ -249,6 +253,21 @@ class Player:
                 if self._wake.is_set():
                     self._wake.clear()
                     break
+
+    async def _linux(self) -> None:
+        import asyncio
+
+        from nebula_bar.players import players
+
+        while time.monotonic() - self._wanted < 5:
+            while self._wishes:
+                players().do(self._wishes.popleft())
+            now = players().now
+            found = {k: now.get(k) for k in ("title", "artist", "cover", "playing", "long")} | {"spot": players().spot(), "since": time.time()} if now else {}
+            if found.keys() != self.now.keys() or any(found[k] != self.now[k] for k in found if k not in ("spot", "since")):
+                self.fresh.said.emit(None)
+            self.now = found
+            await asyncio.sleep(0.4)
 
     @staticmethod
     async def _cover(source: Any) -> QImage:
@@ -533,7 +552,7 @@ class Weather(Tile):
 
     def _load(self) -> None:
         """The bar already gets the weather and keeps it, so usually nobody has to ask for it again."""
-        path = os.path.join(os.environ.get("LOCALAPPDATA", ""), "YASB", "weather.json")
+        path = win.weather_file()
         try:
             stamp = os.stat(path).st_mtime_ns
             if stamp != self._stamp:
@@ -1086,7 +1105,7 @@ class Desk(QObject):
 
     def _again(self, one: str) -> None:
         tile = self.tiles[one]
-        if win.user32.IsWindow(int(tile.winId())):
+        if win.is_window(int(tile.winId())):
             win.put_on_desktop(int(tile.winId()))
             return
         item, spot = tile.item, tile.pos()

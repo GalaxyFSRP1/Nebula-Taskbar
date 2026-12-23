@@ -5,8 +5,8 @@ import math
 import os
 from typing import Any
 
-from PyQt6.QtCore import QEasingCurve, QEvent, QFileInfo, QPointF, QRectF, Qt, QTimer, QVariantAnimation, pyqtSignal
-from PyQt6.QtGui import QColor, QCursor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen, QRadialGradient
+from PyQt6.QtCore import QEasingCurve, QEvent, QFileInfo, QPointF, QRect, QRectF, Qt, QTimer, QVariantAnimation, pyqtSignal
+from PyQt6.QtGui import QColor, QCursor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen, QRadialGradient, QRegion
 from PyQt6.QtWidgets import QApplication, QFileIconProvider, QWidget
 
 from nebula_apps import win
@@ -26,6 +26,9 @@ THINGS: dict[str, tuple[str, str]] = {
     "clock": ("Clock", "\ue823"),
     "shelf": ("Shelf", "\ue8b7"),
     "qr": ("QR code", "\ue8ea"),
+    "phone": ("Phone", "\ue8ea"),
+    "ruler": ("Ruler", "\ue70f"),
+    "do calm": ("Calm sounds", "\ue767"),
     "pictures": ("Picture viewer", "\ue8b9"),
     "tasks": ("Task manager", "\ue9d9"),
     "settings": ("Settings", "\ue713"),
@@ -209,6 +212,8 @@ class Wheel(QWidget):
         self.setMouseTracking(True)
         self.setWindowTitle("Wheel")
         self.setFixedSize(SIDE, SIDE)
+        if win.LINUX and not win.clear():
+            self.setMask(QRegion(QRect(SIDE // 2 - int(OUT) - 1, SIDE // 2 - int(OUT) - 1, 2 * int(OUT) + 3, 2 * int(OUT) + 3), QRegion.RegionType.Ellipse))
         self.places = read()
         self.back = win.active_window()
         self.over = -1

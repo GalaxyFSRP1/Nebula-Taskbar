@@ -8,7 +8,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from nebula_apps import win
+from nebula_apps import calm, win
 
 PERSONAL = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
 CONSENT = r"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore"
@@ -121,6 +121,10 @@ def _set_power_mode(name: str) -> None:
 
 
 def about() -> list[tuple[str, str]]:
+    if win.LINUX:
+        from nebula_bar.pages import about as here
+
+        return here()
     import psutil
 
     now = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion"
@@ -232,7 +236,8 @@ def _bar() -> list[Row]:
     return rows
 
 
-def pages() -> list[Page]:
+def ours() -> list[Page]:
+    """The pages about the taskbar itself. Linux has the same ones."""
     return [
         Page("home", "Home", "\ue80f", [Row("Home", kind="home")]),
         Page(
@@ -289,6 +294,9 @@ def pages() -> list[Page]:
                 Row("Copy text from the screen", "Ctrl+Alt+5. For text that can't be selected, like in a video or a picture.", "button", set=lambda: _shot("text"), more="Read text", words="ocr read text screen"),
                 Row("Record a GIF", "Drag over the part you want, up to a minute.", "button", set=lambda: _shot("gif"), more="Record", words="record screen video gif clip"),
                 _own("PrintKey", "Print Screen takes our screenshots", "Ctrl+Print Screen saves the whole screen at once.", 0, "printscreen key prtsc"),
+                head("Calm sounds"),
+                Row("Play", "For work, reading or sleep. It is made on this PC and goes on until you stop it.", "choice", calm.now, lambda kind: win.in_background(lambda: calm.play(kind)), [("Off", ""), *((name, kind) for kind, name in calm.KINDS.items())], "rain waves noise white brown sleep focus relax ambient"),
+                Row("How loud", "", "slider", calm.volume, lambda v: win.in_background(lambda: calm.set_volume(int(v))), (5, 100, "%"), "rain waves volume"),
                 head("Keys and windows"),
                 _own("AltTab", "Our own Alt+Tab menu", "Off gives you the normal one back.", words="alt tab window switcher"),
                 _own("AltTabAll", "Alt+Tab shows all desktops", "Off shows only the windows of the desktop you are on.", words="alt tab window switcher virtual desktop everything"),
@@ -318,6 +326,15 @@ def pages() -> list[Page]:
                 Row("Clean up", kind="clean", words="temporary files junk recycle bin disk space delete free"),
             ],
         ),
+    ]
+
+
+def pages() -> list[Page]:
+    if win.LINUX:
+        from nebula_bar.pages import mine, pages as here
+
+        return mine(ours()) + here()
+    return ours() + [
         Page(
             "system",
             "System",

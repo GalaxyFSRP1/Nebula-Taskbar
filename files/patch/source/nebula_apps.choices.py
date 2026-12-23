@@ -17,7 +17,7 @@ ISLANDS: dict[str, tuple[tuple[str, str, str], ...]] = {
     "launcher_island": (
         ("home", "Star menu", "Your shortcuts and the power options."),
         ("drawer", "App drawer", "All apps on this PC."),
-        ("search", "Search", "The Windows key still opens it when this is off."),
+        ("search", "Search", "Its keys still open it when this is off." if win.LINUX else "The Windows key still opens it when this is off."),
         ("windows", "Task view", "All windows and desktops at once."),
         ("status", "Heart: PC status", "Ctrl+Alt+S still opens it when this is off."),
     ),
@@ -34,7 +34,7 @@ ISLANDS: dict[str, tuple[tuple[str, str, str], ...]] = {
         ("media", "What is playing", ""),
     ),
     "tools_island": (
-        ("updates", "Windows updates", "Only there when some are waiting."),
+        ("updates", f"{win.SYSTEM} updates", "Only there when some are waiting."),
         ("todo", "To-do list", ""),
         ("notes", "Notes", ""),
         ("focus", "Focus timer", ""),
@@ -428,12 +428,72 @@ def save_setup(name: str, config: str = "", styles: str = "", auto: bool = False
     return name
 
 
+# What else goes along to another PC. Not your notes, reminders or times: those are private or belong to one PC.
+MOVE = ("routines.json", "wheel.json")
+
+
+def pack(path: str) -> None:
+    """Everything you chose, as a file for another PC, no matter whether that one has Windows or Linux."""
+    name = save_setup("Moving", auto=True)
+    data = read_json(os.path.join(_folder(), name + ".json"), {})
+    forget_setup(name)
+    data["system"] = win.SYSTEM
+    data["more"] = {file: saved for file in MOVE if (saved := read_json(art(file), []) or read_json(art(file), {}))}
+    write_json(path, data)
+
+
+def unpack(path: str) -> bool:
+    """Your old choices are kept as a setup first."""
+    try:
+        if os.path.getsize(path) > 5_000_000:
+            return False
+    except OSError:
+        return False
+    data = read_json(path, {})
+    if data.get("nebula") != 1 or not isinstance(data.get("files"), dict) or not all(isinstance(data.get(part) or {}, dict) for part in ("own", "bar", "switches", "more")):
+        return False
+    save_setup("Before the file")
+    for file, saved in (data.get("more") or {}).items():
+        if file in MOVE and isinstance(saved, (dict, list)):
+            write_json(art(file), saved)
+    if data.get("system") != win.SYSTEM and isinstance(data.get("own"), dict):
+        # Programs have other names there, so what opens one stays as it is on this PC
+        data["own"]["shortcuts.txt"] = _mix(str(data["own"].get("shortcuts.txt") or ""), _read(os.path.join(config_dir(), "shortcuts.txt")))
+    return _use(data)
+
+
+_KEY_LINE = re.compile(r"^\s*([^#=\s][^=]*?)\s*=\s*(.+?)(?:\s{2,}#.*)?\s*$")
+
+
+def _mix(theirs: str, mine: str) -> str:
+    """The shortcuts of a PC with another system. Those that open a program or a folder there are left out, and yours for
+    the same kind of thing stay."""
+
+    def anywhere(what: str) -> bool:
+        return what.startswith(("@", "nebula:", "https://", "http://"))
+
+    kept, taken = [], set()
+    for line in theirs.splitlines():
+        match = _KEY_LINE.match(line)
+        if match and not anywhere(match[2]):
+            continue
+        if match:
+            taken.add(re.sub(r"\s", "", match[1]).lower())
+        kept.append(line)
+    for line in mine.splitlines():
+        if (match := _KEY_LINE.match(line)) and not anywhere(match[2]) and re.sub(r"\s", "", match[1]).lower() not in taken:
+            kept.append(line)
+    return "\r\n".join(kept) + "\r\n"
+
+
 def use_setup(name: str) -> bool:
+    data = read_json(os.path.join(_folder(), clean(name) + ".json"), {})
+    return data.get("nebula") == 1 and _use(data)
+
+
+def _use(data: dict[str, Any]) -> bool:
     from nebula_apps import themes
 
-    data = read_json(os.path.join(_folder(), clean(name) + ".json"), {})
-    if data.get("nebula") != 1:
-        return False
     with _lock:
         for file, content in (data.get("files") or {}).items():
             if file in FILES and isinstance(content, dict):

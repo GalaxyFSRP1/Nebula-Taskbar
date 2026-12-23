@@ -258,7 +258,7 @@ class MoreParts(NebulaWindow):
             return [_field(now, "21:30", 90, change)]
         if kind == "words":
             return [_field(now, "What should it say?", 300, change)]
-        field = _field(now, "discord.exe" if kind == "program" else "App, file, folder or website", 230 if kind == "program" else 280, change)
+        field = _field(now, ("discord" if win.LINUX else "discord.exe") if kind == "program" else "App, file, folder or website", 230 if kind == "program" else 280, change)
 
         def running() -> None:
             menu = QMenu(self)

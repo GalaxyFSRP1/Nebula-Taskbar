@@ -36,6 +36,10 @@ user32.IsWindow.argtypes = [wintypes.HWND]
 user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
 user32.GetSystemMetrics.argtypes = [ctypes.c_int]
 
+LINUX, SYSTEM, BIN, UPDATER = False, "Windows", "Recycle bin", "Update.bat"  # the version for Linux has the same names in it
+NO_PICTURE = "Some games and protected videos don't allow it."
+MAIN_DRIVE = os.environ.get("SYSTEMDRIVE", "C:")
+
 HKCU = winreg.HKEY_CURRENT_USER
 HKLM = winreg.HKEY_LOCAL_MACHINE
 OWN_KEY = r"Software\VioletTaskbar"
@@ -1049,6 +1053,48 @@ def tap(*keys: int) -> None:
         one.type = 1
         one.press.vk, one.press.flags = key, up | (1 if key in (0xB0, 0xB1, 0xB3) else 0)
     user32.SendInput(len(order), ctypes.byref(made), ctypes.sizeof(_Key))
+
+
+def weather_file() -> str:
+    """Where the bar keeps the last weather."""
+    return os.path.join(os.environ.get("LOCALAPPDATA", ""), "YASB", "weather.json")
+
+
+def is_window(hwnd: int) -> bool:
+    return bool(user32.IsWindow(hwnd))
+
+
+def is_small(hwnd: int) -> bool:
+    return bool(user32.IsIconic(hwnd))
+
+
+def user_name() -> str:
+    return str(reg_get(r"Software\Microsoft\Windows\CurrentVersion\Explorer", "LastLoggedOnDisplayName") or os.environ.get("USERNAME", "You"))
+
+
+def open_with(path: str) -> None:
+    open_it("rundll32.exe", f"shell32.dll,OpenAs_RunDLL {path}")
+
+
+def drive_title(letter: str, name: str) -> str:
+    return f"{name or 'Drive'} ({letter})"
+
+
+def drive_folder(letter: str) -> str:
+    return letter + "\\"
+
+
+def grab(screen: Any) -> Any:
+    """What is on a screen now, as a picture."""
+    return screen.grabWindow(0)
+
+
+def grab_part(screen: Any, x: int, y: int, wide: int, tall: int) -> Any:
+    return screen.grabWindow(0, x, y, wide, tall)
+
+
+def alt_down() -> bool:
+    return bool(user32.GetAsyncKeyState(0x12) & 0x8000)
 
 
 def held() -> bool:

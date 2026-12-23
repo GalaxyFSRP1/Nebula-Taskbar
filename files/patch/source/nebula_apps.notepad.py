@@ -32,7 +32,7 @@ class Text(QPlainTextEdit):
         super().__init__()
         self.path = ""
         self.code = "utf-8"
-        self.ends = "\r\n"
+        self.ends = "\n" if win.LINUX else "\r\n"
         self.key = uuid.uuid4().hex
         self.numbers = Numbers(self)
         self.blockCountChanged.connect(lambda _: self._room())
@@ -118,7 +118,7 @@ def load(path: str) -> tuple[str, str, str]:
         except UnicodeDecodeError:
             code = "cp1252"
     text = data.decode(code, errors="replace")
-    ends = "\r\n" if "\r\n" in text or "\n" not in text else "\n"
+    ends = "\r\n" if "\r\n" in text or ("\n" not in text and not win.LINUX) else "\n"
     return text.replace("\r\n", "\n").replace("\r", "\n"), code, ends
 
 

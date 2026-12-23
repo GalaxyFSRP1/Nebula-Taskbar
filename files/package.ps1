@@ -18,9 +18,11 @@ function Get-FolderVersion([string]$Folder) {
 }
 
 function Get-PackageFiles([string]$Folder) {
-    # Everything the taskbar needs. The page on GitHub (README.md, pictures) can change without a new version.
+    # Everything the taskbar needs, on Windows and on Linux: both always have the same version. The page on GitHub
+    # (README.md, pictures) can change without a new version.
     $root = (Get-Item -LiteralPath $Folder -Force).FullName.TrimEnd('\', '/')
     $found = @(Get-ChildItem -LiteralPath (Join-Path $root 'files') -Recurse -File -Force) + @(Get-ChildItem -LiteralPath $root -File -Force | Where-Object { $_.Extension -in '.bat', '.txt' })
+    if (Test-Path -LiteralPath (Join-Path $root 'linux')) { $found += @(Get-ChildItem -LiteralPath (Join-Path $root 'linux') -Recurse -File -Force | Where-Object { $_.Extension -ne '.pyc' }) }
     return @($found | ForEach-Object { $_.FullName.Substring($root.Length + 1).Replace('\', '/') } | Where-Object { $_ -ne 'files/manifest.txt' } | Sort-Object)
 }
 

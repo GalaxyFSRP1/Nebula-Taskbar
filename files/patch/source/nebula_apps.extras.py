@@ -16,7 +16,7 @@ log = logging.getLogger("nebula")
 
 # ------------------------------------------------ game mode
 
-VIDEO = ("chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe", "vlc.exe", "mpv.exe", "video.ui.exe", "powerpnt.exe", "netflix.exe")
+VIDEO = ("firefox", "chrome", "chromium", "brave", "opera", "vivaldi", "vlc", "mpv", "totem", "celluloid", "haruna", "smplayer", "soffice.bin", "firefox-esr", "msedge") if win.LINUX else ("chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe", "vlc.exe", "mpv.exe", "video.ui.exe", "powerpnt.exe", "netflix.exe")
 
 
 def _power(name: str = "") -> str:
@@ -264,6 +264,8 @@ def _files(folder: str) -> Iterator[os.DirEntry[str]]:
 
 
 def _places() -> dict[str, list[str]]:
+    if win.LINUX:
+        return win.rubbish_places()
     local = os.environ.get("LOCALAPPDATA", "")
     temp = os.path.normpath(os.environ.get("TEMP") or os.path.join(local, "Temp"))
     # Only a folder that is really called Temp, in case somebody pointed TEMP at a drive or at their documents
@@ -273,9 +275,9 @@ def _places() -> dict[str, list[str]]:
 
 
 KINDS = {
-    "temp": ("Temporary files", "Left behind by apps. Only what is older than a week."),
-    "crash": ("Crash reports", "What Windows wrote down when a program stopped working."),
-    "bin": ("Recycle bin", "What you deleted. After this it is really gone."),
+    "temp": ("Small pictures and other copies", "Programs make them again when they need them. Only what is older than a week.") if win.LINUX else ("Temporary files", "Left behind by apps. Only what is older than a week."),
+    "crash": ("Crash reports", f"What {win.SYSTEM} wrote down when a program stopped working."),
+    "bin": (win.BIN, "What you deleted. After this it is really gone."),
 }
 
 
@@ -378,13 +380,17 @@ def check_all() -> list[tuple[str, bool, str, str]]:
     import psutil
 
     running = {(p.info["name"] or "").lower() for p in psutil.process_iter(["name"])}
-    found = []
+    found: list[tuple[str, bool, str, str]] = []
 
     def add(title: str, good: bool, wrong: str, repair: str = "") -> None:
         found.append((title, good, "" if good else wrong, "" if good else repair))
 
-    add("The bar is running", "yasb.exe" in running, "It is closed.", "bar")
-    add("The helper is running", "taskbarhider.exe" in running, "Without it there are no shortcuts and no Alt+Tab menu.", "helper")
+    if win.LINUX:
+        for one in win.health():
+            add(*one)
+    else:
+        add("The bar is running", "yasb.exe" in running, "It is closed.", "bar")
+        add("The helper is running", "taskbarhider.exe" in running, "Without it there are no shortcuts and no Alt+Tab menu.", "helper")
     try:
         import yaml
 
@@ -394,9 +400,9 @@ def check_all() -> list[tuple[str, bool, str, str]]:
         spot = getattr(error, "problem_mark", None)
         good, wrong = False, f"There is a mistake in line {spot.line + 1}." if spot else "It can't be read."
     add("Your settings file is fine", good, wrong + " The bar keeps the last good one.", "config")
-    add("The theme files are there", os.path.isdir(art("base")) and os.path.isfile(os.path.join(config_dir(), "styles.css")), "Run Update.bat again.", "update")
+    add("The theme files are there", os.path.isdir(art("base")) and os.path.isfile(os.path.join(config_dir(), "styles.css")), f"Run {win.UPDATER} again.", "update")
     starts = {name.lower(): on for name, _, on, _ in win.startup_apps()}
-    add("It starts with Windows", bool(starts.get("yasb")) and bool(starts.get("violettaskbar")), "You may have turned that off yourself.", "startup")
+    add(f"It starts with {win.SYSTEM}" if not win.LINUX else "It starts when you sign in", bool(starts.get("nebula taskbar")) if win.LINUX else bool(starts.get("yasb")) and bool(starts.get("violettaskbar")), "You may have turned that off yourself.", "startup")
     state = win.update_state()
     mine, there = state.get("mine", ""), state.get("version", "")
     ready = state.get("state") in ("ready", "ask") and there != mine
@@ -417,6 +423,8 @@ def report() -> str:
 
 
 def repair(what: str) -> bool:
+    if win.LINUX and what in ("bar", "helper"):
+        return win.restart()
     if what in ("bar", "helper"):
         name = {"bar": "yasb", "helper": "violettaskbar"}[what]
         for title, command, _, _ in win.startup_apps():
@@ -425,7 +433,7 @@ def repair(what: str) -> bool:
                 return True
         return False
     if what == "startup":
-        for name in ("YASB", "VioletTaskbar"):
+        for name in ("Nebula Taskbar",) if win.LINUX else ("YASB", "VioletTaskbar"):
             win.set_startup(name, True)
         return True
     if what == "config":
@@ -435,6 +443,8 @@ def repair(what: str) -> bool:
 
 
 def restart_bar() -> bool:
+    if win.LINUX:
+        return win.restart()
     import psutil
 
     for process in psutil.process_iter(["name"]):

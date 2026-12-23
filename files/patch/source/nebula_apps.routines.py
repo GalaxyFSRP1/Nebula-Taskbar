@@ -35,7 +35,7 @@ DOES: dict[str, tuple[str, str]] = {
     "close": ("Close the program", "program"),
     "volume": ("Set the volume to", "percent"),
     "mute": ("Sound", "mute"),
-    "dark": ("Windows gets", "dark"),
+    "dark": (f"{win.SYSTEM} gets", "dark"),
     "quiet": ("Do not disturb", "onoff"),
     "game": ("Game mode", "onoff"),
     "awake": ("Keep the PC awake", "onoff"),
@@ -57,8 +57,8 @@ DAYS = (("Every day", "1234567"), ("Monday to Friday", "12345"), ("Saturday and 
 # To start with. Each can be changed before it is saved.
 IDEAS: tuple[dict[str, Any], ...] = (
     {"name": "Good night", "when": "time", "value": "23:00", "days": "1234567", "do": [["dark", "dark"], ["quiet", "on"], ["volume", "20"]]},
-    {"name": "Streaming", "when": "opens", "value": "obs64.exe", "do": [["quiet", "on"], ["awake", "on"], ["power", "Best performance"]]},
-    {"name": "Stream is over", "when": "closes", "value": "obs64.exe", "do": [["quiet", "off"], ["awake", "off"], ["power", "Balanced"]]},
+    {"name": "Streaming", "when": "opens", "value": "obs" if win.LINUX else "obs64.exe", "do": [["quiet", "on"], ["awake", "on"], ["power", "Best performance"]]},
+    {"name": "Stream is over", "when": "closes", "value": "obs" if win.LINUX else "obs64.exe", "do": [["quiet", "off"], ["awake", "off"], ["power", "Balanced"]]},
     {"name": "Lunch", "when": "away", "value": "10", "do": [["mute", "off"], ["lock", ""]]},
 )
 
@@ -109,7 +109,7 @@ def find(name: str) -> dict[str, Any] | None:
 def program(name: str) -> str:
     """ "Discord", "discord.exe" and a whole path all mean the same."""
     name = name.strip().strip('"').replace("/", "\\").rsplit("\\", 1)[-1].lower()
-    return name if not name or name.endswith(".exe") else name + ".exe"
+    return name if win.LINUX or not name or name.endswith(".exe") else name + ".exe"
 
 
 def tidy(kind: str, value: str) -> str | None:

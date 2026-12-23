@@ -1,0 +1,423 @@
+"""The bar itself: one on every screen, with the islands from config.yaml."""
+
+import logging
+import os
+from collections.abc import Callable
+from typing import Any
+
+from PyQt6.QtCore import QEvent, QPoint, QRect, QTimer, Qt
+from PyQt6.QtGui import QGuiApplication, QScreen
+from PyQt6.QtWidgets import QApplication, QMenu, QWidget
+
+from nebula_apps import win
+from nebula_apps.look import config_dir, look, style as app_style
+from nebula_bar import desk as desks, parts, style
+from nebula_bar.desk import desk
+from nebula_bar.facts import facts
+
+log = logging.getLogger("nebula")
+high = 0  # how much of the screen the bar takes, for whoever has to stay above it
+bars: list["Bar"] = []
+# The order in which parts leave when the screen is too narrow
+LEAVE = ("drives", "traffic", "wallpapers", "bin", "visualizer", "weather", "todo", "notes", "focus", "gpu", "windows", "media", "updates", "snip", "microphone", "bluetooth", "memory", "cpu")
+
+
+def read_config() -> dict[str, Any]:
+    import yaml
+
+    with open(os.path.join(config_dir(), "config.yaml"), encoding="utf-8-sig") as file:
+        found = yaml.safe_load(file)
+    if not isinstance(found, dict) or not isinstance(found.get("widgets"), dict):
+        raise ValueError("there are no widgets in it")
+    return found
+
+
+def each(call: Callable[["Bar"], Any]) -> None:
+    for one in list(bars):
+        try:
+            call(one)
+        except RuntimeError:
+            pass
+
+
+class Bar(QWidget):
+    def __init__(self, screen: QScreen, config: dict[str, Any]):
+        super().__init__(None, Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowDoesNotAcceptFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.setAttribute(Qt.WidgetAttribute.WA_X11NetWmWindowTypeDock)
+        self.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips)
+        self.setWindowTitle("NebulaMapper Taskbar")
+        self.setScreen(screen)
+        self.on = screen
+        self.menu_open = False
+        self._preview: Any = None
+        self._whole = False
+        back = QWidget(self)
+        back.setProperty("class", "nebula-bar")
+        back.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.back = back
+        self.sides: dict[str, list[QWidget]] = {"left": [], "center": [], "right": []}
+        self.parts: dict[str, parts.Part] = {}
+        self._fit_wait = QTimer(self)
+        self._fit_wait.setSingleShot(True)
+        self._fit_wait.setInterval(0)
+        self._fit_wait.timeout.connect(self.fit)
+        self.setStyleSheet(style.sheet() + tips())
+        self.fill(config)
+        desk().changed.connect(self._look)
+
+    # ---- what is on it
+
+    def fill(self, config: dict[str, Any]) -> None:
+        self.config = config
+        mine = next(iter((config.get("bars") or {}).values()), {}) or {}
+        for one in self.parts.values():
+            one.close_part()
+        for side in self.sides.values():
+            for widget in side:
+                widget.hide()
+                widget.deleteLater()
+            side.clear()
+        self.parts = {}
+        pad = mine.get("padding") or {}
+        self.pad = {k: int(pad.get(k, v)) for k, v in (("top", 4), ("left", 10), ("bottom", 8), ("right", 10))}
+        self.tall = int((mine.get("dimensions") or {}).get("height", 58))
+        for side in self.sides:
+            for name in (mine.get("widgets") or {}).get(side) or []:
+                if made := parts.make(self, name, config["widgets"]):
+                    made.setParent(self.back)
+                    made.show()
+                    self.sides[side].append(made)
+        for part in self.back.findChildren(parts.Part):
+            self.parts[part.name] = part
+        self.place()
+
+    def place(self) -> None:
+        """At the bottom of its screen, above the desktop's own panel if that stays."""
+        global high
+        room = self.on.geometry()
+        much = self.on.devicePixelRatio()
+        whole = desks.far(room)
+        low = desk().others_below({int(b.winId()) for b in bars}, whole[0], whole[0] + whole[2] - 1)
+        gap = round(low / much)
+        self.setGeometry(room.x(), room.bottom() + 1 - self.tall - gap, room.width(), self.tall)
+        self.back.setGeometry(0, 0, room.width(), self.tall)
+        high = max(b.tall for b in [*bars, self])
+        # Counted from the bottom of all screens together
+        lowest = max(desks.far(s.geometry())[1] + desks.far(s.geometry())[3] for s in QGuiApplication.screens())
+        edge = lowest - (whole[1] + whole[3]) + round((self.tall + gap) * much)
+        self._dock = (edge, whole[0], whole[0] + whole[2] - 1)
+        if self.isVisible():
+            desk().dock(int(self.winId()), *self._dock)
+        self.fit()
+
+    def showEvent(self, a0: Any) -> None:
+        super().showEvent(a0)
+        QTimer.singleShot(0, lambda: desk().dock(int(self.winId()), *self._dock))
+        self.fit_soon()
+
+    # ---- where everything goes
+
+    def fit_soon(self) -> None:
+        self._fit_wait.start()
+
+    def fit(self) -> None:
+        """Left and right get their room, the apps the middle. What does not fit leaves, the least needed first."""
+        if not self.sides["left"] and not self.sides["right"]:
+            return
+        wide = self.width() - self.pad["left"] - self.pad["right"]
+        out: set[str] = set()
+        rest = [n for n in LEAVE if n in self.parts and self.parts[n].wants]
+        apps = self.parts.get("apps")
+        while True:
+            self._show(out)
+            left, right = self._wide("left"), self._wide("right")
+            middle = sum(w.sizeHint().width() for w in self.sides["center"] if w.isVisibleTo(self) and w is not apps)
+            need = (apps.ideal() if isinstance(apps, parts.Apps) and apps.wants else 0) + middle
+            least = min(need, 16 + 42 * 5) + 20
+            if left + right + (need + 20 if len(out) < 5 else least) <= wide or not rest:
+                break
+            out.add(rest.pop(0))
+        top, tall = self.pad["top"], self.tall - self.pad["top"] - self.pad["bottom"]
+        x = self.pad["left"]
+        for widget in self.sides["left"]:
+            if widget.isVisibleTo(self):
+                size = widget.sizeHint().width()
+                widget.setGeometry(x, top, size, tall)
+                x += size
+        end = self.width() - self.pad["right"] - right
+        spot = end
+        for widget in self.sides["right"]:
+            if widget.isVisibleTo(self):
+                size = widget.sizeHint().width()
+                widget.setGeometry(spot, top, size, tall)
+                spot += size
+        room = max(0, end - x - 20)
+        if isinstance(apps, parts.Apps):
+            apps.fit(room - middle)
+        need = sum(w.sizeHint().width() for w in self.sides["center"] if w.isVisibleTo(self))
+        start = max(x + 10, min((self.width() - need) // 2, end - 10 - need))
+        for widget in self.sides["center"]:
+            if widget.isVisibleTo(self):
+                size = min(widget.sizeHint().width(), max(0, end - 6 - start))
+                widget.setGeometry(start, top, size, tall)
+                start += size
+
+    def _show(self, out: set[str]) -> None:
+        for name, part in self.parts.items():
+            part.setVisible(part.wants and name not in out and not self._stays_out(name))
+        for side in self.sides.values():
+            for widget in side:
+                if isinstance(widget, parts.Island):
+                    widget.setVisible(any(not p.isHidden() for p in widget.parts))
+                    if line := widget.layout():
+                        line.activate()
+
+    @staticmethod
+    def _stays_out(name: str) -> bool:
+        from nebula_apps import choices
+
+        return name in choices.HIDDEN and not _on(name)
+
+    def _wide(self, side: str) -> int:
+        return sum(w.sizeHint().width() for w in self.sides[side] if w.isVisibleTo(self))
+
+    # ---- games and videos
+
+    def _look(self) -> None:
+        front = desk().front()
+        whole = bool(front and front.whole and desks.near(front.box).intersects(self.on.geometry()))
+        if whole != self._whole:
+            self._whole = whole
+            if whole:
+                self.lower()
+            else:
+                self.raise_()
+        facts().rest = any(b._whole for b in bars) and bool(win.reg_get(win.OWN_KEY, "Rest", 1))
+
+    # ---- pictures of windows
+
+    def preview_open(self) -> bool:
+        return self._preview is not None and self._preview.isVisible()
+
+    def preview(self, app: Any) -> None:
+        from nebula_bar import popups
+
+        if popups.now is not None and popups.now.isVisible() or self.menu_open:
+            return
+        if self._preview is None:
+            from nebula_bar.finder import Preview
+
+            self._preview = Preview(self)
+        self._preview.of(app)
+
+    def preview_away(self) -> None:
+        if self._preview:
+            self._preview.away()
+
+    def preview_close(self) -> None:
+        if self._preview:
+            self._preview.hide()
+
+    def refresh_apps(self) -> None:
+        if isinstance(apps := self.parts.get("apps"), parts.Apps):
+            apps.look()
+            self.fit_soon()
+
+    def restyle(self) -> None:
+        self.setStyleSheet(style.sheet() + tips())
+        for one in self.findChildren(QWidget):
+            one.update()
+        self.fit_soon()
+
+    def spot(self, part: QWidget | None) -> QRect:
+        """Where a part is on the screen."""
+        if part is not None and part.isVisible():
+            return QRect(part.mapToGlobal(QPoint(0, 0)), part.size())
+        room = self.geometry()
+        return QRect(room.center().x() - 1, room.y(), 2, room.height())
+
+    def mouseReleaseEvent(self, a0: Any) -> None:
+        if a0.button() == Qt.MouseButton.RightButton:
+            self._menu(a0.globalPosition().toPoint())
+        else:
+            from nebula_bar import popups
+
+            popups.close()
+
+    def _menu(self, spot: QPoint) -> None:
+        from nebula_apps.hub import open_app
+
+        menu = QMenu(self)
+        menu.setStyleSheet(app_style())
+        for sign, call in (
+            ("Settings", lambda: open_app("settings")),
+            ("What is on the bar", lambda: open_app("settings bar")),
+            ("Theme maker", lambda: open_app("theme")),
+            ("Task manager", lambda: open_app("tasks")),
+            ("", None),
+            ("Show the desktop", desk().show_desktop),
+            ("Start the bar again", restart),
+        ):
+            if call:
+                menu.addAction(sign).triggered.connect(lambda _=False, c=call: c())  # type: ignore[union-attr]
+            else:
+                menu.addSeparator()
+        menu.exec(QPoint(spot.x(), self.y() - menu.sizeHint().height() - 6))
+        menu.deleteLater()
+
+    def closeEvent(self, a0: Any) -> None:
+        for one in self.parts.values():
+            one.close_part()
+        super().closeEvent(a0)
+
+    def event(self, a0: Any) -> bool:
+        if a0.type() == QEvent.Type.ToolTip and self.preview_open():
+            return True
+        return super().event(a0)
+
+
+_wish: tuple[float, dict[str, bool]] = (0.0, {})
+
+
+def _on(name: str) -> bool:
+    import time
+
+    from nebula_apps import choices
+
+    global _wish
+    if time.monotonic() - _wish[0] > 2:
+        _wish = (time.monotonic(), choices._saved()["parts"])
+    return _wish[1].get(name, True)
+
+
+def tips() -> str:
+    from nebula_apps.look import dark
+
+    r, g, b = dark(look.colors[0], 0.075)
+    return f'\nQToolTip {{ font-family: "Nebula UI"; font-size: 13px; background: rgb({r}, {g}, {b}); color: #eef4ff; border: 1px solid {look.colors[0]}; padding: 4px 8px; }}'
+
+
+def restart() -> None:
+    from nebula_apps import extras
+
+    extras.restart_bar()
+
+
+class Bars:
+    """Keeps a bar on every screen, and follows the files with the settings and colors."""
+
+    def __init__(self) -> None:
+        self.config = self._config({})
+        self.stamp = style.stamp()
+        app = QApplication.instance()
+        assert isinstance(app, QApplication)
+        app.screenAdded.connect(lambda _s: self._soon())
+        app.screenRemoved.connect(lambda _s: self._soon())
+        self.wait = QTimer()
+        self.wait.setSingleShot(True)
+        self.wait.setInterval(600)
+        self.wait.timeout.connect(self.make)
+        self.tick = QTimer()
+        self.tick.timeout.connect(self.look)
+        self.tick.start(700)
+        self.slow = QTimer()
+        self.slow.timeout.connect(self._room)
+        self.slow.start(5000)
+        self._screens: list[tuple[Any, ...]] = []
+        self.make()
+
+    def _config(self, last: dict[str, Any]) -> dict[str, Any]:
+        """With a mistake in the file the bar keeps the last good one."""
+        try:
+            found = read_config()
+            facts_file = os.path.join(config_dir(), "nebula", "config-good.yaml")
+            with open(os.path.join(config_dir(), "config.yaml"), encoding="utf-8-sig") as file:
+                text = file.read()
+            with open(facts_file, "w", encoding="utf-8") as file:
+                file.write(text)
+            return found
+        except Exception as error:
+            log.error("config.yaml can't be used: %s", error)
+            if last:
+                return last
+            import yaml
+
+            for path in (os.path.join(config_dir(), "nebula", "config-good.yaml"), os.path.join(win.HOME, "app", "config", "config.yaml")):
+                try:
+                    with open(path, encoding="utf-8-sig") as file:
+                        found = yaml.safe_load(file)
+                    if isinstance(found, dict) and found.get("widgets"):
+                        return found
+                except Exception:
+                    continue
+            raise
+
+    def _soon(self) -> None:
+        self.wait.start()
+
+    @staticmethod
+    def _wanted() -> list[QScreen]:
+        return [s for s in QGuiApplication.screens() if s.geometry().width() > 300]
+
+    def make(self) -> None:
+        screens = self._wanted()
+        now = [(s.name(), s.geometry().getRect(), s.devicePixelRatio()) for s in screens]
+        if now == self._screens and bars:
+            return
+        self._screens = now
+        while bars:
+            old = bars.pop()
+            try:
+                desk().changed.disconnect(old._look)
+            except (TypeError, RuntimeError):
+                pass
+            old.close()
+            old.deleteLater()
+        for screen in screens:
+            one = Bar(screen, self.config)
+            bars.append(one)
+            one.show()
+
+    def _room(self) -> None:
+        """The screen has another size, or the panel of the desktop came or went."""
+        now = [(s.name(), s.geometry().getRect(), s.devicePixelRatio()) for s in self._wanted()]
+        if now != self._screens:
+            self.make()
+            return
+        for one in bars:
+            before = one.geometry()
+            whole = desks.far(one.on.geometry())
+            low = desk().others_below({int(b.winId()) for b in bars}, whole[0], whole[0] + whole[2] - 1)
+            if before.y() != one.on.geometry().bottom() + 1 - one.tall - round(low / one.on.devicePixelRatio()):
+                one.place()
+
+    def look(self) -> None:
+        now = style.stamp()
+        if now == self.stamp:
+            return
+        old, self.stamp = self.stamp, now
+        look.load()
+        if now[-2:] != old[-2:]:  # config.yaml
+            config = self._config(self.config)
+            if config != self.config:
+                self.config = config
+                from nebula_bar import popups
+
+                popups.close()
+                each(lambda one: one.setStyleSheet(style.sheet() + tips()))
+                each(lambda one: one.fill(config))
+                each(lambda one: one.fit_soon())
+                return
+        each(lambda one: one.restyle())
+
+
+def here() -> Bar | None:
+    """The bar on the screen you are looking at."""
+    from PyQt6.QtGui import QCursor
+
+    if not bars:
+        return None
+    screen = QGuiApplication.screenAt(QCursor.pos())
+    return next((b for b in bars if b.on is screen), bars[0])

@@ -42,6 +42,10 @@ def _make(name: str, rest: str) -> NebulaWindow:
         from nebula_apps.tasks import Tasks
 
         return Tasks(rest)
+    if name == "phone":
+        from nebula_apps.phone import Phone
+
+        return Phone()
     if name == "clock":
         from nebula_apps.clock import Clock
 
@@ -130,6 +134,23 @@ def do(what: str) -> None:
             routines.run(one)
         else:
             card.emit("There is no such routine", rest)
+    elif what == "calm":
+        from nebula_apps import calm
+
+        kind = rest.strip().lower()
+        if kind not in calm.KINDS:
+            kind = "" if calm.now() or kind == "off" else str(win.reg_get(win.OWN_KEY, "Calm", "rain"))
+        elif kind == calm.now():
+            kind = ""  # the same again is off
+
+        def sound() -> None:
+            if not calm.play(kind):
+                card.emit("No sound came out", "Is a speaker connected?")
+            elif kind:
+                win.reg_set(win.OWN_KEY, "Calm", kind)
+
+        win.in_background(sound)
+        card.emit(calm.KINDS[kind], "The same again stops it.") if kind else card.emit("Quiet", "")
     elif what == "icons":
         win.toggle_desktop_icons()
     elif what == "awake":
@@ -169,6 +190,13 @@ class _Card(QObject):
 card = _Card()
 
 
+def _beep() -> None:
+    from nebula_apps import calm
+
+    win.beep()
+    calm.again()
+
+
 def _reminders() -> None:
     """Every second, but the list is only read again when it changed or when one is due."""
     import time
@@ -186,7 +214,7 @@ def _reminders() -> None:
         return
     for one in extras.take_due():
         card.emit(str(one.get("text") or "Time is up"), when(one["when"]), "remind")
-        win.beep()
+        _beep()
 
 
 def _bells() -> None:
@@ -200,7 +228,7 @@ def _bells() -> None:
         _bell = Bell()
     for text in _bell.ring():
         card.emit(text, "Time is up", "remind")
-        win.beep()
+        _beep()
 
 
 _bell: Any = None
@@ -293,6 +321,11 @@ def open_app(what: str) -> None:
 
         shelf.toggle()
         return
+    if name == "ruler":
+        from nebula_apps import ruler
+
+        ruler.toggle()
+        return
     if name == "qr":
         from nebula_apps import qr
 
@@ -315,7 +348,7 @@ def open_app(what: str) -> None:
         except Exception:
             log.exception("%s did not work", rest)
         return
-    if name not in ("settings", "theme", "files", "notepad", "calculator", "tasks", "pictures", "clock"):
+    if name not in ("settings", "theme", "files", "notepad", "calculator", "tasks", "pictures", "clock", "phone"):
         # A file or folder on its own
         path = os.path.expandvars(what.strip().strip('"'))
         picture = path.lower().rsplit(".", 1)[-1] in ("png", "jpg", "jpeg", "gif", "bmp", "webp", "ico", "jfif")
@@ -516,8 +549,10 @@ def _leave() -> None:
         if keep := getattr(window, "keep", None):
             keep()
         window.close()
-    from nebula_apps import choices
+    from nebula_apps import calm, choices
     from nebula_apps.times import Count
+
+    calm.close()
 
     if _desk:
         _desk.close()

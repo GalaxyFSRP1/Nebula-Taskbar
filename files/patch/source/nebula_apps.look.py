@@ -424,6 +424,8 @@ _backs: dict[tuple[str, int, int], QPixmap] = {}
 
 def paint_back(widget: QWidget, share: float, radius: float = 8, sky: str = "panel-status.png") -> None:
     """The see-through nebula behind every window. share is how solid it is, so 0.25 is 75% transparent."""
+    if win.LINUX:
+        share = win.solid(share)
     paint = QPainter(widget)
     paint.setRenderHint(QPainter.RenderHint.Antialiasing)
     room = QRectF(widget.rect())

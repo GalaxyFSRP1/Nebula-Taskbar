@@ -1,6 +1,5 @@
 """The Alt+Tab menu. The helper sees the keys and sends them here, see KEYS in __init__ of the hub."""
 
-import ctypes
 import logging
 from typing import Any
 
@@ -70,7 +69,7 @@ class AltTab(QWidget):
             return
         chosen = self.items[self.at if index is None else index] if self.items else None
         self.cancel()
-        if chosen and win.user32.IsWindow(chosen.hwnd):
+        if chosen and win.is_window(chosen.hwnd):
             win.to_front(chosen.hwnd)
 
     def cancel(self) -> None:
@@ -153,7 +152,7 @@ class AltTab(QWidget):
     def _draw_thumbs(self) -> None:
         """Live pictures of the windows, drawn by Windows itself."""
         for item, box in zip(self.items, self.boxes):
-            if win.user32.IsIconic(item.hwnd):
+            if win.is_small(item.hwnd):
                 continue
             thumb = self.thumbs.get(item.hwnd) or win.make_thumb(int(self.winId()), item.hwnd)
             if thumb:
@@ -167,7 +166,7 @@ class AltTab(QWidget):
 
     def _check_alt(self) -> None:
         """If the helper missed the moment Alt was let go, for example on the lock screen, this still sees it."""
-        if not win.user32.GetAsyncKeyState(0x12) & 0x8000:
+        if not win.alt_down():
             self.pick()
 
     # ---- mouse

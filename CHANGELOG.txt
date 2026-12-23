@@ -1,6 +1,21 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+10.0
+Now for Linux too
+- The same bar, apps, themes, routines, cards and shortcuts, on Ubuntu, Mint, Fedora, Debian, Arch and others. One line in a terminal installs it, see the page on GitHub.
+- Windows and Linux always get new versions at the same moment, and both update themselves.
+- Everything works on X11. KDE and GNOME on Wayland can do almost all of it. On other Wayland desktops the bar only sees some windows.
+Phone (Ctrl+Alt+Shift+P, or the star menu)
+- Scan the code with your phone and send photos, files, links and text to your PC, or from your PC to the phone. No app, no account, and nothing leaves your own Wi-Fi.
+- In Files: right-click > Send to my phone.
+Take it to another PC (Settings > My setups)
+- Your theme, bar, shortcuts, routines and wheel in one file. It works from Windows to Linux and back.
+Also new
+- Ruler (Ctrl+Alt+Shift+R): how big anything on the screen is. It finds the edges by itself, or drag a box. A click copies the size.
+- Calm sounds (Ctrl+Alt+Shift+C): rain, waves, space or a fan while you work or sleep. Pick one in Settings > Extras.
+- The phone, the ruler and the sounds can be on the wheel too, and the search finds them.
+
 9.8
 Shortcuts that keep working
 - The shortcut of a part that is not on the bar works too. Before, it did nothing when you had switched that part off, or when your screen had no room for it.

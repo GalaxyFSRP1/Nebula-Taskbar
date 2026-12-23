@@ -75,7 +75,7 @@ def read_words(image: QImage, then: Callable[[str | None], None] | None = None) 
         if then:
             then(text)
         elif text is None:
-            say("Windows can't read this", "Add a language with text recognition: Settings > Time and language.")
+            say("This needs one more program", "Install tesseract-ocr with your package manager.") if win.LINUX else say("Windows can't read this", "Add a language with text recognition: Settings > Time and language.")
         elif not text:
             say("No text in it")
         else:
@@ -351,7 +351,7 @@ class Session:
             log.warning("No windows to choose from", exc_info=True)
             boxes = []
         # All screens first, before anything of ours is on them
-        shots = [(screen, screen.grabWindow(0)) for screen in QApplication.screens()]
+        shots = [(screen, win.grab(screen)) for screen in QApplication.screens()]
         for screen, whole in shots:
             if whole.isNull():
                 continue
@@ -361,7 +361,7 @@ class Session:
             self.shades.append(Shade(self, screen, whole, mine))
         if not self.shades:
             Session.now = None
-            say("The screen can't be seen", "Some games and protected videos don't allow it.")
+            say("The screen can't be seen", win.NO_PICTURE)
             return
         first = next((s for s in self.shades if s.geometry().contains(QCursor.pos())), self.shades[0])
         if self.mode == "screen":
@@ -369,7 +369,7 @@ class Session:
             self.finish("both", first)
             return
         for shade in self.shades:
-            shade.show()
+            shade.showFullScreen() if win.LINUX else shade.show()
             win.above_all(int(shade.winId()))
         first.activateWindow()
         first.setFocus()
@@ -618,7 +618,7 @@ class Recorder(QWidget):
         if self._todo.full():
             return  # a slow PC gets fewer pictures, not a longer film
         corner = self.room.topLeft() - self.screen_.geometry().topLeft()
-        shot = self.screen_.grabWindow(0, corner.x(), corner.y(), self.room.width(), self.room.height())
+        shot = win.grab_part(self.screen_, corner.x(), corner.y(), self.room.width(), self.room.height())
         if shot.isNull():
             return
         self._mouse(shot)
