@@ -57,7 +57,15 @@ class Home(Popup):
 
         self.page.setSpacing(1)
         options = ((bar.bars[0].config["widgets"].get("home") or {}).get("options") or {}) if bar.bars else {}
-        for one in options.get("menu_list") or []:
+        apps = options.get("menu_list") or []
+        columns = 2 if len(apps) > 14 else 1  # or it is higher than the screen
+        rows = -(-len(apps) // columns)
+        if columns == 2:
+            self.setFixedWidth(460)
+        sides = QGridLayout()
+        sides.setSpacing(1)
+        self.page.addLayout(sides)
+        for index, one in enumerate(apps):
             title, where = str(one.get("title", "")), str(one.get("uri") or one.get("path") or "")
             sign = title[:1] if title and ord(title[0]) > 0xE000 else "\ue8a7"
             text = re.sub(r"^[\ue000-\uf8ff]\s*", "", title)
@@ -66,7 +74,7 @@ class Home(Popup):
                 self.leave()
                 open_app(where) if where.startswith("nebula:") else win.open_it(where)
 
-            self.page.addWidget(row_button(sign, text, go))
+            sides.addWidget(row_button(sign, text, go), index % rows, index // rows)
         self.page.addSpacing(8)
         grid = QGridLayout()
         grid.setSpacing(6)

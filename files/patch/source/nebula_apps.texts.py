@@ -90,6 +90,8 @@ class Panel(QWidget):
         whole.addLayout(grid)
         foot = QHBoxLayout()
         foot.addWidget(button("Undo", self.text.undo, tip="Ctrl+Z"))
+        self.loud = button("Read it aloud", self.read, tip="What you marked, or everything")
+        foot.addWidget(self.loud)
         foot.addStretch(1)
         foot.addWidget(button("Copy", self.copy))
         foot.addWidget(button("Paste it", self.paste, "main", "Ctrl+Enter"))
@@ -123,6 +125,26 @@ class Panel(QWidget):
             self.said.setText("That does not work with this text.")
             return
         spot.insertText(new)  # so that Ctrl+Z takes it back
+
+    def read(self) -> None:
+        from nebula_apps import aloud
+
+        if aloud.stop():
+            self.loud.setText("Read it aloud")
+        elif wrong := aloud.read(self.text.textCursor().selectedText().replace("\u2029", "\n") or self.text.toPlainText()):
+            self.said.setText(wrong)
+        else:
+            self.loud.setText("Stop reading")
+            self._listen()
+
+    def _listen(self) -> None:
+        from nebula_apps import aloud
+
+        if Panel.now is self:
+            if aloud.reading():
+                QTimer.singleShot(500, self._listen)
+            else:
+                self.loud.setText("Read it aloud")
 
     def copy(self) -> None:
         if board := QApplication.clipboard():

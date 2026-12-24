@@ -4,61 +4,226 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NebulaMapper Taskbar for Windows 11 and Linux</title>
-<meta name="description" content="A free custom taskbar with its own apps, themes and desktop cards, for Windows 11 and Linux.">
-<meta property="og:image" content="preview-desktop.jpg">
-<style>
-:root { color-scheme: dark; }
-* { box-sizing: border-box; }
-body { margin: 0; background: #050816; color: #eef2ff; font: 17px/1.6 "Segoe UI", system-ui, sans-serif; }
-main { max-width: 1080px; margin: 0 auto; padding: 72px 20px 48px; }
-h1 { font-size: clamp(34px, 6vw, 60px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -.02em; }
-h1 span { color: #ff3a5e; }
-h2 { font-size: 28px; margin: 72px 0 16px; }
-p { max-width: 64ch; color: #b9c4e6; margin: 0 0 20px; }
-img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid #26315c; }
-.go { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 48px; }
-a { color: #7ec4ff; }
-.go a { padding: 13px 22px; border-radius: 10px; background: #2f6bff; color: #fff; font-weight: 600; text-decoration: none; }
-.go a.soft { background: #141c3d; border: 1px solid #34437c; }
-a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-pre { background: #0d1430; border: 1px solid #26315c; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 14px; }
-ul { padding-left: 20px; color: #d3dcf8; columns: 2 380px; column-gap: 40px; }
-li { margin-bottom: 8px; break-inside: avoid; }
-footer { margin-top: 72px; padding-top: 24px; border-top: 1px solid #26315c; color: #93a4c8; font-size: 15px; }
-</style>
+<meta name="description" content="A free taskbar for Windows 11 and Linux with its own apps, themes, desktop cards and search. It updates itself.">
+<meta name="theme-color" content="#04060f">
+<!-- nebula:head -->
+<link rel="canonical" href="https://galaxyfsrp1.github.io/Nebula-Taskbar/">
+<meta property="og:title" content="NebulaMapper Taskbar for Windows 11 and Linux">
+<meta property="og:url" content="https://galaxyfsrp1.github.io/Nebula-Taskbar/">
+<meta property="og:image" content="https://galaxyfsrp1.github.io/Nebula-Taskbar/preview-desktop.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /nebula:head -->
+<link rel="stylesheet" href="site/style.css">
 </head>
 <body>
-<main>
-<h1>Nebula<span>Mapper</span> Taskbar</h1>
-<p>A free taskbar for Windows 11 and Linux, with its own apps, 36 themes and cards for your desktop. It takes its colors from your wallpaper and updates itself.</p>
-<div class="go">
-<a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar.msi">Download for Windows 11</a>
-<a class="soft" href="#linux">Install on Linux</a>
+<a class="skip" href="#main">Go to the text</a>
+<header><div class="wide">
+<a class="name" href="index.html">Nebula<span>Mapper</span></a>
+<a href="#apps">Apps</a>
+<a href="#themes">Themes</a>
+<a href="guide.html">Guide</a>
+<a href="changes.html">What's new</a>
+<a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar">GitHub</a>
+</div></header>
+<main id="main">
 
+<section class="hero"><div class="wide">
+<h1>A taskbar that looks like your wallpaper</h1>
+<p>NebulaMapper replaces the taskbar on Windows 11 and Linux. It brings its own search, apps and desktop cards, and takes its colors from your picture. It is free.</p>
+<div class="go">
+<a class="main" data-for="windows" href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar.msi">Download for Windows 11</a>
+<a data-for="linux" href="#linux">Install on Linux</a>
+<!-- nebula:support --><!-- /nebula:support -->
 </div>
-<img src="preview-desktop.jpg" alt="The desktop with the taskbar, cards, status panel, routines and task manager">
-<h2>What you get</h2>
-<ul>
-<li>A bar with desktops, weather, music, internet speed and rings for your processor and graphics card</li>
-<li>One search for apps, files, settings and the web</li>
-<li>Alt+Tab with live pictures of every window</li>
-<li>Window layouts: all open windows side by side with one shortcut</li>
-<li>Files, Notepad, Paint, Calendar, Music, Terminal and a task manager of its own</li>
-<li>Money, a clock for your work with invoices as PDF, and prices of coins and currencies</li>
-<li>Nine games, from Solitaire to Sudoku</li>
-<li>Desktop cards, a living wallpaper and a standby screen</li>
-<li>Routines: your PC does things by itself, at a time or when a program starts</li>
-<li>Rests while a game fills the screen</li>
+<!-- nebula:version -->
+<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 10.9</p>
+<!-- /nebula:version -->
+<a class="shot" href="preview-desktop.jpg"><img src="preview-desktop.jpg" width="2560" height="1440" alt="A desktop with the taskbar, cards for the clock, weather and music, the settings and the task manager"></a>
+</div></section>
+
+<section><div class="wide two">
+<div><h3>Everything on one bar</h3><p>Desktops, weather, music, internet speed, and rings that show how busy your PC is. Switch off what you don't need.</p></div>
+<div><h3>One search</h3><p>Tap the Windows key for apps, files, settings and the web. Type "remind 10 min pizza" or "spent 12.50 lunch" and it is done.</p></div>
+<div><h3>Your windows in order</h3><p>Alt+Tab shows live pictures. One shortcut puts all open windows next to each other, in eight ways.</p></div>
+<div><h3>Quiet during games</h3><p>The bar rests while a game fills the screen. Game mode turns messages off and the speed up.</p></div>
+<div><h3>Things that happen by themselves</h3><p>Routines do what you want at a time, when a program starts, or when you walk away.</p></div>
+<div><h3>Yours stays yours</h3><p>No account and no ads. Your notes, money and to-do list are files on your own PC.</p></div>
+</div></section>
+
+<section id="apps"><div class="wide">
+<h2>The apps that come with it</h2>
+<p>They open from the star on the bar, the search or the Start menu, and all of them wear your colors.</p>
+<!-- nebula:apps -->
+<h3>Every day</h3>
+<ul class="apps">
+<li><i aria-hidden="true">&#xe8b7;</i><span>Files<small>Folders, tabs, a command line</small></span></li>
+<li><i aria-hidden="true">&#xe70b;</i><span>Notepad<small>Text and Markdown</small></span></li>
+<li><i aria-hidden="true">&#xe718;</i><span>Notes<small>Stick them on the screen</small></span></li>
+<li><i aria-hidden="true">&#xe787;</i><span>Calendar<small>Your events, with a reminder</small></span></li>
+<li><i aria-hidden="true">&#xe823;</i><span>Clock<small>Timers, alarms, other cities</small></span></li>
+<li><i aria-hidden="true">&#xe8ef;</i><span>Calculator<small>Also converts and does dates</small></span></li>
+<li><i aria-hidden="true">&#xe8ea;</i><span>Phone<small>Files to it and from it</small></span></li>
+<li><i aria-hidden="true">&#xe756;</i><span>Terminal<small>Commands, with tabs</small></span></li>
+<li><i aria-hidden="true">&#xe73e;</i><span>Habits<small>Every day, and how many in a row</small></span></li>
+<li><i aria-hidden="true">&#xe9d5;</i><span>To-do<small>What you still have to do</small></span></li>
+<li><i aria-hidden="true">&#xe7c3;</i><span>Learn<small>Cards that come back in time</small></span></li>
+<li><i aria-hidden="true">&#xe94c;</i><span>Money<small>Spending, bills and goals</small></span></li>
+<li><i aria-hidden="true">&#xe823;</i><span>Work<small>A clock, and invoices as PDF</small></span></li>
+<li><i aria-hidden="true">&#xe9d2;</i><span>Prices<small>Coins and currencies</small></span></li>
+<li><i aria-hidden="true">&#xe706;</i><span>Weather<small>Hours, ten days, sun and air</small></span></li>
+<li><i aria-hidden="true">&#xe8a5;</i><span>News<small>From the websites you pick</small></span></li>
+<li><i aria-hidden="true">&#xe7fc;</i><span>Games<small>Eleven of them, with your best scores</small></span></li>
+<li><i aria-hidden="true">&#xe713;</i><span>Settings<small>The bar and the whole PC</small></span></li>
 </ul>
-<h2>Money and work</h2>
-<p>Type "12.50 lunch" and it is sorted. Start the clock for a client, and turn your hours into an invoice. All of it stays on your PC.</p>
-<img src="preview-money.jpg" loading="lazy" alt="The Money and Work apps, an invoice and the desktop cards">
-<h2>Popups and tools</h2>
-<img src="preview-popups.jpg" loading="lazy" alt="The popups of the bar">
-<h2 id="linux">Install on Linux</h2>
-<p>Paste this in a terminal and press Enter. It needs Python 3.10 or newer and is only for your own account.</p>
-<pre><code>curl -fL https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar-Linux.tar.gz | tar xz &amp;&amp; bash nebula-taskbar/linux/install.sh</code></pre>
-<footer>If Windows shows "Windows protected your PC", click More info, then Run anyway. The code, all shortcuts and what it changes on your PC are on <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar">GitHub</a>. On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb.</footer>
+<h3>Pictures and sound</h3>
+<ul class="apps">
+<li><i aria-hidden="true">&#xe790;</i><span>Paint<small>Draw and change pictures</small></span></li>
+<li><i aria-hidden="true">&#xe8b9;</i><span>Picture viewer<small>Look, crop, hide a part</small></span></li>
+<li><i aria-hidden="true">&#xe767;</i><span>Music and films<small>Plays your folders</small></span></li>
+<li><i aria-hidden="true">&#xe720;</i><span>Voice recorder<small>The microphone, saved</small></span></li>
+<li><i aria-hidden="true">&#xe722;</i><span>Screenshot<small>A part, a window, everything</small></span></li>
+<li><i aria-hidden="true">&#xe714;</i><span>Record a GIF<small>Of a part of the screen</small></span></li>
+<li><i aria-hidden="true">&#xe8b9;</i><span>Screenshots<small>All you took, in one place</small></span></li>
+<li><i aria-hidden="true">&#xe8d2;</i><span>Fonts<small>Your words in every font</small></span></li>
+<li><i aria-hidden="true">&#xe793;</i><span>Theme maker<small>Colors for everything</small></span></li>
+<li><i aria-hidden="true">&#xe790;</i><span>Colors<small>Mix, pick from the screen, match</small></span></li>
+<li><i aria-hidden="true">&#xe72c;</i><span>The same part again<small>Like your last screenshot</small></span></li>
+<li><i aria-hidden="true">&#xe823;</i><span>Screenshot in 5 seconds<small>Time to open a menu</small></span></li>
+</ul>
+<h3>Tools</h3>
+<ul class="apps">
+<li><i aria-hidden="true">&#xe9d9;</i><span>Task manager<small>What is running</small></span></li>
+<li><i aria-hidden="true">&#xe774;</i><span>Speed test<small>How fast your internet is</small></span></li>
+<li><i aria-hidden="true">&#xe9d2;</i><span>What fills the drive<small>Folders as blocks</small></span></li>
+<li><i aria-hidden="true">&#xe768;</i><span>Run<small>A program, folder or website</small></span></li>
+<li><i aria-hidden="true">&#xe8c8;</i><span>Clipboard<small>What you copied before</small></span></li>
+<li><i aria-hidden="true">&#xe734;</i><span>Emoji and signs<small>Find one and paste it</small></span></li>
+<li><i aria-hidden="true">&#xe8ab;</i><span>Change copied text<small>Capitals, sort, tidy</small></span></li>
+<li><i aria-hidden="true">&#xe8c8;</i><span>Compare<small>Two texts, what is different</small></span></li>
+<li><i aria-hidden="true">&#xe72e;</i><span>Passwords<small>Makes strong ones, saves none</small></span></li>
+<li><i aria-hidden="true">&#xe767;</i><span>Read aloud<small>The text you copied</small></span></li>
+<li><i aria-hidden="true">&#xe8c8;</i><span>Duplicate files<small>The same thing twice</small></span></li>
+<li><i aria-hidden="true">&#xe962;</i><span>Find my mouse<small>Rings run to it</small></span></li>
+<li><i aria-hidden="true">&#xe8a9;</i><span>Window layouts<small>All windows next to each other</small></span></li>
+<li><i aria-hidden="true">&#xe708;</i><span>Standby screen<small>A big clock on every screen</small></span></li>
+<li><i aria-hidden="true">&#xe720;</i><span>Microphone<small>Off or on for everything</small></span></li>
+<li><i aria-hidden="true">&#xe838;</i><span>Shelf<small>Files on their way</small></span></li>
+<li><i aria-hidden="true">&#xe70f;</i><span>Ruler<small>Measures in pixels</small></span></li>
+<li><i aria-hidden="true">&#xe8a3;</i><span>Zoom in<small>Makes the screen bigger</small></span></li>
+<li><i aria-hidden="true">&#xe70e;</i><span>Draw on the screen<small>Circle something</small></span></li>
+<li><i aria-hidden="true">&#xe8ea;</i><span>QR code<small>Of the link you copied</small></span></li>
+<li><i aria-hidden="true">&#xe739;</i><span>The wheel<small>Eight things at the mouse</small></span></li>
+</ul>
+<!-- /nebula:apps -->
+</div></section>
+
+<section id="themes"><div class="wide">
+<!-- nebula:themes -->
+<h2>36 themes, or your own</h2>
+<p>Click one to try it on this page. In the app it changes the bar, every window, the popups and the glow around your windows. It can also take the colors from your wallpaper.</p>
+<div class="themes">
+<button type="button" aria-pressed="true" data-colors="#2eb4ff #8a5ae0 #ff2a55"><i style="background: linear-gradient(90deg, #2eb4ff, #8a5ae0, #ff2a55)"></i>Nebula</button>
+<button type="button" aria-pressed="false" data-colors="#2ee6a8 #2ea8e0 #8a5ae0"><i style="background: linear-gradient(90deg, #2ee6a8, #2ea8e0, #8a5ae0)"></i>Aurora</button>
+<button type="button" aria-pressed="false" data-colors="#ffb02e #ff5a4a #c02ee0"><i style="background: linear-gradient(90deg, #ffb02e, #ff5a4a, #c02ee0)"></i>Sunset</button>
+<button type="button" aria-pressed="false" data-colors="#2ee0ff #2e8bff #4a4aff"><i style="background: linear-gradient(90deg, #2ee0ff, #2e8bff, #4a4aff)"></i>Ocean</button>
+<button type="button" aria-pressed="false" data-colors="#a8ff2e #2ee07a #12b8a0"><i style="background: linear-gradient(90deg, #a8ff2e, #2ee07a, #12b8a0)"></i>Toxic</button>
+<button type="button" aria-pressed="false" data-colors="#ff8ac8 #c87aff #7a8cff"><i style="background: linear-gradient(90deg, #ff8ac8, #c87aff, #7a8cff)"></i>Sakura</button>
+<button type="button" aria-pressed="false" data-colors="#ffcf4a #ff7a2e #e02a2a"><i style="background: linear-gradient(90deg, #ffcf4a, #ff7a2e, #e02a2a)"></i>Ember</button>
+<button type="button" aria-pressed="false" data-colors="#b08aff #8a5ae0 #e05ac8"><i style="background: linear-gradient(90deg, #b08aff, #8a5ae0, #e05ac8)"></i>Violet</button>
+<button type="button" aria-pressed="false" data-colors="#ff2a3c #a030d0 #2e8bff"><i style="background: linear-gradient(90deg, #ff2a3c, #a030d0, #2e8bff)"></i>Saber</button>
+<button type="button" aria-pressed="false" data-colors="#7affd4 #4ac8ff #6a8aff"><i style="background: linear-gradient(90deg, #7affd4, #4ac8ff, #6a8aff)"></i>Mint</button>
+<button type="button" aria-pressed="false" data-colors="#ff6ad5 #ff9a6a #ffd84a"><i style="background: linear-gradient(90deg, #ff6ad5, #ff9a6a, #ffd84a)"></i>Candy</button>
+<button type="button" aria-pressed="false" data-colors="#c8f0ff #7ab8ff #9a8aff"><i style="background: linear-gradient(90deg, #c8f0ff, #7ab8ff, #9a8aff)"></i>Ice</button>
+<button type="button" aria-pressed="false" data-colors="#00f0ff #ff2ee0 #ffe62e"><i style="background: linear-gradient(90deg, #00f0ff, #ff2ee0, #ffe62e)"></i>Neon</button>
+<button type="button" aria-pressed="false" data-colors="#ffb8a8 #ff7ab0 #8a6aff"><i style="background: linear-gradient(90deg, #ffb8a8, #ff7ab0, #8a6aff)"></i>Dawn</button>
+<button type="button" aria-pressed="false" data-colors="#b8e04a #3cc26a #1a9a8a"><i style="background: linear-gradient(90deg, #b8e04a, #3cc26a, #1a9a8a)"></i>Forest</button>
+<button type="button" aria-pressed="false" data-colors="#ffe08a #ffb52e #e07a1a"><i style="background: linear-gradient(90deg, #ffe08a, #ffb52e, #e07a1a)"></i>Gold</button>
+<button type="button" aria-pressed="false" data-colors="#6a8aff #4a5ae0 #7a3ad0"><i style="background: linear-gradient(90deg, #6a8aff, #4a5ae0, #7a3ad0)"></i>Midnight</button>
+<button type="button" aria-pressed="false" data-colors="#ff9ab0 #ff5a80 #c03ac0"><i style="background: linear-gradient(90deg, #ff9ab0, #ff5a80, #c03ac0)"></i>Rose</button>
+<button type="button" aria-pressed="false" data-colors="#ff5a2a #ff2a4a #8a1ad0"><i style="background: linear-gradient(90deg, #ff5a2a, #ff2a4a, #8a1ad0)"></i>Lava</button>
+<button type="button" aria-pressed="false" data-colors="#9affea #5ad0ff #5a8aff"><i style="background: linear-gradient(90deg, #9affea, #5ad0ff, #5a8aff)"></i>Arctic</button>
+<button type="button" aria-pressed="false" data-colors="#ff8a5a #c04aff #3a6aff"><i style="background: linear-gradient(90deg, #ff8a5a, #c04aff, #3a6aff)"></i>Cosmos</button>
+<button type="button" aria-pressed="false" data-colors="#5affc0 #1ab8c8 #2a6ae0"><i style="background: linear-gradient(90deg, #5affc0, #1ab8c8, #2a6ae0)"></i>Lagoon</button>
+<button type="button" aria-pressed="false" data-colors="#ffd0a0 #ff9a8a #ff6aa8"><i style="background: linear-gradient(90deg, #ffd0a0, #ff9a8a, #ff6aa8)"></i>Peach</button>
+<button type="button" aria-pressed="false" data-colors="#d07aff #8a3ae0 #4a3ad8"><i style="background: linear-gradient(90deg, #d07aff, #8a3ae0, #4a3ad8)"></i>Grape</button>
+<button type="button" aria-pressed="false" data-colors="#fff06a #b8e83a #3ac88a"><i style="background: linear-gradient(90deg, #fff06a, #b8e83a, #3ac88a)"></i>Lemon</button>
+<button type="button" aria-pressed="false" data-colors="#a8c0d8 #6a8ab0 #4a6a9a"><i style="background: linear-gradient(90deg, #a8c0d8, #6a8ab0, #4a6a9a)"></i>Steel</button>
+<button type="button" aria-pressed="false" data-colors="#ffa8f0 #b85aff #3ad0ff"><i style="background: linear-gradient(90deg, #ffa8f0, #b85aff, #3ad0ff)"></i>Orchid</button>
+<button type="button" aria-pressed="false" data-colors="#ffd84a #ff5a2a #a81a4a"><i style="background: linear-gradient(90deg, #ffd84a, #ff5a2a, #a81a4a)"></i>Volcano</button>
+<button type="button" aria-pressed="false" data-colors="#ff8a7a #2ed8c8 #2a7ae0"><i style="background: linear-gradient(90deg, #ff8a7a, #2ed8c8, #2a7ae0)"></i>Reef</button>
+<button type="button" aria-pressed="false" data-colors="#d8f0a0 #8ac86a #4a9a7a"><i style="background: linear-gradient(90deg, #d8f0a0, #8ac86a, #4a9a7a)"></i>Matcha</button>
+<button type="button" aria-pressed="false" data-colors="#ffd06a #7a5aff #2a3ad8"><i style="background: linear-gradient(90deg, #ffd06a, #7a5aff, #2a3ad8)"></i>Royal</button>
+<button type="button" aria-pressed="false" data-colors="#ffb0c0 #ff3a6a #8a1a5a"><i style="background: linear-gradient(90deg, #ffb0c0, #ff3a6a, #8a1a5a)"></i>Cherry</button>
+<button type="button" aria-pressed="false" data-colors="#ffe08a #e0a030 #8a5a1a"><i style="background: linear-gradient(90deg, #ffe08a, #e0a030, #8a5a1a)"></i>Treasure</button>
+<button type="button" aria-pressed="false" data-colors="#c8f0a8 #3ac06a #0f7a5a"><i style="background: linear-gradient(90deg, #c8f0a8, #3ac06a, #0f7a5a)"></i>Dollar</button>
+<button type="button" aria-pressed="false" data-colors="#7ad8ff #a05aff #ff4ac8"><i style="background: linear-gradient(90deg, #7ad8ff, #a05aff, #ff4ac8)"></i>Galaxy</button>
+<button type="button" aria-pressed="false" data-colors="#8ab0ff #4a60d8 #2a2a8a"><i style="background: linear-gradient(90deg, #8ab0ff, #4a60d8, #2a2a8a)"></i>Twilight</button>
+</div>
+<!-- /nebula:themes -->
+</div></section>
+
+<section><div class="wide">
+<h2>A closer look</h2>
+<div class="pics">
+<a href="preview-learn.jpg"><img src="preview-learn.jpg" loading="lazy" alt="Learn, Passwords, Reversi and Pairs"><span>Learning, passwords and games</span></a>
+<a href="preview-money.jpg"><img src="preview-money.jpg" loading="lazy" alt="Money, Work, Prices and an invoice"><span>Money, work and invoices</span></a>
+<a href="preview-cards.jpg"><img src="preview-cards.jpg" loading="lazy" alt="Desktop cards, screenshots and routines"><span>Desktop cards, screenshots and routines</span></a>
+<a href="preview-tools.jpg"><img src="preview-tools.jpg" loading="lazy" alt="Clipboard, the wheel, your time and numbers over games"><span>Clipboard, the wheel and your time</span></a>
+<a href="preview-apps.jpg"><img src="preview-apps.jpg" loading="lazy" alt="Settings, Files, Notepad and other apps"><span>Settings, files and more</span></a>
+<a href="preview-linux.jpg"><img src="preview-linux.jpg" loading="lazy" alt="The same bar on a Linux desktop"><span>The same bar on Linux</span></a>
+</div>
+</div></section>
+
+<section class="news"><div class="wide">
+<!-- nebula:news -->
+<h2 id="v10.9">New in 10.9</h2>
+<h3>Learn</h3>
+<ul>
+<li>Learn: cards for words, tests and names. Write &quot;hola = hello&quot; in each line, or paste a table. What you know comes back after 1, 3, 7, 16, 35 and 90 days, what you don't know comes back right away.</li>
+<li>A desktop card asks you one after the other while you do something else.</li>
+</ul>
+<h3>Passwords</h3>
+<ul>
+<li>Passwords makes one nobody can guess, from letters, words or numbers. It is not saved. When you copy it, it stays out of the clipboard history and is gone after 45 seconds.</li>
+</ul>
+<h3>Read aloud</h3>
+<ul>
+<li>Your PC reads text to you: copy it and type &quot;read&quot; in the search of the bar, or use the button in Change copied text.</li>
+</ul>
+<h3>Better than before</h3>
+<ul>
+<li>Games: Reversi and Pairs are new. Now there are eleven, in a list on the left.</li>
+<li>Calculator: Pay shares a bill with a tip, and shows what a loan costs in the end.</li>
+<li>Work: save all your times as a table for Excel or your taxes.</li>
+<li>The star menu shows its apps in two columns, so all of it fits on the screen.</li>
+<li>Compare has a real switch for spaces and capitals.</li>
+<li>Two themes had the same name as an older one. The newer ones are now Treasure and Twilight.</li>
+</ul>
+<h3>The website</h3>
+<ul>
+<li>The project has a website, with all apps, a guide and every version, and you can try all themes on it. It is always as new as the taskbar. The link is in Settings &gt; Home.</li>
+</ul>
+<!-- /nebula:news -->
+<p><a href="changes.html">Every version so far</a></p>
+</div></section>
+
+<section id="linux"><div class="wide">
+<h2>Install on Linux</h2>
+<p>Paste this in a terminal. It needs Python 3.10 or newer, and only changes things for your own account. It works with GNOME, KDE, Xfce, Cinnamon, MATE, Hyprland, Sway and more.</p>
+<div class="code"><pre>curl -fL https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar-Linux.tar.gz | tar xz &amp;&amp; bash nebula-taskbar/linux/install.sh</pre><button class="copy" type="button">Copy</button></div>
+</div></section>
+
+<section><div class="wide">
+<h2>Good to know</h2>
+<details><summary>Windows says "Windows protected your PC"</summary><p>That comes up for programs that few people have downloaded yet. Click More info, then Run anyway. You can read the code on GitHub before you do.</p></details>
+<details><summary>How do I remove it?</summary><p>Windows Settings > Apps > Installed apps > NebulaMapper Taskbar > Uninstall. On Linux: <code>nebula --uninstall</code>. You get your old taskbar and settings back.</p></details>
+<details><summary>How do updates work?</summary><p>It looks for a new version every 3 hours and installs it when nobody is using the PC, never during a game. You can switch that off in Settings.</p></details>
+<details><summary>What does it change on my PC?</summary><p>The guide lists all of it, under <a href="guide.html#what-it-changes-on-your-pc">What it changes on your PC</a>.</p></details>
+</div></section>
 </main>
+<footer><div class="wide">
+<p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
+</div></footer>
+<script src="site/site.js"></script>
 </body>
 </html>

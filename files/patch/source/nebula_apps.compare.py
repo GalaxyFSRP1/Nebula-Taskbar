@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import QApplication, QFileDialog, QHBoxLayout, QPlainTextEd
 
 from nebula_apps import win
 from nebula_apps.console import FONT
-from nebula_apps.look import NebulaWindow, button, label, mark, toast
+from nebula_apps.look import NebulaWindow, Switch, button, label, toast
 
 MOST = 4_000_000  # letters
 
@@ -71,8 +71,12 @@ class Compare(NebulaWindow):
         top.addWidget(button("Open the old one", lambda: self._open(0)))
         top.addWidget(button("Open the new one", lambda: self._open(1)))
         top.addWidget(button("Swap", self._swap))
-        self.easy = button("Spaces and capitals don't count", self._loose, "nav")
+        self.easy = Switch()
+        self.easy.setAccessibleName("Spaces and capitals don't count")
+        self.easy.changed.connect(lambda _: self._loose())
+        top.addSpacing(8)
         top.addWidget(self.easy)
+        top.addWidget(label("Spaces and capitals don't count"))
         top.addStretch(1)
         top.addWidget(button("\ue70e", lambda: self.jump(-1), "tool", "The one before (Shift+F3)"))
         top.addWidget(button("\ue70d", lambda: self.jump(1), "tool", "The next difference (F3)"))
@@ -124,8 +128,7 @@ class Compare(NebulaWindow):
         self.pages[1].setPlainText(a)
 
     def _loose(self) -> None:
-        self.loose = not self.loose
-        mark(self.easy, self.loose)
+        self.loose = self.easy.on
         self.look_at()
 
     def _soon(self) -> None:

@@ -639,6 +639,8 @@ class Settings(MoreParts, OwnParts, KeyParts, SetMore):
         title = label("Quick switches", "h2")
         title.setContentsMargins(4, 12, 0, 2)
         quick = [part for key, names in (("extras", ("Game mode", "Keep the PC awake")), ("look", ("Dark mode in apps",))) for page in self.pages if page.key == key for row in page.rows if row.title in names for part in self._make(row)]
+        if site := win.site():
+            quick.append(LinkCard("Website and guide", "What every button does, all versions, and the download for a friend.", lambda: win.open_it(site), "\ue76c", "\ue774"))
         if link := win.support():
             quick.append(LinkCard("Support NebulaMapper", "It is free and made in spare time. This opens in your browser.", lambda: win.open_it(link), "\ue76c", "\ue734"))
         return [top, tiles, title, *quick]

@@ -1,6 +1,24 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+10.9
+Learn
+- Learn: cards for words, tests and names. Write "hola = hello" in each line, or paste a table. What you know comes back after 1, 3, 7, 16, 35 and 90 days, what you don't know comes back right away.
+- A desktop card asks you one after the other while you do something else.
+Passwords
+- Passwords makes one nobody can guess, from letters, words or numbers. It is not saved. When you copy it, it stays out of the clipboard history and is gone after 45 seconds.
+Read aloud
+- Your PC reads text to you: copy it and type "read" in the search of the bar, or use the button in Change copied text.
+Better than before
+- Games: Reversi and Pairs are new. Now there are eleven, in a list on the left.
+- Calculator: Pay shares a bill with a tip, and shows what a loan costs in the end.
+- Work: save all your times as a table for Excel or your taxes.
+- The star menu shows its apps in two columns, so all of it fits on the screen.
+- Compare has a real switch for spaces and capitals.
+- Two themes had the same name as an older one. The newer ones are now Treasure and Twilight.
+The website
+- The project has a website, with all apps, a guide and every version, and you can try all themes on it. It is always as new as the taskbar. The link is in Settings > Home.
+
 10.8
 Money
 - Money: type "12.50 lunch" or "+800 salary" and it knows what it is for. A budget for the month, what you pay every month and what that costs in a year, goals to save for, and the whole year as a chart. Reads the file from your bank (CSV).

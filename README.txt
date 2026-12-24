@@ -100,13 +100,18 @@ THE APPS (star menu, Start menu, or the shortcut)
   Money            What comes in and goes out. Type 12.50 lunch, or +800 salary. With a
                    budget, what you pay every month, goals, a year and your bank's CSV
   Work             A clock for each client, what you earned, and invoices as PDF. They
-                   are saved in Documents > Invoices
+                   are saved in Documents > Invoices. Your times as a table for Excel
   Prices           Coins and currencies, with a message at the price you want
   Compare          What is different in two texts or files
   News             Headlines from the websites you pick. Add any that has a feed
   To-do            The list from the bar, with days, important ones and reminders.
                    Type "call Sam tomorrow !" (Ctrl+Alt+Shift+G)
-  Games            Blocks, Bricks, Snake, 2048, Mines, Sudoku and Four in a row
+  Learn            Cards with a question and an answer: hola = hello. What you know comes
+                   back later and later. There is a desktop card for it too
+  Passwords        Makes strong ones and saves none. A copied one is gone after 45 seconds
+  Games            Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi,
+                   Solitaire, Pairs and Typing
+  Read aloud       Copy a text and type read in the search of the bar. Again to stop it
   Colors           Mix one, take one from the screen, find what goes with it, or make it
                    your theme
   Habits           What you want to do every day, and how many days in a row you did it

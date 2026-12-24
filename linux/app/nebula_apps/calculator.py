@@ -7,7 +7,7 @@ from decimal import Decimal, localcontext
 from typing import Any
 
 from PyQt6.QtCore import QDate, QLocale, QObject, Qt, pyqtSignal
-from PyQt6.QtWidgets import QApplication, QDateEdit, QFrame, QGridLayout, QHBoxLayout, QLineEdit, QScrollArea, QSizePolicy, QSpinBox, QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QDateEdit, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout, QLineEdit, QScrollArea, QSizePolicy, QSpinBox, QStackedWidget, QVBoxLayout, QWidget
 
 from nebula_apps import win
 from nebula_apps.look import Combo, NebulaWindow, art, button, label, mark, read_json, toast, write_json
@@ -186,6 +186,12 @@ def convert(kind: str, value: float, a: str, b: str) -> float:
     return value * UNITS[kind][a] / UNITS[kind][b]
 
 
+def loan(amount: float, percent: float, years: float) -> tuple[float, int]:
+    """What you pay each month, the same every time, and how many months."""
+    months, rate = max(1, round(years * 12)), percent / 1200
+    return (amount * rate / (1 - (1 + rate) ** -months) if rate else amount / months), months
+
+
 class Calculator(NebulaWindow):
     app_name, app_code = "Calculator", "\ue8ef"
 
@@ -199,7 +205,7 @@ class Calculator(NebulaWindow):
         modes = QHBoxLayout()
         modes.setSpacing(4)
         self.modes = {}
-        for name in ("Normal", "Scientific", "Convert", "Graph", "Dates", "Code"):
+        for name in ("Normal", "Scientific", "Convert", "Graph", "Pay", "Dates", "Code"):
             self.modes[name] = button(name, lambda name=name: self.mode(name), "nav")
             modes.addWidget(self.modes[name])
         modes.addStretch(1)
@@ -296,6 +302,7 @@ class Calculator(NebulaWindow):
         self.pages.addWidget(self.units)
         self.pages.addWidget(self._dates())
         self.pages.addWidget(self._code())
+        self.pages.addWidget(self._pay())
         self.graph: Any = None  # only made when you want it
         self.rates = _Rates()
         self.rates.came.connect(self._rates_came)
@@ -311,10 +318,10 @@ class Calculator(NebulaWindow):
 
             self.graph = Graph()
             self.pages.addWidget(self.graph)
-        self.pages.setCurrentIndex({"Convert": 1, "Dates": 2, "Code": 3, "Graph": 4}.get(name, 0))
+        self.pages.setCurrentIndex({"Convert": 1, "Dates": 2, "Code": 3, "Pay": 4, "Graph": 5}.get(name, 0))
         self.science.setVisible(name == "Scientific")
         self.turn.setVisible(name == "Scientific")
-        {"Convert": self.amount, "Dates": self.first, "Code": self.number, "Graph": self.graph.first if self.graph else self.line}.get(name, self.line).setFocus()
+        {"Convert": self.amount, "Dates": self.first, "Code": self.number, "Pay": self.bill, "Graph": self.graph.first if self.graph else self.line}.get(name, self.line).setFocus()
 
     def _dates(self) -> QWidget:
         """How long between two days, and which day is so many days later."""
@@ -351,6 +358,64 @@ class Calculator(NebulaWindow):
         form.addStretch(1)
         self._count_days()
         return page
+
+    def _pay(self) -> QWidget:
+        """Sharing a bill, and what a loan costs in the end."""
+        page = QWidget()
+        form = QVBoxLayout(page)
+        form.setContentsMargins(0, 6, 0, 0)
+        form.setSpacing(9)
+
+        def number(value: float, most: float, places: int, end: str = "", step: float = 1) -> QDoubleSpinBox:
+            part = QDoubleSpinBox()
+            part.setRange(0, most)
+            part.setDecimals(places)
+            part.setValue(value)
+            part.setSuffix(end)
+            part.setSingleStep(step)
+            part.valueChanged.connect(lambda _: self._pays())
+            return part
+
+        def row(*parts: tuple[str, QDoubleSpinBox]) -> None:
+            line = QHBoxLayout()
+            line.setSpacing(12)
+            for name, part in parts:
+                one = QVBoxLayout()
+                one.setSpacing(3)
+                one.addWidget(label(name, "dim"))
+                one.addWidget(part)
+                part.setAccessibleName(name)
+                line.addLayout(one, 1)
+            form.addLayout(line)
+
+        self.bill, self.tip, self.heads = number(60, 1e9, 2), number(18, 100, 1, " %"), number(2, 500, 0)
+        self.heads.setMinimum(1)
+        form.addWidget(label("Share a bill", "h2"))
+        row(("The bill", self.bill), ("Tip", self.tip), ("People", self.heads))
+        self.each, self.each_small = label("", "h1", True), label("", "dim", True)
+        form.addWidget(self.each)
+        form.addWidget(self.each_small)
+        form.addSpacing(14)
+        self.loan, self.rate, self.years = number(10000, 1e12, 2, step=100), number(6, 200, 2, " % a year", 0.25), number(5, 60, 1, " years", 0.5)
+        form.addWidget(label("Pay back a loan", "h2"))
+        row(("How much", self.loan), ("Interest", self.rate), ("For", self.years))
+        self.monthly, self.monthly_small = label("", "h1", True), label("", "dim", True)
+        form.addWidget(self.monthly)
+        form.addWidget(self.monthly_small)
+        form.addStretch(1)
+        self._pays()
+        return page
+
+    def _pays(self) -> None:
+        if not hasattr(self, "monthly_small"):
+            return
+        tip = self.bill.value() * self.tip.value() / 100
+        whole, heads = self.bill.value() + tip, int(self.heads.value())
+        self.each.setText(f"{whole / heads:,.2f} each" if heads > 1 else f"{whole:,.2f}")
+        self.each_small.setText(f"{whole:,.2f} together, and {tip:,.2f} of it is the tip")
+        monthly, months = loan(self.loan.value(), self.rate.value(), self.years.value())
+        self.monthly.setText(f"{monthly:,.2f} a month")
+        self.monthly_small.setText(f"{monthly * months:,.2f} in {months} months, and {max(0.0, monthly * months - self.loan.value()):,.2f} of it is interest" if months else "")
 
     def _count_days(self) -> None:
         one, two = self.first.date(), self.second.date()

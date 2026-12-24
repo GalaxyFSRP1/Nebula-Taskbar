@@ -10,7 +10,7 @@ from typing import Any
 
 from PyQt6.QtCore import QLocale, QMarginsF, QSizeF, Qt, QTimer
 from PyQt6.QtGui import QFont, QPageLayout, QPageSize, QPdfWriter, QTextDocument
-from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLineEdit, QMenu, QPlainTextEdit, QScrollArea, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFileDialog, QFrame, QHBoxLayout, QLineEdit, QMenu, QPlainTextEdit, QScrollArea, QVBoxLayout, QWidget
 
 from nebula_apps import money, win
 from nebula_apps.look import TEXT, Ask, NebulaWindow, art, button, label, look, mark, read_json, style, toast, write_json
@@ -285,7 +285,35 @@ class Work(NebulaWindow):
             inside.addLayout(self._words("Who do you work for?", "Add a client and what you get for an hour. Then press Start when you begin, and make an invoice from it when you are done."), 1)
             inside.addWidget(button("New client", self._new, "main"))
 
+    def _export(self) -> None:
+        import csv
+
+        file, _ = QFileDialog.getSaveFileName(self, "Save your times", os.path.join(win.known_folder("Documents"), f"Times {date.today().isoformat()}.csv"), "Table (*.csv)")
+        if not file:
+            return
+        try:
+            with open(file, "w", newline="", encoding="utf-8-sig") as opened:  # with the mark that Excel looks for
+                table = csv.writer(opened)
+                table.writerow(("Day", "From", "To", "Hours", "Client", "What", "Earned", "Invoice"))
+                for one in self.saved["times"]:
+                    a, b = datetime.fromtimestamp(one["start"]), datetime.fromtimestamp(one["end"])
+                    # A = in front would be a formula in Excel
+                    name, what = ("'" + t if t[:1] in tuple("=+-@") else t for t in (client(self.saved, one["client"])["name"], str(one.get("what") or "")))
+                    table.writerow((a.date().isoformat(), f"{a:%H:%M}", f"{b:%H:%M}", f"{(one['end'] - one['start']) / 3600:.2f}", name, what, f"{worth(self.saved, one) / 100:.2f}", one.get("bill") or ""))
+            toast(self, "Saved")
+        except OSError:
+            toast(self, "It could not be saved there")
+
     def _times(self) -> None:
+        if self.saved["times"]:
+            top = QHBoxLayout()
+            week = time.time() - 7 * 86400
+            top.addWidget(label(f"{long(sum(t['end'] - t['start'] for t in self.saved['times'] if t['start'] > week))} in the last 7 days", "dim"))
+            top.addStretch(1)
+            top.addWidget(button("Save as a table", self._export, "", "For Excel or your taxes"))
+            holder = QWidget()
+            holder.setLayout(top)
+            self.list.addWidget(holder)
         for one in self.saved["times"][:300]:
             began = datetime.fromtimestamp(one["start"])
             inside = self._box("tile")

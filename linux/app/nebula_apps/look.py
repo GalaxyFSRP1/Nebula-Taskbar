@@ -168,6 +168,7 @@ QPushButton:disabled {{ color: rgba(190, 200, 225, 0.35); }}
 QPushButton:focus {{ border-color: {a}; }}
 QPushButton#main {{ background: {line}; border: none; color: #ffffff; padding: 7px 16px; }}
 QPushButton#main:hover {{ background: {bright}; }}
+QPushButton#main:disabled {{ background: rgba(190, 200, 225, 0.10); color: rgba(190, 200, 225, 0.35); }}
 QPushButton#nav {{ background: transparent; border: 1px solid transparent; border-left: 3px solid transparent; border-radius: 9px; text-align: left; padding: 8px 9px 8px 7px; font-weight: 400; font-size: 14px; }}
 QPushButton#nav:hover {{ background: {rgba(a, 0.16)}; }}
 QPushButton#nav[on="yes"] {{ background: {soft}; border-color: {rgba(a, 0.42)}; border-left: 3px solid {a}; font-weight: 700; }}

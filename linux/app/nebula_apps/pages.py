@@ -309,6 +309,8 @@ def ours() -> list[Page]:
                 head("You"),
                 Row("Find my mouse", "Ctrl+Alt+Shift+U. Rings run to it, wherever it is.", "button", set=lambda: _open("do mouse"), more="Show me", words="cursor pointer lost locate rings"),
                 Row("To-do", "The same list as on the bar and on the desktop card. Add a day at the end, like: call Sam tomorrow.", "button", set=lambda: _open("todo"), more="Open", words="todo list tasks remember"),
+                Row("Learn", "Cards with a question and an answer, for words, tests and names. What you know comes back later and later.", "button", set=lambda: _open("learn"), more="Open", words="flashcards vocabulary study school language test anki quizlet"),
+                Row("Passwords", "Makes one nobody can guess, from letters or words. It is not saved, and leaves the clipboard by itself.", "button", set=lambda: _open("passwords"), more="Open", words="generator random secure strong pin passphrase"),
                 Row("Money", "What comes in and goes out, what you pay every month, a budget and goals. Type: 12.50 lunch. It stays on this PC.", "button", set=lambda: _open("money"), more="Open", words="budget spending subscriptions savings expenses finance bank salary"),
                 Row("Work", "A clock for each client, what you earned, and invoices as PDF.", "button", set=lambda: _open("work"), more="Open", words="invoice hours freelance client earn timer job bill"),
                 Row("Prices", "Coins and currencies, with a message when one is where you want it.", "button", set=lambda: _open("prices"), more="Open", words="crypto bitcoin ethereum exchange rate currency alert"),

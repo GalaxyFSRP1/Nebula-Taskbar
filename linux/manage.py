@@ -58,6 +58,8 @@ APPS = (
     ("Duplicate Files", "twins", "twins", "System;Filesystem;"),
     ("To-do", "todo", "todo", "Office;ProjectManagement;"),
     ("Money", "money", "money", "Office;Finance;"),
+    ("Learn", "learn", "learn", "Education;"),
+    ("Passwords", "passwords", "passwords", "Utility;Security;"),
     ("Work", "work", "work", "Office;Finance;"),
     ("Prices", "prices", "prices", "Office;Finance;"),
     ("Compare", "compare", "compare", "Development;Utility;"),

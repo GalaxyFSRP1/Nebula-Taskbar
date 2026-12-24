@@ -31,6 +31,8 @@ WINDOWS = {
     "games": ("arcade", "Arcade"),
     "habits": ("habits", "Habits"),
     "money": ("money", "Money"),
+    "learn": ("learn", "Learn"),
+    "passwords": ("passwords", "Passwords"),
     "music": ("music", "Music"),
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),
@@ -301,6 +303,12 @@ def do(what: str) -> None:
             card.emit(f"{money.show(abs(found[0]))} {found[1]}", "It is in Money")
         else:
             card.emit("How much?", f"Try: {what} 12.50 lunch" if what == "spent" else "Try: earned 800 salary")
+    elif what == "read":
+        from nebula_apps import aloud
+
+        board = QApplication.clipboard()
+        if not aloud.stop() and (wrong := aloud.read(board.text() if board else "")):
+            card.emit("Nothing to read", wrong)
     elif what == "work":
         from nebula_apps import money, work
 

@@ -48,10 +48,10 @@ THEMES = (
     ("Matcha", "#d8f0a0", "#8ac86a", "#4a9a7a"),
     ("Royal", "#ffd06a", "#7a5aff", "#2a3ad8"),
     ("Cherry", "#ffb0c0", "#ff3a6a", "#8a1a5a"),
-    ("Gold", "#ffe08a", "#e0a030", "#8a5a1a"),
+    ("Treasure", "#ffe08a", "#e0a030", "#8a5a1a"),
     ("Dollar", "#c8f0a8", "#3ac06a", "#0f7a5a"),
     ("Galaxy", "#7ad8ff", "#a05aff", "#ff4ac8"),
-    ("Midnight", "#8ab0ff", "#4a60d8", "#2a2a8a"),
+    ("Twilight", "#8ab0ff", "#4a60d8", "#2a2a8a"),
 )
 # How big the bar is. The files are made for the second one.
 SIZES = (("Small", 0.89), ("Normal", 1.0), ("Big", 1.13), ("Huge", 1.27))

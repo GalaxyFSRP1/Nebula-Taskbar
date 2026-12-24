@@ -674,6 +674,60 @@ class Paid(Asking):
         self.again()
 
 
+class Study(Asking):
+    """One card you should know today. Click it to see the answer."""
+
+    room = (WIDE, 158)
+    every = 20
+
+    def ask(self) -> Any:
+        from nebula_apps import learn
+
+        sets = [(one, learn.due(one)) for one in learn.read()]
+        sets = [(one, cards) for one, cards in sets if cards]
+        return {"many": sum(len(c) for _, c in sets), "set": sets[0][0] if sets else None, "card": min(sets[0][1], key=lambda c: c["due"] or "9") if sets else None}
+
+    def draw(self, paint: QPainter) -> None:
+        if not self.facts:
+            return
+        one, card = self.facts["set"], self.facts["card"]
+        if not card:
+            self.spots.append((QRectF(0, 0, WIDE, 158), lambda: self.desk.open("learn")))
+            self.text(paint, QRectF(16, 50, 308, 26), "Nothing to learn right now", 15, bold=True, at=MIDDLE)
+            self.text(paint, QRectF(16, 78, 308, 20), "Click here for your cards", 12, SOFT, at=MIDDLE)
+            return
+        open_ = getattr(self, "open", None) == card["a"]
+        self.spots.append((QRectF(0, 36, WIDE, 76), self._turn))
+        self.spots.append((QRectF(0, 0, WIDE, 34), lambda: self.desk.open("learn")))
+        self.text(paint, QRectF(16, 10, 220, 20), one["name"], 12, SOFT)
+        self.text(paint, QRectF(224, 10, 100, 20), f"{self.facts['many']} to go", 12, SOFT, at=RIGHT)
+        first, second = (card["b"], card["a"]) if one["turned"] else (card["a"], card["b"])
+        shown = second if open_ else first
+        self.text(paint, QRectF(16, 44, 308, 56), shown, 24 if len(shown) < 22 else 17 if len(shown) < 34 else 13, bold=True, at=MIDDLE)
+        if not open_:
+            self.text(paint, QRectF(16, 122, 308, 20), "Click to see the answer", 12, SOFT, at=MIDDLE)
+            return
+        for x, name, knew in ((16, "Not yet", False), (174, "I knew it", True)):
+            room = QRectF(x, 114, 150, 32)
+            paint.setPen(Qt.PenStyle.NoPen)
+            paint.setBrush(look.gradient(room.left(), 0, room.right(), 0, 215) if knew else QColor(255, 255, 255, 30))
+            paint.drawRoundedRect(room, 9, 9)
+            self.text(paint, room, name, 13, bold=True, at=MIDDLE)
+            self.spots.append((room, lambda knew=knew: self._say(knew)))
+
+    def _turn(self) -> None:
+        self.open = None if getattr(self, "open", None) == self.facts["card"]["a"] else self.facts["card"]["a"]
+        self.update()
+
+    def _say(self, knew: bool) -> None:
+        from nebula_apps import learn
+
+        # Not known: tomorrow, or it would be the same card again right away
+        learn.answer(self.facts["set"]["id"], self.facts["card"], True, late=not knew)
+        self.open = None
+        self.again()
+
+
 class Market(Asking):
     """What your coins and currencies cost."""
 
@@ -708,6 +762,7 @@ class Market(Asking):
 KINDS: dict[str, tuple[str, str, str]] = {
     "money": ("Money", "What is left of the month, and what you pay next.", "\ue94c"),
     "work": ("Work", "The clock for your clients, with one button, and what you earned today.", "\ue823"),
+    "learn": ("Learn", "One card to learn after the other, right on the desktop.", "\ue7c3"),
     "prices": ("Prices", "What your coins and currencies cost, and which way they go.", "\ue9d2"),
     "news": ("News", "The newest from the websites you picked. Click one to read it.", "\ue8a5"),
     "rain": ("Rain and air", "If it rains in the next 12 hours, and how good the air is.", "\ue706"),
@@ -724,4 +779,4 @@ KINDS: dict[str, tuple[str, str, str]] = {
     "world": ("Clocks of the world", "Right-click it to pick up to four cities.", "\ue774"),
     "used": ("Screen time", "How long today, and what with.", "\ue823"),
 }
-TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used, "shots": Shots, "gone": Gone, "fast": Fast, "daily": Daily, "moon": Moon, "year": Year, "news": Headlines, "rain": Rain, "money": Purse, "work": Paid, "prices": Market}
+TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used, "shots": Shots, "gone": Gone, "fast": Fast, "daily": Daily, "moon": Moon, "year": Year, "news": Headlines, "rain": Rain, "money": Purse, "work": Paid, "prices": Market, "learn": Study}

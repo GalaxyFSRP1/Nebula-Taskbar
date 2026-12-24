@@ -113,12 +113,24 @@ class HomeWidget(BaseWidget):
 
         # Custom menu items
         if isinstance(self.config.menu_list, list):
-            for menu_item in self.config.menu_list:
+            many = len(self.config.menu_list)
+            sides = QHBoxLayout()
+            sides.setContentsMargins(0, 0, 0, 0)
+            sides.setSpacing(0)
+            columns = [QVBoxLayout() for _ in range(2 if many > 14 else 1)]
+            for column in columns:
+                column.setSpacing(0)
+                sides.addLayout(column, 1)
+            main_layout.addLayout(sides)
+            for index, menu_item in enumerate(self.config.menu_list):
+                column = columns[index * len(columns) // many]
                 if menu_item.separator:
-                    self._menu.add_separator(main_layout)
+                    self._menu.add_separator(column)
                     continue
                 if menu_item.title:
-                    self._add_menu_item(main_layout, menu_item.title, self.create_menu_action(menu_item))
+                    self._add_menu_item(column, menu_item.title, self.create_menu_action(menu_item))
+            for column in columns:
+                column.addStretch(1)
         if self.config.menu_list is not None and len(self.config.menu_list) > 0 and self.config.power_menu:
             self._menu.add_separator(main_layout)
 

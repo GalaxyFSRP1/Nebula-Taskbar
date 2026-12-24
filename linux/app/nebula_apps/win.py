@@ -606,6 +606,16 @@ def update_state() -> dict[str, str]:
     return state
 
 
+def site() -> str:
+    """The website, which has the same name as the project on GitHub."""
+    try:
+        with open(os.path.join(HOME, "app", "repo.txt"), encoding="utf-8-sig") as file:
+            owner, name = file.read().strip().split("/")
+    except (OSError, ValueError):
+        return ""
+    return f"https://{owner.lower()}.github.io/" + ("" if name.lower() == f"{owner.lower()}.github.io" else f"{name}/")
+
+
 def support() -> str:
     """The link to support the project, or nothing. It is in files/support.txt."""
     try:

@@ -2,6 +2,8 @@
 
 A custom taskbar for **Windows 11 and Linux** in deep blue, violet and crimson, with its own settings, files, notepad, calculator, picture viewer, clock, task manager, search, app drawer and Alt+Tab menu. It updates itself.
 
+**[Website, with every app and all themes to try](https://galaxyfsrp1.github.io/Nebula-Taskbar/)**
+
 ![The desktop with the taskbar, cards, status panel, routines and task manager](preview-desktop.jpg)
 
 
@@ -68,12 +70,15 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Work: a clock for each client, and invoices as PDF
 - Prices of coins and currencies, with a message when one is where you want it
 - Compare two texts or files
+- Learn: cards for words and tests that come back when it is time, also on your desktop
+- Passwords nobody can guess, and a voice that reads copied text to you
+- Share a bill, or see what a loan costs in the end
 - News from the websites you pick, and a to-do list that understands `call Sam tomorrow !`
 - Window layouts: `Ctrl+Alt+Shift+K` puts all open windows next to each other, eight ways
 - A standby screen with a big clock, the weather and your music
 - The microphone off for every program with `Ctrl+Alt+Shift+F`
 - A calculator that also draws graphs and converts money
-- Games (Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Solitaire and Typing), Colors, Habits and a finder for duplicate files
+- Games (Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi, Solitaire, Pairs and Typing), Colors, Habits and a finder for duplicate files
 - Living wallpaper with stars, snow, rain, bubbles and more, hot corners, and an internet speed test
 - Clipboard history for text, links, pictures and files. Find it, press Enter, pasted
 - Settings > Shortcuts: every shortcut in one list. Click it, press other keys, or add your own
@@ -100,6 +105,8 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Rests while a game fills the screen
 - A theme maker with 36 ready themes. Pick three colors yourself, or take them from your wallpaper
 - Matching themes for Terminal, VS Code, OBS and browsers
+
+![Learn, Passwords, Reversi and Pairs](preview-learn.jpg)
 
 ![Money, work, an invoice and prices](preview-money.jpg)
 
