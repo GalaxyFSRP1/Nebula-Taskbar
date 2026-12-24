@@ -30,6 +30,8 @@ WHENS: dict[str, tuple[str, str]] = {
     "plugged": ("When I plug in the charger", ""),
     "wifi": ("When I join the Wi-Fi", "network"),
     "left": ("When I leave the Wi-Fi", "network"),
+    "offline": ("When the internet is gone", ""),
+    "online": ("When the internet is back", ""),
     "never": ("Only when I start it", ""),
 }
 # What it can do, in the order of the list
@@ -209,6 +211,8 @@ def when_words(one: dict[str, Any]) -> str:
         "battery": f"When the battery is below {value}%",
         "wifi": f"When I join {value}",
         "left": f"When I leave {value}",
+        "offline": "When the internet is gone",
+        "online": "When the internet is back",
     }.get(kind, WHENS[kind][0])
 
 
@@ -449,6 +453,7 @@ class Watch:
         self._low: set[str] = set()
         self._started = False
         self._wifi: str | None = None
+        self._line: bool | None = None
         self._next = 0.0
         self._again: dict[tuple[str, str], float] = {}
 
@@ -527,6 +532,15 @@ class Watch:
             if self._wifi is not None and here != self._wifi:
                 due += [r for r in self.list if (r["when"] == "wifi" and r["value"].lower() == here.lower()) or (r["when"] == "left" and r["value"].lower() == self._wifi.lower())]
             self._wifi = here
+        if kinds & {"offline", "online"}:
+            from nebula_apps import connection
+
+            win.in_background(lambda: connection.look_now(connection.is_on()))
+            there = connection.watcher.good
+            if there is not None:
+                if self._line is not None and there != self._line:
+                    due += [r for r in self.list if r["when"] == ("online" if there else "offline")]
+                self._line = there
         if not self._started:
             self._started = True
             if first:

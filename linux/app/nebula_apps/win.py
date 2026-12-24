@@ -8,6 +8,7 @@ import re
 import shlex
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import threading
@@ -135,6 +136,59 @@ def works(*command: str, timeout: float = 20) -> bool:
         return subprocess.run(command, capture_output=True, timeout=timeout, stdin=subprocess.DEVNULL).returncode == 0
     except (OSError, subprocess.SubprocessError):
         return False
+
+
+def ping(ip: str, wait: float = 1.0) -> float | None:
+    """How many milliseconds an answer takes, or nothing when none comes."""
+    global _pings
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_ICMP) as line:
+            _pings = (_pings + 1) & 0xFFFF
+            mark = _pings
+            head = bytes((8, 0, 0, 0, 0, 1)) + mark.to_bytes(2, "big") + b"nebula"
+            total = sum(int.from_bytes(head[i : i + 2], "big") for i in range(0, len(head), 2))
+            total = (total >> 16) + (total & 0xFFFF)
+            total = ~(total + (total >> 16)) & 0xFFFF
+            line.connect((ip, 0))
+            start = time.perf_counter()
+            line.send(head[:2] + total.to_bytes(2, "big") + head[4:])
+            while (left := wait - (time.perf_counter() - start)) > 0:
+                line.settimeout(left)
+                back = line.recv(256)
+                if len(back) >= 8 and back[0] == 0 and int.from_bytes(back[6:8], "big") == mark:
+                    return (time.perf_counter() - start) * 1000
+    except PermissionError:  # some systems only let their own small program do it
+        if shutil.which("ping"):
+            said = quiet("ping", "-n", "-c", "1", "-W", str(max(1, round(wait))), ip, timeout=wait + 2)
+            if found := re.search(r"[=<]\s*([\d.]+)\s*ms", said):
+                return float(found[1])
+    except OSError:
+        pass
+    return None
+
+
+_pings = os.getpid() & 0xFFFF
+
+
+def gateway() -> str:
+    """The address of the router, or nothing."""
+    try:
+        with open("/proc/net/route", encoding="ascii") as file:
+            rows = [line.split() for line in file.readlines()[1:]]
+        ways = [(int(r[6]), r[2]) for r in rows if len(r) > 7 and r[1] == "00000000" and r[2] != "00000000" and int(r[3], 16) & 3 == 3]
+        return socket.inet_ntoa(int(min(ways)[1], 16).to_bytes(4, sys.byteorder)) if ways else ""
+    except (OSError, ValueError):
+        return ""
+
+
+def arp_table() -> list[tuple[str, str]]:
+    """Address and hardware number of everything in the network that this PC spoke to lately."""
+    try:
+        with open("/proc/net/arp", encoding="ascii") as file:
+            rows = [line.split() for line in file.readlines()[1:]]
+    except OSError:
+        return []
+    return [(r[0], r[3]) for r in rows if len(r) > 5 and r[3] != "00:00:00:00:00:00"]
 
 
 def in_background(job: Callable[[], None]) -> None:

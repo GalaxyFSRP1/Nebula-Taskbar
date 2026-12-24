@@ -5,8 +5,10 @@ import logging
 import os
 import re
 import shutil
+import socket
 import subprocess
 import threading
+import time
 import winreg
 from collections.abc import Callable
 from ctypes import wintypes
@@ -888,6 +890,79 @@ def only_one() -> bool:
     global _mutex
     _mutex = kernel32.CreateMutexW(None, False, "NebulaApps.One")
     return ctypes.get_last_error() != 183
+
+
+def ping(ip: str, wait: float = 1.0) -> float | None:
+    """How many milliseconds an answer takes, or nothing when none comes. Windows lets every program do this."""
+    try:
+        net = _net()
+        handle = net.IcmpCreateFile()
+        if handle in (None, 0, ctypes.c_void_p(-1).value):
+            return None
+        try:
+            room = ctypes.create_string_buffer(512)
+            start = time.perf_counter()
+            count = net.IcmpSendEcho(handle, _number(ip), b"nebula", 6, None, room, len(room), max(50, int(wait * 1000)))
+            took = (time.perf_counter() - start) * 1000
+            return took if count and int.from_bytes(room.raw[4:8], "little") == 0 else None
+        finally:
+            net.IcmpCloseHandle(handle)
+    except OSError:
+        return None
+
+
+def _number(ip: str) -> int:
+    return int.from_bytes(socket.inet_aton(ip), "little")
+
+
+def _net() -> Any:
+    global _iphlp
+    if _iphlp is None:
+        net = ctypes.WinDLL("iphlpapi")
+        net.IcmpCreateFile.restype = ctypes.c_void_p
+        net.IcmpCreateFile.argtypes = []
+        net.IcmpCloseHandle.argtypes = [ctypes.c_void_p]
+        net.IcmpSendEcho.argtypes = [ctypes.c_void_p, wintypes.DWORD, ctypes.c_char_p, wintypes.WORD, ctypes.c_void_p, ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD]
+        net.IcmpSendEcho.restype = wintypes.DWORD
+        net.GetBestRoute.argtypes = [wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p]
+        net.GetIpNetTable.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.ULONG), wintypes.BOOL]
+        _iphlp = net
+    return _iphlp
+
+
+_iphlp: Any = None
+
+
+def gateway() -> str:
+    """The address of the router, or nothing."""
+    try:
+        row = (wintypes.DWORD * 14)()
+        if _net().GetBestRoute(_number("1.1.1.1"), 0, row):
+            return ""
+        found = socket.inet_ntoa(int(row[3]).to_bytes(4, "little"))
+        return "" if found == "0.0.0.0" else found
+    except OSError:
+        return ""
+
+
+def arp_table() -> list[tuple[str, str]]:
+    """Address and hardware number of everything in the network that this PC spoke to lately."""
+    try:
+        size = wintypes.ULONG(0)
+        _net().GetIpNetTable(None, ctypes.byref(size), False)
+        room = ctypes.create_string_buffer(size.value + 4096)
+        size = wintypes.ULONG(len(room))
+        if _net().GetIpNetTable(room, ctypes.byref(size), False):
+            return []
+    except OSError:
+        return []
+    raw, found = room.raw, []
+    for i in range(int.from_bytes(raw[:4], "little")):
+        row = raw[4 + i * 24 : 28 + i * 24]
+        number, kind = row[8:14], int.from_bytes(row[20:24], "little")
+        if int.from_bytes(row[4:8], "little") == 6 and kind in (3, 4) and any(number) and number != b"\xff" * 6 and not number[0] & 1:
+            found.append((socket.inet_ntoa(row[16:20]), number.hex(":")))
+    return found
 
 
 def in_background(job: Callable[[], None]) -> None:

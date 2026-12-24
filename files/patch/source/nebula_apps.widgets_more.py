@@ -7,7 +7,7 @@ from collections import deque
 from datetime import date
 from typing import Any
 
-from PyQt6.QtCore import QDateTime, QLocale, QPointF, QRectF, Qt, QTimeZone
+from PyQt6.QtCore import QDateTime, QLocale, QPointF, QRectF, Qt, QTimer, QTimeZone
 from PyQt6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QRadialGradient
 from PyQt6.QtWidgets import QMenu
 
@@ -932,7 +932,72 @@ class Doing(Asking):
         self.text(paint, QRectF(16, 164, 308, 22), ",  ".join(p for p in (more, waits) if p) or "Click to open your plan", 12, SOFT)
 
 
+class Born(Asking):
+    """Who has a birthday next."""
+
+    room = (WIDE, 166)
+    every = 20
+
+    def ask(self) -> Any:
+        from nebula_apps import birthdays
+
+        today = date.today()
+        rows = sorted((birthdays.next_day(one), birthdays.words(one, birthdays.next_day(one)), str(one.get("gift") or "")) for one in birthdays.every())
+        return {"rows": [((day - today).days, f"{day.day} {day.strftime('%b')}", words, gift) for day, words, gift in rows[:4]]}
+
+    def draw(self, paint: QPainter) -> None:
+        self.spots.append((QRectF(0, 0, WIDE, 166), lambda: self.desk.open("birthdays")))
+        self.text(paint, QRectF(16, 10, 200, 26), "Birthdays", 16, bold=True)
+        rows = self.facts["rows"] if self.facts else []
+        for i, (far, day, words, gift) in enumerate(rows):
+            y = 42 + i * 29
+            self.text(paint, QRectF(16, y, 58, 25), "Today" if not far else str(far), 15, look.colors[2] if far < 8 else look.colors[0], True)
+            self.text(paint, QRectF(76, y, 190, 25), (words if len(words) < 27 else words[:25] + "\u2026") + ("  \u2713" if gift and far < 8 else ""), 13)
+            self.text(paint, QRectF(250, y, 74, 25), day, 12, SOFT, at=RIGHT)
+        if not rows:
+            self.text(paint, QRectF(16, 48, 308, 24), "Click here and write down the first one", 13, SOFT)
+
+
+class Ready(Asking):
+    """The first quick texts. A click copies one."""
+
+    room = (WIDE, 166)
+    every = 10
+    copied = (0, 0.0)
+
+    def ask(self) -> Any:
+        from nebula_apps import quick
+
+        return {"rows": [(one["id"], quick.title(one), one["short"]) for one in quick.read()[:4]]}
+
+    def draw(self, paint: QPainter) -> None:
+        self.spots.append((QRectF(0, 0, WIDE, 166), lambda: self.desk.open("quick")))
+        self.text(paint, QRectF(16, 10, 200, 26), "Quick texts", 16, bold=True)
+        rows = self.facts["rows"] if self.facts else []
+        for i, (key, name, short) in enumerate(rows):
+            room = QRectF(12, 42 + i * 29, 316, 26)
+            fresh = self.copied[0] == key and time.time() - self.copied[1] < 1.6
+            paint.setPen(Qt.PenStyle.NoPen)
+            paint.setBrush(QColor(255, 255, 255, 44 if room.contains(self.over) else 14))
+            paint.drawRoundedRect(room, 7, 7)
+            self.text(paint, room.adjusted(10, 0, -80, 0), name if len(name) < 30 else name[:28] + "\u2026", 13)
+            self.text(paint, room.adjusted(200, 0, -10, 0), "Copied" if fresh else short, 12, "#5fe0a0" if fresh else SOFT, at=RIGHT)
+            self.spots.append((room, lambda key=key: self._take(key)))
+        if not rows:
+            self.text(paint, QRectF(16, 48, 308, 24), "Click here and write the first one", 13, SOFT)
+
+    def _take(self, key: int) -> None:
+        from nebula_apps import quick
+
+        if (one := quick.find(str(key))) and quick.copy(one):
+            self.copied = (key, time.time())
+            self.update()
+            QTimer.singleShot(1700, self.update)
+
+
 KINDS: dict[str, tuple[str, str, str]] = {
+    "born": ("Birthdays", "Who has one next, and how many days are left.", "\ue77b"),
+    "ready": ("Quick texts", "What you write again and again. One click copies it.", "\ue8d2"),
     "plan": ("Plans", "What you are at right now, from your board.", "\ue8a9"),
     "copies": ("Backup", "When your folders were copied last, with a button.", "\ue74e"),
     "mood": ("Diary", "How the day is, with one click, and the last five weeks.", "\ue70b"),
@@ -956,4 +1021,4 @@ KINDS: dict[str, tuple[str, str, str]] = {
     "world": ("Clocks of the world", "Right-click it to pick up to four cities.", "\ue774"),
     "used": ("Screen time", "How long today, and what with.", "\ue823"),
 }
-TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used, "shots": Shots, "gone": Gone, "fast": Fast, "daily": Daily, "moon": Moon, "year": Year, "news": Headlines, "rain": Rain, "money": Purse, "work": Paid, "prices": Market, "learn": Study, "mood": Mood, "calm": Sounding, "plan": Doing, "copies": Copies}
+TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used, "shots": Shots, "gone": Gone, "fast": Fast, "daily": Daily, "moon": Moon, "year": Year, "news": Headlines, "rain": Rain, "money": Purse, "work": Paid, "prices": Market, "learn": Study, "mood": Mood, "calm": Sounding, "plan": Doing, "copies": Copies, "born": Born, "ready": Ready}

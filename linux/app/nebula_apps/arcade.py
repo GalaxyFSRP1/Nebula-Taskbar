@@ -1,4 +1,4 @@
-"""Small games in your colors: Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi, Chess, Solitaire, Pairs, Word, Typing and Rocks."""
+"""Small games in your colors: Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi, Chess, Checkers, Solitaire, Pairs, Word, Typing, Rocks and Tower."""
 
 import math
 import random
@@ -38,6 +38,7 @@ class Game(QWidget):
     name, hint, low = "", "", False  # low: the smaller score is the better one
     wide, high, tick = 10, 10, 0
     cheer = ""  # instead of "You won"
+    ending = ""  # what is said before "Press Enter to play again"
 
     def __init__(self, told: Callable[[], None]):
         super().__init__()
@@ -128,7 +129,7 @@ class Game(QWidget):
             paint.drawRoundedRect(room.adjusted(-5, -5, 5, 5), 12, 12)
             high = min(46.0, room.width() / 8)
             self.words(paint, QRectF(room.x(), room.center().y() - high * 1.5, room.width(), high * 1.5), (self.cheer or "You won" if self.won else "Game over") if self.over else self.name if not self.score else "Pause", high, display=True)
-            self.words(paint, QRectF(room.x() + 14, room.center().y() + 6, room.width() - 28, 70), self.last + "Press Enter to play again" if self.over else self.hint, 14, SOFT)
+            self.words(paint, QRectF(room.x() + 14, room.center().y() + 6, room.width() - 28, 70), self.ending + "Press Enter to play again" if self.over else self.hint, 14, SOFT)
 
     def keyPressEvent(self, a0: Any) -> None:
         if a0.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
@@ -1420,7 +1421,7 @@ class Chess(Game):
             mate, mine = why == "Checkmate", self.game.side == -1
             self.cheer = "" if self.level else "White wins" if mine else "Black wins"
             self.score = (len(self.done) + 1) // 2
-            self.last = "Checkmate. " if mate else why + ". "
+            self.ending = "Checkmate. " if mate else why + ". "
             if not self.level or self.level and not mate:
                 self.score = 0  # not something to be the best at
             self.end(mate and (mine or not self.level))
@@ -1707,7 +1708,7 @@ class Word(Game):
                 self.typed = ""
                 if self.rows[-1] == self.secret or len(self.rows) == 6:
                     self.score = len(self.rows)
-                    self.last = f"The word was {self.secret.upper()}. "
+                    self.ending = f"The word was {self.secret.upper()}. "
                     self.end(self.rows[-1] == self.secret)
         elif len(self.typed) < 5:
             self.typed += letter
@@ -1936,13 +1937,15 @@ class Arcade(NebulaWindow):
     app_name, app_code = "Games", "\ue7fc"
 
     def __init__(self, rest: str = ""):
-        super().__init__("Games", (920, 720), (720, 560))
+        super().__init__("Games", (920, 760), (720, 640))
         room = QVBoxLayout()
         room.setSpacing(8)
         side = QVBoxLayout()
         side.setSpacing(4)
         self.stack = QStackedWidget()
-        self.games: list[Game] = [kind(self._told) for kind in (Blocks, Bricks, Snake, Twenty, Mines, Sudoku, Four, Reversi, Chess, Cards, Pairs, Word, Typing, Rocks)]
+        from nebula_apps.arcade_more import Checkers, Tower
+
+        self.games: list[Game] = [kind(self._told) for kind in (Blocks, Bricks, Snake, Twenty, Mines, Sudoku, Four, Reversi, Chess, Checkers, Cards, Pairs, Word, Typing, Rocks, Tower)]
         self.picks = []
         for i, game in enumerate(self.games):
             self.stack.addWidget(game)
@@ -1980,7 +1983,7 @@ class Arcade(NebulaWindow):
         QTimer.singleShot(0, self.game().setFocus)
 
     def _told(self) -> None:
-        if not hasattr(self, "best") or len(self.games) < 14:
+        if not hasattr(self, "best") or len(self.games) < 16:
             return
         game, best = self.game(), scores()
         if isinstance(game, Mines):
@@ -1993,6 +1996,8 @@ class Arcade(NebulaWindow):
             self.said.setText("One moment..." if game.thinking and not game.said else game.said or f"You {sum(v == 1 for v in game.cells.values())}, red {sum(v == 2 for v in game.cells.values())}")
         elif isinstance(game, Chess):
             self.said.setText("" if game.over else "One moment..." if game.thinking else "Check!" if game.game.check() else "Black's turn" if game.game.side == -1 else "Your turn" if game.level else "White's turn")
+        elif game.name == "Checkers":
+            self.said.setText(game.said)
         elif isinstance(game, Pairs):
             self.said.setText(f"{game.tries} tries,  {len(game.found) // 2} of 15 pairs")
         elif isinstance(game, Word):

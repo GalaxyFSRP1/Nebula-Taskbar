@@ -6,6 +6,7 @@ import os
 import sys
 import time
 from collections.abc import Callable
+from datetime import date
 from typing import Any
 from urllib.parse import unquote
 
@@ -25,7 +26,10 @@ WM_COPYDATA, WM_QUERYENDSESSION = 0x4A, 0x11
 WINDOWS = {
     "apps": ("allapps", "Apps"),
     "backup": ("backup", "Backup"),
+    "beats": ("beats", "Beats"),
+    "birthdays": ("birthdays", "Birthdays"),
     "calendar": ("days", "Days"),
+    "connection": ("connection", "Connection"),
     "colors": ("colors", "Colors"),
     "diary": ("diary", "Diary"),
     "fonts": ("fonts", "Fonts"),
@@ -39,6 +43,7 @@ WINDOWS = {
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),
     "paint": ("paint", "Paint"),
+    "quick": ("quick", "Quick"),
     "recorder": ("music", "Recordings"),
     "sounds": ("sounds", "Sounds"),
     "space": ("space", "Space"),
@@ -344,6 +349,22 @@ def do(what: str) -> None:
         from nebula_apps import plans
 
         card.emit("On your plan", title) if (title := plans.add(rest)) else open_app("plans")
+    elif what == "event":
+        from nebula_apps import days
+
+        if got := days.add(rest):
+            card.emit("It is in your calendar", f"{got[0]}, {days.spoken(date.fromisoformat(got[1]))}{' at ' + got[2] if got[2] else ''}")
+        else:
+            card.emit("What?", "Try: event dentist friday 14:30")
+    elif what == "birthday":
+        from nebula_apps import birthdays
+
+        card.emit("I will tell you in time", said) if (said := birthdays.add(rest)) else card.emit("Who, and when?", "Try: birthday Sam 14 May 1990")
+    elif what == "text":
+        from nebula_apps import quick
+
+        if not quick.use(rest):
+            open_app("quick")
     elif what == "backup":
         routines_now("backup")
     elif what == "read":
@@ -498,6 +519,14 @@ def routines_now(what: str) -> None:
     from nebula_apps import routines
 
     routines.act(what, "")
+
+
+def _line() -> None:
+    """Whether the internet is there, when you want to be told. It asks every ten seconds."""
+    if win.reg_get(win.OWN_KEY, "Line", 0):
+        from nebula_apps import connection
+
+        win.in_background(lambda: connection.look_now(True))
 
 
 def _backups() -> None:
@@ -1162,6 +1191,7 @@ def main(arguments: list[str]) -> int:
     events.setInterval(5000)
     events.timeout.connect(routines.look)
     events.timeout.connect(_lists)
+    events.timeout.connect(_line)
     events.start()
     copies = QTimer()
     copies.setInterval(60_000)

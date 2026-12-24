@@ -4,6 +4,7 @@ import logging
 import os
 import subprocess
 import sys
+from datetime import date
 from typing import Any
 
 from core.widgets.services.quick_launch.base_provider import BaseProvider, ProviderResult
@@ -21,7 +22,7 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("The same part again", "A screenshot of the same place as last time", "\ue72c", "repeat last screenshot region snip", "shot again"),
     ("Copy a color from the screen", "Click it, and it is copied", "\ue790", "eyedropper color picker hex pipette", "shot color"),
     ("Colors", "Mix one, find what goes with it, make it your theme", "\ue790", "color picker palette hex rgb hsl cmyk contrast eyedropper", "colors"),
-    ("Games", "Chess, Solitaire, Reversi, Pairs, Word, Typing, Blocks, Bricks, Snake, 2048, Mines, Sudoku Four in a row and Rocks", "\ue7fc", "play asteroids space chess cards klondike othello memory wordle guess type speed wpm tetris snake 2048 minesweeper breakout sudoku connect four arcade solitaire bored", "games"),
+    ("Games", "Chess, Solitaire, Reversi, Pairs, Word, Typing, Blocks, Bricks, Snake, 2048, Mines, Sudoku Four in a row, Checkers, Rocks and Tower", "\ue7fc", "play draughts stack asteroids space chess cards klondike othello memory wordle guess type speed wpm tetris snake 2048 minesweeper breakout sudoku connect four arcade solitaire bored", "games"),
     ("Habits", "What you want to do every day, and how many days in a row", "\ue73e", "streak daily tracker routine goals", "habits"),
     ("To-do", "What you still have to do", "\ue9d5", "todo list tasks remember shopping checklist", "todo"),
     ("Learn", "Cards for words, tests and names", "\ue7c3", "flashcards vocabulary study school language anki quizlet", "learn"),
@@ -29,6 +30,10 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Plans", "Boards with lists of cards you drag along", "\ue8a9", "kanban board trello project cards tasks", "plans"),
     ("Backup", "Copies of your folders on another drive", "\ue74e", "restore copy save usb external drive safe file history", "backup"),
     ("Make the backups now", "All of them, one after the other", "\ue74e", "backup copy save start", "do backup"),
+    ("Birthdays", "Who has one next, and how old they get", "\ue77b", "anniversary gift age contacts wedding", "birthdays"),
+    ("Quick texts", "What you write again and again. A short word pastes it", "\ue8d2", "snippets template canned paste address", "quick"),
+    ("Connection", "Why the internet is slow or gone, and who is in your network", "\ue839", "ping latency lag router wifi devices offline network", "connection"),
+    ("Beats", "Make your own music", "\uec4f", "drum machine sequencer song melody bass compose", "beats"),
     ("Diary", "A page for every day, and how it was", "\ue70b", "journal mood write day log memory", "diary"),
     ("Mix calm sounds", "Rain, a campfire, wind, a train and more, with a timer", "\ue767", "ambient noise sleep focus relax mixer fire forest crickets", "sounds"),
     ("Change pictures", "Many at once: smaller, another format, or one PDF", "\ue895", "convert resize images photos jpg png webp pdf compress batch shrink", "convert"),
@@ -204,6 +209,18 @@ class NebulaProvider(BaseProvider):
                 return [ProviderResult(title=f"{money.show(abs(got[0]))}   {got[1]}", description=f"{first.capitalize()}, {got[2]}. Enter puts it in Money", icon_char=picture("\ue94c", _colors()), provider=self.name, action_data={"do": f"do {first.lower()} {rest}"})]
         if first.lower() == "diary" and rest.strip():
             return [ProviderResult(title=rest.strip(), description="Enter writes it in your diary, with the time", icon_char=picture("\ue70b", _colors()), provider=self.name, action_data={"do": "do diary " + rest.strip()})]
+        if first.lower() in ("event", "birthday") and rest.strip():
+            from nebula_apps import birthdays, days
+
+            if first.lower() == "event":
+                title, day, clock = days.understand(rest)
+                hint = f"{days.spoken(date.fromisoformat(day))}{', ' + clock if clock else ''}.  Enter puts it in your calendar"
+            else:
+                got = birthdays.understand(rest)
+                title = birthdays.words(new := birthdays.make(*got), birthdays.next_day(new)) if got else ""
+                hint = f"{days.spoken(birthdays.next_day(new))}.  Enter remembers it" if got else ""
+            if title:
+                return [ProviderResult(title=title, description=hint, icon_char=picture("\ue787" if first.lower() == "event" else "\ue77b", _colors()), provider=self.name, action_data={"do": f"do {first.lower()} {rest.strip()}"})]
         if first.lower() == "plan" and rest.strip():
             from nebula_apps import todos
 
@@ -236,6 +253,21 @@ class NebulaProvider(BaseProvider):
             logging.warning("Routines are not in the search", exc_info=True)
             return []
 
+    def _texts(self, query: list[str], colors: tuple[str, str, str]) -> list[tuple[int, ProviderResult]]:
+        """Your quick texts. The short word alone brings one to the top."""
+        try:
+            from nebula_apps import quick
+
+            found = []
+            for one in quick.read():
+                exact = one["short"] and " ".join(query) == one["short"].lower()
+                if score := 1000 if exact else fits(query, quick.title(one), one["short"]):
+                    found.append((score + 2, ProviderResult(title=quick.title(one), description="Enter pastes:  " + " ".join(one["text"].split())[:90], icon_char=picture("\ue8d2", colors), provider=self.name, action_data={"do": f"do text {one['id']}"})))
+            return found
+        except Exception:
+            logging.warning("The quick texts are not in the search", exc_info=True)
+            return []
+
     def get_results(self, text: str, **kwargs: Any) -> list[ProviderResult]:
         text = self.get_query_text(text)
         query = text.lower().split()
@@ -254,6 +286,7 @@ class NebulaProvider(BaseProvider):
             if score := fits(query, title, words):
                 ranked.append((score + 1, ProviderResult(title=title, description=hint, icon_char=picture(sign, colors), provider=self.name, action_data={"do": action})))
         ranked += [(score, result) for score, result in self._routines(query, colors)]
+        ranked += self._texts(query, colors)
         taken = {result.title.lower() for _, result in ranked}
         for title, hint, words, page, sign in self._settings():
             if title.lower() in taken:

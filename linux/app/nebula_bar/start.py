@@ -11,10 +11,10 @@ log = logging.getLogger("nebula")
 HELP = """nebula             starts the bar
 nebula settings    opens something: files, notepad, calculator, clock, pictures, tasks, theme, shot, clips, wheel, shelf, qr, phone, ruler, emoji, draw, zoom, texts,
                    apps, calendar, music, recorder, notes, paint, terminal, space, fonts, runbox, gallery, speed, colors, games, habits, twins,
-                   todo, plans, backup, diary, sounds, learn, walls, convert, passwords, money, work, prices, compare, weather, news, layouts, calculator graph, calculator money
+                   todo, plans, birthdays, quick, backup, connection, beats, diary, sounds, learn, walls, convert, passwords, money, work, prices, compare, weather, news, layouts, calculator graph, calculator money
 nebula shot        a screenshot: shot again, shot wait 5, shot screen, shot text, shot color, shot pin, shot gif
 nebula bar search  opens a part of the bar: drawer, search, status, weather, media, volume, wifi, clock, control_center...
-nebula do game     does something: game, wallpaper, colors, dark, cards, sky, overlay, awake, calm, mouse, standby, mic, bright up, layout 1, layout back, todo <words>, plan <words>, diary <words>, backup, spent <12.50 lunch>, earned <800 salary>, work, read, routine <name>
+nebula do game     does something: game, wallpaper, colors, dark, cards, sky, overlay, awake, calm, mouse, standby, mic, bright up, layout 1, layout back, todo <words>, plan <words>, event <words>, birthday <name and day>, text <its short word>, diary <words>, backup, spent <12.50 lunch>, earned <800 salary>, work, read, routine <name>
 nebula waybar add  puts our buttons on Waybar (remove takes them away, show only shows the lines)
 nebula keys niri   lines for the settings of your desktop, where the shortcuts can't be set by us
 nebula --restart   starts the bar again
@@ -250,7 +250,7 @@ def _run(wish: str) -> int:
     every(15000, hub._slow_look)
     every(1000, hub._reminders, hub._bells, hub._cards)
     every(3000, hub._overlay)
-    every(5000, routines.look, hub.paper.look, hub._lists)
+    every(5000, routines.look, hub.paper.look, hub._lists, hub._line)
     every(60_000, hub._backups)
     QTimer.singleShot(2500, hub.bring_notes)
     every(2000, waybar.tell)

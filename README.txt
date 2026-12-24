@@ -90,7 +90,8 @@ THE APPS (star menu, Start menu, or the shortcut)
   All our apps     Ctrl+Alt+Shift+A   Everything here in one window, with a search
   Paint            Ctrl+Alt+Shift+B   Draw, or change a picture. Shapes, text, fill, select
                    and move, crop, turn
-  Calendar         Ctrl+Alt+Shift+Y   Your events with a reminder. Reads and saves .ics
+  Calendar         Ctrl+Alt+Shift+Y   Your events with a reminder. Reads and saves .ics.
+                   Or type event dentist friday 14:30 in the search
   Notes            Ctrl+Alt+Shift+N   Stick them on the screen. Ctrl+Enter makes
                    a box to tick, the pin keeps a note at the top
   Music and films  Ctrl+Alt+Shift+J   Plays your folders
@@ -111,6 +112,13 @@ THE APPS (star menu, Start menu, or the shortcut)
   Plans            Boards with lists of cards to drag along. Ctrl and an arrow moves one
                    too, Ctrl+Z takes it back. Or type plan call Sam friday in the search
   Backup           Copies of your folders on another drive. See BACKUP below
+  Birthdays        Who has one next. Tells you a week before and on the day. Takes them
+                   from contacts (.vcf), or type birthday Sam 14 May 1990 in the search
+  Quick texts      What you write again and again. Type its short word in the search and
+                   press Enter, and it is pasted where you were
+  Beats            Your own music from drums, melody and bass. Space plays, A to D change
+                   the part, a right-click on a name makes it louder or quieter
+  Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below
   Diary            A page for every day, and how it was. Each one is a text file in
                    Documents > Diary. Or type diary met Sam in the search of the bar
   Calm sounds      Nine sounds to mix, with a timer. See RULER AND CALM SOUNDS
@@ -121,7 +129,8 @@ THE APPS (star menu, Start menu, or the shortcut)
   Change pictures  Many at once: smaller, another format, or one PDF. Yours stay as they are
   Passwords        Makes strong ones and saves none. A copied one is gone after 45 seconds
   Games            Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi,
-                   Chess, Solitaire, Pairs, Word, Typing and Rocks
+                   Chess, Solitaire, Pairs, Word, Typing, Rocks,
+                   Checkers and Tower
   Read aloud       Copy a text and type read in the search of the bar. Again to stop it
   Colors           Mix one, take one from the screen, find what goes with it, or make it
                    your theme
@@ -240,6 +249,13 @@ ROUTINES
   "Only if" makes it wait for more: between two times, on some days, while a program is
   open, in a Wi-Fi, with the charger in. All of them have to be true. "Wait" makes a
   break between two things.
+
+CONNECTION
+  As long as its window is open, it asks your router and the internet (1.1.1.1, or 8.8.8.8)
+  once a second, and says in words what is wrong. With "Tell me when the internet is gone"
+  it asks every ten seconds without the window too, and writes every break down. That is
+  off until you turn it on. "Look" asks all addresses of your home network once, to show
+  who is in it. Nothing about your network is sent anywhere.
 
 BACKUP
   Click New backup, pick your folders and another drive, and how often. In the folder

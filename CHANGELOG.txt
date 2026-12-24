@@ -1,6 +1,29 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+11.3
+Beats
+- Beats: make your own music. Click boxes for drums, melody and bass, and it plays them round and round. The notes always fit together, so nothing sounds wrong.
+- Four parts, an order for the song, swing, four moods and four sounds. "Surprise me" makes a new beat. Save it as a WAV file.
+Connection
+- Connection shows if your Wi-Fi, your router or the line is slow or gone, and says what to do. With a picture of the last 90 seconds.
+- Switch on "Tell me when the internet is gone", and every break is written down with its time, good to show your provider.
+- See who is in your home network, and open the page of your router with one click.
+Birthdays
+- Birthdays: who has one next and how old they get. You are told a week before, so there is time for a gift, and on the day. It takes them from the contacts of your phone too (.vcf).
+- Type "birthday Sam 14 May 1990" in the search of the bar.
+Quick texts
+- Write down once what you write again and again, like your address. Give it a short word, type that in the search, press Enter, and it is pasted where you were. Today's date or what you copied can go in by itself.
+Calendar
+- New: Monday to Friday, every two weeks, a last day for things that come again, a search, and you can delete only one of many.
+- Type "event dentist friday 14:30" in the search of the bar.
+- Things on the 31st, or on 29 February, now come on the last day of shorter months too.
+And more
+- Games: Checkers against the PC or a friend, and Tower. Now there are sixteen.
+- Routines: when the internet is gone, and when it is back.
+- Desktop cards for birthdays and quick texts.
+- Fixed: at the end of most games, "Press Enter to play again" was missing.
+
 11.2
 Backup
 - Backup copies your folders to a USB drive or another disk: every hour, day or week, or when you say so. If the drive isn't there, it copies as soon as you plug it in.
