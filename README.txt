@@ -96,6 +96,11 @@ THE APPS (star menu, Start menu, or the shortcut)
   Terminal         Ctrl+Alt+Shift+H   Commands, with tabs
   Voice recorder, Fonts and What fills the drive are in All our apps
   Screenshots and Speed test are there too
+  Games            Blocks, Snake, 2048 and Mines, with your best scores
+  Colors           Mix one, take one from the screen, find what goes with it, or make it
+                   your theme
+  Habits           What you want to do every day, and how many days in a row you did it
+  Duplicate files  The same file twice. You choose what goes to the bin
   Task manager     Ctrl+Alt+0   Delete ends the program you picked.
                    Right-click for priority and pause
   Screenshot       Ctrl+Alt+4   See SCREENSHOTS below
@@ -123,8 +128,8 @@ YOUR CHOICES (in Settings)
 DESKTOP CARDS
   Clock, weather, music, your PC, calendar, to-do list, note, countdown, pictures,
   quick switches, internet speed, battery, drives, clocks of the world, screen time, last
-  screenshots, time that is over and speed test, on the desktop under your windows. Switch them on in Settings > Desktop cards. Drag to
-  move, right-click for size and choices. Lock them there so that they can't move.
+  screenshots, time that is over, speed test, habits, the moon and the year in dots, on the
+  desktop under your windows. Switch them on in Settings > Desktop cards. Drag to move, right-click for size and choices. Lock them there so that they can't move.
 
 SCREENSHOTS
   Win+Shift+S      The Snipping Tool of Windows. While you choose, the edges of the screen
@@ -135,13 +140,16 @@ SCREENSHOTS
   Ctrl+Alt+5       Drag over text you can't select, and it is copied. Uses the text reader
                    of Windows, in the languages Windows has
   Our own tool from before is still there: Settings > Extras > Screenshot tool > Ours. The
-  glow and the card have a switch there too. All your screenshots are in one window: type
+  glow and the card have a switch there too. With ours you can change the part you chose,
+  draw on it, and take the same part again (Ctrl+Alt+Shift+I). On Linux ours is the normal
+  one, with Super+Shift+S, and you can pick another program there. All your screenshots are in one window: type
   screenshots in the search, or right-click the scissors. Scroll over a pinned picture to change its size,
   double-click closes it.
 
 LIVING WALLPAPER AND HOT CORNERS
-  Stars, snow or fireflies between your wallpaper and your windows: Settings > Desktop
+  Stars, snow, fireflies, rain, bubbles or embers between your wallpaper and your windows: Settings > Desktop
   cards. It rests during games, on battery and when windows cover the desktop.
+  Lost your mouse? Ctrl+Alt+Shift+U, and rings run to it.
   Hot corners are in Settings > Extras: pick what happens when the mouse waits in a corner.
 
 CLIPBOARD

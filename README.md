@@ -57,10 +57,12 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - A bar with desktops 1 to 5, weather, live CPU, GPU, memory and disk rings, internet speed, music controls, to-do list, notes, focus timer and more
 - Tap the Windows key to search apps, files, every setting and the web, or type `remind 10 min pizza`
 - Game mode: quiet, fast and awake, with one click or by itself
-- Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown, pictures, quick switches, internet speed, battery, drives, clocks of the world, screen time, last screenshots, time that is over and speed test
+- Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown, pictures, quick switches, internet speed, battery, drives, clocks of the world, screen time, last screenshots, time that is over, speed test, habits, the moon and the year in dots
 - Settings of its own for Wi-Fi, Bluetooth, printers, VPN, hotspot, night light, updates, users and more
 - `Win+Shift+S` is the Snipping Tool of Windows, with a glow in your colors and a card to edit, read, pin or drag the picture. All screenshots in one window
-- Living wallpaper with stars, snow or fireflies, hot corners, an internet speed test and 20 themes
+- On Linux `Super+Shift+S` is our own screenshot tool: draw, hide, pin and read text while you choose. Or pick Flameshot, Spectacle or any other program
+- Games (Blocks, Snake, 2048 and Mines), Colors, Habits and a finder for duplicate files
+- Living wallpaper with stars, snow, rain, bubbles and more, hot corners, and an internet speed test
 - Clipboard history for text, links, pictures and files. Find it, press Enter, pasted
 - Settings > Shortcuts: every shortcut in one list. Click it, press other keys, or add your own
 - Phone: scan a code and send files, photos and text both ways, with no app and no account
@@ -84,7 +86,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Alt+Tab with live pictures of every window, on all desktops
 - Switch any part of the bar on or off, and save whole setups to go back to
 - Rests while a game fills the screen
-- A theme maker with 12 ready themes. Pick three colors yourself, or take them from your wallpaper
+- A theme maker with 26 ready themes. Pick three colors yourself, or take them from your wallpaper
 - Matching themes for Terminal, VS Code, OBS and browsers
 
 ![New in 10.0: phone, ruler, calm sounds and setups for another PC](preview-new.jpg)

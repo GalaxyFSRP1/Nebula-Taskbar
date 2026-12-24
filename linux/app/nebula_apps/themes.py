@@ -36,6 +36,12 @@ THEMES = (
     ("Rose", "#ff9ab0", "#ff5a80", "#c03ac0"),
     ("Lava", "#ff5a2a", "#ff2a4a", "#8a1ad0"),
     ("Arctic", "#9affea", "#5ad0ff", "#5a8aff"),
+    ("Cosmos", "#ff8a5a", "#c04aff", "#3a6aff"),
+    ("Lagoon", "#5affc0", "#1ab8c8", "#2a6ae0"),
+    ("Peach", "#ffd0a0", "#ff9a8a", "#ff6aa8"),
+    ("Grape", "#d07aff", "#8a3ae0", "#4a3ad8"),
+    ("Lemon", "#fff06a", "#b8e83a", "#3ac88a"),
+    ("Steel", "#a8c0d8", "#6a8ab0", "#4a6a9a"),
 )
 # How big the bar is. The files are made for the second one.
 SIZES = (("Small", 0.89), ("Normal", 1.0), ("Big", 1.13), ("Huge", 1.27))

@@ -62,9 +62,13 @@ ctrl+alt+shift+b = nebula:paint   # Paint
 ctrl+alt+shift+j = nebula:music   # Music and films
 ctrl+alt+shift+h = nebula:terminal   # Terminal
 ctrl+alt+shift+y = nebula:calendar   # Calendar
+ctrl+alt+shift+u = nebula:do mouse   # Find my mouse
+ctrl+alt+shift+i = nebula:shot again   # Screenshot of the same part
 
 # Take the # away from one of these, or add your own
 # ctrl+alt+minus = nebula:shot gif   # Record a GIF
+# ctrl+alt+shift+f = nebula:shot wait 5   # Screenshot in 5 seconds
+# ctrl+alt+shift+g = nebula:colors   # Colors
 # ctrl+alt+equals = nebula:do cards   # Desktop cards on or off
 # ctrl+alt+shift+k = nebula:do routine Streaming   # Start a routine
 # ctrl+alt+bracketleft = https://www.youtube.com   # YouTube

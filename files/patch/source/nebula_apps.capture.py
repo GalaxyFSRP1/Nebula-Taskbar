@@ -12,13 +12,15 @@ from typing import Any
 
 from PyQt6.QtCore import QMimeData, QObject, QPoint, QPointF, QRect, QRectF, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import QColor, QCursor, QImage, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
-from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QMenu, QWidget
+from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QMenu, QVBoxLayout, QWidget
 
 from nebula_apps import win
-from nebula_apps.look import button, dark, label, look, style
+from nebula_apps.look import button, dark, label, look, mark, rgba, style
 
 log = logging.getLogger("nebula")
-MODES = ("area", "text", "gif", "pin", "screen")
+MODES = ("area", "text", "gif", "pin", "screen", "again", "color")
+# What you can draw with, right on the picture: name, sign, key
+PENS = (("pen", "Pen", "P"), ("arrow", "Arrow", "A"), ("box", "Box", "B"), ("marker", "Marker", "M"), ("hide", "Hide", "H"), ("number", "1 2 3", "N"))
 LONGEST, SPEED, WIDEST = 60, 12, 960  # of a recording: seconds, pictures a second, pixels
 
 
@@ -110,8 +112,69 @@ def read_words(image: QImage, then: Callable[[str | None], None] | None = None) 
 # ------------------------------------------------ choosing a part of the screen
 
 
+class Mark:
+    """One thing you drew on the picture, in the places of the screen."""
+
+    __slots__ = ("kind", "color", "spots", "number")
+
+    def __init__(self, kind: str, color: QColor, spot: QPointF, number: int = 0):
+        self.kind, self.color, self.spots, self.number = kind, QColor(color), [spot], number
+
+    def room(self) -> QRectF:
+        return QRectF(self.spots[0], self.spots[-1]).normalized()
+
+    def draw(self, paint: QPainter, image: QImage, dpr: float) -> None:
+        first, last = self.spots[0], self.spots[-1]
+        paint.setBrush(Qt.BrushStyle.NoBrush)
+        if self.kind == "hide":
+            room = self.room()
+            part = QRect(round(room.x() * dpr), round(room.y() * dpr), round(room.width() * dpr), round(room.height() * dpr)).intersected(image.rect())
+            if part.width() > 2 and part.height() > 2:
+                few = image.copy(part).scaled(max(1, part.width() // 16), max(1, part.height() // 16), Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation)
+                paint.save()
+                paint.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, False)
+                paint.drawImage(room, few)
+                paint.restore()
+            return
+        if self.kind == "number":
+            paint.setPen(QPen(QColor("#ffffff"), 1.6))
+            paint.setBrush(self.color)
+            paint.drawEllipse(first, 14, 14)
+            letters = paint.font()
+            letters.setFamilies(["Nebula UI", "Segoe UI"])
+            letters.setPixelSize(15)
+            letters.setBold(True)
+            paint.setFont(letters)
+            paint.setPen(QColor("#101420" if self.color.lightness() > 150 else "#ffffff"))
+            paint.drawText(QRectF(first.x() - 14, first.y() - 14, 28, 28), Qt.AlignmentFlag.AlignCenter, str(self.number))
+            return
+        color = QColor(self.color)
+        if self.kind == "marker":
+            color.setAlpha(95)
+        paint.setPen(QPen(color, 16 if self.kind == "marker" else 3.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        if self.kind == "box":
+            paint.drawRoundedRect(self.room(), 5, 5)
+        elif self.kind == "arrow":
+            way = last - first
+            far = (way.x() ** 2 + way.y() ** 2) ** 0.5
+            if far < 3:
+                return
+            unit, tip = way / far, min(20.0, far * 0.5)
+            side = QPointF(-unit.y(), unit.x())
+            paint.drawLine(first, last - unit * tip * 0.7)
+            paint.setBrush(color)
+            paint.drawPolygon(QPolygonF([last, last - unit * tip + side * tip * 0.45, last - unit * tip - side * tip * 0.45]))
+        else:
+            path = QPainterPath(first)
+            for spot in self.spots[1:]:
+                path.lineTo(spot)
+            if len(self.spots) == 1:
+                path.lineTo(first + QPointF(0.1, 0))
+            paint.drawPath(path)
+
+
 class Shade(QWidget):
-    """One screen, frozen. Drag for a part of it, click for a window."""
+    """One screen, frozen. Drag for a part of it, click for a window. Then change its size, move it, or draw on it."""
 
     def __init__(self, session: "Session", screen: Any, whole: QPixmap, boxes: list[QRectF]):
         super().__init__(None, Qt.WindowType.FramelessWindowHint | win.TOOL | Qt.WindowType.WindowStaysOnTopHint)
@@ -128,17 +191,26 @@ class Shade(QWidget):
         self.done = False  # chosen, so the buttons are there
         self.at: QPointF | None = None
         self._from: QPointF | None = None
+        self.marks: list[Mark] = []
+        self.pen, self.ink, self.job = "", QColor("#ff2a4a"), ""  # job: new, move, mark, or the sides that are pulled, like lt
         self.tools = self._buttons()
 
     def _buttons(self) -> QFrame:
         made = QFrame(self)
         made.setObjectName("shot")
         r, g, b = dark(look.colors[0], 0.075)
-        made.setStyleSheet(f"#shot {{ background: rgb({r}, {g}, {b}); border: 1px solid {look.colors[0]}; border-radius: 11px; }}")
+        made.setStyleSheet(
+            f"#shot {{ background: rgb({r}, {g}, {b}); border: 1px solid {look.colors[0]}; border-radius: 13px; }}"
+            f"#ink {{ background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 5px 11px; }} #ink:hover {{ background: {rgba(look.colors[0], 0.2)}; }}"
+            f"#ink[on=\"yes\"] {{ background: {rgba(look.colors[0], 0.38)}; border-color: {look.colors[0]}; }}"
+        )
         made.setCursor(Qt.CursorShape.ArrowCursor)
-        row = QHBoxLayout(made)
-        row.setContentsMargins(7, 7, 7, 7)
+        both = QVBoxLayout(made)
+        both.setContentsMargins(8, 8, 8, 8)
+        both.setSpacing(6)
+        row = QHBoxLayout()
         row.setSpacing(5)
+        both.addLayout(row)
         for name, what, tip in (
             ("\ue8c8  Copy", "copy", "Enter"),
             ("\ue74e  Save", "save", "Ctrl+S.  Pictures > Screenshots"),
@@ -149,9 +221,42 @@ class Shade(QWidget):
         ):
             row.addWidget(button(name, lambda what=what: self.session.finish(what, self), "main" if what == "copy" else "", tip))
         row.addWidget(button("\ue8bb", self.session.close, "tool", "Close"))
+        line = QHBoxLayout()
+        line.setSpacing(3)
+        both.addLayout(line)
+        self.pens = {}
+        for kind, name, key in PENS:
+            self.pens[kind] = button(name, lambda kind=kind: self.take_pen(kind), "ink", key)
+            line.addWidget(self.pens[kind])
+        line.addSpacing(6)
+        self.inks = []
+        for color in dict.fromkeys(("#ff2a4a", "#ffd02e", "#2ee07a", look.colors[0], "#ffffff", "#101420")):
+            dot = button("", lambda color=color: self._dip(color), "", color)
+            dot.setFixedSize(22, 22)
+            self.inks.append((dot, color))
+            line.addWidget(dot)
+        line.addStretch(1)
+        line.addWidget(button("Undo", self.undo, "ink", "Ctrl+Z"))
+        self._dip(self.ink.name())
         made.adjustSize()
         made.hide()
         return made
+
+    def _dip(self, color: str) -> None:
+        self.ink = QColor(color)
+        for dot, its in self.inks:
+            dot.setStyleSheet(f"background: {its}; border: {'3px solid #ffffff' if its == color else '1px solid rgba(255,255,255,0.35)'}; border-radius: 11px; padding: 0;")
+
+    def take_pen(self, kind: str) -> None:
+        self.pen = "" if self.pen == kind else kind
+        for name, one in self.pens.items():
+            mark(one, name == self.pen)
+        self.setFocus()
+
+    def undo(self) -> None:
+        if self.marks:
+            self.marks.pop()
+            self.update()
 
     # ---- mouse and keys
 
@@ -164,15 +269,66 @@ class Shade(QWidget):
         if a0.button() == Qt.MouseButton.RightButton:
             self.session.close()
             return
+        if self.session.mode == "color":
+            self.session.found_color(self.color_at(a0.position()).name())
+            return
+        spot = a0.position()
         self.session.only(self)
-        self._from, self.at, self.done = a0.position(), a0.position(), False
-        self.room = QRectF()
-        self.tools.hide()
+        self._from = self.at = spot
+        self.job = self._job_at(spot) if self.done else "new"
+        if self.job == "new":
+            self.done, self.room = False, QRectF()
+            self.marks.clear()
+            self.tools.hide()
+        elif self.job == "mark":
+            self.marks.append(Mark(self.pen, self.ink, spot, 1 + sum(m.kind == "number" for m in self.marks)))
+        else:
+            self.tools.hide()
         self.update()
 
+    def _job_at(self, spot: QPointF) -> str:
+        """What the mouse would do here, once a part is chosen."""
+        room, near = self.room, 9.0
+        if room.adjusted(-near, -near, near, near).contains(spot):
+            side = "l" if abs(spot.x() - room.left()) < near else "r" if abs(spot.x() - room.right()) < near else ""
+            side += "t" if abs(spot.y() - room.top()) < near else "b" if abs(spot.y() - room.bottom()) < near else ""
+            return side or ("mark" if self.pen else "move")
+        return "new"
+
+    def _hand(self, job: str) -> None:
+        shapes = Qt.CursorShape
+        self.setCursor(
+            {"move": shapes.SizeAllCursor, "l": shapes.SizeHorCursor, "r": shapes.SizeHorCursor, "t": shapes.SizeVerCursor, "b": shapes.SizeVerCursor, "lt": shapes.SizeFDiagCursor, "rb": shapes.SizeFDiagCursor, "rt": shapes.SizeBDiagCursor, "lb": shapes.SizeBDiagCursor}.get(job, shapes.CrossCursor)
+        )
+
     def mouseMoveEvent(self, a0: Any) -> None:
-        self.at = a0.position()
-        if self._from is not None:
+        last, self.at = self.at or a0.position(), a0.position()
+        if self._from is None:
+            self._hand(self._job_at(self.at) if self.done else "new")
+        elif self.job == "mark":
+            one = self.marks[-1]
+            if one.kind in ("pen", "marker"):
+                one.spots.append(self.at)
+            elif one.kind == "number":
+                one.spots = [self.at]
+            else:
+                one.spots = [one.spots[0], self.at]
+        elif self.job == "move":
+            by = self.at - last
+            self.room.translate(by)
+            whole = QRectF(self.rect())
+            self.room.moveLeft(max(0.0, min(self.room.left(), whole.width() - self.room.width())))
+            self.room.moveTop(max(0.0, min(self.room.top(), whole.height() - self.room.height())))
+        elif self.job != "new":
+            if "l" in self.job:
+                self.room.setLeft(max(0.0, min(self.at.x(), self.room.right() - 8)))
+            if "r" in self.job:
+                self.room.setRight(min(float(self.width()), max(self.at.x(), self.room.left() + 8)))
+            if "t" in self.job:
+                self.room.setTop(max(0.0, min(self.at.y(), self.room.bottom() - 8)))
+            if "b" in self.job:
+                self.room.setBottom(min(float(self.height()), max(self.at.y(), self.room.top() + 8)))
+        else:
             room = QRectF(self._from, self.at).normalized()
             self.room = room.intersected(QRectF(self.rect())) if room.width() + room.height() > 8 else QRectF()
         self.update()
@@ -181,12 +337,19 @@ class Shade(QWidget):
         if self._from is None:
             return
         self._from = None
+        if self.job != "new":
+            self._place()
+            self.update()
+            return
         if self.room.width() < 5 or self.room.height() < 5:
             self.room = self._window_at(a0.position())
         self.choose()
 
     def mouseDoubleClickEvent(self, a0: Any) -> None:
-        self.session.finish("copy", self)
+        if self.pen and self.done:
+            self.mousePressEvent(a0)
+        elif self.session.mode != "color":
+            self.session.finish("copy", self)
 
     def leaveEvent(self, a0: Any) -> None:
         if self._from is None:
@@ -233,6 +396,15 @@ class Shade(QWidget):
                 copied = self.color_at(self.at).name().upper()
                 QApplication.clipboard().setText(copied)  # type: ignore[union-attr]
                 say(copied, "This color is copied.")
+        elif key == Qt.Key.Key_Z and self.done:
+            self.undo()
+        elif self.done and (pen := next((kind for kind, _, k in PENS if key == getattr(Qt.Key, "Key_" + k)), "")):
+            self.take_pen(pen)
+        elif key == Qt.Key.Key_R and not self.done and Session.last is not None:
+            self.session.only(self)
+            self.room = QRectF(Session.last[1]).intersected(QRectF(self.rect()))
+            if not self.room.isEmpty():
+                self.choose()
         elif key == Qt.Key.Key_S and self.done:
             self.session.finish("save", self)
         elif key == Qt.Key.Key_T and self.done:
@@ -261,13 +433,21 @@ class Shade(QWidget):
     def part(self) -> QImage:
         found = self.image.copy(self.pixels())
         found.setDevicePixelRatio(1)
+        if self.marks:
+            corner, paint = self.pixels().topLeft(), QPainter(found)
+            paint.setRenderHint(QPainter.RenderHint.Antialiasing)
+            paint.translate(-corner.x(), -corner.y())
+            paint.scale(self.dpr, self.dpr)
+            for one in self.marks:
+                one.draw(paint, self.image, self.dpr)
+            paint.end()
         return found
 
     def paintEvent(self, a0: Any) -> None:
         paint = QPainter(self)
         paint.drawPixmap(0, 0, self.whole)
         room = self.room
-        if room.isEmpty() and self.at is not None and not self.done and self._from is None:
+        if room.isEmpty() and self.at is not None and not self.done and self._from is None and self.session.mode != "color":
             room = self._window_at(self.at)
         shade = QPainterPath()
         shade.addRect(QRectF(self.rect()))
@@ -278,12 +458,24 @@ class Shade(QWidget):
         if not room.isEmpty():
             paint.setPen(QPen(look.gradient(room.left(), room.top(), room.right(), room.bottom()), 2))
             paint.drawRect(room.adjusted(1, 1, -1, -1))
+            if self.done:
+                paint.save()
+                paint.setClipRect(room)
+                for one in self.marks:
+                    one.draw(paint, self.image, self.dpr)
+                paint.restore()
+                paint.setPen(QPen(QColor(look.colors[1]), 2))
+                paint.setBrush(QColor("#ffffff"))
+                middle = room.center()
+                for spot in (room.topLeft(), room.topRight(), room.bottomLeft(), room.bottomRight(), QPointF(middle.x(), room.top()), QPointF(middle.x(), room.bottom()), QPointF(room.left(), middle.y()), QPointF(room.right(), middle.y())):
+                    paint.drawEllipse(spot, 4.5, 4.5)
+                paint.setBrush(Qt.BrushStyle.NoBrush)
             size = self.pixels(room)
             self._sign(paint, QPointF(room.left(), room.top() - 30 if room.top() > 34 else room.top() + 8), f"{size.width()} x {size.height()}")
-        if self.at is not None and not self.done:
+        if self.at is not None and (not self.done or len(self.job) < 3 and self._from is not None):
             self._glass(paint, self.at)
         if not self.done and self._from is None:
-            what = {"text": "Which text do you want to copy?", "gif": "Which part do you want to record?", "pin": "What do you want to pin?"}.get(self.session.mode, "Drag for a part, click for a window, Enter for the whole screen")
+            what = {"text": "Which text do you want to copy?", "gif": "Which part do you want to record?", "pin": "What do you want to pin?", "color": "Click the color you want"}.get(self.session.mode, "Drag for a part, click for a window, Enter for the whole screen" + (", R for the same part as before" if Session.last else ""))
             self._sign(paint, QPointF(self.width() / 2, 26), what + "     Esc closes", True)
 
     def _sign(self, paint: QPainter, spot: QPointF, words: str, middle: bool = False) -> None:
@@ -338,12 +530,13 @@ class Session:
     """One screenshot, over all screens."""
 
     now: "Session | None" = None
+    last: tuple[str, QRectF] | None = None  # the screen and the part you took before
 
-    def __init__(self, mode: str = "area"):
+    def __init__(self, mode: str = "area", then: Callable[[str], Any] | None = None):
         if Session.now:
             Session.now.close()
         Session.now = self
-        self.mode = mode if mode in MODES else "area"
+        self.mode, self.then = mode if mode in MODES else "area", then
         self.shades: list[Shade] = []
         try:
             boxes = win.window_boxes()
@@ -368,6 +561,11 @@ class Session:
             first.room = QRectF(first.rect())
             self.finish("both", first)
             return
+        if self.mode == "again" and Session.last is not None:
+            one = next((s for s, (screen, _) in zip(self.shades, shots) if screen.name() == Session.last[0]), first)
+            one.room = QRectF(Session.last[1]).intersected(QRectF(one.rect()))
+            self.finish("copy", one)
+            return
         for shade in self.shades:
             shade.showFullScreen() if win.LINUX else shade.show()
             win.above_all(int(shade.winId()))
@@ -382,6 +580,7 @@ class Session:
         for other in self.shades:
             if other is not shade and (other.done or not other.room.isEmpty()):
                 other.done, other.room = False, QRectF()
+                other.marks.clear()
                 other.tools.hide()
                 other.update()
 
@@ -392,14 +591,31 @@ class Session:
             shade.close()
         self.shades = []
 
+    def found_color(self, color: str) -> None:
+        self.close()
+        if self.then:
+            self.then(color)
+        else:
+            if board := QApplication.clipboard():
+                board.setText(color.upper())
+            say(color.upper(), "This color is copied.")
+
     def finish(self, what: str, shade: Shade) -> None:
         if shade.room.width() * shade.dpr < 2 or shade.room.height() * shade.dpr < 2:
             return
         image, room, corner, dpr = shade.part(), QRectF(shade.room), shade.pos(), shade.dpr
+        if self.mode != "screen":
+            screen = QApplication.screenAt(shade.geometry().center())
+            Session.last = (screen.name() if screen else "", QRectF(room))
         self.close()
         if what == "copy":
             copy(image)
-            say("Copied", "Paste it anywhere with Ctrl+V.")
+            from nebula_apps import snip
+
+            if snip.wants("SnipCard"):
+                snip.Shown(image).come()
+            else:
+                say("Copied", "Paste it anywhere with Ctrl+V.")
         elif what in ("save", "both"):
             path = save(image)
             if path and what == "both":
@@ -732,9 +948,70 @@ class Recorder(QWidget):
         paint.drawRoundedRect(self.rect().adjusted(1, 1, -1, -1), 11, 11)
 
 
-def start(mode: str = "area") -> None:
+class Count(QWidget):
+    """Three, two, one: time to open a menu or put the mouse somewhere."""
+
+    now: "Count | None" = None
+
+    def __init__(self, seconds: int, then: Callable[[], Any]):
+        super().__init__(None, Qt.WindowType.FramelessWindowHint | win.TOOL | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowTransparentForInput | Qt.WindowType.WindowDoesNotAcceptFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.setWindowTitle("Nebula countdown")
+        self.setFixedSize(150, 150)
+        self.whole, self.end, self.then = seconds, time.monotonic() + seconds, then
+        if screen := QApplication.screenAt(QCursor.pos()) or QApplication.primaryScreen():
+            self.move(screen.geometry().center() - QPoint(75, 75))
+        self.beat = QTimer(self)
+        self.beat.setInterval(30)
+        self.beat.timeout.connect(self._step)
+        self.beat.start()
+        self.show()
+        win.above_all(int(self.winId()))
+
+    def _step(self) -> None:
+        if time.monotonic() < self.end:
+            self.update()
+            return
+        self.stop()
+        QTimer.singleShot(120, self.then)  # it is gone from the screen by then
+
+    def stop(self) -> None:
+        self.beat.stop()
+        self.close()
+        self.deleteLater()
+        Count.now = None
+
+    def paintEvent(self, a0: Any) -> None:
+        left = max(0.0, self.end - time.monotonic())
+        paint = QPainter(self)
+        paint.setRenderHint(QPainter.RenderHint.Antialiasing)
+        paint.setPen(Qt.PenStyle.NoPen)
+        paint.setBrush(QColor(8, 12, 30, 225))
+        paint.drawEllipse(QRectF(5, 5, 140, 140))
+        paint.setPen(QPen(look.gradient(5, 5, 145, 145), 7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        paint.drawArc(QRectF(12, 12, 126, 126), 90 * 16, round(left / self.whole * 360 * 16))
+        letters = self.font()
+        letters.setFamilies(["Nebula Display"])
+        letters.setPixelSize(62)
+        paint.setFont(letters)
+        paint.setPen(QColor("#ffffff"))
+        paint.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, str(int(left) + 1))
+
+
+def wait(seconds: int, then: Callable[[], Any]) -> None:
+    """The same again stops it."""
+    if Count.now is not None:
+        Count.now.stop()
+        return
+    Count.now = Count(max(1, min(60, seconds)), then)
+
+
+def start(mode: str = "area", then: Callable[[str], Any] | None = None) -> None:
     if mode == "gif" and Recorder.now:  # the same key ends it
         Recorder.now.stop()
         return
     # What was open to choose this, like the star menu, needs a moment to go away
-    QTimer.singleShot(180, lambda: Session(mode))
+    if mode == "again" and Session.last is None:
+        mode = "area"  # there is nothing to do again yet
+    QTimer.singleShot(180, lambda: Session(mode, then))

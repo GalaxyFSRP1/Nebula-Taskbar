@@ -52,6 +52,10 @@ APPS = (
     ("Fonts", "fonts", "fonts", "Utility;"),
     ("Screenshots", "gallery", "gallery", "Graphics;Viewer;"),
     ("Speed Test", "speed", "speed", "Network;Utility;"),
+    ("Colors", "colors", "colors", "Graphics;Utility;"),
+    ("Games", "games", "games", "Game;"),
+    ("Habits", "habits", "habits", "Utility;"),
+    ("Duplicate Files", "twins", "twins", "System;Filesystem;"),
 )  # fmt: skip
 
 

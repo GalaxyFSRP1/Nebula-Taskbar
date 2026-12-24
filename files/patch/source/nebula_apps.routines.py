@@ -11,7 +11,7 @@ from typing import Any
 
 from PyQt6.QtCore import QLocale, QTime
 
-from nebula_apps import calm, win
+from nebula_apps import calm, sky, themes, wheel, win
 from nebula_apps.look import art, read_json, write_json
 
 log = logging.getLogger("nebula")
@@ -50,10 +50,16 @@ DOES: dict[str, tuple[str, str]] = {
     "blue": ("Bluetooth", "onoff"),
     "calm": ("Calm sound", "calm"),
     "wallpaper": ("Next wallpaper", ""),
+    "sky": ("Living wallpaper", "sky"),
+    "theme": ("Theme", "theme"),
+    "thing": ("Do", "wheel"),
     "say": ("Say", "words"),
     "lock": ("Lock the PC", ""),
 }
 VALUES: dict[str, tuple[tuple[str, str], ...]] = {
+    "sky": (*((name, kind) for kind, name in sky.KINDS.items()), ("off", "off")),
+    "theme": (*((name, name) for name, *_ in themes.THEMES), ("Surprise me", "surprise")),
+    "wheel": tuple((name, what) for what, (name, _) in wheel.THINGS.items()),
     "onoff": (("on", "on"), ("off", "off")),
     "night": (("on", "on"), ("off", "off"), ("in the evening", "auto")),
     "calm": (*((name, kind) for kind, name in calm.KINDS.items()), ("off", "off")),
@@ -196,6 +202,9 @@ def do_words(what: str, value: str) -> str:
         "blue": f"Bluetooth {value}",
         "calm": "no calm sound" if value == "off" else f"play {calm.KINDS.get(value, value).lower()}",
         "wallpaper": "next wallpaper",
+        "sky": "no living wallpaper" if value == "off" else f"living wallpaper: {sky.KINDS.get(value, value).lower()}",
+        "theme": "surprise colors" if value == "surprise" else f"theme {value}",
+        "thing": wheel.THINGS.get(value, (value, ""))[0],
         "say": f"say \u201c{value[:40]}\u201d",
         "lock": "lock the PC",
     }[what]
@@ -304,6 +313,17 @@ def act(what: str, value: str) -> None:
         _after(lambda: calm.play("" if value == "off" else value))
     elif what == "wallpaper":
         _after(extras.change_wallpaper)
+    elif what == "sky":
+        sky.put("" if value == "off" else value)
+    elif what == "theme":
+        from PyQt6.QtWidgets import QApplication
+
+        colors = next(((a, b, c) for name, a, b, c in themes.THEMES if name == value), None)
+        if colors or value == "surprise":
+            themes.use(colors or themes.surprise(), QApplication.instance(), system=True)
+    elif what == "thing":
+        if value in wheel.THINGS:
+            wheel.run(value)
     elif what == "say":
         hub.card.emit(value)
         win.beep()

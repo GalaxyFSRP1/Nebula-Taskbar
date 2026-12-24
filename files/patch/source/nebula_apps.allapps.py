@@ -11,17 +11,19 @@ GROUPS: tuple[tuple[str, tuple[tuple[str, str, str, str], ...]], ...] = (
     ("Every day", (
         ("files", "Files", "Folders, tabs, a command line", "\ue8b7"), ("notepad", "Notepad", "Text and Markdown", "\ue70b"), ("notes", "Notes", "Stick them on the screen", "\ue718"),
         ("calendar", "Calendar", "Your events, with a reminder", "\ue787"), ("clock", "Clock", "Timers, alarms, other cities", "\ue823"), ("calculator", "Calculator", "Also converts and does dates", "\ue8ef"),
-        ("phone", "Phone", "Files to it and from it", "\ue8ea"), ("terminal", "Terminal", "Commands, with tabs", "\ue756"), ("settings", "Settings", "The bar and the whole PC", "\ue713"),
+        ("phone", "Phone", "Files to it and from it", "\ue8ea"), ("terminal", "Terminal", "Commands, with tabs", "\ue756"), ("habits", "Habits", "Every day, and how many in a row", "\ue73e"), ("games", "Games", "Blocks, Snake, 2048 and Mines", "\ue7fc"), ("settings", "Settings", "The bar and the whole PC", "\ue713"),
     )),
     ("Pictures and sound", (
         ("paint", "Paint", "Draw and change pictures", "\ue790"), ("pictures", "Picture viewer", "Look, crop, hide a part", "\ue8b9"), ("music", "Music and films", "Plays your folders", "\ue767"),
         ("recorder", "Voice recorder", "The microphone, saved", "\ue720"), ("shot", "Screenshot", "A part, a window, everything", "\ue722"), ("shot gif", "Record a GIF", "Of a part of the screen", "\ue714"),
         ("gallery", "Screenshots", "All you took, in one place", "\ue8b9"),
         ("fonts", "Fonts", "Your words in every font", "\ue8d2"), ("theme", "Theme maker", "Colors for everything", "\ue793"),
+        ("colors", "Colors", "Mix, pick from the screen, match", "\ue790"), ("shot again", "The same part again", "Like your last screenshot", "\ue72c"), ("shot wait 5", "Screenshot in 5 seconds", "Time to open a menu", "\ue823"),
     )),
     ("Tools", (
         ("tasks", "Task manager", "What is running", "\ue9d9"), ("speed", "Speed test", "How fast your internet is", "\ue774"), ("space", "What fills the drive", "Folders as blocks", "\ue9d2"), ("runbox", "Run", "A program, folder or website", "\ue768"),
         ("clips", "Clipboard", "What you copied before", "\ue8c8"), ("emoji", "Emoji and signs", "Find one and paste it", "\ue734"), ("texts", "Change copied text", "Capitals, sort, tidy", "\ue8ab"),
+        ("twins", "Duplicate files", "The same thing twice", "\ue8c8"), ("do mouse", "Find my mouse", "Rings run to it", "\ue962"),
         ("shelf", "Shelf", "Files on their way", "\ue838"), ("ruler", "Ruler", "Measures in pixels", "\ue70f"), ("zoom", "Zoom in", "Makes the screen bigger", "\ue8a3"),
         ("draw", "Draw on the screen", "Circle something", "\ue70e"), ("qr", "QR code", "Of the link you copied", "\ue8ea"), ("wheel", "The wheel", "Eight things at the mouse", "\ue739"),
     )),

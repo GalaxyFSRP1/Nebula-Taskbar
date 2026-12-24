@@ -316,7 +316,7 @@ class Shortcuts(QObject):
     def _stamp(self) -> tuple[Any, ...]:
         from nebula_apps import choices, win
 
-        found: list[Any] = [win.reg_get(win.OWN_KEY, n, 0) for n in ("Clips", "OurApps", "PrintKey", "AltTab")]
+        found: list[Any] = [win.reg_get(win.OWN_KEY, n, 0) for n in ("Clips", "OurApps", "PrintKey", "AltTab", "ShotKey")]
         for path in (art("keys.json"), keys._file(), choices._config()):
             try:
                 found.append(os.stat(path).st_mtime_ns)
@@ -356,6 +356,8 @@ class Shortcuts(QObject):
         for keys_, name, what in (("win+v", "Clips", "clips"), ("win+e", "OurApps", "files"), ("win+i", "OurApps", "settings"), ("win+r", "OurApps", "runbox"), ("win+period", "OurApps", "emoji"), ("ctrl+shift+esc", "OurApps", "tasks"), ("printscreen", "PrintKey", "shot"), ("ctrl+printscreen", "PrintKey", "shot screen")):
             if win.reg_get(win.OWN_KEY, name, 0) and keys_ not in wanted:
                 wanted[keys_] = ("own", "nebula:" + what)
+        if win.reg_get(win.OWN_KEY, "ShotKey", 1) and "win+shift+s" not in wanted:
+            wanted["win+shift+s"] = ("own", "nebula:shot")
         if isinstance(self.way, _X11) and win.reg_get(win.OWN_KEY, "AltTab", 0):
             wanted |= {"alt+tab": ("switch", "1"), "alt+shift+tab": ("switch", "-1")}
         self.actions = wanted
@@ -377,7 +379,7 @@ class Shortcuts(QObject):
                         now.append(keys_)
                         break
             self.search = spare.get("alt+space", "alt+space")
-            self.lost = [keys.said(k) for k, s in said.items() if s == "taken" and k not in spare]
+            self.lost = [keys.said(k) for k, s in said.items() if s == "taken" and k not in spare and k != "win+shift+s"]
             write_text(art("keys-bar.txt"), "".join(f"bar|{n}|{k}|{said.get(k, 'taken')}|{spare.get(k, '')}|\n" for n, k in bar_rows) + "".join(f"bar|{n}|{k}|twice||\n" for n, k in twice))
             write_text(art("keys-own.txt"), "".join(f"{k}|{s or said.get(k, 'taken')}\n" for k, s in own_rows))
 

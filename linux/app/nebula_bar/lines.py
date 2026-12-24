@@ -28,6 +28,7 @@ def lines(kind: str) -> list[str]:
 
     all_ = [(one.keys, one.title or one.what) for one in keys.own() if one.keys and not keys.refused(one.keys)]
     all_ += [(one.keys, one.title) for one in keys.bar(plain=True) if one.keys]
+    all_.append(("win+shift+s", "Screenshot"))
     command, made, seen = shutil.which("nebula") or os.path.expanduser("~/.local/bin/nebula"), [], set()
     for number, (combo, title) in enumerate(all_):
         if combo in seen:

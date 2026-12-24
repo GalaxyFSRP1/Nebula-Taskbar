@@ -20,6 +20,34 @@ class OwnParts(NebulaWindow):
     _spot = 0  # the place of the wheel that is being changed
     _day: date | None = None  # the day you look at
 
+    # ------------------------------------------------ a screenshot program of your own, on Linux
+
+    def _part_shotown(self: "Settings", _: Row) -> list[QWidget]:  # type: ignore[misc]
+        from nebula_apps import snip
+        from nebula_apps.hub import shot
+        from nebula_apps.settings import Pick, card
+
+        now, found = snip.command(), snip.there()
+
+        def put(line: str) -> None:
+            line = line.strip()
+            win.reg_set(win.OWN_KEY, "ShotCommand", line)
+            win.reg_set(win.OWN_KEY, "Shots", "own" if line else "ours")
+            toast(self, "Your program takes the screenshots now" if line else "Ours takes them again")
+            self.again()
+
+        def pick(line: Any) -> None:
+            put(str(line)) if line != "?" else write()
+
+        def write() -> None:
+            Ask(self, "Your own program", "Type it like in a terminal. Put {file} where the picture has to go, and we show the card, read text and pin it for you. Without {file} the program does everything itself.", [("Use it", put), ("Cancel", self.again)], now or "flameshot gui --raw > {file}")
+
+        pick_ = Pick([*([] if now else [("Pick one", "")]), *found, *([(now[:34], now)] if now and now not in [line for _, line in found] else []), ("Type a command...", "?")], now, pick)
+        parts: list[QWidget] = [card("My own program", ("On this PC: " + ", ".join(name for name, _ in found) + ". " if found else "") + "Or any other one, as a command.", pick_)]
+        if now and snip.tool() == "own":
+            parts.append(card("Try it", now, _line(button("Change", write), button("Take one", lambda: shot(""), "main"))))
+        return parts
+
     # ------------------------------------------------ the wheel
 
     def _part_wheel(self: "Settings", _: Row) -> list[QWidget]:  # type: ignore[misc]

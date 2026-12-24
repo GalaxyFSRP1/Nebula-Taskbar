@@ -840,8 +840,19 @@ class Tool(Button):
     def on_right(self) -> None:
         if self.name == "snip":
             from nebula_apps.hub import open_app
+            from nebula_apps.look import style
 
-            open_app("gallery")
+            menu = QMenu(self)
+            menu.setStyleSheet(style())
+            for text, what in (("A part, a window or everything", "shot"), ("The same part again", "shot again"), ("In 5 seconds", "shot wait 5"), ("The whole screen", "shot screen"), ("Copy text", "shot text"), ("Copy a color", "shot color"), ("Pin a part", "shot pin"), ("Record a GIF", "shot gif"), ("", ""), ("All screenshots", "gallery"), ("Which program takes them", "settings extras shotown")):
+                if text:
+                    menu.addAction(text).triggered.connect(lambda _=False, what=what: QTimer.singleShot(160, lambda: open_app(what)))  # type: ignore[union-attr]
+                else:
+                    menu.addSeparator()
+            spot = self.mapToGlobal(self.rect().topLeft())
+            self.bar.menu_open = True
+            menu.exec(QPoint(spot.x(), spot.y() - menu.sizeHint().height() - 10))
+            self.bar.menu_open = False
         else:
             self.open()
 

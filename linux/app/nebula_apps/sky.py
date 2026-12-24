@@ -1,4 +1,4 @@
-"""A wallpaper that lives: stars, snow or fireflies between your wallpaper and your windows. Off until you want it."""
+"""A wallpaper that lives: stars, snow, rain and more, between your wallpaper and your windows. Off until you want it."""
 
 import logging
 import math
@@ -13,7 +13,8 @@ from nebula_apps import win
 from nebula_apps.look import look
 
 log = logging.getLogger("nebula")
-KINDS = {"stars": "Stars", "snow": "Snow", "fireflies": "Fireflies"}
+KINDS = {"stars": "Stars", "snow": "Snow", "fireflies": "Fireflies", "rain": "Rain", "bubbles": "Bubbles", "embers": "Embers"}
+COUNT = {"stars": 75, "snow": 60, "fireflies": 24, "rain": 55, "bubbles": 20, "embers": 38}
 MANY = {"few": 0.5, "some": 1.0, "many": 1.9}
 BEAT = 50  # milliseconds between two pictures
 
@@ -46,8 +47,8 @@ class Dot:
     def __init__(self, wide: int, high: int, what: str):
         self.x, self.y = random.uniform(0, wide), random.uniform(0, high)
         self.phase, self.color, self.way = random.uniform(0, 6.28), random.randrange(3), random.uniform(0, 6.28)
-        self.size = {"stars": random.choice((0.9, 1.1, 1.4, 2.1)), "snow": random.uniform(1.4, 3.6), "fireflies": random.uniform(1.6, 2.8)}[what]
-        self.speed = {"stars": random.uniform(0.02, 0.07), "snow": self.size * 0.42, "fireflies": random.uniform(0.25, 0.7)}[what]
+        self.size = {"stars": random.choice((0.9, 1.1, 1.4, 2.1)), "snow": random.uniform(1.4, 3.6), "fireflies": random.uniform(1.6, 2.8), "rain": random.uniform(9, 20), "bubbles": random.uniform(5, 17), "embers": random.uniform(1.0, 2.6)}[what]
+        self.speed = {"stars": random.uniform(0.02, 0.07), "snow": self.size * 0.42, "fireflies": random.uniform(0.25, 0.7), "rain": self.size * 1.15, "bubbles": 0.35 + 7 / self.size * 0.5, "embers": random.uniform(0.7, 2.0)}[what]
 
 
 class Sky(QWidget):
@@ -61,13 +62,15 @@ class Sky(QWidget):
         self.setGeometry(screen.geometry())
         self.what, self.time = what, 0.0
         room = self.width() * self.height() / (1920 * 1080)
-        self.dots = [Dot(self.width(), self.height(), what) for _ in range(round({"stars": 75, "snow": 60, "fireflies": 24}[what] * share * min(2.0, room)))]
+        self.dots = [Dot(self.width(), self.height(), what) for _ in range(round(COUNT[what] * share * min(2.0, room)))]
         self.fall: list[float] | None = None  # a shooting star: x, y, direction, how far, how long
         self.rest = random.uniform(6, 16)
         self.covered = False
 
     def _box(self, dot: Dot) -> QRect:
-        far = dot.size * (7 if self.what == "fireflies" else 1.6) + 2
+        if self.what == "rain":  # a thin line that leans a little
+            return QRectF(dot.x - dot.size * 0.16 - 2, dot.y - dot.size - 2, dot.size * 0.16 + 4, dot.size + 4).toAlignedRect()
+        far = dot.size * {"fireflies": 7, "embers": 4, "bubbles": 1.1}.get(self.what, 1.6) + 2
         return QRectF(dot.x - far, dot.y - far, 2 * far, 2 * far).toAlignedRect()
 
     def _tail(self) -> tuple[QPointF, QPointF]:
@@ -94,6 +97,17 @@ class Sky(QWidget):
                 dot.x += math.sin(dot.phase) * 0.35
                 if dot.y > self.height() + 6:
                     dot.y, dot.x = -6, random.uniform(0, self.width())
+            elif self.what == "rain":
+                dot.y += dot.speed
+                dot.x -= dot.speed * 0.16
+                if dot.y > self.height() + dot.size:
+                    dot.y, dot.x = -4, random.uniform(0, self.width() * 1.12)
+            elif self.what in ("bubbles", "embers"):
+                dot.phase += 0.045 if self.what == "bubbles" else 0.09
+                dot.y -= dot.speed
+                dot.x += math.sin(dot.phase * 0.7 + dot.way) * (0.3 if self.what == "bubbles" else 0.55)
+                if dot.y < -dot.size * 2:
+                    dot.y, dot.x = self.height() + dot.size, random.uniform(0, self.width())
             else:
                 dot.phase += 0.055
                 dot.way += random.uniform(-0.16, 0.16)
@@ -140,6 +154,34 @@ class Sky(QWidget):
                 paint.drawEllipse(spot, dot.size * 7, dot.size * 7)
                 paint.setBrush(QColor(255, 255, 240, round(230 * light)))
                 paint.drawEllipse(spot, dot.size * 0.7, dot.size * 0.7)
+            elif self.what == "rain":
+                color = QColor(colors[dot.color])
+                color.setAlpha(round(40 + 5 * dot.size))
+                paint.setPen(QPen(color, 1.3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+                paint.drawLine(spot, QPointF(dot.x + dot.size * -0.16 + dot.size * 0.32, dot.y - dot.size))
+                paint.setPen(Qt.PenStyle.NoPen)
+            elif self.what == "bubbles":
+                color = QColor(colors[dot.color])
+                color.setAlpha(26)
+                paint.setBrush(color)
+                color.setAlpha(120)
+                paint.setPen(QPen(color, 1.3))
+                paint.drawEllipse(spot, dot.size, dot.size)
+                paint.setPen(Qt.PenStyle.NoPen)
+                paint.setBrush(QColor(255, 255, 255, 130))
+                paint.drawEllipse(QPointF(dot.x - dot.size * 0.36, dot.y - dot.size * 0.4), dot.size * 0.15, dot.size * 0.15)
+            elif self.what == "embers":
+                high = max(0.0, min(1.0, dot.y / max(1, self.height())))  # they go out on their way up
+                glow = QRadialGradient(spot, dot.size * 4)
+                color = QColor(colors[dot.color])
+                color.setAlphaF(0.5 * high * (0.55 + 0.45 * light))
+                glow.setColorAt(0, color)
+                color.setAlphaF(0.0)
+                glow.setColorAt(1, color)
+                paint.setBrush(glow)
+                paint.drawEllipse(spot, dot.size * 4, dot.size * 4)
+                paint.setBrush(QColor(255, 240, 220, round(220 * high * (0.5 + 0.5 * light))))
+                paint.drawEllipse(spot, dot.size * 0.6, dot.size * 0.6)
             else:
                 color = QColor(255, 255, 255) if self.what == "snow" or dot.color == 0 else QColor(colors[dot.color])
                 color.setAlpha(round(60 + 60 * dot.size / 3.6) if self.what == "snow" else round(40 + 200 * light))

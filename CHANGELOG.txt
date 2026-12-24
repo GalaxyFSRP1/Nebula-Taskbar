@@ -1,6 +1,29 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+10.6
+Screenshots on Linux: ours, or the program you like
+- Linux uses our own screenshot tool now, not the one of your desktop. Super+Shift+S, Ctrl+Alt+4 or the scissors on the bar.
+- Or pick your own in Settings > Extras > Screenshot tool: Flameshot, Spectacle, grim and slurp, maim and others are found by themselves, or type any command.
+- Right-click the scissors for everything it can do.
+- Windows keeps Win+Shift+S and its Snipping Tool, as before.
+Our screenshot tool is better
+- Change the part you chose: pull its corners and edges, or move it.
+- Draw right on it: pen, arrow, box, marker, hide a part, and 1 2 3. Six colors, and Undo.
+- The same part again (Ctrl+Alt+Shift+I), a countdown before it, and copy a color from the screen.
+Four new apps
+- Games: Blocks, Snake, 2048 and Mines, in your colors, with your best scores.
+- Colors: mix one or take it from the screen, see what goes with it and if text on it is readable, and make it your theme.
+- Habits: what you want to do every day, and how many days in a row you did it.
+- Duplicate files: finds the same file twice by what is in it. You choose what goes to the bin, and one always stays.
+More
+- Find my mouse: Ctrl+Alt+Shift+U, and rings run to it. Not on Wayland.
+- Living wallpaper: rain, bubbles and embers are new.
+- Three new desktop cards: habits, the moon, and the year in dots.
+- Six new themes: Cosmos, Lagoon, Peach, Grape, Lemon and Steel. Now there are 26.
+- Routines can switch the theme and the living wallpaper, and do anything the wheel can do.
+- The search, the wheel, the hot corners and the star menu know all of it.
+
 10.5
 Screenshots: Win+Shift+S is the one of Windows again
 - Win+Shift+S now stays with Windows and its own Snipping Tool. The scissors on the bar, Ctrl+Alt+4, the star menu and the control center open the same one.

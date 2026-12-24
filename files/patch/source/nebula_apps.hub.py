@@ -24,8 +24,11 @@ WM_COPYDATA, WM_QUERYENDSESSION = 0x4A, 0x11
 WINDOWS = {
     "apps": ("allapps", "Apps"),
     "calendar": ("days", "Days"),
+    "colors": ("colors", "Colors"),
     "fonts": ("fonts", "Fonts"),
     "gallery": ("gallery", "Gallery"),
+    "games": ("arcade", "Arcade"),
+    "habits": ("habits", "Habits"),
     "music": ("music", "Music"),
     "notes": ("notes", "Notes"),
     "paint": ("paint", "Paint"),
@@ -33,6 +36,7 @@ WINDOWS = {
     "space": ("space", "Space"),
     "speed": ("speed", "Speed"),
     "terminal": ("terminal", "Terminal"),
+    "twins": ("twins", "Twins"),
 }
 
 
@@ -95,6 +99,10 @@ def shot(mode: str = "") -> None:
     from nebula_apps import capture, snip
 
     mode = mode.strip().lower() or "area"
+    if mode.split(" ")[0] == "wait":
+        count = mode[4:].strip()
+        capture.wait(int(count) if count.isdigit() else 3, shot)
+        return
     if mode in ("area", "text", "pin") and snip.system():
         snip.take("" if mode == "area" else mode)  # what the system has itself
     else:
@@ -247,6 +255,11 @@ def do(what: str) -> None:
             sky.put(str(win.reg_get(win.OWN_KEY, "SkyLast", "") or "stars"))
     elif what == "shot":
         shot(rest)
+    elif what == "mouse":
+        from nebula_apps import rings
+
+        if not rings.show():
+            card.emit("Not on this desktop", "Wayland does not tell programs where your mouse is.")
     elif what == "overlay":
         win.reg_set(win.OWN_KEY, "Overlay", 0 if win.reg_get(win.OWN_KEY, "Overlay", 0) else 1)
         _overlay()
@@ -435,12 +448,12 @@ def open_app(what: str) -> None:
         # A website may use such a link too, so it can't open files, or folders on somebody else's PC
         if what.split(" ")[0].lower() not in ("settings", "theme", "files", "shot", "clock", "notes", "do") or "\\\\" in what or "//" in what:
             what = what.split(" ")[0]
-        if what.lower() in ("do night", "do wificode", "do game", "do awake", "do dark"):  # the buttons of the bar use these
+        if what.lower() in ("do night", "do wificode", "do game", "do awake", "do dark", "do mouse"):  # the buttons of the bar use these
             do(what)
             return
         if what.split(" ")[0].lower() in ("do", "run", "say"):
             return
-        if what.split(" ")[0].lower() == "shot" and what.lower() not in ("shot text", "shot gif", "shot pin"):
+        if what.split(" ")[0].lower() == "shot" and what.lower() not in ("shot text", "shot gif", "shot pin", "shot again", "shot wait", "shot wait 3", "shot wait 5", "shot wait 10", "shot color", "shot screen"):
             what = "shot"
     name, _, rest = what.partition(" ")
     name, rest = name.lower(), rest.strip().strip('"')

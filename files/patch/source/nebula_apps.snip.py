@@ -20,12 +20,77 @@ TOOLS = ("snippingtool.exe", "screenclippinghost.exe", "screensketch.exe")
 DEEP = 26  # how far the glow comes in
 
 
+# Programs on Linux that let you choose a part. {file} is where the picture has to go. Those without it do everything themselves.
+KNOWN = (
+    ("Flameshot", "flameshot", "flameshot gui --raw > {file}"),
+    ("Spectacle", "spectacle", "spectacle -r -b -n -o {file}"),
+    ("GNOME Screenshot", "gnome-screenshot", "gnome-screenshot -a -f {file}"),
+    ("Xfce Screenshooter", "xfce4-screenshooter", "xfce4-screenshooter -r -s {file}"),
+    ("Hyprshot", "hyprshot", "hyprshot -m region --raw > {file}"),
+    ("Grimblast", "grimblast", "grimblast save area {file}"),
+    ("grim and slurp", "slurp", 'grim -g "$(slurp)" {file}'),
+    ("maim", "maim", "maim -s {file}"),
+    ("scrot", "scrot", "scrot -s -o {file}"),
+    ("ksnip", "ksnip", "ksnip -r"),
+    ("Shutter", "shutter", "shutter -s"),
+    ("Swappy", "swappy", 'grim -g "$(slurp)" - | swappy -f -'),
+    ("Satty", "satty", 'grim -g "$(slurp)" - | satty --filename -'),
+)
+
+
+def tool() -> str:
+    """ours, system, or on Linux also own: a program you picked yourself. Linux starts with ours, Windows with its own."""
+    now = win.reg_get(win.OWN_KEY, "Shots", "")
+    if win.LINUX:
+        return now if now in ("system", "own") else "ours"
+    return "ours" if now == "ours" else "system"
+
+
 def system() -> bool:
-    """Whether the system's own tool is wanted, which it is unless you chose ours."""
-    return win.reg_get(win.OWN_KEY, "Shots", "system") != "ours"
+    """Whether something else than our own tool takes the pictures."""
+    return tool() != "ours"
 
 
-def _wants(name: str) -> bool:
+def command() -> str:
+    """The program of your own, as you would type it in a terminal."""
+    return str(win.reg_get(win.OWN_KEY, "ShotCommand", "") or "")
+
+
+def there() -> list[tuple[str, str]]:
+    """Which of the known programs this PC has."""
+    import shutil
+
+    return [(name, line) for name, program, line in KNOWN if shutil.which(program) and ("grim -g" not in line or shutil.which("grim"))]
+
+
+def _own_shot(line: str) -> Any:
+    """Runs your program. A picture, False when you changed your mind, True when it does the rest itself, None when it
+    is not there. Slow, so not for the main thread."""
+    import shlex
+    import subprocess
+
+    if "{file}" not in line:
+        job = subprocess.Popen(["sh", "-c", line], env=win.clean_env(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        try:
+            return None if job.wait(0.7) == 127 else True
+        except subprocess.TimeoutExpired:
+            return True
+    handle, path = tempfile.mkstemp(".png", "nebula-")
+    os.close(handle)
+    os.unlink(path)
+    try:
+        # Its own folder and a name nobody can guess, and no window of the terminal
+        code = subprocess.run(["sh", "-c", line.replace("{file}", shlex.quote(path))], env=win.clean_env(), capture_output=True, timeout=300).returncode
+        image = QImage(path) if os.path.exists(path) else QImage()
+        return image if not image.isNull() else None if code == 127 else False
+    except (OSError, subprocess.SubprocessError):
+        return None
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def wants(name: str) -> bool:
     return bool(win.reg_get(win.OWN_KEY, name, 1))
 
 
@@ -103,7 +168,7 @@ class Watch(QObject):
             here = win.front_program() in TOOLS
             if here:
                 self.seen, self.gone = True, now
-                if not self.sides and _wants("SnipGlow"):
+                if not self.sides and wants("SnipGlow"):
                     self._glow()
             elif self.sides and now - self.gone > 0.3:
                 self._dark()
@@ -167,7 +232,7 @@ class Watch(QObject):
             capture.read_words(image)
         elif self.then == "pin":
             capture.pin(image)
-        elif _wants("SnipCard"):
+        elif wants("SnipCard"):
             Shown(image).come()
 
 
@@ -193,9 +258,20 @@ def take(then: str = "") -> None:
         QTimer.singleShot(200, lambda: win.open_it("ms-screenclip:"))  # the star menu needs a moment to go away
         return
     here.then = then
+    line = command() if tool() == "own" else ""
+    if tool() == "own" and (not line or (then and "{file}" not in line)):
+        _ours(then)  # that program keeps the picture for itself, so we could not read or pin it
+        return
 
     def work() -> None:
-        image = win.system_shot()
+        try:
+            image = _own_shot(line) if line else win.system_shot()
+        except OSError:
+            image = None
+        if image is None and line:
+            from nebula_apps.hub import card
+
+            card.emit("Your screenshot program did not start", "So here is ours. Settings > Extras > My own program: " + line[:60])
         if image is None:  # this desktop has nothing of its own
             here.none.emit(then)
         else:
@@ -381,14 +457,22 @@ def rows() -> list[Any]:
     from nebula_apps.pages import Row
 
     def on(name: str, title: str, hint: str, words: str) -> Row:
-        return Row(title, hint, "switch", lambda: _wants(name), lambda want: win.reg_set(win.OWN_KEY, name, int(want)), words=words)
+        return Row(title, hint, "switch", lambda: wants(name), lambda want: win.reg_set(win.OWN_KEY, name, int(want)), words=words)
 
-    whose = "your desktop" if win.LINUX else "Windows"
-    found = [
-        Row("Screenshot tool", f"The one of {whose} is what you know, with our colors around it. Ours can also draw, pin and pick colors while you choose.", "choice", lambda: "system" if system() else "ours", lambda v: win.reg_set(win.OWN_KEY, "Shots", str(v)), [(f"The one of {whose}", "system"), ("Ours", "ours")], "screenshot snipping tool win shift s default engine capture"),
-        on("SnipCard", "Card after a screenshot", "Edit, read text, pin or save it, or drag it into another program.", "screenshot card preview thumbnail"),
+    def put(what: str) -> None:
+        win.reg_set(win.OWN_KEY, "Shots", what)
+
+    card = on("SnipCard", "Card after a screenshot", "Edit, read text, pin or save it, or drag it into another program.", "screenshot card preview thumbnail")
+    if win.LINUX:
+        return [
+            Row("Screenshot tool", "Ours lets you choose, draw, hide, pin and read text in one go.", "choice", tool, lambda v: put(str(v)), [("Ours", "ours"), ("My own program", "own"), ("The one of your desktop", "system")], "screenshot tool default engine capture flameshot spectacle custom"),
+            Row("My own program", kind="shotown", words="screenshot tool custom command flameshot spectacle ksnip grim maim scrot own program"),
+            Row("Super+Shift+S takes a screenshot", "Some desktops keep these keys for themselves. Then Ctrl+Alt+4 still works.", "switch", lambda: win.reg_get(win.OWN_KEY, "ShotKey", 1) != 0, lambda want: win.reg_set(win.OWN_KEY, "ShotKey", int(want)), words="screenshot key win shift s"),
+            card,
+        ]
+    return [
+        Row("Screenshot tool", "The one of Windows is what you know, with our colors around it. Ours can also draw, pin and pick colors while you choose.", "choice", tool, lambda v: put(str(v)), [("The one of Windows", "system"), ("Ours", "ours")], "screenshot snipping tool win shift s default engine capture"),
+        on("SnipGlow", "Glow in my colors", "The edges of the screen glow while you choose. It is never in the picture.", "screenshot theme glow snipping border"),
+        card,
+        Row("Message of the Snipping Tool", "The one from Windows. Our card does the same, so you may not need both.", "switch", lambda: win.reg_get(_MESSAGE, "Enabled", 1) != 0, lambda want: win.reg_set(_MESSAGE, "Enabled", int(want)), words="screenshot notification toast"),
     ]
-    if not win.LINUX:
-        found.insert(1, on("SnipGlow", "Glow in my colors", "The edges of the screen glow while you choose. It is never in the picture.", "screenshot theme glow snipping border"))
-        found.append(Row("Message of the Snipping Tool", "The one from Windows. Our card does the same, so you may not need both.", "switch", lambda: win.reg_get(_MESSAGE, "Enabled", 1) != 0, lambda want: win.reg_set(_MESSAGE, "Enabled", int(want)), words="screenshot notification toast"))
-    return found

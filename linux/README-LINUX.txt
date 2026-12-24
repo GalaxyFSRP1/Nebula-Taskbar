@@ -43,6 +43,16 @@ WAYBAR
   nebula waybar show     only shows the lines, to put them in yourself
   Settings > The bar     the same with switches, and "Only Waybar", which leaves our bar out
 
+SCREENSHOTS
+  Super+Shift+S, Ctrl+Alt+4 or the scissors on the bar start our own tool. Drag over a part,
+  pull its edges, draw on it, then copy, save, pin or read the text in it. Right-click the
+  scissors for the rest: the same part again, in 5 seconds, a color, a GIF.
+  Do you like another program more? Settings > Extras > Screenshot tool > My own program. It
+  lists the ones you have (Flameshot, Spectacle, grim and slurp, maim...) or takes any
+  command. Put {file} where the name of the picture belongs.
+  From a terminal: nebula shot, nebula shot again, nebula shot wait 5, nebula shot text
+  Does the desktop keep Super+Shift+S for itself? Put "nebula shot" on a key there.
+
 START AT SIGN-IN
   Hyprland, Sway, i3, niri, river, labwc, bspwm and others like that don't start anything by
   themselves. The installer shows the line for their settings, for example for Hyprland:
@@ -57,6 +67,7 @@ WHAT IS DIFFERENT FROM WINDOWS
     Alt+Shift+Space or Ctrl+Alt+Enter, whichever is free. Settings > Shortcuts shows it.
   - Our own Alt+Tab menu is off at first. On X11 you can switch it on in Settings > Extras,
     after you switched off the one of your desktop.
+  - Find my mouse, the living wallpaper and hot corners need X11.
   - Copying text from the screen needs the program tesseract-ocr.
   - Music and films needs the program mpv, or python3-pyqt6.qtmultimedia. The voice recorder
     uses pw-record, parecord or arecord, which most have already.

@@ -1,12 +1,14 @@
 """More cards for the desktop: quick switches, internet speed, battery, drives, clocks of other cities and screen time."""
 
 import logging
+import math
 import time
 from collections import deque
+from datetime import date
 from typing import Any
 
 from PyQt6.QtCore import QDateTime, QLocale, QPointF, QRectF, Qt, QTimeZone
-from PyQt6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QRadialGradient
 from PyQt6.QtWidgets import QMenu
 
 from nebula_apps import win
@@ -366,7 +368,145 @@ class Fast(Asking):
         self.text(paint, QRectF(16, 94, 308, 18), when(last["at"]), 11, SOFT, at=MIDDLE)
 
 
+class Daily(Asking):
+    """Your habits, to tick them off."""
+
+    room = (WIDE, 214)
+    every = 3
+
+    def ask(self) -> Any:
+        from nebula_apps import habits
+
+        today = date.today().isoformat()
+        return [(one["id"], one["name"], today in one["days"], habits.streak(one)) for one in habits.read()]
+
+    def draw(self, paint: QPainter) -> None:
+        if not self.facts:
+            self.spots.append((QRectF(0, 0, WIDE, 214), lambda: self.desk.open("habits")))
+            self.text(paint, QRectF(16, 80, 308, 26), "One moment..." if self.facts is None else "No habits yet", 17, bold=True, at=MIDDLE)
+            self.text(paint, QRectF(16, 106, 308, 20), "" if self.facts is None else "Click here for the first one.", 12, SOFT, at=MIDDLE)
+            return
+        done = sum(one[2] for one in self.facts)
+        self.text(paint, QRectF(16, 10, 200, 24), "Today", 16, bold=True)
+        self.text(paint, QRectF(200, 12, 124, 20), "All done" if done == len(self.facts) else f"{done} of {len(self.facts)}", 13, SOFT, at=RIGHT)
+        self.bar(paint, QRectF(16, 38, 308, 6), done / len(self.facts))
+        self.spots.append((QRectF(0, 0, WIDE, 46), lambda: self.desk.open("habits")))
+        for i, (key, name, on, days) in enumerate(self.facts[:4]):
+            y = 54 + i * 38
+            room = QRectF(8, y, 324, 35)
+            if room.contains(self.over):
+                paint.setPen(Qt.PenStyle.NoPen)
+                paint.setBrush(QColor(255, 255, 255, 16))
+                paint.drawRoundedRect(room, 8, 8)
+            ring = QRectF(17, y + 7, 21, 21)
+            paint.setPen(QPen(look.gradient(17, y, 38, y + 28), 2))
+            paint.setBrush(look.gradient(17, y, 38, y + 28) if on else Qt.BrushStyle.NoBrush)
+            paint.drawEllipse(ring)
+            if on:
+                paint.setPen(QPen(QColor("#ffffff"), 2.4, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+                paint.drawPolyline([QPointF(22.5, y + 18), QPointF(26, y + 21.5), QPointF(32.5, y + 14)])
+            self.text(paint, QRectF(48, y + 7, 210, 21), paint.fontMetrics().elidedText(name, Qt.TextElideMode.ElideRight, 250), 14, SOFT if on else "#ffffff")
+            self.text(paint, QRectF(250, y + 8, 74, 20), f"{days} days" if days > 1 else "1 day" if days else "", 12, SOFT, at=RIGHT)
+            self.spots.append((room, lambda key=key: self._tick(key)))
+
+    def _tick(self, key: str) -> None:
+        from nebula_apps import habits
+
+        habits.flip(key)
+        self.again()
+
+    def more(self, menu: QMenu) -> None:
+        menu.addAction("All habits", lambda: self.desk.open("habits"))
+
+
+def moon(moment: float) -> float:
+    """How far the moon is on its way: 0 is new, 0.5 is full, and at 1 it starts again."""
+    return (moment - 947_182_440) / 86400 / 29.530588853 % 1  # a new moon was on January 6, 2000
+
+
+class Moon(Asking):
+    """What the moon looks like tonight, and when it is full."""
+
+    room = (WIDE, 132)
+    every = 600
+    NAMES = ("New moon", "Growing crescent", "First half", "Almost full", "Full moon", "Getting smaller", "Last half", "Old crescent")
+
+    def ask(self) -> Any:
+        return time.time()
+
+    def draw(self, paint: QPainter) -> None:
+        if self.facts is None:
+            return
+        share = moon(self.facts)
+        middle, far = QPointF(66, 66), 46.0
+        glow = QRadialGradient(middle, far * 1.45)
+        color = QColor(look.colors[0])
+        color.setAlpha(90)
+        glow.setColorAt(0.55, color)
+        color.setAlpha(0)
+        glow.setColorAt(1, color)
+        paint.setPen(Qt.PenStyle.NoPen)
+        paint.setBrush(glow)
+        paint.drawEllipse(middle, far * 1.45, far * 1.45)
+        paint.setBrush(QColor(22, 28, 52))
+        paint.drawEllipse(middle, far, far)
+        # The edge of the light is half of an ellipse, and its width says how far the moon is
+        bend = math.cos(2 * math.pi * share)
+        lit = QPainterPath(QPointF(middle.x(), middle.y() - far))
+        side = 1 if share < 0.5 else -1
+        steps = [math.pi * i / 40 - math.pi / 2 for i in range(41)]
+        for a in steps:
+            lit.lineTo(middle.x() + side * far * math.cos(a), middle.y() + far * math.sin(a))
+        for a in reversed(steps):
+            lit.lineTo(middle.x() + side * bend * far * math.cos(a), middle.y() + far * math.sin(a))
+        lit.closeSubpath()
+        face = QRadialGradient(QPointF(middle.x() - 10, middle.y() - 14), far * 1.5)
+        face.setColorAt(0, QColor("#ffffff"))
+        face.setColorAt(1, QColor("#b8c4e0"))
+        paint.setBrush(face)
+        paint.drawPath(lit)
+        paint.save()
+        paint.setClipPath(lit)
+        paint.setBrush(QColor(120, 134, 172, 70))
+        for x, y, size in ((-14, -12, 11), (10, -20, 7), (15, 8, 12), (-8, 17, 8), (-26, 6, 6), (2, 30, 6)):
+            paint.drawEllipse(QPointF(middle.x() + x, middle.y() + y), size, size)
+        paint.restore()
+        self.text(paint, QRectF(132, 26, 196, 26), self.NAMES[int(share * 8 + 0.5) % 8], 18, bold=True)
+        self.text(paint, QRectF(132, 52, 196, 20), f"{(1 - math.cos(2 * math.pi * share)) * 50:.0f}% of it is lit", 13, SOFT)
+        left = (0.5 - share) % 1 * 29.530588853
+        day = QDateTime.fromSecsSinceEpoch(round(self.facts + left * 86400)).date()
+        self.text(paint, QRectF(132, 76, 196, 20), "Full " + ("today" if left < 0.5 or left > 29 else QLocale.system().toString(day, "ddd d MMM")), 13, SOFT)
+
+
+class Year(Asking):
+    """Every day of the year as a dot."""
+
+    room = (WIDE, 176)
+    every = 60
+
+    def ask(self) -> Any:
+        return True
+
+    def draw(self, paint: QPainter) -> None:
+        now = QDateTime.currentDateTime().date()
+        whole, day = now.daysInYear(), now.dayOfYear()
+        self.text(paint, QRectF(16, 10, 160, 26), str(now.year()), 20, bold=True)
+        left = whole - day
+        self.text(paint, QRectF(150, 14, 174, 20), "The last day" if not left else f"{left} days left" if left > 1 else "One day left", 13, SOFT, at=RIGHT)
+        paint.setPen(Qt.PenStyle.NoPen)
+        wide, step = 31, 308 / 31
+        full = look.gradient(16, 0, 324, 0)
+        for i in range(whole):
+            spot = QPointF(16 + (i % wide + 0.5) * step, 47 + (i // wide) * step)
+            here = i == day - 1
+            paint.setBrush(QColor("#ffffff") if here else full if i < day else QColor(255, 255, 255, 34))
+            paint.drawEllipse(spot, 4.2 if here else 3.1, 4.2 if here else 3.1)
+
+
 KINDS: dict[str, tuple[str, str, str]] = {
+    "daily": ("Habits", "What you want to do every day. Click one when it is done.", "\ue73e"),
+    "moon": ("The moon", "What it looks like tonight, and when it is full.", "\ue708"),
+    "year": ("The year in dots", "One for each day, and how many are left.", "\ue787"),
     "shots": ("Last screenshots", "The four you saved last. Click one to open it.", "\ue722"),
     "gone": ("Time that is over", "How much of the day, week, month and year.", "\ue823"),
     "fast": ("Speed test", "How fast your internet was. Click it for a new test.", "\ue9d9"),
@@ -377,4 +517,4 @@ KINDS: dict[str, tuple[str, str, str]] = {
     "world": ("Clocks of the world", "Right-click it to pick up to four cities.", "\ue774"),
     "used": ("Screen time", "How long today, and what with.", "\ue823"),
 }
-TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used, "shots": Shots, "gone": Gone, "fast": Fast}
+TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used, "shots": Shots, "gone": Gone, "fast": Fast, "daily": Daily, "moon": Moon, "year": Year}
