@@ -25,11 +25,13 @@ WINDOWS = {
     "apps": ("allapps", "Apps"),
     "calendar": ("days", "Days"),
     "fonts": ("fonts", "Fonts"),
+    "gallery": ("gallery", "Gallery"),
     "music": ("music", "Music"),
     "notes": ("notes", "Notes"),
     "paint": ("paint", "Paint"),
     "recorder": ("music", "Recordings"),
     "space": ("space", "Space"),
+    "speed": ("speed", "Speed"),
     "terminal": ("terminal", "Terminal"),
 }
 
@@ -90,9 +92,13 @@ def set_look(value: str) -> None:
 
 
 def shot(mode: str = "") -> None:
-    from nebula_apps import capture
+    from nebula_apps import capture, snip
 
-    capture.start(mode.strip().lower() or "area")
+    mode = mode.strip().lower() or "area"
+    if mode in ("area", "text", "pin") and snip.system():
+        snip.take("" if mode == "area" else mode)  # what the system has itself
+    else:
+        capture.start(mode)
 
 
 def flip_cards() -> None:
@@ -229,6 +235,16 @@ def do(what: str) -> None:
         win.in_background(quiet)
     elif what == "cards":
         flip_cards()
+    elif what == "sky":
+        from nebula_apps import sky
+
+        if not sky.there():
+            card.emit("Not on this desktop", "Wayland does not let programs put something behind your windows.")
+        elif was := sky.kind():
+            win.reg_set(win.OWN_KEY, "SkyLast", was)
+            sky.put("")
+        else:
+            sky.put(str(win.reg_get(win.OWN_KEY, "SkyLast", "") or "stars"))
     elif what == "shot":
         shot(rest)
     elif what == "overlay":
@@ -649,8 +665,18 @@ def _key(number: int) -> None:
     if number in (17, 18, 19):  # the keys for louder, quieter and mute
         do("volume " + {17: "up", 18: "down", 19: "mute"}[number])
         return
-    if number in (20, 30, 31):  # Win+R, Win+dot and Win+Shift+S
-        open_app({20: "runbox", 30: "emoji", 31: "shot"}[number])
+    if number in (20, 30):  # Win+R and Win+dot
+        open_app({20: "runbox", 30: "emoji"}[number])
+        return
+    if number == 31:  # Win+Shift+S. Windows got it too, unless you chose our own tool
+        from nebula_apps import snip
+
+        snip.seen() if snip.system() else shot()
+        return
+    if number in (32, 33):  # Caps Lock and Num Lock. Windows knows only a moment later how it is now
+        from nebula_apps import osd
+
+        QTimer.singleShot(70, lambda: osd.lock("caps" if number == 32 else "num"))
         return
     menu = switcher()
     if 21 <= number <= 29:  # the number keys, while the menu is open
@@ -927,6 +953,14 @@ def main(arguments: list[str]) -> int:
     numbers.setInterval(3000)
     numbers.timeout.connect(_overlay)
     numbers.start()
+    from nebula_apps.corners import Corners
+    from nebula_apps.sky import Skies
+
+    corners, skies = Corners(), Skies()
+    living = QTimer()
+    living.setInterval(2000)
+    living.timeout.connect(skies.look)
+    living.start()
     keeper = Keeper()  # it listens to the clipboard, but only keeps something when you turned that on
     routines = _Routines(_just_signed_in())
     events = QTimer()
@@ -939,5 +973,5 @@ def main(arguments: list[str]) -> int:
     else:
         QTimer.singleShot(0, lambda: open_app(wish))
     end = app.exec()
-    del keeper
+    del keeper, corners
     return end

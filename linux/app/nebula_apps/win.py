@@ -1022,6 +1022,48 @@ def grab(screen: Any) -> Any:
 _whole: dict[str, Any] = {}
 
 
+def system_shot() -> Any:
+    """Lets you choose a part with the tool of the desktop. A picture, False when you changed your mind, None when there
+    is no such tool. Slow, so not for the main thread."""
+    import tempfile
+
+    from PyQt6.QtGui import QImage
+
+    from nebula_apps.look import look
+    from nebula_bar.desk import _portal_picture
+
+    handle, path = tempfile.mkstemp(".png", "nebula-")
+    os.close(handle)
+    os.unlink(path)  # the tools make it themselves, so that no file means nothing was chosen
+    a, b = (c.lstrip("#") for c in look.colors[:2])
+    ways: dict[str, tuple[str, ...]] = {
+        "spectacle": ("spectacle", "-r", "-b", "-n", "-o", path),
+        "slurp": ("sh", "-c", f'part=$(slurp -b 05081455 -c {a}ff -s {b}22 -w 2) && grim -g "$part" "$1"', "sh", path),
+        "xfce4-screenshooter": ("xfce4-screenshooter", "-r", "-s", path),
+        "gnome-screenshot": ("gnome-screenshot", "-a", "-f", path),
+    }
+    name = _desktop()
+    order = ["spectacle"] if name == "kde" else ["xfce4-screenshooter"] if name == "xfce" else [] if name == "gnome" else ["gnome-screenshot"] if name in ("cinnamon", "mate", "budgie", "unity") else ["slurp"] if _wayland() else []
+    try:
+        for tool in order:
+            if not shutil.which(tool) or (tool == "slurp" and not shutil.which("grim")):
+                continue
+            subprocess.run(ways[tool], timeout=180, capture_output=True, env=clean_env())
+            image = QImage(path) if os.path.exists(path) else QImage()
+            return False if image.isNull() else image
+        return _portal_picture(True)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    finally:
+        if os.path.exists(path):
+            os.unlink(path)
+
+
+def desk_seen(x: int, y: int, wide: int, high: int) -> bool:
+    """Whether some of the desktop can be seen in this part of the screen, in real pixels."""
+    return not any(w >= wide * 0.98 and h >= high * 0.86 and left <= x + 12 and left + w >= x + wide - 12 and top < y + high and top + h > y for left, top, w, h in window_boxes())
+
+
 def grab_part(screen: Any, x: int, y: int, wide: int, tall: int) -> Any:
     from PyQt6.QtCore import QRect
 

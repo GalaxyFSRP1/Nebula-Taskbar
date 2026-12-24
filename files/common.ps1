@@ -84,7 +84,7 @@ $AppsList  = [ordered]@{
     'Nebula Pictures' = 'pictures'; 'Nebula Clock' = 'clock'; 'Nebula Phone' = 'phone'
     'Nebula Apps' = 'apps'; 'Nebula Calendar' = 'calendar'; 'Nebula Notes' = 'notes'; 'Nebula Paint' = 'paint'
     'Nebula Music' = 'music'; 'Nebula Voice Recorder' = 'recorder'; 'Nebula Terminal' = 'terminal'
-    'Nebula Space' = 'space'; 'Nebula Fonts' = 'fonts'
+    'Nebula Space' = 'space'; 'Nebula Fonts' = 'fonts'; 'Nebula Screenshots' = 'gallery'; 'Nebula Speed Test' = 'speed'
 }
 
 function Get-AppsExe($Yasb) {

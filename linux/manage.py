@@ -50,6 +50,8 @@ APPS = (
     ("Terminal", "terminal", "terminal", "System;"),
     ("Space", "space", "space", "System;Filesystem;"),
     ("Fonts", "fonts", "fonts", "Utility;"),
+    ("Screenshots", "gallery", "gallery", "Graphics;Viewer;"),
+    ("Speed Test", "speed", "speed", "Network;Utility;"),
 )  # fmt: skip
 
 

@@ -888,8 +888,9 @@ def _tool_picture(command: tuple[str, ...]) -> QImage | None:
         os.unlink(path)
 
 
-def _portal_picture() -> QImage | None:
-    """The desktop asks you once whether we may see the screen."""
+def _portal_picture(choose: bool = False) -> Any:
+    """The desktop asks you once whether we may see the screen. With choose it shows its own tool, and False means
+    that you changed your mind."""
     from urllib.parse import unquote, urlparse
 
     try:
@@ -903,12 +904,13 @@ def _portal_picture() -> QImage | None:
             done.set()
 
         line.hear(heard, path, "org.freedesktop.portal.Request", "Response")
-        line.call("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Screenshot", "Screenshot", "sa{sv}", "", {"handle_token": ("s", token), "interactive": ("b", False)}, timeout=10)
-        if not done.wait(40) or answer.get("code") != 0:
-            return None
+        line.call("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop", "org.freedesktop.portal.Screenshot", "Screenshot", "sa{sv}", "", {"handle_token": ("s", token), "interactive": ("b", choose)}, timeout=10)
+        if not done.wait(180 if choose else 40) or answer.get("code") != 0:
+            return False if choose else None
         file = unquote(urlparse(str(answer["facts"]["uri"])).path)
         image = QImage(file)
-        os.unlink(file)
+        if not choose:
+            os.unlink(file)
         return image if not image.isNull() else None
     except (bus.Gone, OSError, KeyError):
         log.warning("No picture of the screen", exc_info=True)

@@ -74,6 +74,7 @@ widgets:
         - { title: "\uE8EA   Phone", uri: "nebula:phone" }
         - { title: "\uE8B9   Picture viewer", uri: "nebula:pictures" }
         - { title: "\uE722   Screenshot", uri: "nebula:shot" }
+        - { title: "\uE8B9   All screenshots", uri: "nebula:gallery" }
         - { title: "\uE790   Theme maker", uri: "nebula:theme" }
         - { title: "\uE896   Downloads", uri: "shell:Downloads" }
         - { title: "\uE8A5   Documents", uri: "shell:Personal" }
@@ -513,7 +514,7 @@ widgets:
         on_middle: "reset_timer"
         on_right: "toggle_timer"
 
-  snip:                      # take a screenshot. Middle click reads the text on the screen
+  snip:                      # take a screenshot. Middle click reads the text on the screen, right click shows all of them
     type: "yasb.custom.CustomWidget"
     options:
       class_name: "snip-widget"
@@ -525,7 +526,7 @@ widgets:
       callbacks:
         on_left: "exec explorer.exe nebula:shot"
         on_middle: "exec explorer.exe nebula:shot%20text"
-        on_right: "exec explorer.exe shell:My Pictures"
+        on_right: "exec explorer.exe nebula:gallery"
 
   bin:                       # recycle bin. Click to open it, right-click to empty it
     type: "yasb.recycle_bin.RecycleBinWidget"
@@ -716,7 +717,7 @@ widgets:
             - { id: "toggle_dnd", label: "Do not disturb", icon: "\uE7ED" }
             - { id: "toggle_mute", label: "Mute", icon: "\uE74F" }
             - { id: "toggle_mic_mute", label: "Mute mic", icon: "\uF12E" }
-            - { id: "screenshot", label: "Screenshot", icon: "\uE91B" }
+            - { id: "snip", label: "Screenshot", icon: "\uE722", command: "nebula:shot" }
             - { id: "toggle_theme", label: "Dark mode", icon: "\uE708" }
             - { id: "touch_keyboard", label: "Keyboard", icon: "\uE765" }
             # add your own like these: any id, plus a command

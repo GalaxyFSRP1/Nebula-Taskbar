@@ -6,11 +6,11 @@ from collections import deque
 from typing import Any
 
 from PyQt6.QtCore import QDateTime, QLocale, QPointF, QRectF, Qt, QTimeZone
-from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QMenu
 
 from nebula_apps import win
-from nebula_apps.look import SOFT, look
+from nebula_apps.look import SOFT, look, when
 from nebula_apps.widgets import WIDE, Tile, _Post, _speed, change
 
 log = logging.getLogger("nebula")
@@ -269,7 +269,107 @@ class Used(Asking):
             self.bar(paint, QRectF(16, y + 23, 308, 6), seconds / max(1.0, apps[0][1]))
 
 
+class Shots(Asking):
+    """The last four screenshots."""
+
+    room = (WIDE, 226)
+    every = 4
+
+    def __init__(self, desk: Any, item: dict[str, Any]):
+        super().__init__(desk, item)
+        self._known: dict[str, QImage] = {}
+
+    def ask(self) -> list[tuple[str, QImage]]:
+        from nebula_apps.gallery import newest, small
+
+        files = [path for path, _ in newest(4)]
+        self._known = {path: self._known.get(path) or small(path, 330, 220) for path in files}
+        return [(path, image) for path, image in self._known.items() if not image.isNull()]
+
+    def draw(self, paint: QPainter) -> None:
+        if not self.facts:
+            self.text(paint, QRectF(16, 84, 308, 26), "One moment..." if self.facts is None else "No screenshots yet", 17, bold=True, at=MIDDLE)
+            self.text(paint, QRectF(16, 110, 308, 20), "" if self.facts is None else "The ones you save show up here.", 12, SOFT, at=MIDDLE)
+            return
+        alone = len(self.facts) == 1
+        for i, (path, image) in enumerate(self.facts):
+            room = QRectF(8, 8, 324, 210) if alone else QRectF(8 + i % 2 * 165, 8 + i // 2 * 107, 159, 103)
+            shape = QPainterPath()
+            shape.addRoundedRect(room, 9, 9)
+            paint.save()
+            paint.setClipPath(shape)
+            fit = max(room.width() / image.width(), room.height() / image.height())
+            wide, high = room.width() / fit, room.height() / fit
+            paint.drawImage(room, image, QRectF((image.width() - wide) / 2, (image.height() - high) / 2, wide, high))
+            paint.restore()
+            paint.setBrush(Qt.BrushStyle.NoBrush)
+            paint.setPen(QPen(QColor(look.colors[0]) if room.contains(self.over) else QColor(255, 255, 255, 40), 1.6))
+            paint.drawPath(shape)
+            self.spots.append((room, lambda path=path: self.desk.open("pictures " + path)))
+
+    def more(self, menu: QMenu) -> None:
+        menu.addAction("All screenshots", lambda: self.desk.open("gallery"))
+        menu.addAction("Take one", lambda: self.desk.open("shot"))
+
+
+class Gone(Asking):
+    """How much of the day, the week, the month and the year is over."""
+
+    room = (WIDE, 172)
+    every = 20
+
+    def ask(self) -> Any:
+        return True
+
+    def draw(self, paint: QPainter) -> None:
+        now = QDateTime.currentDateTime()
+        date = now.date()
+        day = now.time().msecsSinceStartOfDay() / 86_400_000
+        first = QLocale.system().firstDayOfWeek().value
+        parts = (
+            ("Today", day),
+            ("This week", ((date.dayOfWeek() - first) % 7 + day) / 7),
+            (QLocale.system().standaloneMonthName(date.month()), (date.day() - 1 + day) / date.daysInMonth()),
+            (str(date.year()), (date.dayOfYear() - 1 + day) / date.daysInYear()),
+        )
+        for i, (name, share) in enumerate(parts):
+            y = 12 + i * 39
+            self.text(paint, QRectF(16, y, 200, 20), name[:1].upper() + name[1:], 13, bold=True)
+            self.text(paint, QRectF(200, y, 124, 20), f"{share * 100:.0f}%", 13, SOFT, at=RIGHT)
+            self.bar(paint, QRectF(16, y + 23, 308, 7), share)
+
+
+class Fast(Asking):
+    """The last speed test."""
+
+    room = (WIDE, 120)
+    every = 5
+
+    def ask(self) -> Any:
+        from nebula_apps.speed import history
+
+        return history()[-1:]
+
+    def draw(self, paint: QPainter) -> None:
+        from nebula_apps.speed import words
+
+        self.spots.append((QRectF(0, 0, WIDE, 120), lambda: self.desk.open("speed")))
+        if not self.facts:
+            self.text(paint, QRectF(16, 34, 308, 26), "One moment..." if self.facts is None else "No speed test yet", 17, bold=True, at=MIDDLE)
+            self.text(paint, QRectF(16, 60, 308, 20), "" if self.facts is None else "Click here for the first one.", 12, SOFT, at=MIDDLE)
+            return
+        last = self.facts[0]
+        for i, (number, name) in enumerate(((words(last["down"]), "down"), (words(last["up"]), "up"), (f"{last['ping']:.0f}", "ms"))):
+            room = QRectF(8 + i * 108, 16, 108, 48)
+            self.text(paint, room, number, 32, display=True, at=MIDDLE)
+            self.text(paint, room.translated(0, 38), name if i == 2 else f"Mbit/s {name}", 12, SOFT, at=MIDDLE)
+        self.text(paint, QRectF(16, 94, 308, 18), when(last["at"]), 11, SOFT, at=MIDDLE)
+
+
 KINDS: dict[str, tuple[str, str, str]] = {
+    "shots": ("Last screenshots", "The four you saved last. Click one to open it.", "\ue722"),
+    "gone": ("Time that is over", "How much of the day, week, month and year.", "\ue823"),
+    "fast": ("Speed test", "How fast your internet was. Click it for a new test.", "\ue9d9"),
     "switches": ("Quick switches", "Night light, quiet, dark, awake, game mode, and a code for your Wi-Fi.", "\ue793"),
     "internet": ("Internet speed", "What goes in and out, as a line.", "\ue74b"),
     "battery": ("Battery", "How full it is and how long it lasts.", "\ue83f"),
@@ -277,4 +377,4 @@ KINDS: dict[str, tuple[str, str, str]] = {
     "world": ("Clocks of the world", "Right-click it to pick up to four cities.", "\ue774"),
     "used": ("Screen time", "How long today, and what with.", "\ue823"),
 }
-TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used}
+TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used, "shots": Shots, "gone": Gone, "fast": Fast}

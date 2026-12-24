@@ -95,6 +95,7 @@ THE APPS (star menu, Start menu, or the shortcut)
   Music and films  Ctrl+Alt+Shift+J   Plays your folders
   Terminal         Ctrl+Alt+Shift+H   Commands, with tabs
   Voice recorder, Fonts and What fills the drive are in All our apps
+  Screenshots and Speed test are there too
   Task manager     Ctrl+Alt+0   Delete ends the program you picked.
                    Right-click for priority and pause
   Screenshot       Ctrl+Alt+4   See SCREENSHOTS below
@@ -114,27 +115,34 @@ YOUR CHOICES (in Settings)
   Shortcuts        Click the keys of one and press others. Add your own there too
   Your time        See below
   Extras           Game mode, screenshots, Alt+Tab, the Windows key. Win+E, Win+I, Win+R,
-                   Win+dot, Win+Shift+S and Ctrl+Shift+Esc open our own apps, and the
+                   Win+dot and Ctrl+Shift+Esc open our own apps, and the
                    volume keys show our own display. Switch that off here if you want
                    the ones of Windows
   Updates and care Updates, a check with "Fix it" buttons, a clean-up, the biggest files
 
 DESKTOP CARDS
   Clock, weather, music, your PC, calendar, to-do list, note, countdown, pictures,
-  quick switches, internet speed, battery, drives, clocks of the world and screen time, on
-  the desktop under your windows. Switch them on in Settings > Desktop cards. Drag to
+  quick switches, internet speed, battery, drives, clocks of the world, screen time, last
+  screenshots, time that is over and speed test, on the desktop under your windows. Switch them on in Settings > Desktop cards. Drag to
   move, right-click for size and choices. Lock them there so that they can't move.
 
 SCREENSHOTS
-  Ctrl+Alt+4       Drag over a part, click a window, or press Enter for the whole screen.
-                   Then: Enter or C copies, S saves, T copies the text in it. The buttons
-                   also draw on it, pin it over your windows, or record a GIF. Before you
-                   drag, C copies the color under the mouse. Esc stops
+  Win+Shift+S      The Snipping Tool of Windows. While you choose, the edges of the screen
+                   glow in your colors. Then a small card has buttons to edit the picture,
+                   read the text in it, pin it over your windows or save it. You can also
+                   drag it from there into another program
+  Ctrl+Alt+4       The same, and so do the scissors on the bar
   Ctrl+Alt+5       Drag over text you can't select, and it is copied. Uses the text reader
                    of Windows, in the languages Windows has
-  They are saved in Pictures > Screenshots. The Print Screen key can do this too: switch
-  it on in Settings > Extras. Scroll over a pinned picture to change its size,
+  Our own tool from before is still there: Settings > Extras > Screenshot tool > Ours. The
+  glow and the card have a switch there too. All your screenshots are in one window: type
+  screenshots in the search, or right-click the scissors. Scroll over a pinned picture to change its size,
   double-click closes it.
+
+LIVING WALLPAPER AND HOT CORNERS
+  Stars, snow or fireflies between your wallpaper and your windows: Settings > Desktop
+  cards. It rests during games, on battery and when windows cover the desktop.
+  Hot corners are in Settings > Extras: pick what happens when the mouse waits in a corner.
 
 CLIPBOARD
   Win+V or Ctrl+Alt+Shift+V shows everything you copied. Switch it on there, or in

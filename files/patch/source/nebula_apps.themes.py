@@ -28,6 +28,14 @@ THEMES = (
     ("Mint", "#7affd4", "#4ac8ff", "#6a8aff"),
     ("Candy", "#ff6ad5", "#ff9a6a", "#ffd84a"),
     ("Ice", "#c8f0ff", "#7ab8ff", "#9a8aff"),
+    ("Neon", "#00f0ff", "#ff2ee0", "#ffe62e"),
+    ("Dawn", "#ffb8a8", "#ff7ab0", "#8a6aff"),
+    ("Forest", "#b8e04a", "#3cc26a", "#1a9a8a"),
+    ("Gold", "#ffe08a", "#ffb52e", "#e07a1a"),
+    ("Midnight", "#6a8aff", "#4a5ae0", "#7a3ad0"),
+    ("Rose", "#ff9ab0", "#ff5a80", "#c03ac0"),
+    ("Lava", "#ff5a2a", "#ff2a4a", "#8a1ad0"),
+    ("Arctic", "#9affea", "#5ad0ff", "#5a8aff"),
 )
 # How big the bar is. The files are made for the second one.
 SIZES = (("Small", 0.89), ("Normal", 1.0), ("Big", 1.13), ("Huge", 1.27))

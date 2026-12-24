@@ -910,6 +910,21 @@ def on_desktop(hwnd: int) -> bool:
     return bool(owner) and owner == _desktop()
 
 
+def desk_seen(x: int, y: int, wide: int, high: int) -> bool:
+    """Whether some of the desktop can be seen in this part of the screen, in real pixels."""
+    name = ctypes.create_unicode_buffer(64)
+    for across in (0.04, 0.27, 0.5, 0.73, 0.96):
+        for down in (0.12, 0.35, 0.6, 0.82):
+            there = user32.WindowFromPoint(wintypes.POINT(int(x + wide * across), int(y + high * down)))
+            root = user32.GetAncestor(there, 2) if there else None
+            if not root:
+                continue
+            user32.GetClassNameW(wintypes.HWND(root), name, 64)
+            if name.value in ("Progman", "WorkerW"):
+                return True
+    return False
+
+
 def is_seen(hwnd: int) -> bool:
     """Whether some of a window can be seen. A card behind a game or a big window has nothing to do."""
     room = wintypes.RECT()

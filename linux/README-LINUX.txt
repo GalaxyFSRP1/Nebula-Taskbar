@@ -21,7 +21,7 @@ WHERE IT WORKS
                      GNOME 45 to 49 on Wayland, with our small extension, which the
                      installer adds. There is no Alt+Tab menu of ours, GNOME keeps its own
                      Hyprland and Sway, shortcuts too. Minimized windows wait on a hidden
-                     desktop. Install grim for screenshots and wtype for pasting
+                     desktop. Install grim and slurp for screenshots and wtype for pasting
   Most of it         labwc, river, Wayfire, COSMIC: the bar, windows, apps and popups. The
                      shortcuts have to be in the settings there, see "nebula keys" below
   With Waybar        niri has no place for our own bar. Our apps, popups and buttons work

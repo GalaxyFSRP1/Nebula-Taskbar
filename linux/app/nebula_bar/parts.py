@@ -841,7 +841,7 @@ class Tool(Button):
         if self.name == "snip":
             from nebula_apps.hub import open_app
 
-            open_app("files " + win.known_folder("Pictures"))
+            open_app("gallery")
         else:
             self.open()
 

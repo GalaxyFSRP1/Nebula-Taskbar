@@ -161,13 +161,13 @@ def mine(found: list[Page]) -> list[Page]:
 
     words = {
         "Our own Alt+Tab menu": "Your desktop has one already, and most don't let it go. Turn that off in the desktop first.",
-        "Print Screen takes our screenshots": "Ctrl+Print Screen saves the whole screen at once. Turn off the one of your desktop first.",
+        "Print Screen takes a screenshot": "Ctrl+Print Screen saves the whole screen at once. Turn off the one of your desktop first.",
         "Windows keys open our apps": "Super+E files, Super+I settings, Super+R run, Super+dot emoji, Ctrl+Shift+Esc task manager.",
         "Remember what I copy": "Super+V or Ctrl+Alt+Shift+V shows it, to paste it again. It stays on this PC, and is gone when you sign out. Only what you pin is saved.",
         "Copy text from the screen": "Ctrl+Alt+5. For text that can't be selected, like in a video or a picture." + ("" if shutil.which("tesseract") else " Needs the program tesseract-ocr."),
     }
     names = {"Windows keys open our apps": "Super keys open our apps", "Install new versions by itself": "Install new versions by itself"}
-    gone = {"Windows key opens the search", "Our own volume display"} | (set() if desk().name == "x11" else {"Our own Alt+Tab menu", "Alt+Tab shows all desktops"})
+    gone = {"Windows key opens the search", "Show Caps Lock and Num Lock", "Our own volume display"} | (set() if desk().name == "x11" else {"Our own Alt+Tab menu", "Alt+Tab shows all desktops"})
     for page in found:
         page.rows = [row for row in page.rows if row.title not in gone]
         for row in page.rows:

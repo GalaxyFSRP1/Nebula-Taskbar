@@ -16,10 +16,11 @@ GROUPS: tuple[tuple[str, tuple[tuple[str, str, str, str], ...]], ...] = (
     ("Pictures and sound", (
         ("paint", "Paint", "Draw and change pictures", "\ue790"), ("pictures", "Picture viewer", "Look, crop, hide a part", "\ue8b9"), ("music", "Music and films", "Plays your folders", "\ue767"),
         ("recorder", "Voice recorder", "The microphone, saved", "\ue720"), ("shot", "Screenshot", "A part, a window, everything", "\ue722"), ("shot gif", "Record a GIF", "Of a part of the screen", "\ue714"),
+        ("gallery", "Screenshots", "All you took, in one place", "\ue8b9"),
         ("fonts", "Fonts", "Your words in every font", "\ue8d2"), ("theme", "Theme maker", "Colors for everything", "\ue793"),
     )),
     ("Tools", (
-        ("tasks", "Task manager", "What is running", "\ue9d9"), ("space", "What fills the drive", "Folders as blocks", "\ue9d2"), ("runbox", "Run", "A program, folder or website", "\ue768"),
+        ("tasks", "Task manager", "What is running", "\ue9d9"), ("speed", "Speed test", "How fast your internet is", "\ue774"), ("space", "What fills the drive", "Folders as blocks", "\ue9d2"), ("runbox", "Run", "A program, folder or website", "\ue768"),
         ("clips", "Clipboard", "What you copied before", "\ue8c8"), ("emoji", "Emoji and signs", "Find one and paste it", "\ue734"), ("texts", "Change copied text", "Capitals, sort, tidy", "\ue8ab"),
         ("shelf", "Shelf", "Files on their way", "\ue838"), ("ruler", "Ruler", "Measures in pixels", "\ue70f"), ("zoom", "Zoom in", "Makes the screen bigger", "\ue8a3"),
         ("draw", "Draw on the screen", "Circle something", "\ue70e"), ("qr", "QR code", "Of the link you copied", "\ue8ea"), ("wheel", "The wheel", "Eight things at the mouse", "\ue739"),

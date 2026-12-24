@@ -307,6 +307,16 @@ namespace VioletTaskbar
         static IntPtr keyHook = IntPtr.Zero;
         static bool winAlone;   // Win is down and nothing else has been pressed since
 
+        // Win+Shift+S stays with Windows, unless you chose our own tool in the settings
+        static bool SystemShots()
+        {
+            using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RegKey))
+            {
+                object v = k == null ? null : k.GetValue("Shots");
+                return !(v is string) || (string)v != "ours";
+            }
+        }
+
         static bool WindowsKeyOpensSearch()
         {
             using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RegKey))
@@ -338,7 +348,8 @@ namespace VioletTaskbar
             }
         }
 
-        static bool HookWanted() { return searchOn || altTabOn || oursOn || printOn || clipsOn || loudOn || caught.Count > 0; }
+        static bool HookWanted() { return searchOn || altTabOn || oursOn || printOn || clipsOn || loudOn || lockOn || snipOn || caught.Count > 0; }
+        static bool lockOn, snipOn = true;
 
         static void SetKeyHook()
         {
@@ -491,11 +502,14 @@ namespace VioletTaskbar
                 kept.Add(vk);
                 return true;
             }
-            if (!oursOn && !clipsOn) return false;
+            // Caps Lock, Num Lock and Win+Shift+S: Windows does them itself, we only hear about them
+            if (lockOn && (vk == 0x14 || vk == 0x90)) { Send(vk == 0x14 ? 32 : 33); return false; }
+            if (snipOn && vk == 'S' && Down(0x10) && !Down(0x11) && !Down(VK_MENU) && (Down(VK_LWIN) || Down(VK_RWIN))) { Send(31); return false; }
+            if (!oursOn && !clipsOn && snipOn) return false;
             bool win = Down(VK_LWIN) || Down(VK_RWIN), others = Down(VK_MENU) || Down(0x10) || Down(0x11);
             int app = 0;
             if (win && !others) app = vk == 'V' && clipsOn ? 16 : !oursOn ? 0 : vk == 'E' ? 11 : vk == 'I' ? 12 : vk == 'R' ? 20 : vk == 0xBE ? 30 : 0;
-            else if (win && oursOn && vk == 'S' && Down(0x10) && !Down(0x11) && !Down(VK_MENU)) app = 31;
+            else if (win && !snipOn && vk == 'S' && Down(0x10) && !Down(0x11) && !Down(VK_MENU)) app = 31;
             else if (oursOn && !win && vk == 0x1B && Down(0x11) && Down(0x10) && !Down(VK_MENU)) app = 13;
             if (app == 0) return false;
             if (kept.Contains(vk)) return true;   // held down
@@ -513,6 +527,8 @@ namespace VioletTaskbar
             loudOn = ReadSetting("VolumeKeys", 1) != 0;
             printOn = ReadSetting("PrintKey", 0) != 0;
             clipsOn = ReadSetting("Clips", 0) != 0;
+            lockOn = ReadSetting("LockCard", 1) != 0;
+            snipOn = SystemShots();
             if (!barUp || FindWindow(null, "NebulaAppsHub") != IntPtr.Zero) return;
             // Not there yet, or it ended. Try again, but not forever.
             if (starts >= 5 || (DateTime.UtcNow - lastStart).TotalSeconds < 20) return;

@@ -1,6 +1,26 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+10.5
+Screenshots: Win+Shift+S is the one of Windows again
+- Win+Shift+S now stays with Windows and its own Snipping Tool. The scissors on the bar, Ctrl+Alt+4, the star menu and the control center open the same one.
+- Our colors around it: the edges of the screen glow in your theme while you choose. The glow is never in the picture.
+- Afterwards a small card shows the picture. Edit it, read the text in it, pin it, save it, or drag it into another program.
+- All of it has a switch in Settings > Extras. If you liked our old tool more, pick "Ours" there.
+- On Linux the same: the tool of your desktop (Spectacle, the ones of GNOME and Xfce, or slurp in your colors).
+Two new apps
+- Screenshots: all of them in one window. Find, copy, edit, read, pin, delete, or drag them out.
+- Speed test: ping, download and upload on a big dial, and how it changed over time. It asks Cloudflare, only when you press Start.
+Living wallpaper
+- Stars, snow or fireflies in your colors, between your wallpaper and your windows. It rests during games, on battery and when windows cover it. Off until you want it: Settings > Desktop cards. On Linux only with X11.
+Hot corners
+- Put the mouse into a corner of the screen, and something happens: the wheel, a screenshot, all our apps, anything the wheel can do. Settings > Extras.
+More
+- Three new desktop cards: last screenshots, time that is over, and the last speed test.
+- Eight new themes: Neon, Dawn, Forest, Gold, Midnight, Rose, Lava and Arctic. Now there are 20.
+- A small sign when you switch Caps Lock or Num Lock (Windows).
+- The search and the wheel know all of it.
+
 10.4
 Settings of its own for everything
 - "More Wi-Fi settings" and every other button on the bar now open our Settings, on the right page, not the ones of Windows.

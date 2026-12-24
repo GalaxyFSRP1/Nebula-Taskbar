@@ -202,9 +202,9 @@ def _set_clips(on: bool) -> None:
 
 
 def _shot(mode: str) -> str:
-    from nebula_apps import capture
+    from nebula_apps.hub import shot
 
-    capture.start(mode)
+    shot(mode)
     return "quiet"  # a word on the screen would be in the picture
 
 
@@ -240,6 +240,8 @@ def _bar() -> list[Row]:
 
 def ours() -> list[Page]:
     """The pages about the taskbar itself. Linux has the same ones."""
+    from nebula_apps import corners, sky, snip
+
     return [
         Page("home", "Home", "\ue80f", [Row("Home", kind="home")]),
         Page(
@@ -263,7 +265,7 @@ def ours() -> list[Page]:
                 Row("Day and night", kind="daynight", words="schedule time automatic dark light evening morning"),
             ],
         ),
-        Page("widgets", "Desktop cards", "\ue7f9", [Row("Desktop cards", kind="widgets", words="widgets clock weather music calendar note countdown pictures desktop gadgets")]),
+        Page("widgets", "Desktop cards", "\ue7f9", [Row("Desktop cards", kind="widgets", words="widgets clock weather music calendar note countdown pictures desktop gadgets"), *([head("Living wallpaper"), *sky.rows()] if sky.there() else [])]),
         Page(
             "routines",
             "Routines",
@@ -292,19 +294,23 @@ def ours() -> list[Page]:
                 head("Clipboard"),
                 Row("Remember what I copy", "Win+V or Ctrl+Alt+Shift+V shows it, to paste it again. It stays on this PC, and is gone when you sign out. Only what you pin is saved.", "switch", lambda: win.reg_get(win.OWN_KEY, "Clips", 0) == 1, _set_clips, words="clipboard history copy paste"),
                 head("Screenshots"),
-                Row("Take one", "Ctrl+Alt+4. Copy it, draw on it, pin it over your windows, or read the text in it. Saved in Pictures > Screenshots.", "button", set=lambda: _shot("area"), more="Take one", words="screenshot screen capture snip pin"),
+                Row("Take one", "Ctrl+Alt+4" + (". " if win.LINUX else " or Win+Shift+S. ") + "Drag over a part, and paste it anywhere.", "button", set=lambda: _shot("area"), more="Take one", words="screenshot screen capture snip pin"),
+                Row("All screenshots", "Look at them, copy, edit, read or throw them away.", "button", set=lambda: _open("gallery"), more="Open", words="gallery pictures folder screenshots"),
+                *snip.rows(),
                 Row("Copy text from the screen", "Ctrl+Alt+5. For text that can't be selected, like in a video or a picture.", "button", set=lambda: _shot("text"), more="Read text", words="ocr read text screen"),
                 Row("Record a GIF", "Drag over the part you want, up to a minute.", "button", set=lambda: _shot("gif"), more="Record", words="record screen video gif clip"),
-                _own("PrintKey", "Print Screen takes our screenshots", "Ctrl+Print Screen saves the whole screen at once.", 0, "printscreen key prtsc"),
+                _own("PrintKey", "Print Screen takes a screenshot", "Ctrl+Print Screen saves the whole screen at once.", 0, "printscreen key prtsc"),
                 head("Calm sounds"),
                 Row("Play", "For work, reading or sleep. It is made on this PC and goes on until you stop it.", "choice", calm.now, lambda kind: win.in_background(lambda: calm.play(kind)), [("Off", ""), *((name, kind) for kind, name in calm.KINDS.items())], "rain waves noise white brown sleep focus relax ambient"),
                 Row("How loud", "", "slider", calm.volume, lambda v: win.in_background(lambda: calm.set_volume(int(v))), (5, 100, "%"), "rain waves volume"),
                 head("You"),
                 Row("Rest your eyes", "A small card tells you to look away, when you have been at the screen that long. Never during a game or video.", "choice", lambda: int(win.reg_get(win.OWN_KEY, "Eyes", 0) or 0), lambda v: win.reg_set(win.OWN_KEY, "Eyes", int(v)), [("Never", 0), ("Every 20 minutes", 20), ("Every 40 minutes", 40), ("Every hour", 60)], "break health pause remind stretch 20-20-20"),
+                *([head("Hot corners"), Row("Put the mouse into a corner of the screen for a moment. Nothing happens during games or while you drag something.", kind="note"), *corners.rows()] if corners.there() else []),
                 head("Keys and windows"),
+                _own("LockCard", "Show Caps Lock and Num Lock", "A small sign tells you when you switch one of them.", words="caps lock num lock indicator keyboard"),
                 _own("AltTab", "Our own Alt+Tab menu", "Off gives you the normal one back.", words="alt tab window switcher"),
                 _own("AltTabAll", "Alt+Tab shows all desktops", "Off shows only the windows of the desktop you are on.", words="alt tab window switcher virtual desktop everything"),
-                _own("OurApps", "Windows keys open our apps", "Win+E files, Win+I settings, Win+R run, Win+dot emoji, Win+Shift+S screenshot, Ctrl+Shift+Esc task manager.", 0 if win.LINUX else 1, "explorer task manager keys default replace run emoji"),
+                _own("OurApps", "Windows keys open our apps", "Win+E files, Win+I settings, Win+R run, Win+dot emoji, Ctrl+Shift+Esc task manager.", 0 if win.LINUX else 1, "explorer task manager keys default replace run emoji"),
                 _own("VolumeKeys", "Our own volume display", "The volume keys show how loud it is in our look, above the bar.", words="osd sound keys flyout louder"),
                 Row(
                     "Windows key opens the search",
