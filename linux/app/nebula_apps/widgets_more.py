@@ -852,7 +852,89 @@ class Mood(Asking):
         self.again()
 
 
+class Copies(Asking):
+    """When the last backup was, with a button."""
+
+    room = (WIDE, 108)
+    every = 5
+
+    def ask(self) -> Any:
+        from nebula_apps import backup
+
+        jobs, now = backup.read(), time.time()
+        old = {j["id"] for j in backup.late(now)}
+        return {"jobs": [(j["name"], float(j.get("last") or 0), j.get("good", True) and j["id"] not in old) for j in jobs], "busy": bool(backup.running)}
+
+    def draw(self, paint: QPainter) -> None:
+        self.spots.append((QRectF(0, 0, WIDE, 108), lambda: self.desk.open("backup")))
+        self.text(paint, QRectF(16, 10, 200, 26), "Backup", 16, bold=True)
+        if not self.facts:
+            return
+        jobs = self.facts["jobs"]
+        if not jobs:
+            self.text(paint, QRectF(16, 44, 308, 24), "Click here for copies of your folders", 13, SOFT)
+            return
+        bad = [j for j in jobs if not j[2]]
+        name, last, good = bad[0] if bad else min(jobs, key=lambda j: j[1])
+        self.text(paint, QRectF(16, 42, 308, 26), "Copying..." if self.facts["busy"] else "Everything is copied" if good and last else "Take a look" if last else "It never ran", 18, "#5fe0a0" if good and last else "#ffb454", True)
+        self.text(paint, QRectF(16, 72, 308, 22), f"{name}: {when(last) if last else 'no copies yet'}", 12, SOFT)
+        if not self.facts["busy"]:
+            room = QRectF(228, 12, 96, 28)
+            paint.setPen(QPen(QColor(look.colors[0]), 1.2))
+            paint.setBrush(QColor(255, 255, 255, 40 if room.contains(self.over) else 12))
+            paint.drawRoundedRect(room, 9, 9)
+            self.text(paint, room, "Copy now", 12, "#ffffff", True, MIDDLE)
+            self.spots.append((room, self._go))
+
+    def _go(self) -> None:
+        from nebula_apps import backup
+
+        win.in_background(backup.all_now)
+        self.facts["busy"] = True
+        self.update()
+
+
+class Doing(Asking):
+    """What you are at on your plan."""
+
+    room = (WIDE, 196)
+    every = 4
+
+    def ask(self) -> Any:
+        from nebula_apps import plans
+
+        data = plans.read()
+        board = next(b for b in data["boards"] if b["id"] == data["now"])
+        lists = board["lists"]
+        at = min(1, max(0, len(lists) - 2))  # the one in the middle, where the work is
+        return {"name": board["name"], "list": lists[at]["name"] if lists else "", "cards": [(c["title"], c["color"]) for c in lists[at]["cards"]] if lists else [], "wait": len(lists[0]["cards"]) if at else 0, "first": lists[0]["name"] if lists else ""}
+
+    def draw(self, paint: QPainter) -> None:
+        self.spots.append((QRectF(0, 0, WIDE, 196), lambda: self.desk.open("plans")))
+        if not self.facts:
+            self.text(paint, QRectF(16, 10, 200, 26), "Plans", 16, bold=True)
+            return
+        self.text(paint, QRectF(16, 10, 190, 26), self.facts["list"] or "Plans", 16, bold=True)
+        self.text(paint, QRectF(190, 10, 134, 26), self.facts["name"][:18], 12, SOFT, at=RIGHT)
+        cards = self.facts["cards"]
+        for i, (title, color) in enumerate(cards[:4]):
+            y = 42 + i * 29
+            paint.setPen(Qt.PenStyle.NoPen)
+            paint.setBrush(QColor(255, 255, 255, 16))
+            paint.drawRoundedRect(QRectF(14, y, 312, 25), 7, 7)
+            paint.setBrush(QColor(color or look.colors[0]))
+            paint.drawRoundedRect(QRectF(14, y, 5, 25), 2.5, 2.5)
+            self.text(paint, QRectF(27, y, 292, 25), title if len(title) < 44 else title[:42] + "\u2026", 13)
+        if not cards:
+            self.text(paint, QRectF(16, 48, 308, 24), "Nothing here. Drag a card into this list", 13, SOFT)
+        more = f"{len(cards) - 4} more" if len(cards) > 4 else ""
+        waits = f"{self.facts['wait']} in {self.facts['first']}" if self.facts["wait"] else ""
+        self.text(paint, QRectF(16, 164, 308, 22), ",  ".join(p for p in (more, waits) if p) or "Click to open your plan", 12, SOFT)
+
+
 KINDS: dict[str, tuple[str, str, str]] = {
+    "plan": ("Plans", "What you are at right now, from your board.", "\ue8a9"),
+    "copies": ("Backup", "When your folders were copied last, with a button.", "\ue74e"),
     "mood": ("Diary", "How the day is, with one click, and the last five weeks.", "\ue70b"),
     "calm": ("Calm sounds", "Rain, a campfire, waves or your own mix.", "\ue767"),
     "money": ("Money", "What is left of the month, and what you pay next.", "\ue94c"),
@@ -874,4 +956,4 @@ KINDS: dict[str, tuple[str, str, str]] = {
     "world": ("Clocks of the world", "Right-click it to pick up to four cities.", "\ue774"),
     "used": ("Screen time", "How long today, and what with.", "\ue823"),
 }
-TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used, "shots": Shots, "gone": Gone, "fast": Fast, "daily": Daily, "moon": Moon, "year": Year, "news": Headlines, "rain": Rain, "money": Purse, "work": Paid, "prices": Market, "learn": Study, "mood": Mood, "calm": Sounding}
+TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used, "shots": Shots, "gone": Gone, "fast": Fast, "daily": Daily, "moon": Moon, "year": Year, "news": Headlines, "rain": Rain, "money": Purse, "work": Paid, "prices": Market, "learn": Study, "mood": Mood, "calm": Sounding, "plan": Doing, "copies": Copies}

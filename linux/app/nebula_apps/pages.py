@@ -312,6 +312,8 @@ def ours() -> list[Page]:
                 head("You"),
                 Row("Find my mouse", "Ctrl+Alt+Shift+U. Rings run to it, wherever it is.", "button", set=lambda: _open("do mouse"), more="Show me", words="cursor pointer lost locate rings"),
                 Row("To-do", "The same list as on the bar and on the desktop card. Add a day at the end, like: call Sam tomorrow, or: water the plants every friday.", "button", set=lambda: _open("todo"), more="Open", words="todo list tasks remember"),
+                Row("Backup", "Copies of your folders on another drive, by themselves. What you change or delete is kept for a while.", "button", set=lambda: _open("backup"), more="Open", words="copy save external drive usb restore files safe"),
+                Row("Plans", "Boards with lists of cards that you drag from list to list.", "button", set=lambda: _open("plans"), more="Open", words="board kanban trello project cards"),
                 Row("Diary", "A page for every day and how it was. Each one is a text file in your Documents.", "button", set=lambda: _open("diary"), more="Open", words="journal mood write day log"),
                 Row("Ask me for the diary", "One message in the evening, when you wrote nothing that day.", "choice", lambda: int(win.reg_get(win.OWN_KEY, "DiaryAt", 0) or 0), lambda v: win.reg_set(win.OWN_KEY, "DiaryAt", int(v)), [("Never", 0), *((f"{h}:00", h) for h in (18, 19, 20, 21, 22, 23))], "journal mood remind evening diary"),
                 Row("Learn", "Cards with a question and an answer, for words, tests and names. What you know comes back later and later.", "button", set=lambda: _open("learn"), more="Open", words="flashcards vocabulary study school language test anki quizlet"),

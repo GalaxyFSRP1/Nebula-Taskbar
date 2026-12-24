@@ -9,7 +9,7 @@ import time
 from datetime import datetime
 from typing import Any
 
-from PyQt6.QtCore import QLocale, QTime
+from PyQt6.QtCore import QLocale, QTime, QTimer
 
 from nebula_apps import calm, sky, themes, wheel, win
 from nebula_apps.look import art, read_json, write_json
@@ -19,6 +19,7 @@ log = logging.getLogger("nebula")
 # What a routine waits for: words in front of its value, what kind of value, and what the sentence says
 WHENS: dict[str, tuple[str, str]] = {
     "time": ("At a time", "time"),
+    "every": ("Again and again, every", "minutes"),
     "opens": ("When a program starts", "program"),
     "closes": ("When a program closes", "program"),
     "away": ("When I am away for", "minutes"),
@@ -55,6 +56,20 @@ DOES: dict[str, tuple[str, str]] = {
     "thing": ("Do", "wheel"),
     "say": ("Say", "words"),
     "lock": ("Lock the PC", ""),
+    "backup": ("Make the backups", ""),
+    "todo": ("Put on my to-do list", "words"),
+    "wait": ("Wait", "seconds"),
+}
+# Only then does it run by itself. Starting one by hand always works.
+ONLYS: dict[str, tuple[str, str]] = {
+    "between": ("it is between", "span"),
+    "runs": ("this program is open", "program"),
+    "notruns": ("this program is not open", "program"),
+    "wifi": ("I am in the Wi-Fi", "network"),
+    "notwifi": ("I am not in the Wi-Fi", "network"),
+    "plugged": ("the charger is in", ""),
+    "unplugged": ("it runs on battery", ""),
+    "days": ("it is one of these days", "days"),
 }
 VALUES: dict[str, tuple[tuple[str, str], ...]] = {
     "sky": (*((name, kind) for kind, name in sky.KINDS.items()), ("off", "off")),
@@ -76,6 +91,8 @@ IDEAS: tuple[dict[str, Any], ...] = (
     {"name": "Stream is over", "when": "closes", "value": "obs" if win.LINUX else "obs64.exe", "do": [["quiet", "off"], ["awake", "off"], ["power", "Balanced"]]},
     {"name": "At home", "when": "wifi", "value": "The name of your Wi-Fi", "do": [["volume", "50"], ["blue", "on"]]},
     {"name": "Lunch", "when": "away", "value": "10", "do": [["mute", "off"], ["lock", ""]]},
+    {"name": "Look away", "when": "every", "value": "45", "only": [["between", "09:00-18:00"], ["days", "12345"]], "do": [["say", "Look out of the window for a moment"]]},
+    {"name": "Copies at night", "when": "time", "value": "22:00", "do": [["backup", ""]]},
 )
 
 
@@ -87,7 +104,8 @@ def every() -> list[dict[str, Any]]:
     for one in read_json(art("routines.json"), []):
         if isinstance(one, dict) and one.get("when") in WHENS and isinstance(one.get("do"), list) and one.get("name"):
             does = [[str(d[0]), str(d[1])] for d in one["do"] if isinstance(d, list) and len(d) == 2 and d[0] in DOES]
-            found.append({"name": str(one["name"]), "on": bool(one.get("on", True)), "when": one["when"], "value": str(one.get("value", "")), "days": str(one.get("days") or "1234567"), "do": does})
+            only = [[str(o[0]), str(o[1])] for o in one.get("only") or [] if isinstance(o, list) and len(o) == 2 and o[0] in ONLYS] if isinstance(one.get("only"), list) else []
+            found.append({"name": str(one["name"]), "on": bool(one.get("on", True)), "when": one["when"], "value": str(one.get("value", "")), "days": str(one.get("days") or "1234567"), "only": only, "do": does})
     return found
 
 
@@ -143,9 +161,14 @@ def tidy(kind: str, value: str) -> str | None:
                 return None
             hour = hour % 12 + (12 if found[3] == "pm" else 0)
         return f"{hour:02d}:{minute:02d}" if hour < 24 and minute < 60 else None
-    if kind in ("percent", "minutes"):
+    if kind == "span":
+        ends = [tidy("time", part) for part in re.split(r"\s*(?:-|\u2013|to|and)\s*", value.lower(), maxsplit=1)]
+        return f"{ends[0]}-{ends[1]}" if len(ends) == 2 and all(ends) and ends[0] != ends[1] else None
+    if kind == "days":
+        return "".join(d for d in "1234567" if d in value) or None
+    if kind in ("percent", "minutes", "seconds"):
         found = re.match(r"(\d+)", value)
-        low, high = (0, 100) if kind == "percent" else (1, 1440)
+        low, high = {"percent": (0, 100), "minutes": (1, 1440), "seconds": (1, 3600)}[kind]
         return str(int(found[1])) if found and low <= int(found[1]) <= high else None
     if kind == "program":
         return program(value) or None
@@ -168,12 +191,18 @@ def clock(value: str) -> str:
     return QLocale.system().toString(QTime.fromString(value, "HH:mm"), QLocale.FormatType.ShortFormat)
 
 
+def day_names(days: str) -> str:
+    """ "135" as Mon, Wed, Fri, in the language of the PC."""
+    known = {d: t for t, d in DAYS}.get(days)
+    return known or ", ".join(QLocale.system().dayName(int(d), QLocale.FormatType.ShortFormat) for d in days if d in "1234567")
+
+
 def when_words(one: dict[str, Any]) -> str:
     kind, value = one["when"], one["value"]
     if kind == "time":
-        days = {d: t for t, d in DAYS}.get(one["days"], "Some days")
-        return f"{days} at {clock(value)}"
+        return f"{day_names(one['days'])} at {clock(value)}"
     return {
+        "every": f"Every {value} minutes" if value != "60" else "Every hour",
         "opens": f"When {_nice(value)} starts",
         "closes": f"When {_nice(value)} closes",
         "away": f"When I am away for {value} minutes",
@@ -181,6 +210,42 @@ def when_words(one: dict[str, Any]) -> str:
         "wifi": f"When I join {value}",
         "left": f"When I leave {value}",
     }.get(kind, WHENS[kind][0])
+
+
+def only_words(what: str, value: str) -> str:
+    first, _, last = value.partition("-")
+    return {
+        "between": f"between {clock(first)} and {clock(last)}",
+        "runs": f"while {_nice(value)} is open",
+        "notruns": f"while {_nice(value)} is not open",
+        "wifi": f"in {value}",
+        "notwifi": f"not in {value}",
+        "plugged": "with the charger in",
+        "unplugged": "on battery",
+        "days": day_names(value),
+    }[what]
+
+
+def allowed(one: dict[str, Any], now: datetime | None = None) -> bool:
+    """Whether everything behind "only if" is true right now."""
+    now = now or datetime.now()
+    for what, value in one.get("only") or []:
+        if what == "between":
+            first, _, last = value.partition("-")
+            here = f"{now:%H:%M}"
+            good = first <= here < last if first < last else here >= first or here < last  # also over midnight
+        elif what in ("runs", "notruns"):
+            good = (value in win.programs()) == (what == "runs")
+        elif what in ("wifi", "notwifi"):
+            good = (win.network_name().lower() == value.lower()) == (what == "wifi")
+        elif what in ("plugged", "unplugged"):
+            power = win.battery()
+            good = (power is None or bool(power[1])) == (what == "plugged")  # a PC without a battery always has power
+        else:
+            good = str(now.isoweekday()) in value
+        if not good:
+            return False
+    return True
 
 
 def do_words(what: str, value: str) -> str:
@@ -207,11 +272,15 @@ def do_words(what: str, value: str) -> str:
         "thing": wheel.THINGS.get(value, (value, ""))[0],
         "say": f"say \u201c{value[:40]}\u201d",
         "lock": "lock the PC",
+        "backup": "make the backups",
+        "todo": f"to-do: {value[:40]}",
+        "wait": f"wait {value} seconds" if value != "1" else "wait a second",
     }[what]
 
 
 def words(one: dict[str, Any]) -> str:
-    return f"{when_words(one)}:  " + ", ".join(do_words(*d) for d in one["do"])
+    only = ", only " + ", ".join(only_words(*o) for o in one["only"]) if one.get("only") else ""
+    return f"{when_words(one)}{only}:  " + ", ".join(do_words(*d) for d in one["do"])
 
 
 # ------------------------------------------------ doing it
@@ -329,14 +398,35 @@ def act(what: str, value: str) -> None:
         win.beep()
     elif what == "lock":
         win.lock()
+    elif what == "backup":
+        from nebula_apps import backup
+
+        def copies() -> None:
+            if not backup.read():
+                hub.card.emit("There is no backup yet", "Open Backup and click New backup.")
+                return
+            good, bad = backup.all_now()
+            hub.card.emit("Not every backup worked" if bad else "The copies are done", bad)
+
+        win.in_background(copies)  # it can take long, so the rest doesn't wait for it
+    elif what == "todo":
+        hub.do("todo " + value)
 
 
-def run(one: dict[str, Any], loud: bool = True) -> None:
-    for what, value in one["do"]:
+def _steps(one: dict[str, Any], first: int) -> None:
+    """From this step on. After a wait it goes on where it was, and the bar is never blocked."""
+    for i, (what, value) in enumerate(one["do"][first:], first):
+        if what == "wait":
+            QTimer.singleShot(int(value) * 1000, lambda i=i: _steps(one, i + 1))
+            return
         try:
             act(what, value)
         except Exception:
             log.warning("%s: %s %s did not work", one["name"], what, value, exc_info=True)
+
+
+def run(one: dict[str, Any], loud: bool = True) -> None:
+    _steps(one, 0)
     if loud and not any(what in ("say", "lock") for what, _ in one["do"]):
         from nebula_apps import hub
 
@@ -360,6 +450,7 @@ class Watch:
         self._started = False
         self._wifi: str | None = None
         self._next = 0.0
+        self._again: dict[tuple[str, str], float] = {}
 
     def _read(self) -> None:
         try:
@@ -389,6 +480,12 @@ class Watch:
                 # Asleep at that time? Up to a quarter of an hour later is still fine.
                 if before < moment <= now and (now - moment).total_seconds() < 900 and str(now.isoweekday()) in one["days"]:
                     due.append(one)
+        rounds = {(r["name"], r["value"]): r for r in self.list if r["when"] == "every"}
+        self._again = {key: self._again.get(key, time.monotonic()) for key in rounds}
+        for key, one in rounds.items():
+            if time.monotonic() - self._again[key] >= int(one["value"]) * 60:
+                self._again[key] = time.monotonic()
+                due.append(one)
         if kinds & {"opens", "closes"}:
             running = win.programs()
             if self._running is not None:
@@ -434,13 +531,13 @@ class Watch:
             self._started = True
             if first:
                 due += [r for r in self.list if r["when"] == "start"]
-        return due
+        return [one for one in due if allowed(one, now)]
 
 
 def idea(index: int) -> dict[str, Any]:
     one = dict(IDEAS[index])
-    return {"on": True, "days": "1234567"} | one | {"do": [list(d) for d in one["do"]]}
+    return {"on": True, "days": "1234567"} | one | {"do": [list(d) for d in one["do"]], "only": [list(o) for o in one.get("only", ())]}
 
 
 def blank() -> dict[str, Any]:
-    return {"name": "", "on": True, "when": "time", "value": "", "days": "1234567", "do": [["dark", "dark"]]}
+    return {"name": "", "on": True, "when": "time", "value": "", "days": "1234567", "only": [], "do": [["dark", "dark"]]}

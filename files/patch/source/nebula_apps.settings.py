@@ -1331,8 +1331,8 @@ class Settings(MoreParts, OwnParts, KeyParts, SetMore):
 
     def _part_reminders(self, _: Row) -> list[QWidget]:
         field = QLineEdit()
-        field.setPlaceholderText("10 min tea, or at 17:30 call Sam")
-        field.setFixedWidth(260)
+        field.setPlaceholderText("10 min tea, or every monday at 9 trash")
+        field.setFixedWidth(300)
 
         def add() -> None:
             found = extras.parse_reminder("remind " + field.text())
@@ -1348,14 +1348,15 @@ class Settings(MoreParts, OwnParts, KeyParts, SetMore):
         line.setContentsMargins(0, 0, 0, 0)
         line.addWidget(field)
         line.addWidget(button("Add", add, "main"))
-        parts: list[QWidget] = [card("Remind me", "Typing remind 10 min tea in the search does the same.", box)]
+        parts: list[QWidget] = [card("Remind me", "Once: 10 min tea, or at 17:30 call Sam. Again and again: every day at 8 pills, every 2 hours drink. In the search it works with remind in front.", box)]
         for one in extras.reminders():
 
             def drop(one: dict[str, Any] = one) -> None:
                 extras.drop_reminder(one["when"], one.get("text", ""))
                 self.again()
 
-            parts.append(card(str(one.get("text")), when(one["when"]), button("Delete", drop)))
+            often = extras.again_words(one.get("again", ""))
+            parts.append(card(str(one.get("text")), when(one["when"]) + (f",   {often}" if often else ""), button("Delete", drop)))
         return parts
 
     def _part_daynight(self, _: Row) -> list[QWidget]:

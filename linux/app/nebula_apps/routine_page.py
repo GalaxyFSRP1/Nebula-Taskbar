@@ -4,11 +4,11 @@ import os
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
-from PyQt6.QtCore import QDate, Qt
+from PyQt6.QtCore import QDate, QLocale, Qt
 from PyQt6.QtWidgets import QAbstractSpinBox, QDateEdit, QFileDialog, QFrame, QHBoxLayout, QLineEdit, QMenu, QWidget
 
 from nebula_apps import choices, extras, routines, widgets, win
-from nebula_apps.look import Ask, NebulaWindow, Switch, button, label, style, toast
+from nebula_apps.look import Ask, NebulaWindow, Switch, button, label, look, mark, style, toast
 from nebula_apps.pages import Row
 
 if TYPE_CHECKING:
@@ -175,8 +175,21 @@ class MoreParts(NebulaWindow):
         what = routines.WHENS[one["when"]][1]
         row += self._value(what, one["value"], lambda v: put(one, "value", v))
         if what == "time":
-            row.append(Pick([(name, days) for name, days in routines.DAYS], one["days"], lambda v: put(one, "days", v)))
+            row += self._value("days", one["days"], lambda v: put(one, "days", v))
         parts.append(self._row(row))
+
+        parts.append(self._title("Only if"))
+        only = one.setdefault("only", [])
+        for i, need in enumerate(only):
+
+            def other(new: str, need: list[str] = need) -> None:
+                need[0], need[1] = new, "12345" if new == "days" else ""
+                redraw()
+
+            row = [Pick([(name, key) for key, (name, _) in routines.ONLYS.items()], need[0], other)]
+            row += self._value(routines.ONLYS[need[0]][1], need[1], lambda v, need=need: put(need, 1, v))
+            parts.append(self._row(row, [button("\ue8bb", lambda i=i: (only.pop(i), redraw()), "tool", "Take it out")]))
+        parts.append(_line(button("\ue710  A condition", lambda: (only.append(["between", ""]), redraw())), label("Without one, it always runs." if not only else "All of them have to be true.", "dim"), left=True))
 
         parts.append(self._title("Do this"))
         for i, step in enumerate(one["do"]):
@@ -187,7 +200,14 @@ class MoreParts(NebulaWindow):
 
             row = [Pick([(name, key) for key, (name, _) in routines.DOES.items()], step[0], change)]
             row += self._value(routines.DOES[step[0]][1], step[1], lambda v, step=step: put(step, 1, v))
-            away = [button("\ue8bb", lambda i=i: (one["do"].pop(i), redraw()), "tool", "Take it out")] if len(one["do"]) > 1 else []
+
+            def up(i: int = i) -> None:
+                one["do"].insert(i - 1, one["do"].pop(i))
+                redraw()
+
+            away = [button("\ue70e", up, "tool", "Earlier")] if i else []
+            if len(one["do"]) > 1:
+                away.append(button("\ue8bb", lambda i=i: (one["do"].pop(i), redraw()), "tool", "Take it out"))
             parts.append(self._row(row, away))
         parts.append(_line(button("\ue710  Another thing", lambda: (one["do"].append(["volume", "50"]), redraw())), left=True))
 
@@ -201,6 +221,13 @@ class MoreParts(NebulaWindow):
             if value is None:
                 toast(self, {"time": "Type a time, like 21:30", "program": "Which program?"}.get(what, "How much? Only a number"))
                 return None
+            needs = []
+            for name, given in only:
+                good = routines.tidy(routines.ONLYS[name][1], given)
+                if good is None:
+                    toast(self, "From when to when? Like 9:00 - 18:00" if name == "between" else f"Something is missing at: {routines.ONLYS[name][0]}")
+                    return None
+                needs.append([name, good])
             does = []
             for name, given in one["do"]:
                 good = routines.tidy(routines.DOES[name][1], given)
@@ -208,7 +235,7 @@ class MoreParts(NebulaWindow):
                     toast(self, f"Something is missing at: {routines.DOES[name][0]}")
                     return None
                 does.append([name, good])
-            return one | {"name": one["name"].strip()[:40] or routines.when_words(one | {"value": value}), "value": value, "do": does}
+            return one | {"name": one["name"].strip()[:40] or routines.when_words(one | {"value": value}), "value": value, "only": needs, "do": does}
 
         def save() -> None:
             if new := finished():
@@ -252,8 +279,31 @@ class MoreParts(NebulaWindow):
             return [Pick([(n, n) for n in names], now, change)] if names else [label("Save one first, under My setups", "dim")]
         if kind in routines.VALUES:
             return [Pick([(t, v) for t, v in routines.VALUES[kind]], now, change)]
-        if kind in ("percent", "minutes"):
-            return [_field(now, "10", 64, change), label("%" if kind == "percent" else "minutes")]
+        if kind in ("percent", "minutes", "seconds"):
+            return [_field(now, "10", 64, change), label("%" if kind == "percent" else kind)]
+        if kind == "span":
+            return [_field(now.replace("-", " - "), "9:00 - 18:00", 150, change)]
+        if kind == "days":
+            days = set(now)
+            made: list[QWidget] = []
+
+            def flip(day: str) -> None:
+                if days != {day}:  # one day at least
+                    days.symmetric_difference_update(day)
+                change("".join(sorted(days)))
+                for number, part in enumerate(made, 1):
+                    mark(part, str(number) in days)
+
+            for number in range(1, 8):
+                part = button(QLocale.system().dayName(number, QLocale.FormatType.ShortFormat)[:3], lambda day=str(number): flip(day), "", QLocale.system().dayName(number))
+                part.setFixedWidth(39)
+                part.setStyleSheet(f"QPushButton {{ padding: 5px 0; color: #8d9abb; background: transparent; }} QPushButton[on='yes'] {{ background: {look.colors[1]}; color: #ffffff; }}")
+                mark(part, str(number) in days)
+                made.append(part)
+            box = _line(*made)
+            if room := box.layout():
+                room.setSpacing(4)
+            return [box]
         if kind == "time":
             return [_field(now, "21:30", 90, change)]
         if kind == "words":

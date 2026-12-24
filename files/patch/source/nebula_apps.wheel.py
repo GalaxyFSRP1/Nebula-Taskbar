@@ -29,6 +29,8 @@ THINGS: dict[str, tuple[str, str]] = {
     "todo": ("To-do", "\ue9d5"),
     "learn": ("Learn", "\ue7c3"),
     "walls": ("Wallpaper maker", "\ue91b"),
+    "plans": ("Plans", "\ue8a9"),
+    "backup": ("Backup", "\ue74e"),
     "diary": ("Diary", "\ue70b"),
     "sounds": ("Mix calm sounds", "\ue767"),
     "convert": ("Change pictures", "\ue895"),

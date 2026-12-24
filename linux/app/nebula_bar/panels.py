@@ -495,7 +495,7 @@ class Calendar(Popup):
         text = self.remind.text().strip()
         found = extras.parse_reminder(text if text.lower().startswith("remind") else "remind " + text)
         if not found:
-            self.below.setText("When? Try: 10 min tea, or: at 17:30 call Sam")
+            self.below.setText("When? Try: 10 min tea, or: every day at 17:30 call Sam")
             return
         extras.add_reminder(*found)
         self.remind.clear()

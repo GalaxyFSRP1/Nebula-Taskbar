@@ -59,9 +59,9 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 ## What you get
 
 - A bar with desktops 1 to 5, weather, live CPU, GPU, memory and disk rings, internet speed, music controls, to-do list, notes, focus timer and more
-- Tap the Windows key to search apps, files, every setting and the web, or type `remind 10 min pizza`
+- Tap the Windows key to search apps, files, every setting and the web, or type `remind 10 min pizza` or `remind every day at 8 pills`
 - Game mode: quiet, fast and awake, with one click or by itself
-- Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown, pictures, quick switches, internet speed, battery, drives, clocks of the world, screen time, last screenshots, time that is over, speed test, habits, the moon, the year in dots, news, rain and air, diary, and calm sounds
+- Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown, pictures, quick switches, internet speed, battery, drives, clocks of the world, screen time, last screenshots, time that is over, speed test, habits, the moon, the year in dots, news, rain and air, diary, calm sounds, plans and backup
 - Settings of its own for Wi-Fi, Bluetooth, printers, VPN, hotspot, night light, updates, users and more
 - `Win+Shift+S` is the Snipping Tool of Windows, with a glow in your colors and a card to edit, read, pin or drag the picture. All screenshots in one window
 - On Linux `Super+Shift+S` is our own screenshot tool: draw, hide, pin and read text while you choose. Or pick Flameshot, Spectacle or any other program
@@ -70,6 +70,8 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Work: a clock for each client, and invoices as PDF
 - Prices of coins and currencies, with a message when one is where you want it
 - Compare two texts or files
+- Backup: copies of your folders on another drive, by themselves, with what you changed or deleted kept for a while
+- Plans: boards with lists of cards you drag along, with days, colors and steps
 - Diary: a page for every day and how it was, saved as text files in your Documents
 - Learn: cards for words and tests that come back when it is time, also on your desktop
 - A wallpaper maker: nebulas, auroras, hills and planets in your colors, a new one every day if you like
@@ -81,7 +83,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - A standby screen with a big clock, the weather and your music
 - The microphone off for every program with `Ctrl+Alt+Shift+F`
 - A calculator that also draws graphs and converts money
-- Games (Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi, Chess, Solitaire, Pairs, Word and Typing), Colors, Habits and a finder for duplicate files
+- Games (Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi, Chess, Solitaire, Pairs, Word, Typing and Rocks), Colors, Habits and a finder for duplicate files
 - Living wallpaper with stars, snow, rain, bubbles and more, hot corners, and an internet speed test
 - Clipboard history for text, links, pictures and files. Find it, press Enter, pasted
 - Settings > Shortcuts: every shortcut in one list. Click it, press other keys, or add your own
@@ -100,7 +102,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - The wheel: eight things of your choice around your mouse
 - Your time: which programs you used, hour by hour, with limits if you want
 - Numbers over games: processor, graphics card, heat and memory in a corner
-- Routines: when OBS starts, at 23:00 or when you walk away, your PC does what you want
+- Routines: when OBS starts, at 23:00 or when you walk away, your PC does what you want, and only when your conditions are true
 - A status panel with everything about your PC in one place
 - Its own Settings, Files, Notepad, Calculator, Picture Viewer and Task Manager
 - Alt+Tab with live pictures of every window, on all desktops
@@ -108,6 +110,8 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Rests while a game fills the screen
 - A theme maker with 36 ready themes. Pick three colors yourself, or take them from your wallpaper
 - Matching themes for Terminal, VS Code, OBS and browsers
+
+![Plans, Backup, Rocks and Notes](preview-plans.jpg)
 
 ![Chess, Diary, Calm sounds and To-do](preview-chess.jpg)
 

@@ -110,21 +110,94 @@ _CLOCK = re.compile(r"^at\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", re.I)
 _START = re.compile(r"^(remind(?:\s+me)?|timer|alarm)\b\s*", re.I)
 
 
-def parse_reminder(text: str, now: datetime | None = None) -> tuple[float, str] | None:
-    """ "10 min tea", "remind me in 1 h 30 min to stretch", "remind at 5:30 pm call Sam". None when it is something else."""
+_AGAIN = re.compile(r"^every\s+((?:\d+\s*)?(?:minutes?|mins?|hours?|hrs?|h)\b|day\b|morning\b|evening\b|weekend\b|(?:week|work)days?\b|(?:(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:days?)?\b[\s,]*(?:and\s+)?)+)[\s,]*", re.I)
+_LATER = re.compile(r"\s+at\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$", re.I)
+
+
+def _hour(clock: Any) -> tuple[int, int] | None:
+    hour, minute, half = int(clock[1]), int(clock[2] or 0), (clock[3] or "").lower()
+    if minute > 59 or hour > 23 or (half and not 1 <= hour <= 12):
+        return None
+    return (hour % 12 + (12 if half == "pm" else 0) if half else hour), minute
+
+
+def next_time(again: str, last: float, now: float) -> float:
+    """When one that comes back is due next. again is m45 for every 45 minutes, or d135 for those days of the week."""
+    if again[0] == "m":
+        step = int(again[1:]) * 60
+        return last + step * (int((now - last) // step) + 1) if now >= last else last
+    moment = datetime.fromtimestamp(last)
+    while moment.timestamp() <= now or str(moment.isoweekday()) not in again:
+        moment += timedelta(days=1)  # on the clock, so summer time changes nothing
+    return moment.timestamp()
+
+
+def again_words(again: str) -> str:
+    if not _good(again):
+        return ""
+    if again[0] == "m":
+        count = int(again[1:])
+        return "every hour" if count == 60 else f"every {count // 60} hours" if count % 60 == 0 else f"every {count} minutes"
+    from nebula_apps.routines import day_names
+
+    said = day_names(again[1:])
+    return said[0].lower() + said[1:] if again == "d1234567" else said
+
+
+def _good(again: Any) -> bool:
+    return isinstance(again, str) and bool(re.fullmatch(r"m[1-9]\d{0,4}|d[1-7]{1,7}", again))
+
+
+def _every(rest: str, found: Any, now: datetime) -> tuple[float, str, str] | None:
+    """ "every day at 8 take the pills", "every mon and thu at 18:30 trash", "every 2 hours drink something"."""
+    kind = found[1].lower()
+    rest = rest[found.end() :]
+    if length := re.match(r"(\d*)\s*(m|h)", kind) if not kind.startswith("mo") else None:
+        count = int(length[1] or 1) * (60 if length[2] == "h" else 1)
+        if not 1 <= count <= 1440:
+            return None
+        return now.timestamp() + count * 60, _said(rest), f"m{count}"
+    clock = _CLOCK.match(rest)
+    if clock:
+        rest = rest[clock.end() :]
+    elif clock := _LATER.search(rest):
+        rest = rest[: clock.start()]
+    time_ = _hour(clock) if clock else (8, 0) if kind == "morning" else (19, 0) if kind == "evening" else (9, 0)
+    if time_ is None:
+        return None
+    if kind in ("day", "morning", "evening"):
+        days = "1234567"
+    elif kind == "weekend":
+        days = "67"
+    elif kind.startswith(("weekday", "workday")):
+        days = "12345"
+    else:
+        days = "".join(sorted({str(["mon", "tue", "wed", "thu", "fri", "sat", "sun"].index(name[:3]) + 1) for name in re.findall(r"[a-z]+", kind) if name != "and"}))
+    first = now.replace(hour=time_[0], minute=time_[1], second=0, microsecond=0)
+    again = "d" + days
+    return next_time(again, first.timestamp(), now.timestamp()), _said(rest), again
+
+
+def _said(rest: str) -> str:
+    return re.sub(r"^\s*(?:to|for|:|-)\s+", "", rest).strip()[:120] or "Time is up"
+
+
+def parse_reminder(text: str, now: datetime | None = None) -> tuple[float, str, str] | None:
+    """ "10 min tea", "remind me in 1 h 30 min to stretch", "remind at 5:30 pm call Sam", "remind every day at 8 pills".
+    When, what, and how it comes back ("" when it doesn't). None when it is something else."""
     now = now or datetime.now()
     rest = text.strip()
     asked = _START.match(rest)
     if asked:
         rest = rest[asked.end() :]
     rest = re.sub(r"^in\s+(?=\d)", "", rest, flags=re.I)
+    if asked and (found := _AGAIN.match(rest)):
+        return _every(rest, found, now)
     clock = _CLOCK.match(rest) if asked else None
     if clock:
-        hour, minute, half = int(clock[1]), int(clock[2] or 0), (clock[3] or "").lower()
-        if minute > 59 or hour > 23 or (half and not 1 <= hour <= 12):
+        if (exact := _hour(clock)) is None:
             return None
-        if half:
-            hour = hour % 12 + (12 if half == "pm" else 0)
+        (hour, minute), half = exact, clock[3]
         when_ = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
         if when_ <= now and not half and hour < 12 and when_ + timedelta(hours=12) > now:
             when_ += timedelta(hours=12)  # "at 5" in the afternoon is 5 pm
@@ -148,7 +221,7 @@ def parse_reminder(text: str, now: datetime | None = None) -> tuple[float, str] 
             return None
         rest = rest[end:]
         due = now.timestamp() + seconds
-    return due, re.sub(r"^\s*(?:to|for|:|-)\s+", "", rest).strip()[:120] or "Time is up"
+    return due, _said(rest), ""
 
 
 def reminders() -> list[dict[str, Any]]:
@@ -156,8 +229,8 @@ def reminders() -> list[dict[str, Any]]:
     return sorted((r for r in found if isinstance(r, dict) and isinstance(r.get("when"), (int, float))), key=lambda r: r["when"])
 
 
-def add_reminder(due: float, text: str) -> None:
-    write_json(art("reminders.json"), [*reminders(), {"when": due, "text": text}])
+def add_reminder(due: float, text: str, again: str = "") -> None:
+    write_json(art("reminders.json"), [*reminders(), {"when": due, "text": text} | ({"again": again} if again else {})])
 
 
 def drop_reminder(due: float, text: str) -> None:
@@ -165,12 +238,13 @@ def drop_reminder(due: float, text: str) -> None:
 
 
 def take_due(now: float | None = None) -> list[dict[str, Any]]:
-    """The ones whose time has come. They are taken off the list."""
+    """The ones whose time has come. They are taken off the list, or get their next time when they come back."""
     now = now or time.time()
     every = reminders()
     due = [r for r in every if r["when"] <= now]
     if due:
-        write_json(art("reminders.json"), [r for r in every if r["when"] > now])
+        later = [r | {"when": next_time(r["again"], r["when"], now)} for r in due if _good(r.get("again"))]
+        write_json(art("reminders.json"), [r for r in every if r["when"] > now] + later)
     return due
 
 

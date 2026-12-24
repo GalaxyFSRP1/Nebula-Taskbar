@@ -24,6 +24,7 @@ WM_COPYDATA, WM_QUERYENDSESSION = 0x4A, 0x11
 # Windows of our own: the file they are in, and their name there
 WINDOWS = {
     "apps": ("allapps", "Apps"),
+    "backup": ("backup", "Backup"),
     "calendar": ("days", "Days"),
     "colors": ("colors", "Colors"),
     "diary": ("diary", "Diary"),
@@ -43,6 +44,7 @@ WINDOWS = {
     "space": ("space", "Space"),
     "speed": ("speed", "Speed"),
     "terminal": ("terminal", "Terminal"),
+    "plans": ("plans", "Plans"),
     "prices": ("prices", "Prices"),
     "compare": ("compare", "Compare"),
     "convert": ("convert", "Convert"),
@@ -338,6 +340,12 @@ def do(what: str) -> None:
             card.emit("It is in your diary", rest) if diary.add(rest) else open_app("diary")
         except OSError as error:
             card.emit("Not saved", str(error.strerror))
+    elif what == "plan":
+        from nebula_apps import plans
+
+        card.emit("On your plan", title) if (title := plans.add(rest)) else open_app("plans")
+    elif what == "backup":
+        routines_now("backup")
     elif what == "read":
         from nebula_apps import aloud
 
@@ -404,9 +412,9 @@ def do(what: str) -> None:
         found = extras.parse_reminder("remind " + rest)
         if found:
             extras.add_reminder(*found)
-            card.emit("I will remind you", f"{when(found[0])}   {found[1]}")
+            card.emit("I will remind you", f"{when(found[0])}{', then ' + extras.again_words(found[2]) if found[2] else ''}   {found[1]}")
         else:
-            card.emit("When?", "Try: remind 10 min tea, or remind at 17:30 call Sam")
+            card.emit("When?", "Try: remind 10 min tea, or remind every day at 17:30 call Sam")
     elif what == "forget":
         due, _, text = rest.partition(" ")
         extras.drop_reminder(float(due), text)
@@ -484,6 +492,19 @@ _bell: Any = None
 _days: Any = None
 _reminders.stamp = _reminders.next = None  # type: ignore[attr-defined]
 _watch: Any = None
+
+
+def routines_now(what: str) -> None:
+    from nebula_apps import routines
+
+    routines.act(what, "")
+
+
+def _backups() -> None:
+    from nebula_apps import backup
+
+    if os.path.exists(art("backup.json")):
+        win.in_background(backup.look)
 
 
 def _lists() -> None:
@@ -1142,6 +1163,10 @@ def main(arguments: list[str]) -> int:
     events.timeout.connect(routines.look)
     events.timeout.connect(_lists)
     events.start()
+    copies = QTimer()
+    copies.setInterval(60_000)
+    copies.timeout.connect(_backups)
+    copies.start()
     QTimer.singleShot(2500, bring_notes)
     if wish == "keep":
         QTimer.singleShot(1500, lambda: switcher().winId())  # ready before the first Alt+Tab

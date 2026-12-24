@@ -80,6 +80,8 @@ widgets:
         - { title: "\uE9D5   To-do", uri: "nebula:todo" }
         - { title: "\uE7C3   Learn", uri: "nebula:learn" }
         - { title: "\uE70B   Diary", uri: "nebula:diary" }
+        - { title: "\uE8A9   Plans", uri: "nebula:plans" }
+        - { title: "\uE74E   Backup", uri: "nebula:backup" }
         - { title: "\uE91B   Wallpaper maker", uri: "nebula:walls" }
         - { title: "\uE94C   Money", uri: "nebula:money" }
         - { title: "\uE823   Work", uri: "nebula:work" }

@@ -21,11 +21,14 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("The same part again", "A screenshot of the same place as last time", "\ue72c", "repeat last screenshot region snip", "shot again"),
     ("Copy a color from the screen", "Click it, and it is copied", "\ue790", "eyedropper color picker hex pipette", "shot color"),
     ("Colors", "Mix one, find what goes with it, make it your theme", "\ue790", "color picker palette hex rgb hsl cmyk contrast eyedropper", "colors"),
-    ("Games", "Chess, Solitaire, Reversi, Pairs, Word, Typing, Blocks, Bricks, Snake, 2048, Mines, Sudoku and Four in a row", "\ue7fc", "play chess cards klondike othello memory wordle guess type speed wpm tetris snake 2048 minesweeper breakout sudoku connect four arcade solitaire bored", "games"),
+    ("Games", "Chess, Solitaire, Reversi, Pairs, Word, Typing, Blocks, Bricks, Snake, 2048, Mines, Sudoku Four in a row and Rocks", "\ue7fc", "play asteroids space chess cards klondike othello memory wordle guess type speed wpm tetris snake 2048 minesweeper breakout sudoku connect four arcade solitaire bored", "games"),
     ("Habits", "What you want to do every day, and how many days in a row", "\ue73e", "streak daily tracker routine goals", "habits"),
     ("To-do", "What you still have to do", "\ue9d5", "todo list tasks remember shopping checklist", "todo"),
     ("Learn", "Cards for words, tests and names", "\ue7c3", "flashcards vocabulary study school language anki quizlet", "learn"),
     ("Wallpaper maker", "New pictures in your colors, one every day if you like", "\ue91b", "background desktop picture generate abstract space aurora planet", "walls"),
+    ("Plans", "Boards with lists of cards you drag along", "\ue8a9", "kanban board trello project cards tasks", "plans"),
+    ("Backup", "Copies of your folders on another drive", "\ue74e", "restore copy save usb external drive safe file history", "backup"),
+    ("Make the backups now", "All of them, one after the other", "\ue74e", "backup copy save start", "do backup"),
     ("Diary", "A page for every day, and how it was", "\ue70b", "journal mood write day log memory", "diary"),
     ("Mix calm sounds", "Rain, a campfire, wind, a train and more, with a timer", "\ue767", "ambient noise sleep focus relax mixer fire forest crickets", "sounds"),
     ("Change pictures", "Many at once: smaller, another format, or one PDF", "\ue895", "convert resize images photos jpg png webp pdf compress batch shrink", "convert"),
@@ -191,8 +194,8 @@ class NebulaProvider(BaseProvider):
         sign = picture("\ue823", _colors())
         found = extras.parse_reminder(text)
         if found:
-            due, words = found
-            return [ProviderResult(title=f"Remind me: {words}", description=when(due), icon_char=sign, provider=self.name, action_data={"add": [due, words]})]
+            due, words, again = found
+            return [ProviderResult(title=f"Remind me: {words}", description=when(due) + (f", then {extras.again_words(again)}" if again else ""), icon_char=sign, provider=self.name, action_data={"add": [due, words, again]})]
         first, _, rest = text.partition(" ")
         if first.lower() in ("spent", "earned") and rest.strip():
             from nebula_apps import money
@@ -201,6 +204,11 @@ class NebulaProvider(BaseProvider):
                 return [ProviderResult(title=f"{money.show(abs(got[0]))}   {got[1]}", description=f"{first.capitalize()}, {got[2]}. Enter puts it in Money", icon_char=picture("\ue94c", _colors()), provider=self.name, action_data={"do": f"do {first.lower()} {rest}"})]
         if first.lower() == "diary" and rest.strip():
             return [ProviderResult(title=rest.strip(), description="Enter writes it in your diary, with the time", icon_char=picture("\ue70b", _colors()), provider=self.name, action_data={"do": "do diary " + rest.strip()})]
+        if first.lower() == "plan" and rest.strip():
+            from nebula_apps import todos
+
+            title, day, _star = todos.understand(rest)
+            return [ProviderResult(title=title, description="Enter puts it on your plan" + (f", for {todos.day_words(day)[0]}" if day else ""), icon_char=picture("\ue8a9", _colors()), provider=self.name, action_data={"do": "do plan " + rest.strip()})]
         if first.lower() == "todo" and rest.strip():
             from nebula_apps import todos
 
@@ -208,10 +216,10 @@ class NebulaProvider(BaseProvider):
             return [ProviderResult(title=title, description="Enter puts it on your to-do list" + (f", for {todos.day_words(day)[0]}" if day else "") + (f", {often.lower()}" if (often := todos.repeat_words(todos.repeat_of(rest)[1])) else ""), icon_char=picture("\ue9d5", _colors()), provider=self.name, action_data={"do": "do todo " + rest})]
         if text.split(" ")[0].lower() not in ("remind", "reminder", "reminders", "timer", "alarm"):
             return []
-        results = [ProviderResult(title="Remind me", description="Type when and what, like: remind 10 min tea, or: remind at 17:30 call Sam", icon_char=sign, provider=self.name)]
+        results = [ProviderResult(title="Remind me", description="Type when and what, like: remind 10 min tea, or: remind every day at 17:30 call Sam", icon_char=sign, provider=self.name)]
         for one in extras.reminders()[:8]:
             words = str(one.get("text", ""))
-            results.append(ProviderResult(title=words, description=when(one["when"]) + "   Enter deletes it", icon_char=sign, provider=self.name, action_data={"drop": [one["when"], words]}))
+            results.append(ProviderResult(title=words, description=when(one["when"]) + (f", {often}" if (often := extras.again_words(one.get("again", ""))) else "") + "   Enter deletes it", icon_char=sign, provider=self.name, action_data={"drop": [one["when"], words]}))
         return results
 
     def _routines(self, query: list[str], colors: tuple[str, str, str]) -> list[tuple[int, ProviderResult]]:

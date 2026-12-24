@@ -91,6 +91,7 @@ $AppsList  = [ordered]@{
     'Nebula Space' = 'space'; 'Nebula Fonts' = 'fonts'; 'Nebula Screenshots' = 'gallery'; 'Nebula Speed Test' = 'speed'
     'Nebula Colors' = 'colors'; 'Nebula Games' = 'games'; 'Nebula Habits' = 'habits'; 'Nebula Duplicate Files' = 'twins'
     'Nebula Money' = 'money'; 'Nebula Work' = 'work'; 'Nebula Prices' = 'prices'; 'Nebula Compare' = 'compare'
+    'Nebula Plans' = 'plans'; 'Nebula Backup' = 'backup'
     'Nebula Diary' = 'diary'; 'Nebula Calm Sounds' = 'sounds'
     'Nebula Wallpaper Maker' = 'walls'; 'Nebula Change Pictures' = 'convert'
     'Nebula Learn' = 'learn'; 'Nebula Passwords' = 'passwords'

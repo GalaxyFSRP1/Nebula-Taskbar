@@ -91,7 +91,8 @@ THE APPS (star menu, Start menu, or the shortcut)
   Paint            Ctrl+Alt+Shift+B   Draw, or change a picture. Shapes, text, fill, select
                    and move, crop, turn
   Calendar         Ctrl+Alt+Shift+Y   Your events with a reminder. Reads and saves .ics
-  Notes            Ctrl+Alt+Shift+N   Stick them on the screen
+  Notes            Ctrl+Alt+Shift+N   Stick them on the screen. Ctrl+Enter makes
+                   a box to tick, the pin keeps a note at the top
   Music and films  Ctrl+Alt+Shift+J   Plays your folders
   Terminal         Ctrl+Alt+Shift+H   Commands, with tabs
   Voice recorder, Fonts and What fills the drive are in All our apps
@@ -107,6 +108,9 @@ THE APPS (star menu, Start menu, or the shortcut)
   To-do            The list from the bar, with days, important ones and reminders.
                    Type "call Sam tomorrow !" (Ctrl+Alt+Shift+G), or "water the plants
                    every friday" for what comes again
+  Plans            Boards with lists of cards to drag along. Ctrl and an arrow moves one
+                   too, Ctrl+Z takes it back. Or type plan call Sam friday in the search
+  Backup           Copies of your folders on another drive. See BACKUP below
   Diary            A page for every day, and how it was. Each one is a text file in
                    Documents > Diary. Or type diary met Sam in the search of the bar
   Calm sounds      Nine sounds to mix, with a timer. See RULER AND CALM SOUNDS
@@ -117,7 +121,7 @@ THE APPS (star menu, Start menu, or the shortcut)
   Change pictures  Many at once: smaller, another format, or one PDF. Yours stay as they are
   Passwords        Makes strong ones and saves none. A copied one is gone after 45 seconds
   Games            Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi,
-                   Chess, Solitaire, Pairs, Word and Typing
+                   Chess, Solitaire, Pairs, Word, Typing and Rocks
   Read aloud       Copy a text and type read in the search of the bar. Again to stop it
   Colors           Mix one, take one from the screen, find what goes with it, or make it
                    your theme
@@ -150,7 +154,7 @@ YOUR CHOICES (in Settings)
 DESKTOP CARDS
   Clock, weather, music, your PC, calendar, to-do list, note, countdown, pictures,
   quick switches, internet speed, battery, drives, clocks of the world, screen time, last
-  screenshots, time that is over, speed test, habits, the moon, the year in dots, news, rain and air, diary, calm sounds, on the
+  screenshots, time that is over, speed test, habits, the moon, the year in dots, news, rain and air, diary, calm sounds, plans, backup, on the
   desktop under your windows. Switch them on in Settings > Desktop cards. Drag to move, right-click for size and choices. Lock them there so that they can't move.
 
 SCREENSHOTS
@@ -233,6 +237,19 @@ NUMBERS OVER GAMES
 ROUTINES
   When something happens, your PC does what you want. Settings > Routines has a few to
   start with. Type the name of one in the search to start it yourself.
+  "Only if" makes it wait for more: between two times, on some days, while a program is
+  open, in a Wi-Fi, with the charger in. All of them have to be true. "Wait" makes a
+  break between two things.
+
+BACKUP
+  Click New backup, pick your folders and another drive, and how often. In the folder
+  "Nebula backup" there, Now has the newest copies and Before has what you changed or
+  deleted. They are normal files. Bring back finds one and puts it where it was, next to
+  the one that is there now. Your own folders are only read.
+  Is the drive not plugged in? Then it copies when you plug it in, and tells you when the
+  copies are getting old. Files that are only in the cloud (OneDrive) are left out.
+  A drive that is always in the PC can be lost together with it, so a USB drive that you
+  keep somewhere else is better.
 
 ALT+TAB
   Hold Alt and tap Tab. Shift goes back, arrow keys and the mouse work too, 1 to 9 goes
@@ -245,6 +262,8 @@ SEARCH
   Shortcuts like Win+E, Win+D and Win+L work as always. Alt+Space opens it too.
   Just type        apps, all settings, sums like 12*7.5, web, shut down
   Reminders        remind 10 min pizza, or: remind at 17:30 call Sam. "remind" shows them
+                   Again and again: remind every day at 8 pills, every monday at 9
+                   trash, every 2 hours drink
   Commands         game mode, next wallpaper, surprise colors, dark or light, keep awake,
                    desktop icons, restart the bar, clean up, screenshot, desktop cards,
                    clipboard, the wheel, your time, numbers in the corner,

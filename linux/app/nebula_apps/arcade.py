@@ -1,4 +1,4 @@
-"""Small games in your colors: Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi, Chess, Solitaire, Pairs, Word and Typing."""
+"""Small games in your colors: Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi, Chess, Solitaire, Pairs, Word, Typing and Rocks."""
 
 import math
 import random
@@ -1769,6 +1769,169 @@ class Word(Game):
             self.words(paint, room, {"enter": "Enter", "back": "Back"}.get(letter, letter.upper()), size * (0.36 if len(letter) > 1 else 0.44), "#6b7696" if known.get(letter) == "-" else "#ffffff")
 
 
+class Rocks(Game):
+    name, hint = "Rocks", "Left and right turn, up flies, Space shoots. Rocks break into smaller ones"
+    wide, high, tick = 30, 21, 16
+    SIZES = (0.55, 1.05, 1.9)
+    HELD = {Qt.Key.Key_Left: "l", Qt.Key.Key_A: "l", Qt.Key.Key_Right: "r", Qt.Key.Key_D: "r", Qt.Key.Key_Up: "u", Qt.Key.Key_W: "u", Qt.Key.Key_Space: "s"}
+
+    def fresh(self) -> None:
+        self.x, self.y, self.vx, self.vy, self.turn = 15.0, 10.5, 0.0, 0.0, -math.pi / 2
+        self.held: set[str] = set()
+        self.shots: list[list[float]] = []
+        self.dust: list[list[float]] = []
+        self.rocks: list[list[Any]] = []
+        self.gifts: list[list[Any]] = []
+        self.lives, self.level, self.load, self.safe, self.triple, self.next = 3, 0, 0, 120, 0, 10_000
+        self.stars = [(random.uniform(0, 30), random.uniform(0, 21), random.uniform(0.02, 0.07)) for _ in range(70)]
+        self._wave()
+
+    def _rock(self, size: int, x: float, y: float) -> None:
+        way, fast = random.uniform(0, math.tau), random.uniform(0.6, 1.0) * (0.035 + self.level * 0.005) * (2.1 - size * 0.55)
+        edge = [random.uniform(0.76, 1.1) for _ in range(11)]
+        self.rocks.append([x, y, math.cos(way) * fast, math.sin(way) * fast, size, random.uniform(0, 6), random.uniform(-0.03, 0.03), edge])
+
+    def _wave(self) -> None:
+        self.level += 1
+        for _ in range(min(10, 2 + self.level)):
+            while True:  # never right on top of the ship
+                x, y = random.uniform(0, self.wide), random.uniform(0, self.high)
+                if math.hypot(*self._far(x, y, self.x, self.y)) > 6:
+                    break
+            self._rock(2, x, y)
+
+    def _far(self, x: float, y: float, a: float, b: float) -> tuple[float, float]:
+        """The shortest way between two spots, also over the edge."""
+        return (x - a + self.wide / 2) % self.wide - self.wide / 2, (y - b + self.high / 2) % self.high - self.high / 2
+
+    def _burst(self, x: float, y: float, many: int, color: float) -> None:
+        for _ in range(many):
+            way, fast = random.uniform(0, math.tau), random.uniform(0.02, 0.16)
+            self.dust.append([x, y, math.cos(way) * fast, math.sin(way) * fast, random.randint(16, 42), color])
+
+    def step(self) -> None:
+        self.turn += (("r" in self.held) - ("l" in self.held)) * 0.075
+        if "u" in self.held:
+            self.vx += math.cos(self.turn) * 0.0062
+            self.vy += math.sin(self.turn) * 0.0062
+            self.dust.append([self.x - math.cos(self.turn) * 0.6, self.y - math.sin(self.turn) * 0.6, self.vx - math.cos(self.turn + random.uniform(-0.4, 0.4)) * 0.12, self.vy - math.sin(self.turn + random.uniform(-0.4, 0.4)) * 0.12, 14, 0.95])
+        self.vx, self.vy = self.vx * 0.988, self.vy * 0.988
+        self.x, self.y = (self.x + self.vx) % self.wide, (self.y + self.vy) % self.high
+        self.load, self.safe, self.triple = max(0, self.load - 1), max(0, self.safe - 1), max(0, self.triple - 1)
+        if "s" in self.held and not self.load:
+            self.load = 11
+            for aside in (-0.2, 0, 0.2) if self.triple else (0,):
+                a, b = math.cos(self.turn + aside), math.sin(self.turn + aside)
+                self.shots.append([self.x + a * 0.7, self.y + b * 0.7, self.vx + a * 0.33, self.vy + b * 0.33, 52])
+        for one in (*self.shots, *self.dust):
+            one[0], one[1], one[4] = (one[0] + one[2]) % self.wide, (one[1] + one[3]) % self.high, one[4] - 1
+        self.dust = [d for d in self.dust if d[4] > 0][-300:]
+        for rock in self.rocks:
+            rock[0], rock[1], rock[5] = (rock[0] + rock[2]) % self.wide, (rock[1] + rock[3]) % self.high, rock[5] + rock[6]
+        left = []
+        for shot in self.shots:
+            hit = next((r for r in self.rocks if math.hypot(*self._far(shot[0], shot[1], r[0], r[1])) < self.SIZES[r[4]]), None)
+            if hit:
+                self._break(hit)
+            elif shot[4] > 0:
+                left.append(shot)
+        self.shots = left
+        for gift in list(self.gifts):
+            gift[3] -= 1
+            if math.hypot(*self._far(self.x, self.y, gift[0], gift[1])) < 1.1:
+                self.gifts.remove(gift)
+                self.score += 100
+                if gift[2] == "+1":
+                    self.lives = min(6, self.lives + 1)
+                else:
+                    self.triple = 60 * 9
+            elif gift[3] <= 0:
+                self.gifts.remove(gift)
+        if not self.safe and any(math.hypot(*self._far(self.x, self.y, r[0], r[1])) < self.SIZES[r[4]] + 0.32 for r in self.rocks):
+            self._crash()
+        if self.score >= self.next:
+            self.lives, self.next = min(6, self.lives + 1), self.next + 10_000
+        if not self.rocks and not self.over:
+            self.safe = max(self.safe, 90)
+            self._wave()
+
+    def _break(self, rock: list[Any]) -> None:
+        self.rocks.remove(rock)
+        self.score += (100, 50, 20)[rock[4]]
+        self._burst(rock[0], rock[1], 6 + rock[4] * 6, rock[4] / 2)
+        if rock[4]:
+            for _ in range(2):
+                self._rock(rock[4] - 1, rock[0], rock[1])
+        elif random.random() < 0.07:
+            self.gifts.append([rock[0], rock[1], random.choice(("x3", "x3", "+1")), 60 * 9])
+
+    def _crash(self) -> None:
+        self._burst(self.x, self.y, 46, 0.1)
+        self.lives -= 1
+        self.x, self.y, self.vx, self.vy, self.turn, self.safe, self.triple = 15.0, 10.5, 0.0, 0.0, -math.pi / 2, 150, 0
+        if self.lives <= 0:
+            self.end()
+
+    def keyPressEvent(self, a0: Any) -> None:
+        if (way := self.HELD.get(a0.key())) and not self.over:  # held keys, not single steps
+            self.go()
+            self.held.add(way)
+            self.told()
+        else:
+            super().keyPressEvent(a0)
+
+    def keyReleaseEvent(self, a0: Any) -> None:
+        if not a0.isAutoRepeat():
+            self.held.discard(self.HELD.get(a0.key(), ""))
+
+    def rest(self) -> None:
+        self.held.clear()
+        super().rest()
+
+    def draw(self, paint: QPainter, size: float) -> None:
+        paint.setClipRect(QRectF(0, 0, self.wide * size, self.high * size))
+        paint.setPen(Qt.PenStyle.NoPen)
+        paint.setBrush(QColor(255, 255, 255, 90))
+        for x, y, big in self.stars:
+            paint.drawEllipse(QPointF(x * size, y * size), big * size, big * size)
+        for x, y, _a, _b, left, share in self.dust:
+            color = rainbow(share)
+            color.setAlpha(min(255, left * 9))
+            paint.setBrush(color)
+            paint.drawEllipse(QPointF(x * size, y * size), size * 0.09, size * 0.09)
+        for x, y, _a, _b, kind, turn, _c, edge in self.rocks:
+            wide = self.SIZES[kind]
+            spots = [(math.cos(turn + i * math.tau / 11) * wide * far, math.sin(turn + i * math.tau / 11) * wide * far) for i, far in enumerate(edge)]
+            color = rainbow(1 - kind / 2)
+            paint.setPen(QPen(color.lighter(125), max(1.2, size * 0.09)))
+            color.setAlpha(75)
+            paint.setBrush(color)
+            for dx in (-self.wide, 0, self.wide):  # half over the edge shows on both sides
+                for dy in (-self.high, 0, self.high):
+                    if -2.2 < x + dx < self.wide + 2.2 and -2.2 < y + dy < self.high + 2.2:
+                        paint.drawPolygon(QPolygonF([QPointF((x + dx + a) * size, (y + dy + b) * size) for a, b in spots]))
+        paint.setPen(Qt.PenStyle.NoPen)
+        for x, y, what, left in self.gifts:
+            if left > 120 or left // 8 % 2:
+                paint.setBrush(QColor(255, 255, 255, 235))
+                paint.drawEllipse(QPointF(x * size, y * size), size * 0.62, size * 0.62)
+                self.words(paint, QRectF((x - 1) * size, (y - 0.5) * size, 2 * size, size), what, size * 0.55, "#101630")
+                paint.setPen(Qt.PenStyle.NoPen)
+        paint.setBrush(QColor("#ffffff"))
+        for x, y, *_ in self.shots:
+            paint.drawEllipse(QPointF(x * size, y * size), size * 0.13, size * 0.13)
+        if not self.over and not (self.safe and self.going and self.safe // 7 % 2):
+            self._ship(paint, size, self.x, self.y, self.turn, 0.62)
+        for i in range(self.lives):
+            self._ship(paint, size, 0.9 + i * 0.95, 0.95, -math.pi / 2, 0.36)
+        self.words(paint, QRectF((self.wide - 5.2) * size, 0.35 * size, 5 * size, 1.2 * size), f"Level {self.level}", size * 0.7, SOFT)
+
+    def _ship(self, paint: QPainter, size: float, x: float, y: float, turn: float, wide: float) -> None:
+        paint.setPen(QPen(QColor("#ffffff"), max(1.0, size * 0.07)))
+        paint.setBrush(QColor(look.colors[0]))
+        paint.drawPolygon(QPolygonF([QPointF((x + math.cos(turn + a) * wide * far) * size, (y + math.sin(turn + a) * wide * far) * size) for a, far in ((0, 1.2), (2.5, 1.0), (math.pi, 0.45), (-2.5, 1.0))]))
+
+
 class Arcade(NebulaWindow):
     app_name, app_code = "Games", "\ue7fc"
 
@@ -1779,7 +1942,7 @@ class Arcade(NebulaWindow):
         side = QVBoxLayout()
         side.setSpacing(4)
         self.stack = QStackedWidget()
-        self.games: list[Game] = [kind(self._told) for kind in (Blocks, Bricks, Snake, Twenty, Mines, Sudoku, Four, Reversi, Chess, Cards, Pairs, Word, Typing)]
+        self.games: list[Game] = [kind(self._told) for kind in (Blocks, Bricks, Snake, Twenty, Mines, Sudoku, Four, Reversi, Chess, Cards, Pairs, Word, Typing, Rocks)]
         self.picks = []
         for i, game in enumerate(self.games):
             self.stack.addWidget(game)
@@ -1817,7 +1980,7 @@ class Arcade(NebulaWindow):
         QTimer.singleShot(0, self.game().setFocus)
 
     def _told(self) -> None:
-        if not hasattr(self, "best") or len(self.games) < 13:
+        if not hasattr(self, "best") or len(self.games) < 14:
             return
         game, best = self.game(), scores()
         if isinstance(game, Mines):
