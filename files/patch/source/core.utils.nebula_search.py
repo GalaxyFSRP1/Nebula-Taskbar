@@ -21,11 +21,13 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("The same part again", "A screenshot of the same place as last time", "\ue72c", "repeat last screenshot region snip", "shot again"),
     ("Copy a color from the screen", "Click it, and it is copied", "\ue790", "eyedropper color picker hex pipette", "shot color"),
     ("Colors", "Mix one, find what goes with it, make it your theme", "\ue790", "color picker palette hex rgb hsl cmyk contrast eyedropper", "colors"),
-    ("Games", "Solitaire, Reversi, Pairs, Word, Typing, Blocks, Bricks, Snake, 2048, Mines, Sudoku and Four in a row", "\ue7fc", "play cards klondike othello memory wordle guess type speed wpm tetris snake 2048 minesweeper breakout sudoku connect four arcade solitaire bored", "games"),
+    ("Games", "Chess, Solitaire, Reversi, Pairs, Word, Typing, Blocks, Bricks, Snake, 2048, Mines, Sudoku and Four in a row", "\ue7fc", "play chess cards klondike othello memory wordle guess type speed wpm tetris snake 2048 minesweeper breakout sudoku connect four arcade solitaire bored", "games"),
     ("Habits", "What you want to do every day, and how many days in a row", "\ue73e", "streak daily tracker routine goals", "habits"),
     ("To-do", "What you still have to do", "\ue9d5", "todo list tasks remember shopping checklist", "todo"),
     ("Learn", "Cards for words, tests and names", "\ue7c3", "flashcards vocabulary study school language anki quizlet", "learn"),
     ("Wallpaper maker", "New pictures in your colors, one every day if you like", "\ue91b", "background desktop picture generate abstract space aurora planet", "walls"),
+    ("Diary", "A page for every day, and how it was", "\ue70b", "journal mood write day log memory", "diary"),
+    ("Mix calm sounds", "Rain, a campfire, wind, a train and more, with a timer", "\ue767", "ambient noise sleep focus relax mixer fire forest crickets", "sounds"),
     ("Change pictures", "Many at once: smaller, another format, or one PDF", "\ue895", "convert resize images photos jpg png webp pdf compress batch shrink", "convert"),
     ("Passwords", "Makes strong ones, and saves none", "\ue72e", "password generator random secure pin passphrase", "passwords"),
     ("Read copied text aloud", "Again to stop it", "\ue767", "speak voice tts listen narrator", "do read"),
@@ -78,7 +80,7 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Run", "A program, folder or website", "\ue768", "run dialog win+r execute start", "runbox"),
     ("New password", "A strong one, copied. Nobody keeps it", "\ue72e", "generate random secure passwort", "do password"),
     ("Rest your eyes", "A break every 20 minutes or every hour", "\ue708", "health pause remind stretch", "settings extras"),
-    ("Calm sounds", "On or off: rain, waves, space or a fan", "\ue767", "white brown noise sleep focus relax ambient rain waves", "do calm"),
+    ("Calm sounds", "On or off: the one you had last", "\ue767", "white brown noise sleep focus relax ambient rain waves", "do calm"),
     ("Take my setup to another PC", "A file for Windows and Linux", "\ue8c8", "export import backup move sync settings", "settings setups"),
     ("Shortcuts", "All keys: change them, or add your own", "\ue765", "keyboard hotkeys keys hotkey", "settings shortcuts"),
     ("The wheel", "Eight things around your mouse", "\ue739", "radial menu quick launch circle", "wheel"),
@@ -197,11 +199,13 @@ class NebulaProvider(BaseProvider):
 
             if got := money.understand(rest if first.lower() == "spent" else "+" + rest.strip().lstrip("+")):
                 return [ProviderResult(title=f"{money.show(abs(got[0]))}   {got[1]}", description=f"{first.capitalize()}, {got[2]}. Enter puts it in Money", icon_char=picture("\ue94c", _colors()), provider=self.name, action_data={"do": f"do {first.lower()} {rest}"})]
+        if first.lower() == "diary" and rest.strip():
+            return [ProviderResult(title=rest.strip(), description="Enter writes it in your diary, with the time", icon_char=picture("\ue70b", _colors()), provider=self.name, action_data={"do": "do diary " + rest.strip()})]
         if first.lower() == "todo" and rest.strip():
             from nebula_apps import todos
 
             title, day, _star = todos.understand(rest)
-            return [ProviderResult(title=title, description="Enter puts it on your to-do list" + (f", for {todos.day_words(day)[0]}" if day else ""), icon_char=picture("\ue9d5", _colors()), provider=self.name, action_data={"do": "do todo " + rest})]
+            return [ProviderResult(title=title, description="Enter puts it on your to-do list" + (f", for {todos.day_words(day)[0]}" if day else "") + (f", {often.lower()}" if (often := todos.repeat_words(todos.repeat_of(rest)[1])) else ""), icon_char=picture("\ue9d5", _colors()), provider=self.name, action_data={"do": "do todo " + rest})]
         if text.split(" ")[0].lower() not in ("remind", "reminder", "reminders", "timer", "alarm"):
             return []
         results = [ProviderResult(title="Remind me", description="Type when and what, like: remind 10 min tea, or: remind at 17:30 call Sam", icon_char=sign, provider=self.name)]

@@ -60,6 +60,8 @@ APPS = (
     ("Money", "money", "money", "Office;Finance;"),
     ("Learn", "learn", "learn", "Education;"),
     ("Wallpaper Maker", "walls", "walls", "Graphics;Utility;"),
+    ("Diary", "diary", "diary", "Utility;Office;"),
+    ("Calm Sounds", "sounds", "sounds", "AudioVideo;Audio;"),
     ("Change Pictures", "convert", "convert", "Graphics;Utility;"),
     ("Passwords", "passwords", "passwords", "Utility;Security;"),
     ("Work", "work", "work", "Office;Finance;"),

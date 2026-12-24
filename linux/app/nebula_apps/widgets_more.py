@@ -759,7 +759,102 @@ class Market(Asking):
             self.text(paint, QRectF(224, y + 18, 100, 16), f"{row['day']:+.2f}%", 11, color, at=RIGHT)
 
 
+class Sounding(Asking):
+    """Calm sounds with one click each."""
+
+    room = (WIDE, 158)
+    every = 2
+    FOUR = ("rain", "fire", "waves", "mix")
+
+    def ask(self) -> Any:
+        from nebula_apps import calm
+
+        return calm.now(), calm.left()
+
+    def draw(self, paint: QPainter) -> None:
+        from nebula_apps import calm
+
+        now, left = self.facts or ("", 0)
+        self.text(paint, QRectF(16, 10, 200, 26), calm.KINDS.get(now, "Calm sounds"), 16, bold=True)
+        self.text(paint, QRectF(200, 10, 90, 26), f"{-(-left // 60)} min left" if left else "", 12, SOFT, at=RIGHT)
+        self.spot(paint, QRectF(296, 10, 28, 28), "\ue713", lambda: self.desk.open("sounds"), 13)
+        for i, kind in enumerate(self.FOUR):
+            room = QRectF(14 + i % 2 * 159, 46 + i // 2 * 50, 153, 44)
+            on = kind == now
+            paint.setPen(Qt.PenStyle.NoPen)
+            paint.setBrush(look.gradient(room.left(), room.top(), room.right(), room.bottom()) if on else QColor(255, 255, 255, 44 if room.contains(self.over) else 20))
+            paint.drawRoundedRect(room, 11, 11)
+            self.text(paint, room, calm.KINDS[kind], 14, "#ffffff", on, MIDDLE)
+            self.spots.append((room, lambda kind=kind: self._press(kind)))
+
+    def _press(self, kind: str) -> None:
+        from nebula_apps import calm
+
+        self.desk.open("do calm " + ("off" if calm.now() == kind else kind))
+        self.facts = ("" if calm.now() == kind else kind), calm.left()
+        self.update()
+
+    def more(self, menu: QMenu) -> None:
+        from nebula_apps import calm
+
+        for minutes in (30, 60):
+            menu.addAction(f"Stop in {minutes} minutes", lambda minutes=minutes: calm.stop_in(minutes))
+
+
+class Mood(Asking):
+    """How today is, with one click, and the last five weeks."""
+
+    room = (WIDE, 164)
+    every = 20
+
+    def ask(self) -> Any:
+        from datetime import timedelta
+
+        from nebula_apps import diary
+
+        have = set(diary.days())
+        list_ = [(date.today() - timedelta(i)).isoformat() for i in range(34, -1, -1)]
+        return {"days": [(day, diary.read(day)[1] if day in have else -1) for day in list_], "row": diary.streak(), "words": len(diary.read(list_[-1])[0].split())}
+
+    def draw(self, paint: QPainter) -> None:
+        from nebula_apps import diary
+
+        self.spots.append((QRectF(0, 0, WIDE, 164), lambda: self.desk.open("diary")))
+        self.text(paint, QRectF(16, 10, 200, 26), "How is today?", 16, bold=True)
+        if not self.facts:
+            return
+        row, today = self.facts["row"], self.facts["days"][-1]
+        self.text(paint, QRectF(190, 10, 134, 26), f"{row} days in a row" if row > 1 else "", 12, SOFT, at=RIGHT)
+        for i, (name, color) in enumerate(diary.MOODS, 1):
+            room, on = QRectF(14 + (i - 1) * 63, 44, 58, 32), i == today[1]
+            ink = QColor(color)
+            paint.setPen(QPen(ink, 1.3))
+            ink.setAlpha(255 if on else 60 if room.contains(self.over) else 18)
+            paint.setBrush(ink)
+            paint.drawRoundedRect(room, 9, 9)
+            self.text(paint, room, name, 12, "#10142a" if on else color, True, MIDDLE)
+            self.spots.append((room, lambda i=i, day=today[0], on=on: self._pick(day, 0 if on else i)))
+        for i, (day, mood) in enumerate(self.facts["days"]):
+            room = QRectF(14 + i * 8.95, 90, 7.4, 22)
+            paint.setPen(Qt.PenStyle.NoPen)
+            paint.setBrush(QColor(diary.MOODS[mood - 1][1]) if mood > 0 else QColor("#aab4d6") if mood == 0 else QColor(255, 255, 255, 24))
+            paint.drawRoundedRect(room, 2.5, 2.5)
+            self.spots.append((room, lambda day=day: self.desk.open("diary " + day)))
+        self.text(paint, QRectF(16, 124, 308, 24), f"{self.facts['words']} words today. Click to go on" if self.facts["words"] else "Click here and write something down", 12, SOFT)
+
+    def _pick(self, day: str, mood: int) -> None:
+        from nebula_apps import diary
+
+        try:
+            diary.set_mood(day, mood)
+        except OSError:
+            log.warning("The mood was not saved", exc_info=True)
+        self.again()
+
+
 KINDS: dict[str, tuple[str, str, str]] = {
+    "mood": ("Diary", "How the day is, with one click, and the last five weeks.", "\ue70b"),
+    "calm": ("Calm sounds", "Rain, a campfire, waves or your own mix.", "\ue767"),
     "money": ("Money", "What is left of the month, and what you pay next.", "\ue94c"),
     "work": ("Work", "The clock for your clients, with one button, and what you earned today.", "\ue823"),
     "learn": ("Learn", "One card to learn after the other, right on the desktop.", "\ue7c3"),
@@ -779,4 +874,4 @@ KINDS: dict[str, tuple[str, str, str]] = {
     "world": ("Clocks of the world", "Right-click it to pick up to four cities.", "\ue774"),
     "used": ("Screen time", "How long today, and what with.", "\ue823"),
 }
-TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used, "shots": Shots, "gone": Gone, "fast": Fast, "daily": Daily, "moon": Moon, "year": Year, "news": Headlines, "rain": Rain, "money": Purse, "work": Paid, "prices": Market, "learn": Study}
+TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used, "shots": Shots, "gone": Gone, "fast": Fast, "daily": Daily, "moon": Moon, "year": Year, "news": Headlines, "rain": Rain, "money": Purse, "work": Paid, "prices": Market, "learn": Study, "mood": Mood, "calm": Sounding}

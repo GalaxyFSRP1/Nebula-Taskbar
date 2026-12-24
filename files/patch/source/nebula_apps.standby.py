@@ -291,7 +291,7 @@ def rows() -> list[Any]:
     return [
         Row("When you are away", "A big clock with the weather and your music on every screen. Move the mouse and it is gone. Not over games and films, and not while the PC is kept awake.", "choice", after, put("Standby"), [("Never", 0), ("After 2 minutes", 2), ("After 5 minutes", 5), ("After 10 minutes", 10), ("After 20 minutes", 20)], "standby screensaver screen saver idle clock away ambient"),
         Row("The clock", "", "choice", face, put("StandbyFace"), [(name, kind) for kind, name in FACES.items()], "standby clock face"),
-        Row("Behind it", "", "choice", moves, put("StandbySky"), [("Nothing", "none"), *((name, kind) for kind, name in sky.KINDS.items())], "standby stars snow rain"),
+        Row("Behind it", "", "choice", lambda: moves() or "none", put("StandbySky"), [("Nothing", "none"), *((name, kind) for kind, name in sky.KINDS.items())], "standby stars snow rain"),
         Row("Lock the PC after it", "You need your password when you come back.", "switch", lambda: win.reg_get(win.OWN_KEY, "StandbyLock", 0) == 1, lambda on: win.reg_set(win.OWN_KEY, "StandbyLock", int(on)), words="standby lock password screensaver"),
         Row("Look at it now", "", "button", set=lambda: _open("do standby"), more="Show it", words="standby screensaver test"),
     ]

@@ -73,9 +73,11 @@ class Todo(Popup):
         self.fill()
 
     def _add(self) -> None:
-        if title := self.text.text().strip():
+        from nebula_apps import todos
+
+        if todos.add(self.text.text()):  # it understands a day at the end
             tasks = self._all()
-            tasks.insert(0, {"id": int(time.time() * 1000), "title": title, "description": "", "category": self.kind.currentData(), "created_at": datetime.now().isoformat(), "completed": False, "order": max((int(t.get("order") or 0) for t in tasks), default=-1) + 1})
+            tasks[0]["category"] = self.kind.currentData()
             self.text.clear()
             self._save(tasks)
 
@@ -87,6 +89,9 @@ class Todo(Popup):
                     tasks.remove(task)
                 else:
                     task["completed"] = not task.get("completed")
+        from nebula_apps import todos
+
+        todos.renew(tasks)
         self._save(tasks)
 
     def fill(self) -> None:

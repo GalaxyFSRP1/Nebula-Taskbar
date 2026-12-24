@@ -26,6 +26,7 @@ WINDOWS = {
     "apps": ("allapps", "Apps"),
     "calendar": ("days", "Days"),
     "colors": ("colors", "Colors"),
+    "diary": ("diary", "Diary"),
     "fonts": ("fonts", "Fonts"),
     "gallery": ("gallery", "Gallery"),
     "games": ("arcade", "Arcade"),
@@ -38,6 +39,7 @@ WINDOWS = {
     "notes": ("notes", "Notes"),
     "paint": ("paint", "Paint"),
     "recorder": ("music", "Recordings"),
+    "sounds": ("sounds", "Sounds"),
     "space": ("space", "Space"),
     "speed": ("speed", "Speed"),
     "terminal": ("terminal", "Terminal"),
@@ -329,6 +331,13 @@ def do(what: str) -> None:
             card.emit(f"{money.show(abs(found[0]))} {found[1]}", "It is in Money")
         else:
             card.emit("How much?", f"Try: {what} 12.50 lunch" if what == "spent" else "Try: earned 800 salary")
+    elif what == "diary":
+        from nebula_apps import diary
+
+        try:
+            card.emit("It is in your diary", rest) if diary.add(rest) else open_app("diary")
+        except OSError as error:
+            card.emit("Not saved", str(error.strerror))
     elif what == "read":
         from nebula_apps import aloud
 
@@ -477,6 +486,24 @@ _reminders.stamp = _reminders.next = None  # type: ignore[attr-defined]
 _watch: Any = None
 
 
+def _lists() -> None:
+    """The bar of Windows ticks things off without knowing what comes again. And the diary asks in the evening."""
+    from nebula_apps import diary, todos
+
+    try:
+        stamp = os.stat(todos.path()).st_mtime_ns
+    except OSError:
+        stamp = 0
+    if stamp and stamp != _lists.stamp:  # type: ignore[attr-defined]
+        todos.sweep()
+        _lists.stamp = stamp  # type: ignore[attr-defined]
+    if diary.asks():
+        card.emit("How was your day?", "Type diary and a few words in the search of the bar, or open the Diary.")
+
+
+_lists.stamp = 0  # type: ignore[attr-defined]
+
+
 def _slow_look() -> None:
     """Every 15 seconds: a game, the time of the day, the next wallpaper."""
     from nebula_apps import choices, extras
@@ -568,7 +595,7 @@ def open_app(what: str) -> None:
         if what.split(" ")[0].lower() not in ("settings", "theme", "files", "shot", "clock", "notes", "do") or "\\\\" in what or "//" in what:
             what = what.split(" ")[0]
         if what.lower() in ("do night", "do wificode", "do game", "do awake", "do dark", "do mouse", "do standby", "do work"):  # the buttons of the bar use these
-            do(what)
+            do(what[3:])
             return
         if what.split(" ")[0].lower() in ("do", "run", "say"):
             return
@@ -1113,6 +1140,7 @@ def main(arguments: list[str]) -> int:
     events = QTimer()
     events.setInterval(5000)
     events.timeout.connect(routines.look)
+    events.timeout.connect(_lists)
     events.start()
     QTimer.singleShot(2500, bring_notes)
     if wish == "keep":

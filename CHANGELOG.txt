@@ -1,6 +1,22 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+11.1
+Diary
+- Diary: a page for every day, and how it was. A calendar and the whole year show your moods in colors, the search looks through everything, and it shows what you wrote a year ago.
+- Every page is a text file in Documents > Diary, so it stays yours without this app too.
+- Faster: type "diary met Sam" in the search of the bar. A new desktop card asks how today is. Settings > Extras can ask you in the evening.
+Chess
+- Games: play chess against the PC (Easy, Medium or Hard) or with somebody next to you. Take a move back with U, and go on with your game tomorrow. Now there are thirteen games.
+Calm sounds
+- Five new ones: campfire, stream, wind, summer night and a train.
+- Mix them in a window of their own, each as loud as you like, and let it stop by itself after 15 minutes to 3 hours. There is a desktop card for them too.
+Better than before
+- To-do: things that come again. Type "water the plants every friday", "gym daily" or "pay rent every month", or right-click one. When you tick it off, the next one is there with its day.
+- The to-do card on the desktop, and the list on the bar of Linux, understand a day at the end too.
+- Fixed: Night light, Game mode and Stay awake in the panel with the quick switches (Ctrl+Alt+C), and the QR code button in the Wi-Fi menu, did nothing.
+- Fixed: Settings didn't show it when nothing is behind the standby clock.
+
 11.0
 Wallpaper maker
 - Makes wallpapers in your colors, as big as your screen: nebulas, auroras, hills, planets, lines and soft light. No two are the same, and Left brings the one before back.

@@ -29,12 +29,95 @@ def change(work: Callable[[list[dict[str, Any]]], None]) -> None:
     """Reads the list again first, because the bar or the card may have changed it."""
     tasks = read()
     work(tasks)
+    renew(tasks)
     write_json(path(), tasks)
+
+
+# ------------------------------------------------ what comes again
+
+UNITS = {"day": "day", "week": "week", "month": "month", "year": "year", "workday": "day from Monday to Friday"}
+
+
+def repeat_of(text: str) -> tuple[str, dict[str, Any] | None, str]:
+    """"Water the plants every friday" becomes what to do, how often, and the first day. An empty day means it says nothing about that."""
+    plain = text.strip()
+    star = "!" if plain.endswith("!") else ""
+    found = re.search(r"\s(?:every (?:(\d{1,2}|other|second) )?(day|week|month|year|weekday|workday|" + "|".join(DAYS) + r")s?|(daily|weekly|monthly|yearly))$", plain.rstrip("! "), re.I)
+    if not found or not plain[: found.start()].strip():
+        return text, None, ""
+    word = (found[2] or {"daily": "day", "weekly": "week", "monthly": "month", "yearly": "year"}[found[3].lower()]).lower()
+    count = max(1, int(found[1])) if (found[1] or "").isdigit() else 2 if found[1] else 1
+    today, first = date.today(), date.today()
+    if word in DAYS:
+        first, word = today + timedelta((DAYS.index(word) - today.weekday()) % 7), "week"
+    elif word in ("weekday", "workday"):
+        first, word, count = today + timedelta(7 - today.weekday() if today.weekday() > 4 else 0), "workday", 1
+    return plain[: found.start()].strip() + star, {"n": count, "unit": word, "on": first.day}, first.isoformat()
+
+
+def repeat_words(every: Any) -> str:
+    if not isinstance(every, dict) or every.get("unit") not in UNITS:
+        return ""
+    unit, count = every["unit"], int(every.get("n") or 1)
+    return "Monday to Friday" if unit == "workday" else f"Every {unit}" if count == 1 else f"Every {count} {unit}s"
+
+
+def next_day(due: str, every: dict[str, Any], today: date | None = None) -> str:
+    """The next time after today, in the same step. Being late once doesn't move it."""
+    today = today or date.today()
+    try:
+        first = date.fromisoformat(due)
+    except ValueError:
+        first = today
+    unit, count = every.get("unit"), max(1, int(every.get("n") or 1))
+    then, step = first, 0
+    while then <= max(today, first):
+        step += 1
+        if unit in ("month", "year"):
+            number = first.year * 12 + first.month - 1 + step * count * (12 if unit == "year" else 1)
+            year, month = number // 12, number % 12 + 1
+            last = (date(year + month // 12, month % 12 + 1, 1) - timedelta(1)).day
+            then = date(year, month, min(last, int(every.get("on") or first.day)))  # the 31st is the last day in a short month
+        else:
+            then = first + timedelta(step * count * (7 if unit == "week" else 1))
+            if unit == "workday" and then.weekday() > 4:
+                continue
+        if step > 40000:
+            break
+    if unit == "workday":
+        while then.weekday() > 4:
+            then += timedelta(1)
+    return then.isoformat()
+
+
+def renew(tasks: list[dict[str, Any]]) -> bool:
+    """What is done and comes again gets a new line with the next day. Not done after all takes that line away again."""
+    changed = False
+    for task in list(tasks):
+        if task.get("completed") and repeat_words(task.get("every")):
+            key = max(int(time.time() * 1000), max((t["id"] for t in tasks if isinstance(t.get("id"), int)), default=0)) + 1
+            tasks.insert(0, {**task, "id": key, "completed": False, "due": next_day(str(task.get("due") or ""), task["every"]), "created_at": datetime.now().isoformat()})
+            task["again"], task["next"] = task.pop("every"), key
+            changed = True
+        elif not task.get("completed") and task.get("next"):
+            tasks[:] = [t for t in tasks if t.get("id") != task["next"] or t.get("completed")]
+            task["every"] = task.pop("again", None)
+            del task["next"]
+            changed = True
+    return changed
+
+
+def sweep() -> None:
+    """For what was ticked off on the bar of Windows, which knows nothing about that."""
+    tasks = read()
+    if renew(tasks):
+        write_json(path(), tasks)
 
 
 def understand(text: str, today: date | None = None) -> tuple[str, str, bool]:
     """"Call Sam tomorrow !" becomes what to do, the day, and whether it is important."""
     today = today or date.today()
+    text, _, first = repeat_of(text)
     text = text.strip()
     star = text.endswith("!")
     text = text.rstrip("! ")
@@ -48,6 +131,8 @@ def understand(text: str, today: date | None = None) -> tuple[str, str, bool]:
         text = text[: found.start()].strip()
     else:
         due = None  # "Buy the friday" alone is only a name
+    if first and not due:
+        due = date.fromisoformat(first)
     return text, due.isoformat() if due else "", star
 
 
@@ -55,10 +140,11 @@ def add(text: str) -> bool:
     title, due, star = understand(text)
     if not title:
         return False
+    every = repeat_of(text)[1]
 
     def work(tasks: list[dict[str, Any]]) -> None:
         # The way the to-do list on the bar writes them. It keeps what it doesn't know, like the day
-        tasks.insert(0, {"id": max(int(time.time() * 1000), max((t["id"] for t in tasks if isinstance(t.get("id"), int)), default=0) + 1), "title": title[:100], "description": "", "category": "default", "created_at": datetime.now().isoformat(), "completed": False, "order": max((int(t.get("order") or 0) for t in tasks), default=-1) + 1, "due": due, "star": star})
+        tasks.insert(0, {"id": max(int(time.time() * 1000), max((t["id"] for t in tasks if isinstance(t.get("id"), int)), default=0) + 1), "title": title[:100], "description": "", "category": "default", "created_at": datetime.now().isoformat(), "completed": False, "order": max((int(t.get("order") or 0) for t in tasks), default=-1) + 1, "due": due, "star": star, **({"every": every} if every else {})})
 
     change(work)
     return True
@@ -103,7 +189,7 @@ class Todos(NebulaWindow):
         room.setSpacing(9)
         top = QHBoxLayout()
         self.line = QLineEdit()
-        self.line.setPlaceholderText("Add something. Try: call Sam tomorrow !")
+        self.line.setPlaceholderText("Add something. Try: call Sam tomorrow !   or   water the plants every friday")
         self.line.setStyleSheet("font-size: 16px; padding: 9px 12px;")
         self.line.setMaxLength(140)
         self.line.returnPressed.connect(self._add)
@@ -130,7 +216,7 @@ class Todos(NebulaWindow):
         area.setWidget(holder)
         room.addWidget(area, 1)
         foot = QHBoxLayout()
-        foot.addWidget(label("Right-click one for its day, a note or a reminder", "dim"), 1)
+        foot.addWidget(label("Right-click one for its day, a note, a reminder, or to make it come again", "dim"), 1)
         self.clean = button("Throw away what is done", self._clean)
         foot.addWidget(self.clean)
         room.addLayout(foot)
@@ -205,6 +291,10 @@ class Todos(NebulaWindow):
             due = label(day, "dim")
             due.setStyleSheet(f"color: {'#ff7a8a' if late else look.colors[0]}; font-weight: 700;")
             inside.addWidget(due)
+        if (often := repeat_words(task.get("every"))) and not done:
+            again = label("\ue72c", "dim")
+            again.setToolTip(often)
+            inside.addWidget(again)
         if not done:
             star = button("\ue734", lambda: self._set(task, star=not task.get("star")), "tool", "Important")
             star.setStyleSheet(f"color: {'#ffd05a' if task.get('star') else 'rgba(255, 255, 255, 60)'}; font-size: 16px;")
@@ -216,6 +306,10 @@ class Todos(NebulaWindow):
     def _set(self, task: dict[str, Any], **new: Any) -> None:
         set_one(task.get("id"), **new)
         self.show_view(self.view)
+
+    def _often(self, task: dict[str, Any], unit: str) -> None:
+        due = str(task.get("due") or date.today().isoformat())
+        self._set(task, due=due, every={"n": 1, "unit": unit, "on": date.fromisoformat(due).day})
 
     def _tick(self, task: dict[str, Any]) -> None:
         self._set(task, completed=not task.get("completed"))
@@ -235,6 +329,12 @@ class Todos(NebulaWindow):
             menu.addAction(name, lambda days=days: self._set(task, due=(today + timedelta(days)).isoformat()))
         if task.get("due"):
             menu.addAction("No day", lambda: self._set(task, due=""))
+        if not task.get("completed"):
+            often = menu.addMenu("Comes again" + (f":  {repeat_words(task['every']).lower()}" if repeat_words(task.get("every")) else ""))
+            for unit in ("day", "workday", "week", "month", "year"):
+                often.addAction(repeat_words({"n": 1, "unit": unit}), lambda unit=unit: self._often(task, unit))
+            if repeat_words(task.get("every")):
+                often.addAction("Not again", lambda: self._set(task, every=None))
         menu.addSeparator()
         menu.addAction("Remind me in an hour", lambda: self._remind(task, time.time() + 3600))
         morning = datetime.combine(today + timedelta(1), datetime.min.time()).replace(hour=9)

@@ -1,4 +1,4 @@
-"""Small games in your colors: Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi, Solitaire, Pairs, Word and Typing."""
+"""Small games in your colors: Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi, Chess, Solitaire, Pairs, Word and Typing."""
 
 import math
 import random
@@ -6,10 +6,11 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from PyQt6.QtCore import QPointF, QRectF, Qt, QTimer
+from PyQt6.QtCore import QObject, QPointF, QRectF, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen, QPolygonF
 from PyQt6.QtWidgets import QHBoxLayout, QStackedWidget, QVBoxLayout, QWidget
 
+from nebula_apps import chess, win
 from nebula_apps.look import SOFT, TEXT, NebulaWindow, art, button, label, look, mark, read_json, write_json
 
 KEYS = {Qt.Key.Key_Left: "l", Qt.Key.Key_A: "l", Qt.Key.Key_Right: "r", Qt.Key.Key_D: "r", Qt.Key.Key_Up: "u", Qt.Key.Key_W: "u", Qt.Key.Key_Down: "d", Qt.Key.Key_S: "d"}
@@ -36,6 +37,7 @@ class Game(QWidget):
 
     name, hint, low = "", "", False  # low: the smaller score is the better one
     wide, high, tick = 10, 10, 0
+    cheer = ""  # instead of "You won"
 
     def __init__(self, told: Callable[[], None]):
         super().__init__()
@@ -125,7 +127,7 @@ class Game(QWidget):
             paint.setBrush(QColor(4, 7, 20, 165))
             paint.drawRoundedRect(room.adjusted(-5, -5, 5, 5), 12, 12)
             high = min(46.0, room.width() / 8)
-            self.words(paint, QRectF(room.x(), room.center().y() - high * 1.5, room.width(), high * 1.5), ("You won" if self.won else "Game over") if self.over else self.name if not self.score else "Pause", high, display=True)
+            self.words(paint, QRectF(room.x(), room.center().y() - high * 1.5, room.width(), high * 1.5), (self.cheer or "You won" if self.won else "Game over") if self.over else self.name if not self.score else "Pause", high, display=True)
             self.words(paint, QRectF(room.x() + 14, room.center().y() + 6, room.width() - 28, 70), self.last + "Press Enter to play again" if self.over else self.hint, 14, SOFT)
 
     def keyPressEvent(self, a0: Any) -> None:
@@ -1282,6 +1284,310 @@ class Reversi(Game):
                     paint.drawEllipse(middle, size * 0.13, size * 0.13)
 
 
+def _chess_shape(kind: int) -> list[QPainterPath]:
+    """The pieces, drawn here so that they look the same on every PC. In a field that is 100 big. The second part is only lines."""
+    body, lines = QPainterPath(), QPainterPath()
+
+    def shape(*points: Any) -> None:
+        """Two numbers are a straight line, four are a curve."""
+        body.moveTo(*points[0])
+        for point in points[1:]:
+            body.lineTo(*point) if len(point) == 2 else body.quadTo(*point)
+        body.closeSubpath()
+
+    body.setFillRule(Qt.FillRule.WindingFill)
+    body.addRoundedRect(QRectF(24, 80, 52, 10), 4, 4)
+    if kind == 1:
+        body.addEllipse(QPointF(50, 34), 12.5, 12.5)
+        shape((38, 47), (62, 47), (60, 52), (57, 66, 68, 80), (32, 80), (43, 66, 40, 52))
+    elif kind == 2:
+        shape((31, 80), (33, 62, 50, 50), (42, 53, 34, 58), (26, 62, 22, 54), (20, 48, 28, 43), (34, 30, 42, 24), (42, 17), (49, 21), (72, 24, 73, 52), (74, 68, 70, 80))
+        lines.addEllipse(QPointF(42.5, 34), 1.6, 1.6)
+        lines.moveTo(57, 28)
+        lines.quadTo(68, 38, 65, 68)
+    elif kind == 3:
+        body.addEllipse(QPointF(50, 17), 4.5, 4.5)
+        shape((50, 20), (68, 36, 64, 50), (62, 57, 57, 60), (59, 72, 67, 80), (33, 80), (41, 72, 43, 60), (38, 57, 36, 50), (32, 36, 50, 20))
+        lines.moveTo(56, 32)
+        lines.lineTo(49, 43)
+        lines.moveTo(41, 60)
+        lines.lineTo(59, 60)
+    elif kind == 4:
+        shape((29, 20), (38, 20), (38, 26), (45, 26), (45, 20), (55, 20), (55, 26), (62, 26), (62, 20), (71, 20), (71, 34), (63, 41), (65, 70), (69, 80), (31, 80), (35, 70), (37, 41), (29, 34))
+        lines.moveTo(37, 41)
+        lines.lineTo(63, 41)
+        lines.moveTo(35, 70)
+        lines.lineTo(65, 70)
+    elif kind == 5:
+        for x, y in ((18, 31), (34, 22), (50, 18), (66, 22), (82, 31)):
+            body.addEllipse(QPointF(x, y), 4.6, 4.6)
+        shape((18, 32), (32, 54), (34, 24), (44, 51), (50, 20), (56, 51), (66, 24), (68, 54), (82, 32), (72, 62), (67, 70, 70, 80), (30, 80), (33, 70, 28, 62))
+        lines.moveTo(29, 64)
+        lines.quadTo(50, 57, 71, 64)
+    else:
+        shape((47, 10), (53, 10), (53, 15), (58, 15), (58, 21), (53, 21), (53, 30), (47, 30), (47, 21), (42, 21), (42, 15), (47, 15))
+        shape((50, 44), (54, 28, 68, 31), (86, 37, 76, 56), (72, 62, 70, 66), (69, 73, 71, 80), (29, 80), (31, 73, 30, 66), (28, 62, 24, 56), (14, 37, 32, 31), (46, 28, 50, 44))
+        shape((44, 34), (50, 24, 56, 34), (50, 52))
+        lines.moveTo(30, 66)
+        lines.quadTo(50, 58, 70, 66)
+    return [body.simplified(), lines]
+
+
+class _Said(QObject):
+    done = pyqtSignal(int, object)
+
+
+class Chess(Game):
+    name, hint, low = "Chess", "Click a piece and where it goes, or drag it. U takes back a move", True
+    wide, high = 11, 8
+    LEVELS = ((1, "Easy"), (2, "Medium"), (3, "Hard"), (0, "Two people"))
+    SHAPES = {kind: _chess_shape(kind) for kind in range(1, 7)}
+
+    def __init__(self, told: Callable[[], None]):
+        saved = read_json(art("chess.json"), {})
+        self.saved = saved if isinstance(saved, dict) else {}
+        self.level = self.saved.get("level") if self.saved.get("level") in (0, 1, 2, 3) else 1
+        self.player: chess.Player | None = None
+        self.round = 0
+        super().__init__(told)
+        self.voice = _Said(self)
+        self.voice.done.connect(self._answered)
+        self.setMouseTracking(True)
+        self._again([m for m in self.saved.get("moves", []) if isinstance(m, list) and len(m) == 3])
+
+    def fresh(self) -> None:
+        self.game, self.done = chess.Board(), []
+        self.pick, self.at, self.drag, self.thinking = 0, 85, None, False
+        self.free = self.game.moves()
+        self._quiet()
+
+    def new(self) -> None:
+        super().new()
+        self._save()
+
+    def _quiet(self) -> None:
+        self.round += 1
+        self.thinking = False
+        if self.player:
+            self.player.halt = True
+
+    def _again(self, moves: list[list[int]]) -> None:
+        """The game from last time, or the one before the last move."""
+        self.game, self.done, self.pick = chess.Board(), [], 0
+        self.over = self.won = False
+        self.score = 0
+        for move in moves:
+            if tuple(move) not in self.game.moves():
+                break
+            self.game.play(tuple(move))  # type: ignore[arg-type]
+            self.done.append(tuple(move))
+        self.free = self.game.moves()
+        if self.game.over():  # it was over already
+            self.fresh()
+        elif self.level and self.game.side == -1:
+            self._ask()
+
+    def _save(self) -> None:
+        write_json(art("chess.json"), {"level": self.level, "moves": self.done})
+
+    def _ask(self) -> None:
+        self._quiet()
+        self.thinking = True
+        turn, player, game = self.round, chess.Player(self.level), self.game.copy()
+        self.player = player
+
+        def work() -> None:
+            start = time.monotonic()
+            answer = player.answer(game)
+            time.sleep(max(0.0, 0.45 - (time.monotonic() - start)))  # so that you see what moves
+            try:
+                self.voice.done.emit(turn, answer)
+            except RuntimeError:
+                pass  # the window is closed
+
+        win.in_background(work)
+
+    def _answered(self, turn: int, move: Any) -> None:
+        if turn == self.round and move:
+            self.thinking = False
+            self._go(move)
+
+    def _go(self, move: tuple[int, int, int]) -> None:
+        self.game.play(move)
+        self.done.append(move)
+        self.pick, self.free = 0, self.game.moves()
+        if why := self.game.over():
+            mate, mine = why == "Checkmate", self.game.side == -1
+            self.cheer = "" if self.level else "White wins" if mine else "Black wins"
+            self.score = (len(self.done) + 1) // 2
+            self.last = "Checkmate. " if mate else why + ". "
+            if not self.level or self.level and not mate:
+                self.score = 0  # not something to be the best at
+            self.end(mate and (mine or not self.level))
+        elif self.level and self.game.side == -1:
+            self._ask()
+        self._save()
+        self.told()
+        self.update()
+
+    def take_back(self) -> None:
+        if not self.done:
+            return
+        self._quiet()
+        count = 2 if self.level and len(self.done) % 2 == 0 else 1
+        self._again([list(m) for m in self.done[:-count]])
+        self._save()
+        self.told()
+        self.update()
+
+    def set_level(self, level: int) -> None:
+        self.level = level
+        self._quiet()
+        if self.over:
+            self.new()
+        elif level and self.game.side == -1:
+            self._ask()
+        self._save()
+        self.told()
+        self.update()
+
+    # ---- the mouse and the keys
+
+    def _try(self, spot: int) -> None:
+        """A click on a field: choose a piece, or move the chosen one here."""
+        if self.over:
+            self.new()
+            return
+        if self.thinking:
+            return
+        for move in self.free:
+            if move[0] == self.pick and move[1] == spot:  # a pawn becomes a queen, which comes first in the list
+                self._go(move)
+                return
+        piece = self.game.cells[spot]
+        self.pick = spot if piece != chess.EDGE and piece * self.game.side > 0 else 0
+        self.update()
+
+    def _spot(self, a0: Any) -> int:
+        room, size = self.board()
+        x, y = (a0.position().x() - room.x()) / size, (a0.position().y() - room.y()) / size
+        return 21 + int(y) * 10 + int(x) if 0 <= x < 8 and 0 <= y < 8 else 0
+
+    def _buttons(self) -> list[tuple[QRectF, str, Callable[[], None], bool]]:
+        rows: list[tuple[QRectF, str, Callable[[], None], bool]] = []
+        for i, (level, name) in enumerate(self.LEVELS):
+            rows.append((QRectF(8.3, 0.12 + i * 0.68, 2.6, 0.58), name, lambda level=level: self.set_level(level), level == self.level))
+        rows.append((QRectF(8.3, 7.3, 2.6, 0.58), "Take back", self.take_back, False))
+        return rows
+
+    def mousePressEvent(self, a0: Any) -> None:
+        self.setFocus()
+        room, size = self.board()
+        point = QPointF((a0.position().x() - room.x()) / size, (a0.position().y() - room.y()) / size)
+        for place, _, action, _on in self._buttons():
+            if place.contains(point):
+                action()
+                return
+        if spot := self._spot(a0):
+            self._try(spot)
+            self.drag = a0.position() if self.pick == spot else None
+
+    def mouseMoveEvent(self, a0: Any) -> None:
+        if self.drag is not None:
+            self.drag = a0.position()
+            self.update()
+        elif (spot := self._spot(a0)) and spot != self.at:
+            self.at = spot
+            self.update()
+
+    def mouseReleaseEvent(self, a0: Any) -> None:
+        if self.drag is not None:
+            self.drag = None
+            if (spot := self._spot(a0)) and spot != self.pick and any(m[0] == self.pick and m[1] == spot for m in self.free):
+                self._try(spot)
+            self.update()
+
+    def keyPressEvent(self, a0: Any) -> None:
+        way = {Qt.Key.Key_Left: -1, Qt.Key.Key_Right: 1, Qt.Key.Key_Up: -10, Qt.Key.Key_Down: 10}.get(a0.key())
+        if way and not self.over:
+            if self.game.cells[self.at + way] != chess.EDGE:
+                self.at += way
+            self.update()
+        elif a0.key() == Qt.Key.Key_U:
+            self.take_back()
+        elif a0.key() == Qt.Key.Key_Space or a0.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter) and not self.over:
+            self._try(self.at)
+        else:
+            super().keyPressEvent(a0)
+
+    # ---- how it looks
+
+    def _piece(self, paint: QPainter, piece: int, x: float, y: float, size: float) -> None:
+        body, lines = self.SHAPES[abs(piece)]
+        white = piece > 0
+        paint.save()
+        paint.translate(x, y)
+        paint.scale(size / 100, size / 100)
+        paint.setBrush(QColor("#f4f7ff" if white else "#12172b"))
+        paint.setPen(QPen(QColor("#141a33" if white else "#c9d4ff"), 3.2 if white else 2.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        paint.drawPath(body)
+        paint.setBrush(Qt.BrushStyle.NoBrush)
+        paint.drawPath(lines)
+        paint.restore()
+
+    def draw(self, paint: QPainter, size: float) -> None:
+        last = self.done[-1] if self.done else (0, 0, 0)
+        targets = {m[1] for m in self.free if m[0] == self.pick} if self.pick else set()
+        danger = self.game.kings[self.game.side] if self.game.check() else 0
+        light, dark = between(look.colors[0], "#dfe7ff", 0.62), between(look.colors[1], "#1c2347", 0.55)
+        for y in range(8):
+            for x in range(8):
+                spot, room = 21 + y * 10 + x, QRectF(x * size, y * size, size, size)
+                paint.fillRect(room.adjusted(0, 0, 0.5, 0.5), dark if (x + y) % 2 else light)
+                if spot in last[:2]:
+                    paint.fillRect(room, QColor(255, 214, 64, 105))
+                if spot == danger:
+                    paint.fillRect(room, QColor(255, 40, 70, 170))
+                if spot == self.pick:
+                    paint.fillRect(room, QColor(60, 220, 140, 140))
+                if spot == self.at:
+                    paint.setBrush(Qt.BrushStyle.NoBrush)
+                    paint.setPen(QPen(QColor(255, 255, 255, 170), size * 0.04))
+                    paint.drawRect(room.adjusted(size * 0.03, size * 0.03, -size * 0.03, -size * 0.03))
+                if y == 7 or x == 0:
+                    ink = "#2a3566" if not (x + y) % 2 else "#d5dcff"
+                    if x == 0:
+                        self.words(paint, QRectF(1, room.y() + 1, size * 0.24, size * 0.26), str(8 - y), size * 0.17, ink)
+                    if y == 7:
+                        self.words(paint, QRectF(room.right() - size * 0.25, room.bottom() - size * 0.27, size * 0.24, size * 0.26), "abcdefgh"[x], size * 0.17, ink)
+        for y in range(8):
+            for x in range(8):
+                spot = 21 + y * 10 + x
+                piece = self.game.cells[spot]
+                if piece and not (spot == self.pick and self.drag is not None):
+                    self._piece(paint, piece, x * size, y * size, size)
+                if spot in targets:
+                    paint.setPen(QPen(QColor(10, 30, 60, 150), size * 0.015))
+                    paint.setBrush(QColor(60, 220, 140, 225))
+                    spread = 0.13 if not piece else 0.1
+                    paint.drawEllipse(QPointF((x + (0.5 if not piece else 0.84)) * size, (y + (0.5 if not piece else 0.16)) * size), size * spread, size * spread)
+        for place, text, _, on in self._buttons():
+            room = QRectF(place.x() * size, place.y() * size, place.width() * size, place.height() * size)
+            paint.setPen(Qt.PenStyle.NoPen)
+            paint.setBrush(look.gradient(room.left(), room.top(), room.right(), room.bottom()) if on else QColor(255, 255, 255, 22))
+            paint.drawRoundedRect(room, size * 0.12, size * 0.12)
+            self.words(paint, room, text, size * 0.26)
+        # What was caught, the big ones first
+        for side, top in ((-1, 3.2), (1, 5.2)):
+            start = {1: 8, 2: 2, 3: 2, 4: 2, 5: 1}
+            gone = [kind for kind in (5, 4, 3, 2, 1) for _ in range(start[kind] - self.game.cells.count(kind * side))]
+            for i, kind in enumerate(gone[:16]):
+                self._piece(paint, kind * side, (8.3 + (i % 6) * 0.43) * size, (top + i // 6 * 0.55) * size, size * 0.5)
+        if self.drag is not None and self.pick:
+            room, _ = self.board()
+            self._piece(paint, self.game.cells[self.pick], self.drag.x() - room.x() - size * 0.55, self.drag.y() - room.y() - size * 0.6, size * 1.1)
+
+
 class Pairs(Game):
     name, hint, low = "Pairs", "Find the two that are the same, in few tries", True
     wide, high = 6, 5
@@ -1473,7 +1779,7 @@ class Arcade(NebulaWindow):
         side = QVBoxLayout()
         side.setSpacing(4)
         self.stack = QStackedWidget()
-        self.games: list[Game] = [kind(self._told) for kind in (Blocks, Bricks, Snake, Twenty, Mines, Sudoku, Four, Reversi, Cards, Pairs, Word, Typing)]
+        self.games: list[Game] = [kind(self._told) for kind in (Blocks, Bricks, Snake, Twenty, Mines, Sudoku, Four, Reversi, Chess, Cards, Pairs, Word, Typing)]
         self.picks = []
         for i, game in enumerate(self.games):
             self.stack.addWidget(game)
@@ -1511,7 +1817,7 @@ class Arcade(NebulaWindow):
         QTimer.singleShot(0, self.game().setFocus)
 
     def _told(self) -> None:
-        if not hasattr(self, "best") or len(self.games) < 12:
+        if not hasattr(self, "best") or len(self.games) < 13:
             return
         game, best = self.game(), scores()
         if isinstance(game, Mines):
@@ -1522,6 +1828,8 @@ class Arcade(NebulaWindow):
             self.said.setText("One moment..." if game.thinking else f"{Four.wins} wins in a row" if Four.wins != 1 else "One win")
         elif isinstance(game, Reversi):
             self.said.setText("One moment..." if game.thinking and not game.said else game.said or f"You {sum(v == 1 for v in game.cells.values())}, red {sum(v == 2 for v in game.cells.values())}")
+        elif isinstance(game, Chess):
+            self.said.setText("" if game.over else "One moment..." if game.thinking else "Check!" if game.game.check() else "Black's turn" if game.game.side == -1 else "Your turn" if game.level else "White's turn")
         elif isinstance(game, Pairs):
             self.said.setText(f"{game.tries} tries,  {len(game.found) // 2} of 15 pairs")
         elif isinstance(game, Word):
@@ -1533,4 +1841,4 @@ class Arcade(NebulaWindow):
         else:
             self.said.setText(f"{game.score}")
         self.best.setToolTip(game.hint)
-        self.best.setText((f"Best: {best[game.name]}{' tries' if isinstance(game, (Pairs, Word)) else ' s' if game.low else ''}      " if game.name in best else "") + game.hint)
+        self.best.setText((f"Best: {best[game.name]}{' moves' if isinstance(game, Chess) else ' tries' if isinstance(game, (Pairs, Word)) else ' s' if game.low else ''}      " if game.name in best else "") + game.hint)

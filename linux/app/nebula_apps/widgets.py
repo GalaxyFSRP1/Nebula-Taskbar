@@ -858,20 +858,18 @@ class Todo(Tile):
             self.update()
 
     def _save(self, change: Callable[[list[dict[str, Any]]], None]) -> None:
-        """Reads the list again first, because the bar may have changed it."""
-        tasks = read_json(self.path(), [])
-        change(tasks)
-        write_json(self.path(), tasks)
+        from nebula_apps import todos
+
+        todos.change(change)
         self._load()
         self.update()
 
     def _add(self) -> None:
-        from datetime import datetime
+        from nebula_apps import todos
 
-        title = self.line.text().strip()
-        if title:
-            # The way the to-do list on the bar writes them
-            self._save(lambda tasks: tasks.insert(0, {"id": int(time.time() * 1000), "title": title, "description": "", "category": "default", "created_at": datetime.now().isoformat(), "completed": False, "order": max((int(t.get("order") or 0) for t in tasks), default=-1) + 1}))
+        if todos.add(self.line.text()):  # it understands a day at the end
+            self._load()
+            self.update()
         self.line.clear()
 
     def _tick_off(self, one: Any) -> None:

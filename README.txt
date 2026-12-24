@@ -105,7 +105,11 @@ THE APPS (star menu, Start menu, or the shortcut)
   Compare          What is different in two texts or files
   News             Headlines from the websites you pick. Add any that has a feed
   To-do            The list from the bar, with days, important ones and reminders.
-                   Type "call Sam tomorrow !" (Ctrl+Alt+Shift+G)
+                   Type "call Sam tomorrow !" (Ctrl+Alt+Shift+G), or "water the plants
+                   every friday" for what comes again
+  Diary            A page for every day, and how it was. Each one is a text file in
+                   Documents > Diary. Or type diary met Sam in the search of the bar
+  Calm sounds      Nine sounds to mix, with a timer. See RULER AND CALM SOUNDS
   Learn            Cards with a question and an answer: hola = hello. What you know comes
                    back later and later. There is a desktop card for it too
   Wallpaper maker  New wallpapers in your colors, one every day if you like. Space makes
@@ -113,7 +117,7 @@ THE APPS (star menu, Start menu, or the shortcut)
   Change pictures  Many at once: smaller, another format, or one PDF. Yours stay as they are
   Passwords        Makes strong ones and saves none. A copied one is gone after 45 seconds
   Games            Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi,
-                   Solitaire, Pairs, Word and Typing
+                   Chess, Solitaire, Pairs, Word and Typing
   Read aloud       Copy a text and type read in the search of the bar. Again to stop it
   Colors           Mix one, take one from the screen, find what goes with it, or make it
                    your theme
@@ -146,7 +150,7 @@ YOUR CHOICES (in Settings)
 DESKTOP CARDS
   Clock, weather, music, your PC, calendar, to-do list, note, countdown, pictures,
   quick switches, internet speed, battery, drives, clocks of the world, screen time, last
-  screenshots, time that is over, speed test, habits, the moon, the year in dots, news, rain and air, on the
+  screenshots, time that is over, speed test, habits, the moon, the year in dots, news, rain and air, diary, calm sounds, on the
   desktop under your windows. Switch them on in Settings > Desktop cards. Drag to move, right-click for size and choices. Lock them there so that they can't move.
 
 SCREENSHOTS
@@ -207,8 +211,9 @@ PHONE
 RULER AND CALM SOUNDS
   Ctrl+Alt+Shift+R measures: hold the mouse over something and it finds the edges, or drag a
   box. A click copies the size. In real pixels.
-  Ctrl+Alt+Shift+C plays rain, waves, space or a fan, and stops it again. Pick which one and
-  how loud in Settings > Extras.
+  Ctrl+Alt+Shift+C plays a calm sound, and stops it again. Pick which one and how loud in
+  Settings > Extras. The app Calm sounds mixes nine of them: rain, waves, campfire, stream,
+  wind, summer night, train, space and fan. It can stop by itself while you fall asleep.
 
 ANOTHER PC
   Settings > My setups > Save as a file. Open that file in the same place on the other PC,
