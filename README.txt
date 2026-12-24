@@ -96,7 +96,17 @@ THE APPS (star menu, Start menu, or the shortcut)
   Terminal         Ctrl+Alt+Shift+H   Commands, with tabs
   Voice recorder, Fonts and What fills the drive are in All our apps
   Screenshots and Speed test are there too
-  Games            Blocks, Snake, 2048 and Mines, with your best scores
+  Weather          Hour by hour, ten days, rain, wind, sun and air, for up to six cities
+  Money            What comes in and goes out. Type 12.50 lunch, or +800 salary. With a
+                   budget, what you pay every month, goals, a year and your bank's CSV
+  Work             A clock for each client, what you earned, and invoices as PDF. They
+                   are saved in Documents > Invoices
+  Prices           Coins and currencies, with a message at the price you want
+  Compare          What is different in two texts or files
+  News             Headlines from the websites you pick. Add any that has a feed
+  To-do            The list from the bar, with days, important ones and reminders.
+                   Type "call Sam tomorrow !" (Ctrl+Alt+Shift+G)
+  Games            Blocks, Bricks, Snake, 2048, Mines, Sudoku and Four in a row
   Colors           Mix one, take one from the screen, find what goes with it, or make it
                    your theme
   Habits           What you want to do every day, and how many days in a row you did it
@@ -128,7 +138,7 @@ YOUR CHOICES (in Settings)
 DESKTOP CARDS
   Clock, weather, music, your PC, calendar, to-do list, note, countdown, pictures,
   quick switches, internet speed, battery, drives, clocks of the world, screen time, last
-  screenshots, time that is over, speed test, habits, the moon and the year in dots, on the
+  screenshots, time that is over, speed test, habits, the moon, the year in dots, news, rain and air, on the
   desktop under your windows. Switch them on in Settings > Desktop cards. Drag to move, right-click for size and choices. Lock them there so that they can't move.
 
 SCREENSHOTS
@@ -147,7 +157,11 @@ SCREENSHOTS
   double-click closes it.
 
 LIVING WALLPAPER AND HOT CORNERS
-  Stars, snow, fireflies, rain, bubbles or embers between your wallpaper and your windows: Settings > Desktop
+  Ctrl+Alt+Shift+K puts all open windows next to each other: pick one of eight layouts, and
+  0 puts them back. Ctrl+Alt+Shift+F switches the microphone off for every program.
+  Standby screen: a big clock, the weather and your music when you are away. Switch it on in
+  Settings > Extras.
+  Stars, snow, fireflies, rain, bubbles, embers, petals or shooting stars between your wallpaper and your windows: Settings > Desktop
   cards. It rests during games, on battery and when windows cover the desktop.
   Lost your mouse? Ctrl+Alt+Shift+U, and rings run to it.
   Hot corners are in Settings > Extras: pick what happens when the mouse waits in a corner.
@@ -341,7 +355,7 @@ old files are in %LOCALAPPDATA%\VioletTaskbar\previous.
 To start again with fresh settings: .\Install.bat -Reset
 
 WHAT IT CHANGES ON YOUR PC
-- Installs YASB 2.0.9, a free open-source bar for Windows (github.com/amnweb/yasb)
+- Installs YASB 2.1.0, a free open-source bar for Windows (github.com/amnweb/yasb)
 - Replaces your YASB settings, if you had any (they are backed up)
 - Changes one file of YASB (lib\library.zip) for the colored icons, app drawer,
   status panel and the apps, and adds nebula.exe, which is a copy of yasb.exe that

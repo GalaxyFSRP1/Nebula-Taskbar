@@ -21,8 +21,26 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("The same part again", "A screenshot of the same place as last time", "\ue72c", "repeat last screenshot region snip", "shot again"),
     ("Copy a color from the screen", "Click it, and it is copied", "\ue790", "eyedropper color picker hex pipette", "shot color"),
     ("Colors", "Mix one, find what goes with it, make it your theme", "\ue790", "color picker palette hex rgb hsl cmyk contrast eyedropper", "colors"),
-    ("Games", "Blocks, Snake, 2048 and Mines", "\ue7fc", "play tetris snake 2048 minesweeper arcade solitaire bored", "games"),
+    ("Games", "Solitaire, Typing, Blocks, Bricks, Snake, 2048, Mines, Sudoku and Four in a row", "\ue7fc", "play cards klondike type speed wpm tetris snake 2048 minesweeper breakout sudoku connect four arcade solitaire bored", "games"),
     ("Habits", "What you want to do every day, and how many days in a row", "\ue73e", "streak daily tracker routine goals", "habits"),
+    ("To-do", "What you still have to do", "\ue9d5", "todo list tasks remember shopping checklist", "todo"),
+    ("Money", "What comes in and goes out, and a budget", "\ue94c", "budget spending expenses finance salary bank savings", "money"),
+    ("What I pay every month", "And what it costs in a year", "\ue94c", "subscriptions netflix spotify rent bills recurring", "money subs"),
+    ("Work", "A clock for each client, and what you earned", "\ue823", "freelance hours client job time tracker earn", "work"),
+    ("Invoices", "As PDF, made from your hours", "\ue8a5", "invoice bill client pdf pay", "work bills"),
+    ("Work clock on or off", "For the client you worked for last", "\ue768", "start stop timer track hours", "do work"),
+    ("Prices", "Coins and currencies, and a message at your price", "\ue9d2", "crypto bitcoin ethereum btc eth exchange rate alert", "prices"),
+    ("Compare texts", "What is different in two texts or files", "\ue8c8", "diff difference merge files", "compare"),
+    ("Weather", "Now, hour by hour, ten days, sun and air", "\ue706", "forecast rain temperature sun wind snow uv air quality", "weather"),
+    ("News", "From the websites you pick", "\ue8a5", "rss headlines feed read articles", "news"),
+    ("Window layouts", "Puts all windows next to each other", "\ue8a9", "snap tile split arrange side by side fancyzones grid", "layouts"),
+    ("Windows as before", "Where they were before the layout", "\ue7a7", "undo layout restore windows", "do layout back"),
+    ("Standby screen", "A big clock, the weather and your music", "\ue708", "screensaver screen saver idle clock ambient", "do standby"),
+    ("Microphone off or on", "For every program at once", "\ue720", "mute mic unmute microphone discord teams zoom", "do mic"),
+    ("Brighter", "Every screen that lets us", "\ue706", "brightness screen up light", "do bright up"),
+    ("Darker", "Every screen that lets us", "\ue706", "brightness screen down dim", "do bright down"),
+    ("Graphs", "Draws what you type, like x^2", "\ue9d9", "plot function graph math curve calculator", "calculator graph"),
+    ("Convert money", "Dollars, euros and 28 more", "\ue8ef", "currency exchange rate euro dollar pound yen convert", "calculator money"),
     ("Duplicate files", "The same thing twice, and what it costs", "\ue8c8", "double copies clean space storage same", "twins"),
     ("Find my mouse", "Rings run to it", "\ue962", "cursor pointer lost where locate", "do mouse"),
     ("All screenshots", "Look, copy, edit, read or throw away", "\ue8b9", "gallery snips captures pictures folder", "gallery"),
@@ -167,6 +185,17 @@ class NebulaProvider(BaseProvider):
         if found:
             due, words = found
             return [ProviderResult(title=f"Remind me: {words}", description=when(due), icon_char=sign, provider=self.name, action_data={"add": [due, words]})]
+        first, _, rest = text.partition(" ")
+        if first.lower() in ("spent", "earned") and rest.strip():
+            from nebula_apps import money
+
+            if got := money.understand(rest if first.lower() == "spent" else "+" + rest.strip().lstrip("+")):
+                return [ProviderResult(title=f"{money.show(abs(got[0]))}   {got[1]}", description=f"{first.capitalize()}, {got[2]}. Enter puts it in Money", icon_char=picture("\ue94c", _colors()), provider=self.name, action_data={"do": f"do {first.lower()} {rest}"})]
+        if first.lower() == "todo" and rest.strip():
+            from nebula_apps import todos
+
+            title, day, _star = todos.understand(rest)
+            return [ProviderResult(title=title, description="Enter puts it on your to-do list" + (f", for {todos.day_words(day)[0]}" if day else ""), icon_char=picture("\ue9d5", _colors()), provider=self.name, action_data={"do": "do todo " + rest})]
         if text.split(" ")[0].lower() not in ("remind", "reminder", "reminders", "timer", "alarm"):
             return []
         results = [ProviderResult(title="Remind me", description="Type when and what, like: remind 10 min tea, or: remind at 17:30 call Sam", icon_char=sign, provider=self.name)]

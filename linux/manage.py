@@ -56,6 +56,13 @@ APPS = (
     ("Games", "games", "games", "Game;"),
     ("Habits", "habits", "habits", "Utility;"),
     ("Duplicate Files", "twins", "twins", "System;Filesystem;"),
+    ("To-do", "todo", "todo", "Office;ProjectManagement;"),
+    ("Money", "money", "money", "Office;Finance;"),
+    ("Work", "work", "work", "Office;Finance;"),
+    ("Prices", "prices", "prices", "Office;Finance;"),
+    ("Compare", "compare", "compare", "Development;Utility;"),
+    ("Weather", "weather", "weather", "Utility;"),
+    ("News", "news", "news", "Network;News;"),
 )  # fmt: skip
 
 
@@ -160,6 +167,8 @@ def put_program(root: Path) -> None:
     shutil.copytree(root / "linux/gnome", new / "gnome")
     shutil.copy2(root / "files/version.txt", new / "version.txt")
     shutil.copy2(root / "files/repo.txt", new / "repo.txt")
+    if (root / "files/support.txt").exists():
+        shutil.copy2(root / "files/support.txt", new / "support.txt")
     shutil.copy2(root / "CHANGELOG.txt", new / "CHANGELOG.txt")
     shutil.copytree(root / "files/licenses", new / "licenses")
     (new / "config").mkdir()

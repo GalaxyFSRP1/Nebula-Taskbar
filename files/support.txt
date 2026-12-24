@@ -1,0 +1,3 @@
+# Where people can support this project. Put your own link on a line of its own, like
+#   https://ko-fi.com/yourname
+# It has to start with https://. While there is none, nobody sees anything about it.

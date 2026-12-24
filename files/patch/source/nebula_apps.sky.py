@@ -13,8 +13,8 @@ from nebula_apps import win
 from nebula_apps.look import look
 
 log = logging.getLogger("nebula")
-KINDS = {"stars": "Stars", "snow": "Snow", "fireflies": "Fireflies", "rain": "Rain", "bubbles": "Bubbles", "embers": "Embers"}
-COUNT = {"stars": 75, "snow": 60, "fireflies": 24, "rain": 55, "bubbles": 20, "embers": 38}
+KINDS = {"stars": "Stars", "snow": "Snow", "fireflies": "Fireflies", "rain": "Rain", "bubbles": "Bubbles", "embers": "Embers", "petals": "Petals", "meteors": "Shooting stars"}
+COUNT = {"stars": 75, "snow": 60, "fireflies": 24, "rain": 55, "bubbles": 20, "embers": 38, "petals": 30, "meteors": 6}
 MANY = {"few": 0.5, "some": 1.0, "many": 1.9}
 BEAT = 50  # milliseconds between two pictures
 
@@ -47,8 +47,8 @@ class Dot:
     def __init__(self, wide: int, high: int, what: str):
         self.x, self.y = random.uniform(0, wide), random.uniform(0, high)
         self.phase, self.color, self.way = random.uniform(0, 6.28), random.randrange(3), random.uniform(0, 6.28)
-        self.size = {"stars": random.choice((0.9, 1.1, 1.4, 2.1)), "snow": random.uniform(1.4, 3.6), "fireflies": random.uniform(1.6, 2.8), "rain": random.uniform(9, 20), "bubbles": random.uniform(5, 17), "embers": random.uniform(1.0, 2.6)}[what]
-        self.speed = {"stars": random.uniform(0.02, 0.07), "snow": self.size * 0.42, "fireflies": random.uniform(0.25, 0.7), "rain": self.size * 1.15, "bubbles": 0.35 + 7 / self.size * 0.5, "embers": random.uniform(0.7, 2.0)}[what]
+        self.size = {"stars": random.choice((0.9, 1.1, 1.4, 2.1)), "snow": random.uniform(1.4, 3.6), "fireflies": random.uniform(1.6, 2.8), "rain": random.uniform(9, 20), "bubbles": random.uniform(5, 17), "embers": random.uniform(1.0, 2.6), "petals": random.uniform(4, 8), "meteors": random.uniform(70, 170)}[what]
+        self.speed = {"stars": random.uniform(0.02, 0.07), "snow": self.size * 0.42, "fireflies": random.uniform(0.25, 0.7), "rain": self.size * 1.15, "bubbles": 0.35 + 7 / self.size * 0.5, "embers": random.uniform(0.7, 2.0), "petals": random.uniform(0.7, 1.7), "meteors": random.uniform(11, 21)}[what]
 
 
 class Sky(QWidget):
@@ -70,7 +70,9 @@ class Sky(QWidget):
     def _box(self, dot: Dot) -> QRect:
         if self.what == "rain":  # a thin line that leans a little
             return QRectF(dot.x - dot.size * 0.16 - 2, dot.y - dot.size - 2, dot.size * 0.16 + 4, dot.size + 4).toAlignedRect()
-        far = dot.size * {"fireflies": 7, "embers": 4, "bubbles": 1.1}.get(self.what, 1.6) + 2
+        if self.what == "meteors":
+            return QRectF(dot.x - 4, dot.y - dot.size * 0.62 - 4, dot.size * 0.79 + 8, dot.size * 0.62 + 8).toAlignedRect()
+        far = dot.size * {"fireflies": 7, "embers": 4, "bubbles": 1.1, "petals": 1.2}.get(self.what, 1.6) + 2
         return QRectF(dot.x - far, dot.y - far, 2 * far, 2 * far).toAlignedRect()
 
     def _tail(self) -> tuple[QPointF, QPointF]:
@@ -108,6 +110,18 @@ class Sky(QWidget):
                 dot.x += math.sin(dot.phase * 0.7 + dot.way) * (0.3 if self.what == "bubbles" else 0.55)
                 if dot.y < -dot.size * 2:
                     dot.y, dot.x = self.height() + dot.size, random.uniform(0, self.width())
+            elif self.what == "petals":
+                dot.phase += 0.045
+                dot.way += 0.02 * math.sin(dot.phase * 0.6)
+                dot.y += dot.speed
+                dot.x += math.sin(dot.phase) * 0.9 - 0.35
+                if dot.y > self.height() + dot.size * 2:
+                    dot.y, dot.x = -dot.size * 2, random.uniform(0, self.width() * 1.1)
+            elif self.what == "meteors":
+                dot.x -= dot.speed * 0.79
+                dot.y += dot.speed * 0.62
+                if dot.y - dot.size > self.height() or dot.x + dot.size < 0:
+                    dot.x, dot.y = random.uniform(0.2, 1.5) * self.width(), -random.uniform(20, 900)  # some take a while to come
             else:
                 dot.phase += 0.055
                 dot.way += random.uniform(-0.16, 0.16)
@@ -170,6 +184,30 @@ class Sky(QWidget):
                 paint.setPen(Qt.PenStyle.NoPen)
                 paint.setBrush(QColor(255, 255, 255, 130))
                 paint.drawEllipse(QPointF(dot.x - dot.size * 0.36, dot.y - dot.size * 0.4), dot.size * 0.15, dot.size * 0.15)
+            elif self.what == "petals":
+                color = QColor(colors[dot.color])
+                color.setAlpha(150)
+                paint.save()
+                paint.translate(spot)
+                paint.rotate(math.degrees(dot.way) + 40 * math.sin(dot.phase))
+                paint.scale(1, 0.35 + 0.3 * light)  # it turns in the air
+                paint.setBrush(color)
+                paint.drawEllipse(QPointF(0, 0), dot.size, dot.size * 0.62)
+                paint.setBrush(QColor(255, 255, 255, 70))
+                paint.drawEllipse(QPointF(-dot.size * 0.25, 0), dot.size * 0.5, dot.size * 0.26)
+                paint.restore()
+            elif self.what == "meteors":
+                tail = QPointF(dot.x + dot.size * 0.79, dot.y - dot.size * 0.62)
+                line = QLinearGradient(spot, tail)
+                line.setColorAt(0, QColor(255, 255, 255, 230))
+                color = QColor(colors[dot.color])
+                color.setAlpha(130)
+                line.setColorAt(0.18, color)
+                color.setAlpha(0)
+                line.setColorAt(1, color)
+                paint.setPen(QPen(line, 2.1, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+                paint.drawLine(spot, tail)
+                paint.setPen(Qt.PenStyle.NoPen)
             elif self.what == "embers":
                 high = max(0.0, min(1.0, dot.y / max(1, self.height())))  # they go out on their way up
                 glow = QRadialGradient(spot, dot.size * 4)

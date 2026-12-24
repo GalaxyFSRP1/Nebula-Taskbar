@@ -63,6 +63,10 @@ function Get-Yasb {
     return [pscustomobject]@{ Version = $version; ProductCode = $entry.PSChildName; Exe = $exe }
 }
 
+# The versions our own parts of the bar were checked with. They replace files inside of YASB, so a guess is not good enough.
+$KnownYasb = '2.0.9', '2.1.0'
+function Test-KnownYasb($Yasb) { return [bool]$Yasb -and $Yasb.Version.Build -ge 0 -and $Yasb.Version.ToString(3) -in $KnownYasb }
+
 function Stop-Yasb($Yasb) {
     if (-not (Get-Process -Name yasb -ErrorAction SilentlyContinue)) { return }
     if ($Yasb -and $Yasb.Exe) {
@@ -86,6 +90,8 @@ $AppsList  = [ordered]@{
     'Nebula Music' = 'music'; 'Nebula Voice Recorder' = 'recorder'; 'Nebula Terminal' = 'terminal'
     'Nebula Space' = 'space'; 'Nebula Fonts' = 'fonts'; 'Nebula Screenshots' = 'gallery'; 'Nebula Speed Test' = 'speed'
     'Nebula Colors' = 'colors'; 'Nebula Games' = 'games'; 'Nebula Habits' = 'habits'; 'Nebula Duplicate Files' = 'twins'
+    'Nebula Money' = 'money'; 'Nebula Work' = 'work'; 'Nebula Prices' = 'prices'; 'Nebula Compare' = 'compare'
+    'Nebula To-do' = 'todo'; 'Nebula Weather' = 'weather'; 'Nebula News' = 'news'
 }
 
 function Get-AppsExe($Yasb) {

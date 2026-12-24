@@ -1,12 +1,13 @@
-"""Four small games in your colors: Blocks, Snake, 2048 and Mines."""
+"""Small games in your colors: Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Solitaire and Typing."""
 
+import math
 import random
 import time
 from collections.abc import Callable
 from typing import Any
 
 from PyQt6.QtCore import QPointF, QRectF, Qt, QTimer
-from PyQt6.QtGui import QColor, QFont, QPainter, QPen, QPolygonF
+from PyQt6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen, QPolygonF
 from PyQt6.QtWidgets import QHBoxLayout, QStackedWidget, QVBoxLayout, QWidget
 
 from nebula_apps.look import SOFT, TEXT, NebulaWindow, art, button, label, look, mark, read_json, write_json
@@ -475,18 +476,683 @@ class Mines(Game):
                         self.words(paint, room, str(number), size * 0.5, ("#7ac8ff", "#7affb0", "#ff8a8a", "#c8a0ff", "#ffc060", "#60f0f0", "#ffffff", "#a0a8c0")[number - 1])
 
 
+class Bricks(Game):
+    name, hint = "Bricks", "Arrows or the mouse move the plate. Some bricks drop something good. P is a break"
+    wide, high, tick = 26, 20, 16
+    GIFTS = ("wide", "three", "slow", "life")
+
+    def fresh(self) -> None:
+        self.setMouseTracking(True)
+        self.level, self.lives, self.plate, self.held = 1, 3, 13.0, 0
+        self._wall()
+
+    def _wall(self) -> None:
+        self.long, self.slow = 4.2, 0
+        self.bricks: dict[tuple[int, int], int] = {}
+        for y in range(5 + min(3, self.level)):
+            for x in range(13):
+                if (self.level + x * y) % 5 != 4 or self.level == 1:
+                    self.bricks[x, y] = 2 if y == 0 and self.level > 1 else 1
+        self.gifts: list[list[Any]] = []
+        self._ball()
+
+    def _ball(self) -> None:
+        way = random.uniform(-0.5, 0.5)
+        self.balls = [[self.plate, 17.6, math.sin(way), -math.cos(way)]]
+
+    def key(self, way: str) -> None:
+        if way in "lr":
+            self.held = -1 if way == "l" else 1
+
+    def keyReleaseEvent(self, a0: Any) -> None:
+        if not a0.isAutoRepeat() and KEYS.get(a0.key()) in ("l", "r"):
+            self.held = 0
+
+    def mouseMoveEvent(self, a0: Any) -> None:
+        room, size = self.board()
+        self.plate = max(self.long / 2, min(self.wide - self.long / 2, (a0.position().x() - room.x()) / size))
+        self.update()
+
+    def step(self) -> None:
+        self.plate = max(self.long / 2, min(self.wide - self.long / 2, self.plate + self.held * 0.52))
+        self.slow = max(0, self.slow - 1)
+        speed = (0.2 + 0.018 * min(8, self.level)) * (0.62 if self.slow else 1)
+        for ball in list(self.balls):
+            for _ in range(2):  # small steps, so that it never jumps through a brick
+                self._fly(ball, speed / 2)
+            if ball[1] > self.high + 0.5:
+                self.balls.remove(ball)
+        for gift in list(self.gifts):
+            gift[1] += 0.085
+            if 18 < gift[1] < 19 and abs(gift[0] - self.plate) < self.long / 2 + 0.6:
+                self._take(gift[2])
+                self.gifts.remove(gift)
+            elif gift[1] > self.high:
+                self.gifts.remove(gift)
+        if not self.balls:
+            self.lives -= 1
+            self.gifts.clear()
+            self.long = 4.2
+            self._ball() if self.lives else self.end()
+        elif not self.bricks:
+            self.level += 1
+            self.score += 100
+            self._wall()
+
+    def _fly(self, ball: list[float], far: float) -> None:
+        for side in (0, 1):
+            ball[side] += ball[side + 2] * far
+            hit = (int(ball[0] // 2), int(ball[1] - 2))
+            if hit in self.bricks and ball[1] >= 2:
+                ball[side + 2] = -ball[side + 2]
+                ball[side] += 2 * ball[side + 2] * far
+                self._break(hit)
+        if ball[0] < 0.3 and ball[2] < 0 or ball[0] > self.wide - 0.3 and ball[2] > 0:
+            ball[2] = -ball[2]
+        if ball[1] < 0.3 and ball[3] < 0:
+            ball[3] = -ball[3]
+        if ball[3] > 0 and 18 <= ball[1] + 0.3 < 18.7 and abs(ball[0] - self.plate) < self.long / 2 + 0.25:
+            turn = (ball[0] - self.plate) / (self.long / 2 + 0.25) * 1.05  # where it hits says where it goes
+            ball[2], ball[3] = math.sin(turn), -math.cos(turn)
+
+    def _break(self, spot: tuple[int, int]) -> None:
+        self.bricks[spot] -= 1
+        self.score += 5
+        if self.bricks[spot] <= 0:
+            del self.bricks[spot]
+            if random.random() < 0.13:
+                self.gifts.append([spot[0] * 2 + 1.0, spot[1] + 2.5, random.choices(self.GIFTS, (4, 4, 3, 1))[0]])
+
+    def _take(self, what: str) -> None:
+        self.score += 10
+        if what == "wide":
+            self.long = min(8.0, self.long + 1.6)
+        elif what == "slow":
+            self.slow = 60 * 8
+        elif what == "life":
+            self.lives = min(6, self.lives + 1)
+        elif self.balls:
+            x, y, a, b = self.balls[0]
+            for turn in (-0.45, 0.45):
+                self.balls.append([x, y, a * math.cos(turn) - b * math.sin(turn), a * math.sin(turn) + b * math.cos(turn)])
+
+    def draw(self, paint: QPainter, size: float) -> None:
+        paint.setPen(Qt.PenStyle.NoPen)
+        for (x, y), hard in self.bricks.items():
+            color = rainbow(y / 7)
+            paint.setBrush(color.lighter(135) if hard > 1 else color)
+            paint.drawRoundedRect(QRectF((x * 2 + 0.07) * size, (y + 2.08) * size, 1.86 * size, 0.84 * size), size * 0.2, size * 0.2)
+        for x, y, what in self.gifts:
+            paint.setBrush(QColor(255, 255, 255, 235))
+            paint.drawRoundedRect(QRectF((x - 0.85) * size, (y - 0.42) * size, 1.7 * size, 0.84 * size), size * 0.4, size * 0.4)
+            self.words(paint, QRectF((x - 0.9) * size, (y - 0.45) * size, 1.8 * size, 0.9 * size), {"wide": "<  >", "three": "x3", "slow": "slow", "life": "+1"}[what], size * 0.5, "#101630")
+            paint.setPen(Qt.PenStyle.NoPen)
+        left = (self.plate - self.long / 2) * size
+        paint.setBrush(look.gradient(left, 0, left + self.long * size, 0))
+        paint.drawRoundedRect(QRectF(left, 18 * size, self.long * size, 0.55 * size), size * 0.27, size * 0.27)
+        for x, y, *_ in self.balls:
+            paint.setBrush(QColor(255, 255, 255, 40))
+            paint.drawEllipse(QPointF(x * size, y * size), size * 0.55, size * 0.55)
+            paint.setBrush(QColor("#ffffff"))
+            paint.drawEllipse(QPointF(x * size, y * size), size * 0.3, size * 0.3)
+        self.words(paint, QRectF(0.4 * size, 0.3 * size, 8 * size, 1.2 * size), f"Level {self.level}", size * 0.7, SOFT)
+        self.words(paint, QRectF(self.wide * size - 8 * size, 0.3 * size, 8 * size, 1.2 * size), "\u2022 " * self.lives, size * 0.9, look.colors[2])
+
+
+class Sudoku(Game):
+    name, hint, low = "Sudoku", "Click a field and type a number. N is for small notes, H helps. The score is your time in seconds", True
+    wide, high = 9, 9
+
+    def fresh(self) -> None:
+        # A full one, made from a pattern and mixed, and then numbers are taken away as long as there is one way to solve it
+        three = range(3)
+        rows = [3 * a + b for a in random.sample(three, 3) for b in random.sample(three, 3)]
+        columns = [3 * a + b for a in random.sample(three, 3) for b in random.sample(three, 3)]
+        numbers = random.sample(range(1, 10), 9)
+        self.full = [[numbers[(3 * (r % 3) + r // 3 + c) % 9] for c in columns] for r in rows]
+        self.now = [list(row) for row in self.full]
+        spots = random.sample([(x, y) for x in range(9) for y in range(9)], 81)
+        left = 81
+        for x, y in spots:
+            if left <= 34:
+                break
+            old, self.now[y][x] = self.now[y][x], 0
+            if self._ways([list(r) for r in self.now], [600]) != 1:
+                self.now[y][x] = old
+            else:
+                left -= 1
+        self.given = {(x, y) for x in range(9) for y in range(9) if self.now[y][x]}
+        self.small: dict[tuple[int, int], set[int]] = {}
+        self.at, self.notes, self.helps, self.since = (4, 4), False, 0, 0.0
+
+    @staticmethod
+    def _free(rows: list[list[int]], x: int, y: int) -> list[int]:
+        a, b = x // 3 * 3, y // 3 * 3
+        used = {*rows[y], *(rows[i][x] for i in range(9)), *(rows[j][i] for j in range(b, b + 3) for i in range(a, a + 3))}
+        return [n for n in range(1, 10) if n not in used]
+
+    def _ways(self, rows: list[list[int]], left: list[int]) -> int:
+        """How many ways there are to finish it, but it stops at two. left keeps it from thinking for too long."""
+        left[0] -= 1
+        if left[0] < 0:
+            return 2
+        best: tuple[int, int, list[int]] | None = None
+        for y in range(9):
+            for x in range(9):
+                if not rows[y][x]:
+                    free = self._free(rows, x, y)
+                    if best is None or len(free) < len(best[2]):
+                        best = (x, y, free)
+                        if len(free) < 2:
+                            break
+        if best is None:
+            return 1
+        x, y, free = best
+        count = 0
+        for n in free:
+            rows[y][x] = n
+            count += self._ways(rows, left)
+            if count > 1:
+                break
+        rows[y][x] = 0
+        return count
+
+    def _put(self, number: int) -> None:
+        if self.over or self.at in self.given:
+            return
+        self.since = self.since or time.monotonic()
+        x, y = self.at
+        if self.notes and number and not self.now[y][x]:
+            self.small.setdefault(self.at, set()).symmetric_difference_update({number})
+            return
+        self.now[y][x] = 0 if self.now[y][x] == number else number
+        if self.now == self.full:
+            self.score = max(1, round(time.monotonic() - self.since) + 30 * self.helps)
+            self.end(True)
+
+    def key(self, way: str) -> None:
+        if way == "space":
+            self._put(0)
+        else:
+            x, y = {"l": (-1, 0), "r": (1, 0), "u": (0, -1), "d": (0, 1)}[way]
+            self.at = ((self.at[0] + x) % 9, (self.at[1] + y) % 9)
+
+    def keyPressEvent(self, a0: Any) -> None:
+        text = a0.text()
+        if self.over:
+            super().keyPressEvent(a0)
+            return
+        if text.isdigit():
+            self._put(int(text))
+        elif a0.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):
+            self._put(0)
+        elif a0.key() == Qt.Key.Key_N:
+            self.notes = not self.notes
+        elif a0.key() == Qt.Key.Key_H and self.at not in self.given:
+            self.helps += 1
+            x, y = self.at
+            self.now[y][x], notes, self.notes = 0, self.notes, False
+            self._put(self.full[y][x])
+            self.notes = notes
+        else:
+            super().keyPressEvent(a0)
+        self.told()
+        self.update()
+
+    def mousePressEvent(self, a0: Any) -> None:
+        self.setFocus()
+        room, size = self.board()
+        x, y = int((a0.position().x() - room.x()) // size), int((a0.position().y() - room.y()) // size)
+        if 0 <= x < 9 and 0 <= y < 9:
+            self.at = (x, y)
+        self.update()
+
+    def draw(self, paint: QPainter, size: float) -> None:
+        ax, ay = self.at
+        chosen = self.now[ay][ax]
+        for y in range(9):
+            for x in range(9):
+                number, room = self.now[y][x], QRectF(x * size, y * size, size, size)
+                near = x == ax or y == ay or (x // 3, y // 3) == (ax // 3, ay // 3)
+                if (x, y) == self.at:
+                    self.cell(paint, size, x, y, rainbow((x + y) / 16), 0.03, 0.12)
+                elif chosen and number == chosen:
+                    color = rainbow((x + y) / 16)
+                    color.setAlpha(110)
+                    self.cell(paint, size, x, y, color, 0.03, 0.12)
+                elif near:
+                    self.cell(paint, size, x, y, QColor(255, 255, 255, 14), 0.03, 0.12)
+                if number:
+                    twice = sum(self.now[y][i] == number for i in range(9)) > 1 or sum(self.now[i][x] == number for i in range(9)) > 1 or sum(self.now[j][i] == number for j in range(y // 3 * 3, y // 3 * 3 + 3) for i in range(x // 3 * 3, x // 3 * 3 + 3)) > 1
+                    self.words(paint, room, str(number), size * 0.5, "#ff6a7a" if twice and (x, y) not in self.given else "#ffffff" if (x, y) in self.given or (x, y) == self.at else "#8fd0ff")
+                else:
+                    for n in self.small.get((x, y), ()):
+                        self.words(paint, QRectF((x + (n - 1) % 3 / 3) * size, (y + (n - 1) // 3 / 3) * size, size / 3, size / 3), str(n), size * 0.22, SOFT)
+        for i in range(10):
+            paint.setPen(QPen(QColor(255, 255, 255, 120 if i % 3 == 0 else 30), 2 if i % 3 == 0 else 1))
+            paint.drawLine(QPointF(i * size, 0), QPointF(i * size, 9 * size))
+            paint.drawLine(QPointF(0, i * size), QPointF(9 * size, i * size))
+
+
+class Four(Game):
+    name, hint = "Four in a row", "You are blue. Click a column, or arrows and Space. Every game you win makes it think further"
+    wide, high = 7, 7  # the first row is where a piece waits
+    LINES = [[(x + i * a, y + i * b) for i in range(4)] for x in range(7) for y in range(6) for a, b in ((1, 0), (0, 1), (1, 1), (1, -1)) if 0 <= x + 3 * a < 7 and 0 <= y + 3 * b < 6]
+    wins = 0  # in a row, and that is the score
+
+    def fresh(self) -> None:
+        self.cells: dict[tuple[int, int], int] = {}
+        self.at, self.thinking, self.line = 3, False, []  # type: ignore[var-annotated]
+        self.setMouseTracking(True)
+
+    def _low(self, x: int) -> int:
+        return next((y for y in range(5, -1, -1) if (x, y) not in self.cells), -1)
+
+    def _won(self, who: int) -> list[tuple[int, int]]:
+        return next((line for line in self.LINES if all(self.cells.get(s) == who for s in line)), [])
+
+    def _worth(self) -> int:
+        """How good it looks for the PC."""
+        worth = sum({2: 4, 1: -4}.get(self.cells.get((3, y), 0), 0) for y in range(6))
+        for line in self.LINES:
+            mine = theirs = 0
+            for spot in line:
+                who = self.cells.get(spot, 0)
+                mine += who == 2
+                theirs += who == 1
+            if not theirs:
+                worth += (0, 1, 6, 40)[mine] if mine < 4 else 9000
+            elif not mine:
+                worth -= (0, 1, 6, 44)[theirs] if theirs < 4 else 9000
+        return worth
+
+    def _think(self, deep: int, low: int, high: int, who: int) -> int:
+        if self._won(3 - who):
+            return (-10000 - deep) if who == 2 else 10000 + deep
+        free = [x for x in (3, 2, 4, 1, 5, 0, 6) if self._low(x) >= 0]
+        if not free:
+            return 0
+        if not deep:
+            return self._worth()
+        best = -99999 if who == 2 else 99999
+        for x in free:
+            spot = (x, self._low(x))
+            self.cells[spot] = who
+            worth = self._think(deep - 1, low, high, 3 - who)
+            del self.cells[spot]
+            if who == 2:
+                best = max(best, worth)
+                low = max(low, best)
+            else:
+                best = min(best, worth)
+                high = min(high, best)
+            if low >= high:
+                break
+        return best
+
+    def _answer(self) -> None:
+        if self.over or not self.thinking:
+            return
+        deep = min(5, 2 + Four.wins)
+        rows = []
+        for x in (3, 2, 4, 1, 5, 0, 6):
+            if (y := self._low(x)) >= 0:
+                self.cells[x, y] = 2
+                rows.append((self._think(deep - 1, -99999, 99999, 1), random.random(), x))
+                del self.cells[x, y]
+        self.thinking = False
+        self._drop(max(rows)[2], 2)
+
+    def _drop(self, x: int, who: int) -> None:
+        if (y := self._low(x)) < 0:
+            return
+        self.cells[x, y] = who
+        if line := self._won(who):
+            self.line = line
+            Four.wins = Four.wins + 1 if who == 1 else 0
+            self.score = Four.wins
+            self.end(who == 1)
+        elif len(self.cells) == 42:
+            self.end()
+        elif who == 1:
+            self.thinking = True
+            QTimer.singleShot(220, self._answer)
+        self.told()
+        self.update()
+
+    def key(self, way: str) -> None:
+        if way in "lr":
+            self.at = (self.at + (1 if way == "r" else -1)) % 7
+        elif not self.thinking:
+            self._drop(self.at, 1)
+
+    def _column(self, a0: Any) -> int:
+        room, size = self.board()
+        x = int((a0.position().x() - room.x()) // size)
+        return x if 0 <= x < 7 else -1
+
+    def mouseMoveEvent(self, a0: Any) -> None:
+        if (x := self._column(a0)) >= 0:
+            self.at = x
+            self.update()
+
+    def mousePressEvent(self, a0: Any) -> None:
+        self.setFocus()
+        if self.over:
+            self.new()
+        elif not self.thinking and (x := self._column(a0)) >= 0:
+            self.at = x
+            self._drop(x, 1)
+
+    def draw(self, paint: QPainter, size: float) -> None:
+        mine, theirs = QColor(look.colors[0]), QColor(look.colors[2])
+        if not self.over:
+            color = QColor(theirs if self.thinking else mine)
+            color.setAlpha(190)
+            self.cell(paint, size, self.at, 0, color, 0.1, 0.5)
+        paint.setPen(Qt.PenStyle.NoPen)
+        paint.setBrush(QColor(255, 255, 255, 12))
+        paint.drawRoundedRect(QRectF(0, size, 7 * size, 6 * size), size * 0.2, size * 0.2)
+        for y in range(6):
+            for x in range(7):
+                who = self.cells.get((x, y), 0)
+                self.cell(paint, size, x, y + 1, mine if who == 1 else theirs if who == 2 else QColor(0, 0, 0, 110), 0.1, 0.5)
+                if (x, y) in self.line:
+                    paint.setPen(QPen(QColor("#ffffff"), size * 0.06))
+                    paint.setBrush(Qt.BrushStyle.NoBrush)
+                    paint.drawEllipse(QPointF((x + 0.5) * size, (y + 1.5) * size), size * 0.33, size * 0.33)
+
+
+class Cards(Game):
+    name, hint, low = "Solitaire", "Click a card and it goes where it fits, or drag it. U takes back a move. The score is your time in seconds", True
+    wide, high = 9.2, 8.4
+    STEP, TALL, BROAD = 1.3, 1.62, 1.18  # between the piles, and how big a card is, all in fields
+    REDS = (1, 2)  # of spades, hearts, diamonds, clubs
+
+    def fresh(self) -> None:
+        pack = [(kind, number) for kind in range(4) for number in range(1, 14)]
+        random.shuffle(pack)
+        # 0 is the pack, 1 what is open next to it, 2 to 5 the four homes, 6 to 12 the seven piles. A card is kind, number, open
+        self.piles: list[list[tuple[int, int, bool]]] = [[] for _ in range(13)]
+        for i in range(7):
+            self.piles[6 + i] = [(*pack.pop(), k == i) for k in range(i + 1)]
+        self.piles[0] = [(*card, False) for card in pack]
+        self.before: list[list[list[tuple[int, int, bool]]]] = []
+        self.held: list[tuple[int, int, bool]] = []
+        self.home, self.spot, self.press = -1, QPointF(), QPointF()
+        self.since = 0.0
+        self.setMouseTracking(False)
+
+    def place(self, pile: int, index: int = 0) -> QRectF:
+        x, y = {0: (0, 0), 1: (1, 0)}.get(pile, (pile + 1, 0) if pile < 6 else (pile - 6, 1.9))
+        if pile >= 6:
+            rows = self.piles[pile]
+            shut, open_ = 0.16, 0.42
+            need = sum(open_ if c[2] else shut for c in rows[:-1])
+            if need > 4.7:
+                open_ *= 4.7 / need
+            y += sum(open_ if c[2] else shut for c in rows[:index])
+        return QRectF(0.08 + x * self.STEP, 0.1 + y, self.BROAD, self.TALL)
+
+    def fits(self, card: tuple[int, int, bool], pile: int, many: int = 1) -> bool:
+        rows = self.piles[pile]
+        if 2 <= pile <= 5:
+            return many == 1 and (rows[-1][0] == card[0] and rows[-1][1] == card[1] - 1 if rows else card[1] == 1)
+        if pile < 6:
+            return False
+        return rows[-1][2] and rows[-1][1] == card[1] + 1 and (rows[-1][0] in self.REDS) != (card[0] in self.REDS) if rows else card[1] == 13
+
+    def _keep(self) -> None:
+        self.since = self.since or time.monotonic()
+        self.before = [*self.before[-300:], [list(p) for p in self.piles]]
+
+    def _opened(self) -> None:
+        for pile in self.piles[6:]:
+            if pile and not pile[-1][2]:
+                pile[-1] = (*pile[-1][:2], True)
+        if all(len(self.piles[i]) == 13 for i in range(2, 6)):
+            self.score = max(1, round(time.monotonic() - self.since))
+            self.end(True)
+
+    def _turn(self) -> None:
+        self._keep()
+        if self.piles[0]:
+            self.piles[1].append((*self.piles[0].pop()[:2], True))
+        else:
+            self.piles[0] = [(*c[:2], False) for c in reversed(self.piles[1])]
+            self.piles[1] = []
+
+    def _under(self, spot: QPointF) -> tuple[int, int]:
+        """The pile and the card in it. An empty pile is card -1."""
+        for pile in range(13):
+            rows = self.piles[pile]
+            for index in range(len(rows) - 1, -1, -1) if pile >= 6 else [len(rows) - 1] if rows else []:
+                if self.place(pile, index).contains(spot):
+                    return pile, index
+            if not rows and self.place(pile).contains(spot):
+                return pile, -1
+        return -1, -1
+
+    def _at(self, a0: Any) -> QPointF:
+        room, size = self.board()
+        return QPointF((a0.position().x() - room.x()) / size, (a0.position().y() - room.y()) / size)
+
+    def mousePressEvent(self, a0: Any) -> None:
+        self.setFocus()
+        if self.over:
+            self.new()
+            return
+        self.press = self.spot = self._at(a0)
+        pile, index = self._under(self.press)
+        if pile == 0:
+            self._turn()
+        elif pile > 0 and index >= 0 and self.piles[pile][index][2]:
+            self.home, self.held = pile, self.piles[pile][index:]
+            self.piles[pile] = self.piles[pile][:index]
+        self.told()
+        self.update()
+
+    def mouseMoveEvent(self, a0: Any) -> None:
+        if self.held:
+            self.spot = self._at(a0)
+            self.update()
+
+    def mouseReleaseEvent(self, a0: Any) -> None:
+        if not self.held:
+            return
+        held, home, self.held = self.held, self.home, []
+        moved = self.spot - self.press
+        to = -1
+        if abs(moved.x()) + abs(moved.y()) < 0.15:  # a click: the best place for it
+            to = next((p for p in (*range(2, 6), *sorted(range(6, 13), key=lambda p: not self.piles[p])) if p != home and self.fits(held[0], p, len(held)) and not (p >= 6 and held[0][1] == 13 and home >= 6 and not self.piles[home])), -1)
+        else:
+            middle = self.place(home, len(self.piles[home])).translated(moved).center() if home >= 6 else self.place(home).translated(moved).center()
+            near = [(abs((where := self.place(p, max(0, len(self.piles[p]) - 1))).center().x() - middle.x()) + abs(where.center().y() - middle.y()) * 0.4, p) for p in range(2, 13) if p != home and self.fits(held[0], p, len(held))]
+            if near and min(near)[0] < 1.3:
+                to = min(near)[1]
+        self.piles[home] += held
+        if to >= 0:
+            self._keep()
+            self.piles[home] = self.piles[home][: -len(held)]
+            self.piles[to] += held
+            self._opened()
+        self.told()
+        self.update()
+
+    def keyPressEvent(self, a0: Any) -> None:
+        if self.over:
+            super().keyPressEvent(a0)
+            return
+        if a0.key() == Qt.Key.Key_U or a0.key() == Qt.Key.Key_Z and a0.modifiers() & Qt.KeyboardModifier.ControlModifier:
+            if self.before and not self.held:
+                self.piles = self.before.pop()
+        elif a0.key() == Qt.Key.Key_Space and not self.held:
+            self._turn()
+        else:
+            super().keyPressEvent(a0)
+            return
+        self.told()
+        self.update()
+
+    def _suit(self, paint: QPainter, kind: int, x: float, y: float, size: float) -> None:
+        """Drawn, because not every font has them, and some make them colorful."""
+        road = QPainterPath()
+        s = size / 2
+        if kind == 2:
+            road.addPolygon(QPolygonF([QPointF(x, y - s), QPointF(x + s * 0.76, y), QPointF(x, y + s), QPointF(x - s * 0.76, y), QPointF(x, y - s)]))
+        elif kind == 3:
+            for dx, dy in ((0, -0.45), (-0.47, 0.2), (0.47, 0.2)):
+                road.addEllipse(QPointF(x + dx * s, y + dy * s), s * 0.44, s * 0.44)
+            road.addEllipse(QPointF(x, y), s * 0.24, s * 0.24)
+        else:
+            up = -1 if kind == 1 else 1  # a spade is a heart upside down with a foot
+            road.moveTo(x, y - up * s * 0.95)
+            road.cubicTo(x + s * 0.3, y - up * s * 0.45, x + s, y - up * s * 0.1, x + s * 0.95, y + up * s * 0.38)
+            road.cubicTo(x + s * 0.9, y + up * s * 0.92, x + s * 0.2, y + up * s * 0.9, x, y + up * s * 0.35)
+            road.cubicTo(x - s * 0.2, y + up * s * 0.9, x - s * 0.9, y + up * s * 0.92, x - s * 0.95, y + up * s * 0.38)
+            road.cubicTo(x - s, y - up * s * 0.1, x - s * 0.3, y - up * s * 0.45, x, y - up * s * 0.95)
+        road.setFillRule(Qt.FillRule.WindingFill)
+        paint.setPen(Qt.PenStyle.NoPen)
+        paint.setBrush(QColor("#e8264f") if kind in self.REDS else QColor("#1b2140"))
+        paint.drawPath(road)
+        if kind in (0, 3):
+            paint.drawPolygon(QPolygonF([QPointF(x, y), QPointF(x + s * 0.32, y + s), QPointF(x - s * 0.32, y + s)]))
+
+    def _card(self, paint: QPainter, room: QRectF, card: tuple[int, int, bool], size: float) -> None:
+        room = QRectF(room.x() * size, room.y() * size, room.width() * size, room.height() * size)
+        round_ = size * 0.1
+        paint.setPen(QPen(QColor(8, 12, 30, 170), 1))
+        if not card[2]:
+            paint.setBrush(look.gradient(room.left(), room.top(), room.right(), room.bottom()))
+            paint.drawRoundedRect(room, round_, round_)
+            paint.setPen(QPen(QColor(255, 255, 255, 90), 1.2))
+            paint.setBrush(Qt.BrushStyle.NoBrush)
+            paint.drawRoundedRect(room.adjusted(size * 0.08, size * 0.08, -size * 0.08, -size * 0.08), round_, round_)
+            return
+        paint.setBrush(QColor("#f3f5fd"))
+        paint.drawRoundedRect(room, round_, round_)
+        kind, number, _ = card
+        name = {1: "A", 11: "J", 12: "Q", 13: "K"}.get(number, str(number))
+        color = "#e8264f" if kind in self.REDS else "#1b2140"
+        self.words(paint, QRectF(room.x() + size * 0.03, room.y() + size * 0.02, size * 0.5, size * 0.4), name, size * 0.32, color)
+        self._suit(paint, kind, room.right() - size * 0.22, room.y() + size * 0.22, size * 0.26)
+        self._suit(paint, kind, room.center().x(), room.center().y() + size * 0.2, size * 0.62)
+
+    def draw(self, paint: QPainter, size: float) -> None:
+        for pile in range(13):
+            room = self.place(pile)
+            paint.setPen(QPen(QColor(255, 255, 255, 45), 1.2))
+            paint.setBrush(QColor(255, 255, 255, 10))
+            paint.drawRoundedRect(QRectF(room.x() * size, room.y() * size, room.width() * size, room.height() * size), size * 0.1, size * 0.1)
+            rows = self.piles[pile]
+            if pile == 0 and not rows and self.piles[1]:
+                self.words(paint, QRectF(room.x() * size, room.y() * size, room.width() * size, room.height() * size), "\ue72c", size * 0.45, SOFT)
+            for index in range(len(rows)) if pile >= 6 else range(max(0, len(rows) - 1), len(rows)):
+                self._card(paint, self.place(pile, index), rows[index], size)
+        for i, card in enumerate(self.held):
+            room = self.place(self.home, len(self.piles[self.home])) if self.home >= 6 else self.place(self.home)
+            self._card(paint, room.translated(self.spot - self.press).translated(0, i * 0.42), card, size)
+
+
+class Typing(Game):
+    name, hint = "Typing", "Type the words, a space after each. You have one minute, and the score is words per minute"
+    wide, high, tick = 14, 8, 200
+    WORDS = "the of and to in is you that it he was for on are with as his they be at one have this from or had by hot but some what there we can out other were all your when up use word how said an each she which do their time if will way about many then them would write like so these her long make thing see him two has look more day could go come did my sound no most number who over know water than call first people may down side been now find any new work part take get place made live where after back little only round man year came show every good me give our under name very through just form much great think say help low line before turn cause same mean differ move right boy old too does tell sentence set three want air well also play small end put home read hand port large spell add even land here must big high such follow act why ask men change went light kind off need house picture try again animal point mother world near build self earth father head stand own page should country found answer school grow study still learn plant cover food sun four thought let keep eye never last door between city tree cross since hard start might story saw far sea draw left late run while press close night real life few stop open seem together next white children begin got walk example ease paper often always music those both mark book letter until mile river car feet care second group carry took rain eat room friend began idea fish mountain north once base hear horse cut sure watch color face wood main enough plain girl usual young ready above ever red list though feel talk bird soon body dog family direct leave song measure state product black short class wind question happen complete ship area half rock order fire south problem piece told knew pass farm top whole king size heard best hour better true during hundred remember step early hold west ground interest reach fast five sing listen six table travel less morning ten simple several toward war lay against pattern slow center love person money serve appear road map science rule govern pull cold notice voice fall power town fine certain fly unit lead cry dark machine note wait plan figure star box noun field rest correct able pound done beauty drive stood contain front teach week final gave green quick develop sleep warm free minute strong special mind behind clear tail produce fact street inch lot nothing course stay wheel full force blue object decide surface deep moon island foot yet busy test record boat common gold possible plane age dry wonder laugh thousand ago ran check game shape yes cool miss brought heat snow bed bring sit perhaps fill east weight language among".split()
+
+    def fresh(self) -> None:
+        self.words_ = random.choices([w for w in self.WORDS if len(w) > 1], k=260)
+        self.at, self.typed, self.good, self.bad, self.left = 0, "", 0, 0, 60.0
+        self.right: list[bool] = []
+
+    def step(self) -> None:
+        self.left -= self.tick / 1000
+        gone = 60 - self.left
+        self.score = round(self.good / 5 / max(gone, 3) * 60)
+        if self.left <= 0:
+            self.score = round(self.good / 5)
+            self.end(True)
+
+    def keyPressEvent(self, a0: Any) -> None:
+        text = a0.text()
+        if self.over or a0.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            if a0.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                super().keyPressEvent(a0)
+            return
+        if a0.key() == Qt.Key.Key_Escape or a0.modifiers() & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier):
+            super().keyPressEvent(a0)
+            return
+        if a0.key() == Qt.Key.Key_Backspace:
+            self.typed = self.typed[:-1]
+        elif text == " " and self.typed:
+            word = self.words_[self.at]
+            self.right.append(self.typed == word)
+            if self.right[-1]:
+                self.good += len(word) + 1
+            else:
+                self.bad += 1
+            self.at, self.typed = self.at + 1, ""
+            if self.at + 60 > len(self.words_):
+                self.words_ += random.choices(self.WORDS, k=100)
+        elif text.isprintable() and text.strip():
+            self.go()
+            self.typed = (self.typed + text)[:24]
+        self.told()
+        self.update()
+
+    def draw(self, paint: QPainter, size: float) -> None:
+        font = QFont("Nebula UI")
+        font.setPixelSize(max(1, round(size * 0.62)))
+        measure = QFontMetricsF(font)
+        lines: list[list[int]] = [[]]
+        wide = 0.0
+        for i, word in enumerate(self.words_):
+            far = measure.horizontalAdvance(word + " ")
+            if wide + far > size * 13:
+                if len(lines) > 90:
+                    break
+                lines.append([])
+                wide = 0
+            lines[-1].append(i)
+            wide += far
+        here = next((n for n, line in enumerate(lines) if self.at in line), 0)
+        for row, line in enumerate(lines[max(0, here - 1) : max(0, here - 1) + 5]):
+            x = size * 0.5
+            y = size * (1.8 + row * 1.15)
+            for i in line:
+                word = self.words_[i]
+                paint.setFont(font)
+                if i == self.at:
+                    room = QRectF(x - size * 0.1, y, measure.horizontalAdvance(max(word, self.typed, key=len)) + size * 0.2, size)
+                    paint.setPen(Qt.PenStyle.NoPen)
+                    paint.setBrush(QColor(255, 255, 255, 26))
+                    paint.drawRoundedRect(room, size * 0.14, size * 0.14)
+                    left = x
+                    for k, letter in enumerate(word):
+                        paint.setPen(QColor("#ffffff" if k >= len(self.typed) else "#39d58a" if self.typed[k] == letter else "#ff5b78"))
+                        paint.drawText(QPointF(left, y + size * 0.72), letter)
+                        left += measure.horizontalAdvance(letter)
+                    if len(self.typed) > len(word):
+                        paint.setPen(QColor("#ff5b78"))
+                        paint.drawText(QPointF(left, y + size * 0.72), self.typed[len(word) :])
+                else:
+                    paint.setPen(QColor(("#39d58a" if self.right[i] else "#ff5b78") if i < len(self.right) else SOFT))
+                    paint.drawText(QPointF(x, y + size * 0.72), word)
+                x += measure.horizontalAdvance(word + " ")
+        self.words(paint, QRectF(0, size * 0.2, size * 14, size * 1.3), f"{max(0, round(self.left))}", size * 1.0, "#ffffff" if self.left > 10 else "#ff5b78", True)
+
+
 class Arcade(NebulaWindow):
     app_name, app_code = "Games", "\ue7fc"
 
     def __init__(self, rest: str = ""):
-        super().__init__("Games", (760, 720), (520, 520))
+        super().__init__("Games", (900, 770), (860, 560))
         room = QVBoxLayout()
         room.setContentsMargins(14, 2, 14, 12)
         room.setSpacing(8)
         top = QHBoxLayout()
         top.setSpacing(4)
         self.stack = QStackedWidget()
-        self.games: list[Game] = [kind(self._told) for kind in (Blocks, Snake, Twenty, Mines)]
+        self.games: list[Game] = [kind(self._told) for kind in (Blocks, Bricks, Snake, Twenty, Mines, Sudoku, Four, Cards, Typing)]
         self.picks = []
         for i, game in enumerate(self.games):
             self.stack.addWidget(game)
@@ -520,11 +1186,19 @@ class Arcade(NebulaWindow):
         QTimer.singleShot(0, self.game().setFocus)
 
     def _told(self) -> None:
-        if not hasattr(self, "best") or len(self.games) < 4:
+        if not hasattr(self, "best") or len(self.games) < 9:
             return
         game, best = self.game(), scores()
         if isinstance(game, Mines):
             self.said.setText(f"{game.score} seconds" if game.won else f"{max(0, game.many - len(game.flags))} left")
+        elif isinstance(game, Sudoku):
+            self.said.setText(f"{game.score} seconds" if game.won else "Notes are on" if game.notes else f"{sum(row.count(0) for row in game.now)} to go")
+        elif isinstance(game, Four):
+            self.said.setText("One moment..." if game.thinking else f"{Four.wins} wins in a row" if Four.wins != 1 else "One win")
+        elif isinstance(game, Cards):
+            self.said.setText(f"{game.score} seconds" if game.won else f"{sum(len(p) for p in game.piles[2:6])} of 52 home")
+        elif isinstance(game, Typing):
+            self.said.setText(f"{game.score} words a minute" + (f", {game.bad} wrong" if game.bad else ""))
         else:
             self.said.setText(f"{game.score}")
         self.best.setText((f"Best: {best[game.name]}{' s' if game.low else ''}      " if game.name in best else "") + game.hint)

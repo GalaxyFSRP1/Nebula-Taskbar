@@ -606,6 +606,15 @@ def update_state() -> dict[str, str]:
     return state
 
 
+def support() -> str:
+    """The link to support the project, or nothing. It is in files/support.txt."""
+    try:
+        with open(os.path.join(HOME, "app", "support.txt"), encoding="utf-8-sig") as file:
+            return next((line.strip() for line in file if re.fullmatch(r"https://[^\s\"'<>]+", line.strip())), "")
+    except OSError:
+        return ""
+
+
 def start_updater(*what: str) -> "subprocess.Popen[bytes]":
     """Runs update.sh. It goes on when the update closes this program."""
     words = [w.lstrip("-").lower() for w in what]
@@ -870,6 +879,57 @@ def close_window(hwnd: int) -> None:
 
 def minimize_window(hwnd: int) -> None:
     _desk().minimize(hwnd)
+
+
+def can_arrange() -> bool:
+    """niri and some others put their windows in place by themselves."""
+    return _desk().name not in ("niri", "none", "") and type(_desk()).place is not _base().place
+
+
+def _base() -> Any:
+    from nebula_bar.desk import Desk
+
+    return Desk
+
+
+def places_like_qt() -> bool:
+    return _desk().name not in ("x11", "xwayland")
+
+
+def can_place(hwnd: int) -> bool:
+    window = _desk().find(hwnd)
+    return bool(window) and not window.small and not window.whole
+
+
+def is_big(hwnd: int) -> bool:
+    return False
+
+
+def window_box(hwnd: int) -> tuple[int, int, int, int] | None:
+    window = _desk().find(hwnd)
+    return window.box if window and window.box[2] > 0 else None
+
+
+def free_room(screen: Any) -> Any:
+    """The part of a screen that no bar covers, as Qt counts it."""
+    from PyQt6.QtCore import QRect
+
+    from nebula_bar import bar
+
+    room = QRect(screen.availableGeometry())
+    if bar.high and room.bottom() >= screen.geometry().bottom() - 2:
+        room.setBottom(screen.geometry().bottom() - bar.high)
+    return room
+
+
+def put_back(hwnd: int, box: tuple[int, int, int, int], big: bool = False) -> None:
+    _desk().place(hwnd, box)
+
+
+def place_window(hwnd: int, spot: Any, _screen: Any = None) -> None:
+    from nebula_bar.desk import far
+
+    _desk().place(hwnd, far(spot))
 
 
 def above_all(hwnd: int) -> None:

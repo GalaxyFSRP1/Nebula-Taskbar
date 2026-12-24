@@ -1,4 +1,4 @@
-"""The calculator: normal, scientific, converting, dates and numbers for programmers, with a list of what you worked out before."""
+"""The calculator: normal, scientific, converting, money, graphs, dates and numbers for programmers, with a list of what you worked out before."""
 
 import ast
 import math
@@ -6,10 +6,11 @@ from collections.abc import Callable
 from decimal import Decimal, localcontext
 from typing import Any
 
-from PyQt6.QtCore import QDate, QLocale, Qt
+from PyQt6.QtCore import QDate, QLocale, QObject, Qt, pyqtSignal
 from PyQt6.QtWidgets import QApplication, QDateEdit, QFrame, QGridLayout, QHBoxLayout, QLineEdit, QScrollArea, QSizePolicy, QSpinBox, QStackedWidget, QVBoxLayout, QWidget
 
-from nebula_apps.look import Combo, NebulaWindow, button, label, mark, toast
+from nebula_apps import win
+from nebula_apps.look import Combo, NebulaWindow, art, button, label, mark, read_json, toast, write_json
 
 UNITS: dict[str, dict[str, float]] = {
     "Length": {"Meter": 1, "Kilometer": 1000, "Centimeter": 0.01, "Millimeter": 0.001, "Inch": 0.0254, "Foot": 0.3048, "Yard": 0.9144, "Mile": 1609.344},
@@ -20,7 +21,31 @@ UNITS: dict[str, dict[str, float]] = {
     "Time": {"Second": 1, "Minute": 60, "Hour": 3600, "Day": 86400, "Week": 604800, "Year": 31557600},
     "Area": {"Square meter": 1, "Square kilometer": 1e6, "Square foot": 0.09290304, "Acre": 4046.8564224, "Hectare": 10000},
     "Volume": {"Liter": 1, "Milliliter": 0.001, "Cubic meter": 1000, "US gallon": 3.785411784, "US cup": 0.2365882365, "Fluid ounce": 0.0295735295625},
+    "Energy": {"Joule": 1, "Kilojoule": 1000, "Calorie": 4.184, "Kilocalorie": 4184, "Watt hour": 3600, "Kilowatt hour": 3.6e6, "BTU": 1055.05585262},
+    "Power": {"Watt": 1, "Kilowatt": 1000, "Horsepower": 745.69987158227022, "Metric horsepower": 735.49875},
+    "Pressure": {"Bar": 1e5, "Psi": 6894.757293168, "Pascal": 1, "Hectopascal": 100, "Atmosphere": 101325, "Mm of mercury": 133.322387415},
+    "Angle": {"Degree": 1, "Radian": 57.29577951308232, "Turn": 360, "Gradian": 0.9},
+    "Fuel": {"Liters per 100 km": 0, "Miles per US gallon": 235.214583, "Miles per UK gallon": 282.480936, "Km per liter": 100},
 }
+
+CODES = {"USD": "US dollar", "EUR": "Euro", "GBP": "British pound", "JPY": "Japanese yen", "CAD": "Canadian dollar", "AUD": "Australian dollar", "CHF": "Swiss franc", "CNY": "Chinese yuan", "INR": "Indian rupee", "MXN": "Mexican peso", "BRL": "Brazilian real", "KRW": "Korean won", "SEK": "Swedish krona", "NOK": "Norwegian krone", "DKK": "Danish krone", "PLN": "Polish zloty", "CZK": "Czech koruna", "HUF": "Hungarian forint", "RON": "Romanian leu", "TRY": "Turkish lira", "NZD": "New Zealand dollar", "SGD": "Singapore dollar", "HKD": "Hong Kong dollar", "ZAR": "South African rand", "THB": "Thai baht", "PHP": "Philippine peso", "IDR": "Indonesian rupiah", "MYR": "Malaysian ringgit", "ILS": "Israeli shekel", "ISK": "Icelandic krona"}
+
+
+def _money(saved: Any) -> str:
+    """Puts what a currency is worth into the list, and says from which day."""
+    rates = saved.get("rates") if isinstance(saved, dict) else None
+    if not isinstance(rates, dict):
+        return ""
+    worth = {"USD": 1.0} | {code: 1 / rate for code, rate in rates.items() if isinstance(rate, (int, float)) and rate > 0}
+    UNITS["Money"] = {f"{name} ({code})": worth[code] for code, name in CODES.items() if code in worth}
+    return str(saved.get("date") or "")
+
+
+UNITS["Money"] = {}
+
+
+class _Rates(QObject):
+    came = pyqtSignal(object)
 
 
 class Math:
@@ -155,14 +180,17 @@ def convert(kind: str, value: float, a: str, b: str) -> float:
     if kind == "Temperature":
         celsius = {"Celsius": value, "Fahrenheit": (value - 32) * 5 / 9, "Kelvin": value - 273.15}[a]
         return {"Celsius": celsius, "Fahrenheit": celsius * 9 / 5 + 32, "Kelvin": celsius + 273.15}[b]
+    if kind == "Fuel":  # how much for a way, or how far with it: these are upside down to each other
+        liters = value if not UNITS[kind][a] else UNITS[kind][a] / value if value else 0.0
+        return liters if not UNITS[kind][b] else UNITS[kind][b] / liters if liters else 0.0
     return value * UNITS[kind][a] / UNITS[kind][b]
 
 
 class Calculator(NebulaWindow):
     app_name, app_code = "Calculator", "\ue8ef"
 
-    def __init__(self, _: str = ""):
-        super().__init__("Calculator", (680, 600), (480, 480))
+    def __init__(self, rest: str = ""):
+        super().__init__("Calculator", (720, 620), (560, 480))
         self.math = Math()
         self.fresh = False
         whole = QVBoxLayout()
@@ -171,7 +199,7 @@ class Calculator(NebulaWindow):
         modes = QHBoxLayout()
         modes.setSpacing(4)
         self.modes = {}
-        for name in ("Normal", "Scientific", "Convert", "Dates", "Code"):
+        for name in ("Normal", "Scientific", "Convert", "Graph", "Dates", "Code"):
             self.modes[name] = button(name, lambda name=name: self.mode(name), "nav")
             modes.addWidget(self.modes[name])
         modes.addStretch(1)
@@ -262,21 +290,31 @@ class Calculator(NebulaWindow):
         self.turned = label("", "h1", True)
         self.turned.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         form.addWidget(self.turned)
+        self.from_ = label("", "dim", True)
+        form.addWidget(self.from_)
         form.addStretch(1)
         self.pages.addWidget(self.units)
         self.pages.addWidget(self._dates())
         self.pages.addWidget(self._code())
+        self.graph: Any = None  # only made when you want it
+        self.rates = _Rates()
+        self.rates.came.connect(self._rates_came)
         self.body.addLayout(whole, 1)
         self._new_kind("Length")
-        self.mode("Normal")
+        self.go(rest)
 
     def mode(self, name: str) -> None:
         for key, part in self.modes.items():
             mark(part, key == name)
-        self.pages.setCurrentIndex({"Convert": 1, "Dates": 2, "Code": 3}.get(name, 0))
+        if name == "Graph" and self.graph is None:
+            from nebula_apps.graph import Graph
+
+            self.graph = Graph()
+            self.pages.addWidget(self.graph)
+        self.pages.setCurrentIndex({"Convert": 1, "Dates": 2, "Code": 3, "Graph": 4}.get(name, 0))
         self.science.setVisible(name == "Scientific")
         self.turn.setVisible(name == "Scientific")
-        {"Convert": self.amount, "Dates": self.first, "Code": self.number}.get(name, self.line).setFocus()
+        {"Convert": self.amount, "Dates": self.first, "Code": self.number, "Graph": self.graph.first if self.graph else self.line}.get(name, self.line).setFocus()
 
     def _dates(self) -> QWidget:
         """How long between two days, and which day is so many days later."""
@@ -414,12 +452,63 @@ class Calculator(NebulaWindow):
         if self.past_list.count() > 42 and (last := self.past_list.takeAt(40)) and last.widget():
             last.widget().deleteLater()  # type: ignore[union-attr]
 
+    def go(self, rest: str) -> None:
+        names = {name.lower(): name for name in self.modes}
+        if rest.lower() == "money":
+            self.what.setCurrentText("Money")
+        self.mode("Convert" if rest.lower() == "money" else names.get(rest.lower(), "Normal"))
+
+    def _load_rates(self) -> None:
+        """What the European Central Bank says, once a day."""
+        import time
+
+        saved = read_json(art("rates.json"), {})
+        day = _money(saved)
+        self.from_.setText(f"From {day}, by the European Central Bank. Your bank takes a bit more." if day else "One moment...")
+        if day and time.time() - float(saved.get("at") or 0) < 43200:
+            return
+
+        def work() -> None:
+            import json
+            import urllib.request
+
+            found = None
+            try:
+                ask = urllib.request.Request("https://api.frankfurter.dev/v1/latest?base=USD", headers={"User-Agent": "NebulaMapper"})
+                with urllib.request.urlopen(ask, timeout=10) as answer:
+                    found = json.loads(answer.read(200_000)) | {"at": time.time()}
+            except (OSError, ValueError, TypeError):
+                pass
+            try:
+                self.rates.came.emit(found)
+            except RuntimeError:
+                pass  # the window is closed
+
+        win.in_background(work)
+
+    def _rates_came(self, found: Any) -> None:
+        if isinstance(found, dict) and isinstance(found.get("rates"), dict):
+            write_json(art("rates.json"), found)
+            old = self.a.currentText(), self.b.currentText()
+            day = _money(found)
+            if self.what.currentText() == "Money":
+                self._fill("Money", *old)
+                self.from_.setText(f"From {day}, by the European Central Bank. Your bank takes a bit more.")
+        elif not UNITS["Money"]:
+            self.from_.setText("The internet does not answer, and we need it to know what money is worth.")
+
     def _new_kind(self, kind: str) -> None:
+        self.from_.setText("")
+        if kind == "Money":
+            self._load_rates()
+        self._fill(kind)
+
+    def _fill(self, kind: str, *old: str) -> None:
         for box, at in ((self.a, 0), (self.b, 1)):
             box.blockSignals(True)
             box.clear()
             box.addItems(list(UNITS[kind]))
-            box.setCurrentIndex(at)
+            box.setCurrentIndex(max(0, box.findText(old[at])) if old and old[at] else at)
             box.blockSignals(False)
         self._convert()
 
@@ -431,6 +520,9 @@ class Calculator(NebulaWindow):
     def _convert(self) -> None:
         try:
             value = convert(self.what.currentText(), float(self.math.work(self.amount.text())), self.a.currentText(), self.b.currentText())
+            if self.what.currentText() == "Money":
+                self.turned.setText(f"{QLocale.system().toString(value, 'f', 2)} {self.b.currentText()}")
+                return
             self.turned.setText(f"{show(float(f'{value:.12g}'))} {self.b.currentText().lower()}")
         except Exception:
             self.turned.setText("")

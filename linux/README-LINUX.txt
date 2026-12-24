@@ -68,6 +68,7 @@ WHAT IS DIFFERENT FROM WINDOWS
   - Our own Alt+Tab menu is off at first. On X11 you can switch it on in Settings > Extras,
     after you switched off the one of your desktop.
   - Find my mouse, the living wallpaper and hot corners need X11.
+  - Window layouts work with X11, GNOME, KDE, Hyprland and Sway. niri places windows itself.
   - Copying text from the screen needs the program tesseract-ocr.
   - Music and films needs the program mpv, or python3-pyqt6.qtmultimedia. The voice recorder
     uses pw-record, parecord or arecord, which most have already.

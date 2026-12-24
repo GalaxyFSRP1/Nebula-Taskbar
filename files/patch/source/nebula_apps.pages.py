@@ -240,7 +240,7 @@ def _bar() -> list[Row]:
 
 def ours() -> list[Page]:
     """The pages about the taskbar itself. Linux has the same ones."""
-    from nebula_apps import corners, sky, snip
+    from nebula_apps import corners, layouts, sky, snip, standby
 
     return [
         Page("home", "Home", "\ue80f", [Row("Home", kind="home")]),
@@ -308,15 +308,27 @@ def ours() -> list[Page]:
                 Row("How loud", "", "slider", calm.volume, lambda v: win.in_background(lambda: calm.set_volume(int(v))), (5, 100, "%"), "rain waves volume"),
                 head("You"),
                 Row("Find my mouse", "Ctrl+Alt+Shift+U. Rings run to it, wherever it is.", "button", set=lambda: _open("do mouse"), more="Show me", words="cursor pointer lost locate rings"),
+                Row("To-do", "The same list as on the bar and on the desktop card. Add a day at the end, like: call Sam tomorrow.", "button", set=lambda: _open("todo"), more="Open", words="todo list tasks remember"),
+                Row("Money", "What comes in and goes out, what you pay every month, a budget and goals. Type: 12.50 lunch. It stays on this PC.", "button", set=lambda: _open("money"), more="Open", words="budget spending subscriptions savings expenses finance bank salary"),
+                Row("Work", "A clock for each client, what you earned, and invoices as PDF.", "button", set=lambda: _open("work"), more="Open", words="invoice hours freelance client earn timer job bill"),
+                Row("Prices", "Coins and currencies, with a message when one is where you want it.", "button", set=lambda: _open("prices"), more="Open", words="crypto bitcoin ethereum exchange rate currency alert"),
+                Row("Compare", "Two texts or files next to each other, and what is different.", "button", set=lambda: _open("compare"), more="Open", words="diff difference text files merge"),
+                Row("Weather", "Hour by hour, ten days, sun, wind and air, for up to six cities.", "button", set=lambda: _open("weather"), more="Open", words="forecast rain temperature city"),
+                Row("News", "From the websites you pick, without anything else around it.", "button", set=lambda: _open("news"), more="Open", words="rss headlines feed articles"),
                 Row("Habits", "Things you want to do every day. There is a desktop card for it too.", "button", set=lambda: _open("habits"), more="Open", words="habit streak daily"),
                 Row("Rest your eyes", "A small card tells you to look away, when you have been at the screen that long. Never during a game or video.", "choice", lambda: int(win.reg_get(win.OWN_KEY, "Eyes", 0) or 0), lambda v: win.reg_set(win.OWN_KEY, "Eyes", int(v)), [("Never", 0), ("Every 20 minutes", 20), ("Every 40 minutes", 40), ("Every hour", 60)], "break health pause remind stretch 20-20-20"),
+                head("Standby screen"),
+                *standby.rows(),
                 *([head("Hot corners"), Row("Put the mouse into a corner of the screen for a moment. Nothing happens during games or while you drag something.", kind="note"), *corners.rows()] if corners.there() else []),
                 head("Keys and windows"),
+                *layouts.rows(),
+                Row("Microphone off or on", "Ctrl+Alt+Shift+F. For every program at once, and a sign tells you which it is.", "button", set=lambda: _open("do mic"), more="Switch it", words="mute mic microphone discord teams zoom call"),
                 _own("LockCard", "Show Caps Lock and Num Lock", "A small sign tells you when you switch one of them.", words="caps lock num lock indicator keyboard"),
                 _own("AltTab", "Our own Alt+Tab menu", "Off gives you the normal one back.", words="alt tab window switcher"),
                 _own("AltTabAll", "Alt+Tab shows all desktops", "Off shows only the windows of the desktop you are on.", words="alt tab window switcher virtual desktop everything"),
                 _own("OurApps", "Windows keys open our apps", "Win+E files, Win+I settings, Win+R run, Win+dot emoji, Ctrl+Shift+Esc task manager.", 0 if win.LINUX else 1, "explorer task manager keys default replace run emoji"),
                 _own("VolumeKeys", "Our own volume display", "The volume keys show how loud it is in our look, above the bar.", words="osd sound keys flyout louder"),
+                _own("SongCard", "Show the next song", "Its name and picture at the top of the screen for a moment, when another one starts. Not over games and films.", 0, "music media spotify now playing osd"),
                 Row(
                     "Windows key opens the search",
                     "Off opens the normal Start menu.",

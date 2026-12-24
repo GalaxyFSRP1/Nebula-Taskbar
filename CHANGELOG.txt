@@ -1,6 +1,49 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+10.8
+Money
+- Money: type "12.50 lunch" or "+800 salary" and it knows what it is for. A budget for the month, what you pay every month and what that costs in a year, goals to save for, and the whole year as a chart. Reads the file from your bank (CSV).
+- Work: a clock for each client, what you earned today, this week and this month, and invoices as PDF. When they paid, one click writes it into Money.
+- Prices: coins and currencies, what yours are worth, and a message when a price gets where you want it.
+- Faster: type "spent 12.50 lunch" or "earned 50 lawn" in the search of the bar.
+- Three new desktop cards: money, work with a button for the clock, and prices.
+- All of it stays on your PC, and moves along when you take your setup to another one.
+Two texts next to each other
+- Compare shows what is different in two texts or files. In Files: choose two, right-click, Compare the two.
+Better than before
+- Games: Solitaire and Typing are new. Now there are nine.
+- Calculator: energy, power, pressure, angles and fuel are new.
+- Files unpacks .tar, .tar.gz, .tar.bz2 and .tar.xz too.
+- Search: "todo call Sam tomorrow" puts it on your list.
+- Four new themes: Gold, Dollar, Galaxy and Midnight. Now there are 36.
+Updated
+- Works with YASB 2.1.0, and new PCs get that one. If you have 2.0.9, it keeps working and nothing asks you anything.
+- When YASB updates itself, our apps and popups come back by themselves. Windows may ask for your permission once.
+
+10.7
+Three new apps
+- Weather: now, hour by hour, ten days, rain, wind, UV, the sun and how clean the air is, for up to six cities. Point at the line to see any hour. A click on the weather card opens it.
+- News: headlines from the websites you pick, without anything else around them. Add any website that has a feed. It only asks while you use it or have its card.
+- To-do: the same list as on the bar and on the desktop card, now with days, important ones, notes and reminders. Type "call Sam tomorrow !" and it understands. Ctrl+Alt+Shift+G.
+Your windows, side by side
+- Ctrl+Alt+Shift+K shows eight layouts: halves, thirds, four and more. Pick one and all open windows go there. 0 puts them back.
+- On the wheel, the hot corners and in routines too. On Linux it works with X11, GNOME, KDE, Hyprland and Sway.
+Standby screen
+- When you are away, every screen shows a big clock, the weather, your music and your next reminder. Three clocks, and a sky that moves if you like. Off until you want it: Settings > Extras.
+Signs on the screen
+- Ctrl+Alt+Shift+F switches the microphone off for every program at once, and shows it.
+- Brighter and darker, with a line like the one for the volume. For the wheel, or keys of your own.
+- The next song, with its picture, for a moment when it starts. Off until you want it.
+Better than before
+- Games: Bricks, Sudoku and Four in a row are new. Now there are seven.
+- Calculator: draws graphs, up to three at once, and shows where they are zero. And it converts 30 kinds of money.
+- Fonts: favorites, and every sign a font has. Click one to copy it.
+- Living wallpaper: petals and shooting stars are new.
+- Two new desktop cards: news, and rain and air. The to-do card shows the day and puts important things first.
+- Six new themes: Orchid, Volcano, Reef, Matcha, Royal and Cherry. Now there are 32.
+- The search, the wheel, routines, Win+R and the star menu know all of it.
+
 10.6
 Screenshots on Linux: ours, or the program you like
 - Linux uses our own screenshot tool now, not the one of your desktop. Super+Shift+S, Ctrl+Alt+4 or the scissors on the bar.

@@ -614,6 +614,7 @@ class Weather(Tile):
             return
         sign, words = self._sign(int(now.get("weather_code") or 0), bool(now.get("is_day", 1)), 64)
         paint.drawPixmap(QRectF(16, 12, 64, 64), sign, QRectF(sign.rect()))
+        self.spots.append((QRectF(0, 0, WIDE, 190), lambda: self.desk.open("weather")))
         self.text(paint, QRectF(88, 12, 104, 62), f"{now.get('temperature_2m', 0):.0f}°", 46, display=True)
         self.text(paint, QRectF(186, 16, 138, 22), self.place, 15, bold=True, at=Qt.AlignmentFlag.AlignRight)
         self.text(paint, QRectF(186, 38, 138, 18), words, 12, SOFT, at=Qt.AlignmentFlag.AlignRight)
@@ -882,7 +883,10 @@ class Todo(Tile):
         self._save(mark)
 
     def draw(self, paint: QPainter) -> None:
-        left = sorted((t for t in self.tasks if not t.get("completed")), key=lambda t: -int(t.get("order") or 0))
+        from nebula_apps import todos
+
+        left = todos.order([t for t in self.tasks if not t.get("completed")])
+        self.spots.append((QRectF(0, 0, WIDE, 40), lambda: self.desk.open("todo")))
         self.text(paint, QRectF(20, 12, 180, 28), "To do", 16, bold=True)
         self.text(paint, QRectF(230, 12, 90, 28), str(len(left)) if left else "", 14, look.colors[0], True, Qt.AlignmentFlag.AlignRight)
         if not left:
@@ -896,7 +900,9 @@ class Todo(Tile):
             paint.drawEllipse(circle)
             if over:
                 self.text(paint, circle, "\ue73e", 9, "#ffffff", at=Qt.AlignmentFlag.AlignHCenter)
-            self.text(paint, QRectF(row.left() + 32, row.top(), row.width() - 38, row.height()), str(task["title"]), 13)
+            day, late = todos.day_words(str(task.get("due") or ""))
+            room = min(96.0, self.text(paint, QRectF(row.right() - 96, row.top(), 90, row.height()), day, 11, "#ff7a8a" if late else SOFT, at=Qt.AlignmentFlag.AlignRight) + 12) if day else 6
+            self.text(paint, QRectF(row.left() + 32, row.top(), row.width() - 32 - room, row.height()), str(task["title"]), 13, bold=bool(task.get("star")))
             self.spots.append((row, lambda one=task.get("id"): self._tick_off(one)))
         if len(left) > self.LINES:
             paint.fillRect(QRectF(14, 215, 312, 1), QColor(255, 255, 255, 18))

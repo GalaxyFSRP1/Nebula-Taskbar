@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NebulaMapper Taskbar for Windows 11 and Linux</title>
+<meta name="description" content="A free custom taskbar with its own apps, themes and desktop cards, for Windows 11 and Linux.">
+<meta property="og:image" content="preview-desktop.jpg">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #050816; color: #eef2ff; font: 17px/1.6 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 72px 20px 48px; }
+h1 { font-size: clamp(34px, 6vw, 60px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -.02em; }
+h1 span { color: #ff3a5e; }
+h2 { font-size: 28px; margin: 72px 0 16px; }
+p { max-width: 64ch; color: #b9c4e6; margin: 0 0 20px; }
+img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid #26315c; }
+.go { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 48px; }
+a { color: #7ec4ff; }
+.go a { padding: 13px 22px; border-radius: 10px; background: #2f6bff; color: #fff; font-weight: 600; text-decoration: none; }
+.go a.soft { background: #141c3d; border: 1px solid #34437c; }
+a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+pre { background: #0d1430; border: 1px solid #26315c; border-radius: 10px; padding: 16px; overflow-x: auto; font-size: 14px; }
+ul { padding-left: 20px; color: #d3dcf8; columns: 2 380px; column-gap: 40px; }
+li { margin-bottom: 8px; break-inside: avoid; }
+footer { margin-top: 72px; padding-top: 24px; border-top: 1px solid #26315c; color: #93a4c8; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Nebula<span>Mapper</span> Taskbar</h1>
+<p>A free taskbar for Windows 11 and Linux, with its own apps, 36 themes and cards for your desktop. It takes its colors from your wallpaper and updates itself.</p>
+<div class="go">
+<a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar.msi">Download for Windows 11</a>
+<a class="soft" href="#linux">Install on Linux</a>
+
+</div>
+<img src="preview-desktop.jpg" alt="The desktop with the taskbar, cards, status panel, routines and task manager">
+<h2>What you get</h2>
+<ul>
+<li>A bar with desktops, weather, music, internet speed and rings for your processor and graphics card</li>
+<li>One search for apps, files, settings and the web</li>
+<li>Alt+Tab with live pictures of every window</li>
+<li>Window layouts: all open windows side by side with one shortcut</li>
+<li>Files, Notepad, Paint, Calendar, Music, Terminal and a task manager of its own</li>
+<li>Money, a clock for your work with invoices as PDF, and prices of coins and currencies</li>
+<li>Nine games, from Solitaire to Sudoku</li>
+<li>Desktop cards, a living wallpaper and a standby screen</li>
+<li>Routines: your PC does things by itself, at a time or when a program starts</li>
+<li>Rests while a game fills the screen</li>
+</ul>
+<h2>Money and work</h2>
+<p>Type "12.50 lunch" and it is sorted. Start the clock for a client, and turn your hours into an invoice. All of it stays on your PC.</p>
+<img src="preview-money.jpg" loading="lazy" alt="The Money and Work apps, an invoice and the desktop cards">
+<h2>Popups and tools</h2>
+<img src="preview-popups.jpg" loading="lazy" alt="The popups of the bar">
+<h2 id="linux">Install on Linux</h2>
+<p>Paste this in a terminal and press Enter. It needs Python 3.10 or newer and is only for your own account.</p>
+<pre><code>curl -fL https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar-Linux.tar.gz | tar xz &amp;&amp; bash nebula-taskbar/linux/install.sh</code></pre>
+<footer>If Windows shows "Windows protected your PC", click More info, then Run anyway. The code, all shortcuts and what it changes on your PC are on <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar">GitHub</a>. On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb.</footer>
+</main>
+</body>
+</html>

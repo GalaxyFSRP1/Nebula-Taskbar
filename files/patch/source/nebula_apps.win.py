@@ -387,6 +387,15 @@ def update_state() -> dict[str, str]:
     return state
 
 
+def support() -> str:
+    """The link to support the project, or nothing. It is in files/support.txt."""
+    try:
+        with open(os.path.join(os.environ.get("LOCALAPPDATA", ""), "VioletTaskbar", "app", "files", "support.txt"), encoding="utf-8-sig") as file:
+            return next((line.strip() for line in file if re.fullmatch(r"https://[^\s\"'<>]+", line.strip())), "")
+    except OSError:
+        return ""
+
+
 def start_updater(*what: str) -> "subprocess.Popen[bytes]":
     """Runs update.ps1 without a window. It goes on when the update closes this program."""
     home = os.path.join(os.environ.get("LOCALAPPDATA", ""), "VioletTaskbar")
@@ -688,6 +697,62 @@ def close_window(hwnd: int) -> None:
 
 def minimize_window(hwnd: int) -> None:
     user32.PostMessageW(hwnd, 0x112, 0xF020, 0)
+
+
+def can_place(hwnd: int) -> bool:
+    """Only windows that can change their size, and never a game over the whole screen."""
+    style = user32.GetWindowLongW(wintypes.HWND(hwnd), -16)
+    return bool(style & 0x40000) and not user32.IsIconic(wintypes.HWND(hwnd)) and not user32.IsHungAppWindow(wintypes.HWND(hwnd))
+
+
+def is_big(hwnd: int) -> bool:
+    return bool(user32.IsZoomed(wintypes.HWND(hwnd)))
+
+
+def window_box(hwnd: int) -> tuple[int, int, int, int]:
+    """The part of a window you can see, in real pixels: left, top, width and height."""
+    from core.utils.win32.bindings.dwmapi import DwmGetWindowAttribute
+
+    room = wintypes.RECT()
+    if DwmGetWindowAttribute(int(hwnd), 9, ctypes.byref(room), ctypes.sizeof(room)) != 0:
+        return window_rect(hwnd)
+    return room.left, room.top, room.right - room.left, room.bottom - room.top
+
+
+def free_room(screen: Any) -> Any:
+    """The part of a screen that no bar covers, in real pixels."""
+    from PyQt6.QtCore import QRect
+
+    class Facts(ctypes.Structure):
+        _fields_ = [("size", wintypes.DWORD), ("room", wintypes.RECT), ("work", wintypes.RECT), ("flags", wintypes.DWORD), ("name", wintypes.WCHAR * 32)]
+
+    find = user32.MonitorFromPoint
+    find.argtypes, find.restype = [wintypes.POINT, wintypes.DWORD], wintypes.HANDLE
+    corner = screen.geometry().topLeft()  # this one is the same for Qt and Windows
+    facts = Facts(size=ctypes.sizeof(Facts))
+    user32.GetMonitorInfoW.argtypes = [wintypes.HANDLE, ctypes.c_void_p]
+    if not user32.GetMonitorInfoW(find(wintypes.POINT(corner.x() + 4, corner.y() + 4), 2), ctypes.byref(facts)):
+        room, much = screen.availableGeometry(), screen.devicePixelRatio()
+        return QRect(corner.x(), corner.y(), round(room.width() * much), round(room.height() * much))
+    work = facts.work
+    return QRect(work.left, work.top, work.right - work.left, work.bottom - work.top)
+
+
+def put_back(hwnd: int, box: tuple[int, int, int, int], big: bool = False) -> None:
+    """Without the invisible edge around it, so that windows really touch each other."""
+    here = wintypes.HWND(hwnd)
+    if user32.IsZoomed(here):
+        user32.ShowWindow(here, 4)  # normal, but it does not take the keyboard
+    all_, seen = window_rect(hwnd), window_box(hwnd)
+    left, top = seen[0] - all_[0], seen[1] - all_[1]
+    x, y, wide, high = box
+    user32.SetWindowPos(here, None, x - left, y - top, wide + all_[2] - seen[2], high + all_[3] - seen[3], 0x4014)
+    if big:
+        user32.ShowWindow(here, 3)
+
+
+def place_window(hwnd: int, spot: Any, _screen: Any = None) -> None:
+    put_back(hwnd, (spot.x(), spot.y(), spot.width(), spot.height()))
 
 
 def above_all(hwnd: int) -> None:

@@ -96,6 +96,8 @@ class Todo(Popup):
         self.count.setText(f"{len(left)} left" if left else "All done")
         shown = sorted((t for t in tasks if bool(t.get("completed")) == self.old), key=lambda t: -int(t.get("order") or 0))
         names = dict(self.KINDS)
+        from nebula_apps import todos
+
         for task in shown[:80]:
             sign = tool("\ue73e" if self.old else "\ue739", lambda one=task.get("id"): self._change(one), "Not done after all" if self.old else "Done")
             title = label(task["title"], "", True)
@@ -103,6 +105,9 @@ class Todo(Popup):
             row = line(sign, title, None, space=6)
             if what and what != "General":
                 row.addWidget(label(what, "warn" if task.get("category") in ("important", "urgent") else "line2"))
+            day, late = todos.day_words(str(task.get("due") or ""))
+            if day and not self.old:
+                row.addWidget(label(day, "warn" if late else "line2"))
             row.addWidget(button("\ue8bb", lambda one=task.get("id"): self._change(one, True), "cross", "Delete"))
             row.setStretch(1, 1)
             self.list.addWidget(card(row))
@@ -364,6 +369,12 @@ class Weather(Popup):
         weather().changed.disconnect(self.look)
         weather().found.disconnect(self._places)
 
+    def _more(self, what: str) -> None:
+        from nebula_apps import hub
+
+        self.close()
+        hub.open_app(what)
+
     def _ask(self) -> None:
         self.asking = True
         self.look()
@@ -386,7 +397,7 @@ class Weather(Popup):
             self.fresh()
             return
         now, day = here.now(), here.data.get("daily") or {}
-        self.inside.addLayout(line(label(here.place, "big"), None, tool("\ue72c", here.fetch, "Look again"), tool("\ue774", self._ask, "Another place")))
+        self.inside.addLayout(line(label(here.place, "big"), None, tool("\ue9d9", lambda: self._more("weather"), "Ten days, sun and air"), tool("\ue72c", here.fetch, "Look again"), tool("\ue774", self._ask, "Another place")))
         if not now:
             self.inside.addWidget(label("One moment. This needs the internet.", "dim"))
             self.fresh()

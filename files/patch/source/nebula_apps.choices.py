@@ -58,7 +58,7 @@ SIDES = {"left": ("launcher_island", "desktops", "stats_island"), "right": ("med
 PARTS = ("desktops", *(name for parts in ISLANDS.values() for name, _, _ in parts))
 FIXED = ("home",)  # the way back to these settings
 HIDDEN = ("search", "status")  # only hidden when off, because their keys must keep working. nebula_fit.py does that.
-SWITCHES = ("AltTab", "AltTabAll", "OurApps", "AutoUpdate", "Glow", "Awake", "WindowsKey", "Rest", "ThemeColors", "GameAuto", "Slides", "SlidesFolder", "PrintKey", "Clips", "Time", "OverlayGames", "OverlayCorner", "VolumeKeys", "SnipCard", "SnipGlow", "LockCard", "Sky", "SkyMany", "CornerTL", "CornerTR", "CornerBL", "CornerBR", "Eyes", "ShotKey")
+SWITCHES = ("AltTab", "AltTabAll", "OurApps", "AutoUpdate", "Glow", "Awake", "WindowsKey", "Rest", "ThemeColors", "GameAuto", "Slides", "SlidesFolder", "PrintKey", "Clips", "Time", "OverlayGames", "OverlayCorner", "VolumeKeys", "SnipCard", "SnipGlow", "LockCard", "Sky", "SkyMany", "CornerTL", "CornerTR", "CornerBL", "CornerBR", "Eyes", "ShotKey", "Standby", "StandbyFace", "StandbySky", "StandbyLock", "LayoutGap", "SongCard")
 DATE = "<font color='#93a4c8'>%a %b %d</font>&nbsp;&nbsp;&nbsp;"
 _lock = threading.RLock()
 
@@ -429,7 +429,7 @@ def save_setup(name: str, config: str = "", styles: str = "", auto: bool = False
 
 
 # What else goes along to another PC. Not your notes, reminders or times: those are private or belong to one PC.
-MOVE = ("routines.json", "wheel.json", "colors.json")
+MOVE = ("routines.json", "wheel.json", "colors.json", "news.json", "cities-weather.json", "fonts.json", "money.json", "work.json", "prices.json")
 
 
 def pack(path: str) -> None:

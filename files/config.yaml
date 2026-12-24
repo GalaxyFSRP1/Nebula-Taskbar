@@ -77,6 +77,9 @@ widgets:
         - { title: "\uE8B9   All screenshots", uri: "nebula:gallery" }
         - { title: "\uE7FC   Games", uri: "nebula:games" }
         - { title: "\uE73E   Habits", uri: "nebula:habits" }
+        - { title: "\uE9D5   To-do", uri: "nebula:todo" }
+        - { title: "\uE706   Weather", uri: "nebula:weather" }
+        - { title: "\uE8A5   News", uri: "nebula:news" }
         - { title: "\uE790   Theme maker", uri: "nebula:theme" }
         - { title: "\uE896   Downloads", uri: "shell:Downloads" }
         - { title: "\uE8A5   Documents", uri: "shell:Personal" }

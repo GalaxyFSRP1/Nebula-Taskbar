@@ -4,13 +4,15 @@ A custom taskbar for **Windows 11 and Linux** in deep blue, violet and crimson, 
 
 ![The desktop with the taskbar, cards, status panel, routines and task manager](preview-desktop.jpg)
 
+
+
 ## Install on Windows
 
 1. **[Download NebulaMapper-Taskbar.msi](https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar.msi)**
 2. Open it. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
 3. A window shows what it does. Click **Yes** when Windows asks for permission.
 
-You need Windows 11. The installer also downloads [YASB](https://github.com/amnweb/yasb) 2.0.9, the free program that draws the bar, if you don't have that yet.
+You need Windows 11. The installer also downloads [YASB](https://github.com/amnweb/yasb) 2.1.0, the free program that draws the bar, if you don't have that yet.
 
 No .msi? Click **Code** > **Download ZIP** above, extract it and double-click **Install.bat**.
 
@@ -57,11 +59,21 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - A bar with desktops 1 to 5, weather, live CPU, GPU, memory and disk rings, internet speed, music controls, to-do list, notes, focus timer and more
 - Tap the Windows key to search apps, files, every setting and the web, or type `remind 10 min pizza`
 - Game mode: quiet, fast and awake, with one click or by itself
-- Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown, pictures, quick switches, internet speed, battery, drives, clocks of the world, screen time, last screenshots, time that is over, speed test, habits, the moon and the year in dots
+- Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown, pictures, quick switches, internet speed, battery, drives, clocks of the world, screen time, last screenshots, time that is over, speed test, habits, the moon, the year in dots, news, and rain and air
 - Settings of its own for Wi-Fi, Bluetooth, printers, VPN, hotspot, night light, updates, users and more
 - `Win+Shift+S` is the Snipping Tool of Windows, with a glow in your colors and a card to edit, read, pin or drag the picture. All screenshots in one window
 - On Linux `Super+Shift+S` is our own screenshot tool: draw, hide, pin and read text while you choose. Or pick Flameshot, Spectacle or any other program
-- Games (Blocks, Snake, 2048 and Mines), Colors, Habits and a finder for duplicate files
+- Weather for up to six cities: hour by hour, ten days, rain, sun and air
+- Money: type `12.50 lunch` and it sorts it, with a budget, what you pay every month, goals and a year in one picture
+- Work: a clock for each client, and invoices as PDF
+- Prices of coins and currencies, with a message when one is where you want it
+- Compare two texts or files
+- News from the websites you pick, and a to-do list that understands `call Sam tomorrow !`
+- Window layouts: `Ctrl+Alt+Shift+K` puts all open windows next to each other, eight ways
+- A standby screen with a big clock, the weather and your music
+- The microphone off for every program with `Ctrl+Alt+Shift+F`
+- A calculator that also draws graphs and converts money
+- Games (Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Solitaire and Typing), Colors, Habits and a finder for duplicate files
 - Living wallpaper with stars, snow, rain, bubbles and more, hot corners, and an internet speed test
 - Clipboard history for text, links, pictures and files. Find it, press Enter, pasted
 - Settings > Shortcuts: every shortcut in one list. Click it, press other keys, or add your own
@@ -86,8 +98,10 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Alt+Tab with live pictures of every window, on all desktops
 - Switch any part of the bar on or off, and save whole setups to go back to
 - Rests while a game fills the screen
-- A theme maker with 26 ready themes. Pick three colors yourself, or take them from your wallpaper
+- A theme maker with 36 ready themes. Pick three colors yourself, or take them from your wallpaper
 - Matching themes for Terminal, VS Code, OBS and browsers
+
+![Money, work, an invoice and prices](preview-money.jpg)
 
 ![New in 10.0: phone, ruler, calm sounds and setups for another PC](preview-new.jpg)
 

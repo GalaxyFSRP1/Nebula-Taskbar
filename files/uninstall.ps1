@@ -99,7 +99,7 @@ if ($state -and [int]$state.DesktopsAdded -gt 0) {
     }
 }
 if (Get-Command winget -ErrorAction SilentlyContinue) {
-    try { & winget pin remove --id AmN.yasb --accept-source-agreements --disable-interactivity 2>&1 | Out-Null } catch { }
+    try { & winget pin remove --id AmN.yasb --exact --accept-source-agreements --disable-interactivity 2>&1 | Out-Null } catch { }
 }
 $library = Get-YasbLibrary $yasb
 $original = $library -and (Test-Path -LiteralPath "$library.original")

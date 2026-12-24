@@ -179,6 +179,30 @@ def unzip(path: str) -> str:
     return f"Unpacked to {os.path.basename(target)}"
 
 
+PACKED = (".zip", ".tar", ".tar.gz", ".tgz", ".tar.bz2", ".tbz2", ".tar.xz", ".txz")
+
+
+def unpack(path: str) -> str:
+    """A zip or a tar. Nothing in it can get out of its own folder."""
+    if path.lower().endswith(".zip"):
+        return unzip(path)
+    import tarfile
+
+    name = os.path.basename(path)
+    end = next(e for e in sorted(PACKED, key=len, reverse=True) if name.lower().endswith(e))
+    target = free_name(os.path.join(os.path.dirname(path), name[: -len(end)]))
+    root = os.path.realpath(target)
+    with tarfile.open(path) as opened:
+        parts = [m for m in opened.getmembers() if m.isfile() or m.isdir()]  # no links and no devices
+        for one in parts:
+            if os.path.commonpath([root, os.path.realpath(os.path.join(target, one.name))]) != root:
+                return "This archive is not safe, so it was not unpacked"
+            one.mode = 0o755 if one.isdir() or one.mode & 0o100 else 0o644
+        os.makedirs(target, exist_ok=True)
+        opened.extractall(target, parts)
+    return f"Unpacked to {os.path.basename(target)}"
+
+
 def many_names(paths: list[str], pattern: str) -> list[str]:
     """New names from one pattern: # is a number, * is the old name. The end of each file stays."""
     import re
@@ -1342,6 +1366,15 @@ class Files(NebulaWindow):
         shelf.put(paths)
 
     @staticmethod
+    def _compare(paths: list[str]) -> None:
+        from nebula_apps import hub
+
+        older = sorted(paths, key=os.path.getmtime)
+        hub.open_app("compare")
+        if window := hub._open.get("compare"):
+            window.take(window.pages[0], older)  # type: ignore[attr-defined]
+
+    @staticmethod
     def _to_phone(paths: list[str]) -> None:
         from nebula_apps import hub
 
@@ -1412,8 +1445,10 @@ class Files(NebulaWindow):
             self._add(menu, "Rename\tF2" if single else "Rename all...\tF2", self.rename)
             self._add(menu, "Delete\tDel", self.delete)
             menu.addSeparator()
-            if single and one.lower().endswith(".zip"):
-                self._add(menu, "Unpack here", lambda: self._long("Unpacking...", lambda: unzip(one)))
+            if single and one.lower().endswith(PACKED):
+                self._add(menu, "Unpack here", lambda: self._long("Unpacking...", lambda: unpack(one)))
+            if len(paths) == 2 and all(os.path.isfile(p) for p in paths):
+                self._add(menu, "Compare the two", lambda: self._compare(paths))
             target = free_name(os.path.join(os.path.dirname(one), (os.path.splitext(os.path.basename(one))[0] if single else "Files") + ".zip"))
             self._add(menu, "Pack into a zip", lambda: self._long("Packing...", lambda: zip_up(paths, target)))
             more = QMenu("More", menu)

@@ -64,13 +64,21 @@ ctrl+alt+shift+h = nebula:terminal   # Terminal
 ctrl+alt+shift+y = nebula:calendar   # Calendar
 ctrl+alt+shift+u = nebula:do mouse   # Find my mouse
 ctrl+alt+shift+i = nebula:shot again   # Screenshot of the same part
+ctrl+alt+shift+k = nebula:layouts   # Window layouts
+ctrl+alt+shift+g = nebula:todo   # To-do
+ctrl+alt+shift+f = nebula:do mic   # Microphone off or on
 
 # Take the # away from one of these, or add your own
 # ctrl+alt+minus = nebula:shot gif   # Record a GIF
-# ctrl+alt+shift+f = nebula:shot wait 5   # Screenshot in 5 seconds
-# ctrl+alt+shift+g = nebula:colors   # Colors
+# ctrl+alt+f = nebula:shot wait 5   # Screenshot in 5 seconds
+# ctrl+alt+c = nebula:colors   # Colors
+# ctrl+alt+shift+1 = nebula:do layout 1   # Windows: halves
+# ctrl+alt+shift+0 = nebula:do layout back   # Windows as before
+# ctrl+alt+pageup = nebula:do bright up   # Brighter
+# ctrl+alt+pagedown = nebula:do bright down   # Darker
+# ctrl+alt+end = nebula:do standby   # Standby screen
 # ctrl+alt+equals = nebula:do cards   # Desktop cards on or off
-# ctrl+alt+shift+k = nebula:do routine Streaming   # Start a routine
+# ctrl+alt+m = nebula:do routine Streaming   # Start a routine
 # ctrl+alt+bracketleft = https://www.youtube.com   # YouTube
 # ctrl+alt+bracketright = "C:\Program Files\OBS\obs.exe"   # My app
 # ctrl+alt+backslash = @type Thanks, talk to you later!   # Quick reply

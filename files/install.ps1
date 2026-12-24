@@ -18,19 +18,19 @@ if (-not $Auto -and (Test-Path -LiteralPath $StateFile) -and (Test-KeptIsNewer))
     exit $LASTEXITCODE
 }
 
-$YasbVersion = [version]'2.0.9'
+$YasbVersion = [version]'2.0.9'      # the oldest one this works with. A new PC gets the one below
 $Msi = @{
-    AMD64 = @{ File = 'yasb-2.0.9-x64.msi';     Hash = '910B1162968912328FB1BB7DD2F052F0BCF27B6C24C669EF229B91B000CC85CD' }
-    ARM64 = @{ File = 'yasb-2.0.9-aarch64.msi'; Hash = '649ACA03D1EA115BF96CE402266AC920806B14E2BBA21FC9458E29C5203384A4' }
+    AMD64 = @{ File = 'yasb-2.1.0-x64.msi';     Hash = '4A0B8550A1E2C431D5FCDB6328DFB816EA75BBAF7C925415E1842ED9C998DDF2' }
+    ARM64 = @{ File = 'yasb-2.1.0-aarch64.msi'; Hash = '0EF65B0710D7B72AAB3AD099D6FC60670AA1F02C542405CFCBE07447C8D377CD' }
 }
 
 function Install-Yasb {
     $arch = [Environment]::GetEnvironmentVariable('PROCESSOR_ARCHITECTURE', 'Machine')
     if (-not $Msi.ContainsKey($arch)) { throw "YASB has no version for this processor ($arch)." }
     $file = Join-Path $env:TEMP $Msi[$arch].File
-    Say 'Downloading YASB 2.0.9 from GitHub (about 35 MB)...'
+    Say 'Downloading YASB 2.1.0 from GitHub (about 35 MB)...'
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    Invoke-WebRequest -Uri "https://github.com/amnweb/yasb/releases/download/v2.0.9/$($Msi[$arch].File)" -OutFile $file -UseBasicParsing
+    Invoke-WebRequest -Uri "https://github.com/amnweb/yasb/releases/download/v2.1.0/$($Msi[$arch].File)" -OutFile $file -UseBasicParsing
     if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $Msi[$arch].Hash) {
         Remove-Item -LiteralPath $file -Force
         throw 'The YASB download is damaged or was changed, so it was not installed. Please try again.'
@@ -101,11 +101,11 @@ function Set-PicturesFolder([string]$File) {
 function Add-ToStarMenu([string]$File) {
     # The star menu is yours, so an app that is new in this version is added to it only once
     $text = [IO.File]::ReadAllText($File)
-    foreach ($name in 'pictures', 'shot', 'clock', 'phone', 'calendar', 'notes', 'music', 'paint', 'gallery', 'games', 'habits', 'apps') {
+    foreach ($name in 'pictures', 'shot', 'clock', 'phone', 'calendar', 'notes', 'music', 'paint', 'gallery', 'games', 'habits', 'todo', 'money', 'work', 'weather', 'news', 'apps') {
         if ($text.Contains('uri: "nebula:' + $name + '"')) { continue }
         $last = [regex]::Matches($text, '(?m)^(\s+- \{ title: [^\r\n]*uri: "nebula:(?:pictures|calculator|notepad|tasks|files|settings)" \})(\r?\n)') | Select-Object -Last 1
         if (-not $last) { return }
-        $title = @{ pictures = 'Picture viewer'; shot = 'Screenshot'; clock = 'Clock'; phone = 'Phone'; calendar = 'Calendar'; notes = 'Notes'; music = 'Music and films'; paint = 'Paint'; gallery = 'All screenshots'; games = 'Games'; habits = 'Habits'; apps = 'All our apps' }[$name]
+        $title = @{ pictures = 'Picture viewer'; shot = 'Screenshot'; clock = 'Clock'; phone = 'Phone'; calendar = 'Calendar'; notes = 'Notes'; music = 'Music and films'; paint = 'Paint'; gallery = 'All screenshots'; games = 'Games'; habits = 'Habits'; todo = 'To-do'; money = 'Money'; work = 'Work'; weather = 'Weather'; news = 'News'; apps = 'All our apps' }[$name]
         $line = [regex]::Match($last.Value, '^\s+').Value + '- { title: "' + $title + '", uri: "nebula:' + $name + '" }' + $last.Groups[2].Value
         $text = $text.Insert($last.Index + $last.Length, $line)
     }
@@ -175,7 +175,7 @@ try {
             # Look first, so that nothing is changed when Windows would have to ask
             $library = Get-YasbLibrary $yasb
             if (-not $yasb -or -not $yasb.Exe -or $yasb.Version -lt $YasbVersion) { exit 5 }
-            if ($library -and $yasb.Version.ToString(3) -eq $YasbVersion.ToString(3)) {
+            if ($library -and (Test-KnownYasb $yasb)) {
                 Initialize-LibraryPatch
                 $same = (Test-Apps $yasb) -and [NebulaTaskbar.LibraryPatch]::IsCurrent($library, (Join-Path $PSScriptRoot 'patch'))
                 if (-not $same -and -not (Test-MayPatch $library)) { exit 5 }
@@ -254,7 +254,7 @@ try {
     foreach ($f in 'config.yaml', 'styles.css') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $ConfigDir -Force }
     $mine = Join-Path $ConfigDir 'my-style.css'
     if (-not (Test-Path -LiteralPath $mine)) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'my-style.css') -Destination $mine }
-    $newApp = -not $state.PSObject.Properties['Shortcuts'] -or $state.Shortcuts -ne '10.6'
+    $newApp = -not $state.PSObject.Properties['Shortcuts'] -or $state.Shortcuts -ne '10.8'
     $keys = Join-Path $ConfigDir 'shortcuts.txt'
     $ours = Join-Path $PSScriptRoot 'shortcuts.txt'
     if ($Reset -or -not (Test-Path -LiteralPath $keys)) { Copy-Item -LiteralPath $ours -Destination $keys -Force }
@@ -263,7 +263,7 @@ try {
         $added = Add-NewShortcuts $keys $ours (Join-Path $AppDir 'files\shortcuts.txt')
         if ($added) { Say "Added $added new $(if ($added -eq 1) { 'shortcut' } else { 'shortcuts' }) to your shortcuts.txt." }
     }
-    $state | Add-Member -NotePropertyName Shortcuts -NotePropertyValue '10.6' -Force
+    $state | Add-Member -NotePropertyName Shortcuts -NotePropertyValue '10.8' -Force
     Copy-Item -LiteralPath (Join-Path (Split-Path $PSScriptRoot) 'CHANGELOG.txt') -Destination $ArtDir -Force
     # Version 7 colored the whole screen. That is gone, and so is its setting.
     Remove-ItemProperty -Path 'HKCU:\Software\VioletTaskbar' -Name 'Tint' -ErrorAction SilentlyContinue
@@ -290,7 +290,7 @@ try {
     $library = Get-YasbLibrary $yasb
     $wantIcons = [IO.File]::ReadAllText($iconFile) -notmatch '"style"\s*:\s*"original"'
     $patched = $false
-    if (-not $library -or $yasb.Version.ToString(3) -ne $YasbVersion.ToString(3)) { Note "No own apps, app drawer, status panel or colored icons, because they only work with YASB $YasbVersion." }
+    if (-not $library -or -not (Test-KnownYasb $yasb)) { Note "No own apps, app drawer, status panel or colored icons, because they only work with YASB $($KnownYasb -join ' and ')." }
     else {
         try {
             Initialize-LibraryPatch
@@ -405,7 +405,7 @@ try {
     }
     if (Get-Command winget -ErrorAction SilentlyContinue) {
         # Stops "winget upgrade --all" from moving you to YASB 3, which cannot read this theme
-        try { & winget pin add --id AmN.yasb --version '2.*' --accept-source-agreements --disable-interactivity 2>&1 | Out-Null } catch { }
+        try { & winget pin add --id AmN.yasb --exact --version '2.*' --accept-source-agreements --disable-interactivity 2>&1 | Out-Null } catch { }
     }
     # The helper goes first, so that open folders are labelled before the bar looks at them
     if ($hiderOk) { Start-AsUser $HiderExe; Start-Sleep -Milliseconds 700 }

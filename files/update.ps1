@@ -91,6 +91,22 @@ function Write-UpdateState([string]$State, $Version, [string]$Text) {
     [IO.File]::AppendAllText($LogFile, "$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss')) $State $Version $Text`r`n")
 }
 
+function Test-PartsGone {
+    # YASB has an updater of its own, and that puts its own files back. Then our apps are gone until we are installed
+    # again. Tried only once for each state of its files, so that a PC where it can't work isn't bothered every day.
+    $yasb = Get-Yasb
+    $library = Get-YasbLibrary $yasb
+    if (-not $library -or -not (Test-KnownYasb $yasb)) { return $false }
+    Initialize-LibraryPatch
+    if ([NebulaTaskbar.LibraryPatch]::IsPatched($library)) { return $false }
+    $file = Get-Item -LiteralPath $library
+    $now = "$($yasb.Version) $($file.Length) $($file.LastWriteTimeUtc.Ticks) $(Get-MyVersion)"
+    $note = Join-Path $UpdateDir 'parts.txt'
+    if ((Test-Path -LiteralPath $note) -and [IO.File]::ReadAllText($note) -eq $now) { return $false }
+    $script:PartsNow = $now
+    return $true
+}
+
 function Get-MyVersion {
     # What is installed. This folder can be older, when automatic updates came after it.
     $a = Get-FolderVersion $Folder
@@ -136,6 +152,10 @@ if ($Auto) {
     try {
         if ($Auto -eq 'check') {
             $version = Get-OnlineVersion
+            if ($version -le $mine -and (Test-PartsGone)) {
+                Write-UpdateState 'ready' $mine 'YASB was updated, so our parts are put back.'
+                exit 0
+            }
             if ($version -le $mine) {
                 Remove-Item -LiteralPath $ReadyDir -Recurse -Force -ErrorAction SilentlyContinue
                 Write-UpdateState 'current' $mine ''
@@ -158,6 +178,18 @@ if ($Auto) {
         }
 
         $version = Get-FolderVersion $ReadyDir
+        if ((-not $version -or $version -le $mine) -and (Test-PartsGone)) {
+            [IO.File]::WriteAllText((Join-Path $UpdateDir 'parts.txt'), $PartsNow)
+            $code = Invoke-Installer $AppDir
+            if ($code -eq 5) {
+                Remove-Item -LiteralPath (Join-Path $UpdateDir 'parts.txt') -Force
+                Write-UpdateState 'ask' $mine 'YASB was updated. Windows has to ask for your permission to put our parts back.'
+                exit 0
+            }
+            if ($code -ne 0) { throw "YASB was updated, and our parts could not be put back (code $code). Run Update.bat." }
+            Write-UpdateState 'installed' $mine ''
+            exit 0
+        }
         if (-not $version -or $version -le $mine) { Write-UpdateState 'current' $mine ''; exit 0 }
         if ((Test-Package $ReadyDir).Missing) { Remove-Item -LiteralPath $ReadyDir -Recurse -Force; throw 'The downloaded files are damaged. They will be downloaded again.' }
         $tries = (Get-Tries $version) + 1

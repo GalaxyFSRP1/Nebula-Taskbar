@@ -4,6 +4,7 @@ import logging
 import logging.handlers
 import os
 import sys
+import time
 from collections.abc import Callable
 from typing import Any
 from urllib.parse import unquote
@@ -29,14 +30,21 @@ WINDOWS = {
     "gallery": ("gallery", "Gallery"),
     "games": ("arcade", "Arcade"),
     "habits": ("habits", "Habits"),
+    "money": ("money", "Money"),
     "music": ("music", "Music"),
+    "news": ("news", "News"),
     "notes": ("notes", "Notes"),
     "paint": ("paint", "Paint"),
     "recorder": ("music", "Recordings"),
     "space": ("space", "Space"),
     "speed": ("speed", "Speed"),
     "terminal": ("terminal", "Terminal"),
+    "prices": ("prices", "Prices"),
+    "compare": ("compare", "Compare"),
+    "todo": ("todos", "Todos"),
     "twins": ("twins", "Twins"),
+    "weather": ("weather", "Weather"),
+    "work": ("work", "Work"),
 }
 
 
@@ -260,6 +268,56 @@ def do(what: str) -> None:
 
         if not rings.show():
             card.emit("Not on this desktop", "Wayland does not tell programs where your mouse is.")
+    elif what == "standby":
+        from nebula_apps import standby
+
+        QTimer.singleShot(350, standby.show)  # the key that started it is up again by then
+    elif what == "layout":
+        from nebula_apps import layouts
+
+        if win.LINUX and not win.can_arrange():
+            layouts.toggle()  # it says why not
+        elif rest.strip() == "back":
+            layouts.back()
+        elif rest.strip().isdigit() and 1 <= int(rest) <= len(layouts.LAYOUTS):
+            layouts.arrange(int(rest) - 1)
+        else:
+            layouts.toggle()
+    elif what == "mic":
+        from nebula_apps import osd
+
+        osd.microphone()
+    elif what == "bright":
+        from nebula_apps import osd
+
+        osd.brightness(rest.strip().lower())
+    elif what in ("spent", "earned"):
+        from nebula_apps import money
+
+        text = rest.strip() if what == "spent" else "+" + rest.strip().lstrip("+")
+        found = money.understand(text)
+        if found:
+            money.add_row(*found)
+            card.emit(f"{money.show(abs(found[0]))} {found[1]}", "It is in Money")
+        else:
+            card.emit("How much?", f"Try: {what} 12.50 lunch" if what == "spent" else "Try: earned 800 salary")
+    elif what == "work":
+        from nebula_apps import money, work
+
+        saved = work.read()
+        if saved["running"]:
+            done = work.stop()
+            card.emit("The clock is stopped", f"{work.long(done['end'] - done['start'])}, {money.show(work.worth(saved, done))}" if done else "That was less than half a minute")
+        elif saved["clients"]:
+            who = work.client(saved, saved["times"][0]["client"]) if saved["times"] else saved["clients"][0]
+            work.start(who["id"])
+            card.emit("The clock runs", who["name"])
+        else:
+            open_app("work")
+    elif what == "todo":
+        from nebula_apps import todos
+
+        card.emit("It is on your list", todos.understand(rest)[0]) if todos.add(rest) else card.emit("What?", "Try: todo call Sam tomorrow")
     elif what == "overlay":
         win.reg_set(win.OWN_KEY, "Overlay", 0 if win.reg_get(win.OWN_KEY, "Overlay", 0) else 1)
         _overlay()
@@ -395,11 +453,31 @@ def _slow_look() -> None:
 
     if not win.LINUX:
         warm.look()
+    from nebula_apps import standby
+
+    if standby.after():
+        standby.look_around()
+    if time.time() - _slow_look.paid > 1800:  # type: ignore[attr-defined]
+        _slow_look.paid = time.time()  # type: ignore[attr-defined]
+        from nebula_apps import money
+
+        for words in money.settle() if os.path.exists(money.path()) else []:
+            card.emit(words, "You pay this one again and again")
 
     def work() -> None:
         if win.LINUX:
             warm.look()
         _watch.look()
+        if time.time() - _slow_look.prices > 300:  # type: ignore[attr-defined]
+            _slow_look.prices = time.time()  # type: ignore[attr-defined]
+            from nebula_apps import prices
+
+            if prices.watched():
+                try:
+                    for title, words in prices.look_out():
+                        card.emit(title, words)
+                except (OSError, ValueError, KeyError, TypeError):
+                    pass  # no internet, so later
         if not win.full_screen():  # not in the middle of a game or a film
             if extras.slides_due():
                 extras.change_wallpaper()
@@ -421,6 +499,7 @@ def _slow_look() -> None:
 
 
 _slow_look.busy = False  # type: ignore[attr-defined]
+_slow_look.paid = _slow_look.prices = 0.0  # type: ignore[attr-defined]
 
 
 class _Fresh(QObject):
@@ -448,7 +527,7 @@ def open_app(what: str) -> None:
         # A website may use such a link too, so it can't open files, or folders on somebody else's PC
         if what.split(" ")[0].lower() not in ("settings", "theme", "files", "shot", "clock", "notes", "do") or "\\\\" in what or "//" in what:
             what = what.split(" ")[0]
-        if what.lower() in ("do night", "do wificode", "do game", "do awake", "do dark", "do mouse"):  # the buttons of the bar use these
+        if what.lower() in ("do night", "do wificode", "do game", "do awake", "do dark", "do mouse", "do standby", "do work"):  # the buttons of the bar use these
             do(what)
             return
         if what.split(" ")[0].lower() in ("do", "run", "say"):
@@ -467,6 +546,11 @@ def open_app(what: str) -> None:
         from nebula_apps import clips
 
         clips.toggle()
+        return
+    if name == "layouts":
+        from nebula_apps import layouts
+
+        layouts.toggle()
         return
     if name == "wheel":
         from nebula_apps import wheel
@@ -546,7 +630,7 @@ def open_app(what: str) -> None:
         # One window per app. Asking again brings it to the front, on the page that was asked for.
         if key == "settings" and (name == "theme" or rest):
             window.go("theme" if name == "theme" else rest)  # type: ignore[attr-defined]
-        elif key in WINDOWS and rest and hasattr(window, "go"):
+        elif key in (*WINDOWS, "calculator") and rest and hasattr(window, "go"):
             window.go(rest)
         elif key == "files" and rest:
             window.new_tab(rest)  # type: ignore[attr-defined]
@@ -970,6 +1054,13 @@ def main(arguments: list[str]) -> int:
     from nebula_apps.sky import Skies
 
     corners, skies = Corners(), Skies()
+    from nebula_apps.osd import Songs
+
+    songs = Songs()
+    tunes = QTimer()
+    tunes.setInterval(2000)
+    tunes.timeout.connect(songs.look)
+    tunes.start()
     living = QTimer()
     living.setInterval(2000)
     living.timeout.connect(skies.look)

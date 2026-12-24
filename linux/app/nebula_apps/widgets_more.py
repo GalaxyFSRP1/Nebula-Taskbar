@@ -503,7 +503,214 @@ class Year(Asking):
             paint.drawEllipse(spot, 4.2 if here else 3.1, 4.2 if here else 3.1)
 
 
+class Headlines(Asking):
+    """The newest from the websites you picked in News."""
+
+    room = (WIDE, 224)
+    every = 600
+
+    def ask(self) -> Any:
+        from nebula_apps import news
+
+        return news.newest()[:5]
+
+    def draw(self, paint: QPainter) -> None:
+        self.text(paint, QRectF(16, 10, 200, 24), "News", 16, bold=True)
+        self.spots.append((QRectF(0, 0, WIDE, 38), lambda: self.desk.open("news")))
+        if not self.facts:
+            self.text(paint, QRectF(16, 100, 308, 24), "One moment..." if self.facts is None else "No news. Is the internet there?", 14, SOFT, at=MIDDLE)
+            return
+        for i, row in enumerate(self.facts[:4]):
+            y = 40 + i * 44
+            room = QRectF(8, y, 324, 42)
+            if room.contains(self.over):
+                paint.setPen(Qt.PenStyle.NoPen)
+                paint.setBrush(QColor(255, 255, 255, 16))
+                paint.drawRoundedRect(room, 8, 8)
+            self.text(paint, QRectF(16, y + 3, 308, 20), str(row["title"]), 13, bold=True)
+            self.text(paint, QRectF(16, y + 21, 308, 18), str(row["from"]) + (f"   {when(row['at'])}" if row.get("at") else ""), 11, SOFT)
+            self.spots.append((room, lambda row=row: self._read(row)))
+
+    def _read(self, row: dict[str, Any]) -> None:
+        from nebula_apps import news
+
+        if address := news._web(row.get("link")):
+            win.open_it(address)
+
+    def more(self, menu: QMenu) -> None:
+        menu.addAction("All news", lambda: self.desk.open("news"))
+
+
+class Rain(Asking):
+    """If it rains in the next hours, and how good the air is."""
+
+    room = (WIDE, 168)
+    every = 1200
+
+    def ask(self) -> Any:
+        from nebula_apps import choices, weather
+
+        places = weather.cities()
+        if not places:
+            return {}
+        data = weather.fetch(places[0], choices.metric())
+        start = weather.first_hour(data)
+        hours = data["hourly"]
+        level = next((a for a in weather.AIR if (index := data["air"].get("european_aqi")) is not None and index <= a[0]), None)
+        return {"place": places[0]["name"], "says": weather.Weather._rain(data), "wet": [float(v or 0) for v in hours["precipitation_probability"][start : start + 13]], "at": [weather.clock(t).replace(":00", "") for t in hours["time"][start : start + 13]], "air": level[1:] if level else None}
+
+    def draw(self, paint: QPainter) -> None:
+        self.spots.append((QRectF(0, 0, WIDE, 168), lambda: self.desk.open("weather")))
+        if not self.facts:
+            self.text(paint, QRectF(16, 62, 308, 24), "One moment..." if self.facts is None else "Click here and add your city", 14, SOFT, at=MIDDLE)
+            return
+        now = self.facts
+        self.text(paint, QRectF(16, 10, 190, 24), str(now["place"]), 16, bold=True)
+        if now["air"]:
+            name, color = now["air"]
+            self.text(paint, QRectF(180, 12, 144, 20), f"Air: {name.lower()}", 12, color, True, RIGHT)
+        self.text(paint, QRectF(16, 34, 308, 20), now["says"], 12, SOFT)
+        step = 308 / max(1, len(now["wet"]))
+        paint.setPen(Qt.PenStyle.NoPen)
+        for i, wet in enumerate(now["wet"]):
+            room = QRectF(16 + i * step + 3, 64, step - 6, 74)
+            paint.setBrush(QColor(255, 255, 255, 18))
+            paint.drawRoundedRect(room, 4, 4)
+            tall = max(3.0, room.height() * wet / 100)
+            paint.setBrush(look.gradient(0, 138, 0, 64) if wet >= 40 else QColor(120, 175, 255, 120))
+            paint.drawRoundedRect(QRectF(room.x(), room.bottom() - tall, room.width(), tall), 4, 4)
+        for i in range(0, len(now["at"]), 3):
+            self.text(paint, QRectF(16 + i * step - 12, 142, step + 24, 16), now["at"][i], 10, SOFT, at=MIDDLE)
+            paint.setPen(Qt.PenStyle.NoPen)
+
+
+class Purse(Asking):
+    """What is left of the month."""
+
+    room = (WIDE, 158)
+    every = 10
+
+    def ask(self) -> Any:
+        from nebula_apps import money
+
+        saved, today = money.read(), date.today()
+        came, went, kinds = money.month_of(saved, today.isoformat()[:7])
+        subs = sorted((s for s in saved["subs"] if s["next"] > today.isoformat()), key=lambda s: s["next"])
+        return {"sign": saved["sign"], "came": came, "went": went, "budget": saved["budget"], "kinds": kinds, "next": subs[0] if subs else None}
+
+    def draw(self, paint: QPainter) -> None:
+        from nebula_apps import money
+
+        self.spots.append((QRectF(0, 0, WIDE, 158), lambda: self.desk.open("money")))
+        if not self.facts:
+            return
+        now = self.facts
+        self.text(paint, QRectF(16, 10, 140, 24), "Money", 16, bold=True)
+        self.text(paint, QRectF(150, 12, 174, 20), "this month", 12, SOFT, at=RIGHT)
+        left = now["budget"] - now["went"] if now["budget"] else now["came"] - now["went"]
+        wide = self.text(paint, QRectF(16, 36, 220, 38), money.show(abs(left) if now["budget"] else left, now["sign"]), 28, "#ff7a8a" if left < 0 else "#ffffff", display=True)
+        self.text(paint, QRectF(24 + wide, 46, 300 - wide, 22), "over your budget" if now["budget"] and left < 0 else "left to spend" if now["budget"] else "left over", 12, SOFT)
+        total = max(1, now["went"], now["budget"])
+        x = 16.0
+        paint.setPen(Qt.PenStyle.NoPen)
+        paint.setBrush(QColor(255, 255, 255, 26))
+        paint.drawRoundedRect(QRectF(16, 82, 308, 9), 4, 4)
+        for kind, cents in now["kinds"].items():
+            part = 308 * cents / total
+            paint.setBrush(QColor(money.KINDS[kind][1]))
+            paint.drawRoundedRect(QRectF(x, 82, max(2.0, part - 1.5), 9), 3, 3)
+            x += part
+        self.text(paint, QRectF(16, 98, 308, 20), f"In {money.show(now['came'], now['sign'])}    Out {money.show(now['went'], now['sign'])}", 12)
+        if one := now["next"]:
+            self.text(paint, QRectF(16, 122, 308, 20), f"Next: {one['name']}, {money.show(one['cents'], now['sign'])}, {'tomorrow' if (days := (date.fromisoformat(one['next']) - date.today()).days) == 1 else f'in {days} days'}", 12, SOFT)
+        else:
+            self.text(paint, QRectF(16, 122, 308, 20), "Click here and type: 12.50 lunch", 12, SOFT)
+
+    def more(self, menu: QMenu) -> None:
+        menu.addAction("What I pay every month", lambda: self.desk.open("money subs"))
+        menu.addAction("My goals", lambda: self.desk.open("money goals"))
+
+
+class Paid(Asking):
+    """The clock for your work, and what you earned."""
+
+    room = (WIDE, 120)
+    every = 5
+
+    def ask(self) -> Any:
+        from nebula_apps import money, work
+
+        saved = work.read()
+        now = saved["running"]
+        return {"saved": saved, "sign": money.read()["sign"], "who": work.client(saved, now["client"]) if now else None, "last": work.client(saved, saved["times"][0]["client"]) if saved["times"] else saved["clients"][0] if saved["clients"] else None}
+
+    def draw(self, paint: QPainter) -> None:
+        from nebula_apps import money, work
+
+        self.spots.append((QRectF(0, 0, WIDE, 120), lambda: self.desk.open("work")))
+        if not self.facts:
+            return
+        saved, sign, who, last = self.facts["saved"], self.facts["sign"], self.facts["who"], self.facts["last"]
+        today = work.earned(saved, work.moment(date.today()))
+        self.text(paint, QRectF(16, 10, 240, 24), who["name"] if who else "Work", 16, bold=True)
+        if who:
+            gone = time.time() - saved["running"]["start"]
+            self.text(paint, QRectF(16, 36, 230, 40), f"{int(gone // 3600)}:{int(gone % 3600 // 60):02d}:{int(gone % 60):02d}", 30, display=True)
+        else:
+            self.text(paint, QRectF(16, 40, 230, 32), f"Start with {last['name']}" if last else "Click here and add a client", 14, SOFT)
+        self.text(paint, QRectF(16, 84, 308, 22), f"Today {money.show(today, sign)}", 13, "#39d58a" if today else SOFT, True)
+        if who or last:
+            self.spots.pop()
+            self.spots.append((QRectF(0, 0, 252, 120), lambda: self.desk.open("work")))
+            self.spot(paint, QRectF(264, 34, 52, 52), "\ue769" if who else "\ue768", self._press, 20, True)
+
+    def _press(self) -> None:
+        from nebula_apps import work
+
+        if self.facts["who"]:
+            work.stop()
+        elif self.facts["last"]:
+            work.start(self.facts["last"]["id"])
+        self.again()
+
+
+class Market(Asking):
+    """What your coins and currencies cost."""
+
+    room = (WIDE, 176)
+    every = 300
+
+    def ask(self) -> Any:
+        from nebula_apps import prices
+
+        saved = prices.read()
+        return {"in": saved["in"], "mine": saved["mine"][:4], "rows": prices.load() if saved["mine"] else {}}
+
+    def draw(self, paint: QPainter) -> None:
+        from nebula_apps import prices
+
+        self.spots.append((QRectF(0, 0, WIDE, 176), lambda: self.desk.open("prices")))
+        if not self.facts or not self.facts["rows"]:
+            self.text(paint, QRectF(16, 74, 308, 24), "One moment..." if self.facts is None else "Click here and add some", 14, SOFT, at=MIDDLE)
+            return
+        for i, one in enumerate(self.facts["mine"]):
+            y = 10 + i * 40
+            if not (row := self.facts["rows"].get(one["id"])):
+                continue
+            color = prices.UP if row["day"] >= 0 else prices.DOWN
+            self.text(paint, QRectF(16, y, 108, 20), one["name"], 13, bold=True)
+            self.text(paint, QRectF(16, y + 18, 108, 16), one["sign"], 11, SOFT)
+            prices.line_of(paint, row["line"], 128, y + 5, 90, 26, prices.UP if row["line"][-1] >= row["line"][0] else prices.DOWN)
+            self.text(paint, QRectF(224, y, 100, 20), prices.show(row["price"], self.facts["in"]), 13, bold=True, at=RIGHT)
+            self.text(paint, QRectF(224, y + 18, 100, 16), f"{row['day']:+.2f}%", 11, color, at=RIGHT)
+
+
 KINDS: dict[str, tuple[str, str, str]] = {
+    "money": ("Money", "What is left of the month, and what you pay next.", "\ue94c"),
+    "work": ("Work", "The clock for your clients, with one button, and what you earned today.", "\ue823"),
+    "prices": ("Prices", "What your coins and currencies cost, and which way they go.", "\ue9d2"),
+    "news": ("News", "The newest from the websites you picked. Click one to read it.", "\ue8a5"),
+    "rain": ("Rain and air", "If it rains in the next 12 hours, and how good the air is.", "\ue706"),
     "daily": ("Habits", "What you want to do every day. Click one when it is done.", "\ue73e"),
     "moon": ("The moon", "What it looks like tonight, and when it is full.", "\ue708"),
     "year": ("The year in dots", "One for each day, and how many are left.", "\ue787"),
@@ -517,4 +724,4 @@ KINDS: dict[str, tuple[str, str, str]] = {
     "world": ("Clocks of the world", "Right-click it to pick up to four cities.", "\ue774"),
     "used": ("Screen time", "How long today, and what with.", "\ue823"),
 }
-TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used, "shots": Shots, "gone": Gone, "fast": Fast, "daily": Daily, "moon": Moon, "year": Year}
+TILES: dict[str, type[Tile]] = {"switches": Switches, "internet": Internet, "battery": Battery, "drives": Drives, "world": World, "used": Used, "shots": Shots, "gone": Gone, "fast": Fast, "daily": Daily, "moon": Moon, "year": Year, "news": Headlines, "rain": Rain, "money": Purse, "work": Paid, "prices": Market}

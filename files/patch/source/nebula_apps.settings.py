@@ -526,12 +526,14 @@ class Settings(MoreParts, OwnParts, KeyParts, SetMore):
             busy = bool(running)
             check.setVisible(bool(mine))
             check.setEnabled(not busy)
-            install.setVisible(state in ("ready", "ask", "waiting", "stopped") and version != mine)
+            install.setVisible(state in ("ready", "ask", "waiting", "stopped") and (version != mine or state in ("ready", "ask")))
             install.setEnabled(not busy)
             if not mine:
                 text = f"The updater was not found. Run {win.UPDATER} once."
             elif busy:
                 text = running[0][1]
+            elif state in ("ready", "ask") and version == mine:
+                text = f"You have {mine}. {now.get('text', '')}"
             elif state in ("ready", "ask"):
                 text = f"You have {mine}. Version {version} is ready. The bar goes away for a moment while it installs."
             elif state in ("failed", "waiting", "stopped"):
@@ -637,6 +639,8 @@ class Settings(MoreParts, OwnParts, KeyParts, SetMore):
         title = label("Quick switches", "h2")
         title.setContentsMargins(4, 12, 0, 2)
         quick = [part for key, names in (("extras", ("Game mode", "Keep the PC awake")), ("look", ("Dark mode in apps",))) for page in self.pages if page.key == key for row in page.rows if row.title in names for part in self._make(row)]
+        if link := win.support():
+            quick.append(LinkCard("Support NebulaMapper", "It is free and made in spare time. This opens in your browser.", lambda: win.open_it(link), "\ue76c", "\ue734"))
         return [top, tiles, title, *quick]
 
     def _part_screens(self, _: Row) -> list[QWidget]:
