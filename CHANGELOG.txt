@@ -1,6 +1,21 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+11.0
+Wallpaper maker
+- Makes wallpapers in your colors, as big as your screen: nebulas, auroras, hills, planets, lines and soft light. No two are the same, and Left brings the one before back.
+- Switch on "A new one every day" and you wake up to another one. With "A new wallpaper changes the colors of everything" on, all your colors change with it.
+Change pictures
+- Many pictures at once: smaller, as JPG, PNG or WEBP, or all of them in one PDF. Yours stay as they are. The new ones don't say where a photo was taken.
+- In Files: choose some pictures, right-click, Change these pictures. It is there for a whole folder too.
+Better than before
+- Games: Word is new. Guess five letters in six tries. Now there are twelve.
+- Links with colors: a theme from the website or from a friend opens in Settings, shows its colors and asks before it changes anything. This works on Linux now too.
+The website
+- Make your own theme there: three colors, a surprise, or the colors of a picture. One click puts it on your PC, or copies a link for a friend.
+- Nine wallpapers to download, a search for the apps, and pictures that open on the page.
+- It loads a lot faster, because the fonts and pictures are much smaller.
+
 10.9
 Learn
 - Learn: cards for words, tests and names. Write "hola = hello" in each line, or paste a table. What you know comes back after 1, 3, 7, 16, 35 and 90 days, what you don't know comes back right away.

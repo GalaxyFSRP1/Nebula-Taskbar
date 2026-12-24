@@ -230,6 +230,7 @@ def looks() -> list[Row]:
         Row("Wallpaper", kind="wallpaper", words="background picture desktop image"),
         Row("How it fits", "", "choice", lambda: _do().fit(), lambda v: _do().set_fit(str(v)), lambda: _do().FITS, "wallpaper fill stretch tile span"),
         Row("Change it by itself", "Takes a picture from the folder below, but never during a game.", "choice", lambda: win.reg_get(win.OWN_KEY, "Slides", 0), _set_slides, SLIDES, "wallpaper slideshow automatic"),
+        Row("Make one in your colors", "Six kinds, and never the same twice. It can put up a new one every day.", "button", set=lambda: _open("walls"), more="Open", words="wallpaper maker generate daily"),
         Row("Folder with wallpapers", kind="slides", words="wallpaper slideshow"),
         head("Colors"),
         value("Dark mode in apps", PERSONAL, "AppsUseLightTheme", on=0, off=1, start=1, after=_colors, words="light theme"),

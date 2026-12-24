@@ -190,6 +190,8 @@ def _set_slides(minutes: int) -> None:
 
     win.reg_set(win.OWN_KEY, "SlidesLast", int(time.time()))
     win.reg_set(win.OWN_KEY, "Slides", int(minutes))
+    if minutes:
+        win.reg_set(win.OWN_KEY, "WallDaily", 0)  # the wallpaper maker would take it away again
 
 
 CORNERS = [("Top left", "tl"), ("Top right", "tr"), ("Bottom left", "bl"), ("Bottom right", "br")]
@@ -310,6 +312,8 @@ def ours() -> list[Page]:
                 Row("Find my mouse", "Ctrl+Alt+Shift+U. Rings run to it, wherever it is.", "button", set=lambda: _open("do mouse"), more="Show me", words="cursor pointer lost locate rings"),
                 Row("To-do", "The same list as on the bar and on the desktop card. Add a day at the end, like: call Sam tomorrow.", "button", set=lambda: _open("todo"), more="Open", words="todo list tasks remember"),
                 Row("Learn", "Cards with a question and an answer, for words, tests and names. What you know comes back later and later.", "button", set=lambda: _open("learn"), more="Open", words="flashcards vocabulary study school language test anki quizlet"),
+                Row("Wallpaper maker", "Makes new wallpapers in your colors. It can put up another one every day.", "button", set=lambda: _open("walls"), more="Open", words="background desktop picture generate daily"),
+                Row("Change pictures", "Many at once: smaller, in another format, or all of them in one PDF.", "button", set=lambda: _open("convert"), more="Open", words="convert resize jpg png webp pdf compress"),
                 Row("Passwords", "Makes one nobody can guess, from letters or words. It is not saved, and leaves the clipboard by itself.", "button", set=lambda: _open("passwords"), more="Open", words="generator random secure strong pin passphrase"),
                 Row("Money", "What comes in and goes out, what you pay every month, a budget and goals. Type: 12.50 lunch. It stays on this PC.", "button", set=lambda: _open("money"), more="Open", words="budget spending subscriptions savings expenses finance bank salary"),
                 Row("Work", "A clock for each client, what you earned, and invoices as PDF.", "button", set=lambda: _open("work"), more="Open", words="invoice hours freelance client earn timer job bill"),

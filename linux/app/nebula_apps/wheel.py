@@ -28,6 +28,8 @@ THINGS: dict[str, tuple[str, str]] = {
     "habits": ("Habits", "\ue73e"),
     "todo": ("To-do", "\ue9d5"),
     "learn": ("Learn", "\ue7c3"),
+    "walls": ("Wallpaper maker", "\ue91b"),
+    "convert": ("Change pictures", "\ue895"),
     "passwords": ("Passwords", "\ue72e"),
     "do read": ("Read copied text aloud", "\ue767"),
     "calculator pay": ("Share a bill", "\ue8ef"),

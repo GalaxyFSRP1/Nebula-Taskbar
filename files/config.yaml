@@ -79,6 +79,7 @@ widgets:
         - { title: "\uE73E   Habits", uri: "nebula:habits" }
         - { title: "\uE9D5   To-do", uri: "nebula:todo" }
         - { title: "\uE7C3   Learn", uri: "nebula:learn" }
+        - { title: "\uE91B   Wallpaper maker", uri: "nebula:walls" }
         - { title: "\uE94C   Money", uri: "nebula:money" }
         - { title: "\uE823   Work", uri: "nebula:work" }
         - { title: "\uE706   Weather", uri: "nebula:weather" }

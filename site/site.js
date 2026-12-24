@@ -1,40 +1,187 @@
-// Everything on the page is there without this. It adds the themes, the copy button and how often it was downloaded.
+// The page works without this. It adds the theme maker, finding an app, looking at pictures, the copy button and how often it was downloaded.
 (() => {
   const root = document.documentElement;
-  const paint = (colors) => ["--a", "--b", "--c"].forEach((name, i) => root.style.setProperty(name, colors[i]));
-  let kept = null;
-  try { kept = localStorage.getItem("theme"); } catch { /* private window */ }
+  const one = (name) => document.querySelector(name);
+  const every = (name) => [...document.querySelectorAll(name)];
+  const keep = (name, value) => { try { localStorage.setItem(name, value); } catch { /* private window */ } };
+  const kept = (name) => { try { return localStorage.getItem(name); } catch { return null; } };
+  const copy = async (text) => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
 
-  const themes = [...document.querySelectorAll(".themes button")];
-  const pick = (button) => {
-    paint(button.dataset.colors.split(" "));
-    themes.forEach((one) => one.setAttribute("aria-pressed", String(one === button)));
-    try { localStorage.setItem("theme", button.dataset.colors); } catch { /* private window */ }
+  // ---- colors
+  const themes = every(".themes button");
+  const wells = every(".wells input");
+  let colors = ["#2eb4ff", "#8a5ae0", "#ff2a55"];
+  const code = () => colors.map((color) => color.slice(1).toUpperCase()).join("-");
+  const paint = (next, save = true) => {
+    colors = next.map((color) => color.toLowerCase());
+    ["--a", "--b", "--c"].forEach((name, i) => root.style.setProperty(name, colors[i]));
+    wells.forEach((well, i) => { well.value = colors[i]; });
+    themes.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.colors.toLowerCase() === colors.join(" "))));
+    if (one("#use")) one("#use").href = `nebula:theme%20${code()}`;
+    if (save) keep("theme", colors.join(" "));
   };
-  themes.forEach((button) => button.addEventListener("click", () => pick(button)));
-  if (/^(#[0-9a-f]{6} ?){3}$/i.test(kept || "")) {
-    paint(kept.split(" "));
-    themes.forEach((one) => one.setAttribute("aria-pressed", String(one.dataset.colors === kept)));
+  themes.forEach((button) => button.addEventListener("click", () => paint(button.dataset.colors.split(" "))));
+
+  const linked = () => /^#theme=([0-9a-f]{6})-([0-9a-f]{6})-([0-9a-f]{6})$/i.exec(location.hash);
+  const follow = () => {
+    const found = linked();
+    if (!found) return false;
+    paint(found.slice(1).map((color) => `#${color}`));
+    const place = one("#maker") || one("#themes");
+    if (place) place.scrollIntoView({ block: "center" });
+    return true;
+  };
+
+  const hsl = (h, s, l) => {
+    const part = (n) => {
+      const k = (n + h * 12) % 12;
+      const value = l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      return Math.round(value * 255).toString(16).padStart(2, "0");
+    };
+    return `#${part(0)}${part(8)}${part(4)}`;
+  };
+  // The three strongest colors of a picture that are not almost the same. Null for a gray one
+  const read = (picture) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 80;
+    const pen = canvas.getContext("2d");
+    pen.drawImage(picture, 0, 0, 80, 80);
+    const data = pen.getImageData(0, 0, 80, 80).data;
+    const boxes = Array.from({ length: 24 }, () => ({ much: 0, s: 0, l: 0 }));
+    for (let i = 0; i < data.length; i += 4) {
+      const [r, g, b] = [data[i] / 255, data[i + 1] / 255, data[i + 2] / 255];
+      const high = Math.max(r, g, b), low = Math.min(r, g, b), far = high - low;
+      if (far < 0.1 || data[i + 3] < 128) continue;
+      const h = (high === r ? (g - b) / far + 6 : high === g ? (b - r) / far + 2 : (r - g) / far + 4) / 6 % 1;
+      const l = (high + low) / 2, box = boxes[Math.floor(h * 24) % 24];
+      box.much += far; box.s += far * (far / (1 - Math.abs(2 * l - 1) || 1)); box.l += far * l;
+    }
+    const order = boxes.map((box, i) => ({ ...box, i })).filter((box) => box.much > 6).sort((x, y) => y.much - x.much);
+    if (!order.length) return null;
+    const picked = [];
+    for (const box of order) {
+      if (picked.every((other) => Math.min(Math.abs(other.i - box.i), 24 - Math.abs(other.i - box.i)) > 1)) picked.push(box);
+      if (picked.length === 3) break;
+    }
+    while (picked.length < 3) picked.push({ ...picked[picked.length - 1], i: (picked[picked.length - 1].i + 2) % 24 });
+    return picked.map((box) => hsl((box.i + 0.5) / 24, Math.min(1, Math.max(0.55, box.s / box.much)), Math.min(0.68, Math.max(0.52, box.l / box.much))));
+  };
+
+  const maker = one("#maker");
+  if (maker) {
+    maker.hidden = false;
+    const said = one("#said");
+    const file = one("#file");
+    wells.forEach((well) => well.addEventListener("input", () => paint(wells.map((other) => other.value))));
+    one("#dice").addEventListener("click", () => {
+      const start = Math.random(), step = (Math.random() < 0.5 ? -1 : 1) * (0.09 + Math.random() * 0.11);
+      paint([0, 1, 2].map((i) => hsl((start + step * i + 1) % 1, 0.92, 0.6)));
+    });
+    const take = async (picture) => {
+      if (!picture) return;
+      try {
+        const found = read(await createImageBitmap(picture));
+        if (found) paint(found);
+        said.textContent = found ? "These are the colors of your picture." : "That picture has no colors to use.";
+      } catch { said.textContent = "Your browser can't read that picture. Try a JPG or PNG."; }
+    };
+    one("#photo").addEventListener("click", () => file.click());
+    file.addEventListener("change", () => { take(file.files[0]); file.value = ""; });
+    maker.addEventListener("dragover", (event) => event.preventDefault());
+    maker.addEventListener("drop", (event) => { event.preventDefault(); take(event.dataTransfer.files[0]); });
+    one("#use").addEventListener("click", () => { said.textContent = "Your browser asks if it may open NebulaMapper. If nothing happens, it is not installed on this PC."; });
+    one("#share").addEventListener("click", async () => {
+      const link = `${location.origin}${location.pathname}#theme=${code().toLowerCase()}`;
+      said.textContent = (await copy(link)) ? "Copied. Whoever opens it sees these colors." : link;
+    });
+  }
+  const before = (kept("theme") || "").trim();
+  if (!follow() && /^(#[0-9a-f]{6} ?){3}$/i.test(before)) paint(before.split(" "));
+  addEventListener("hashchange", follow);
+
+  // ---- finding an app
+  const find = one("#find");
+  if (find) {
+    const apps = every(".apps li");
+    find.parentElement.hidden = false;
+    find.addEventListener("input", () => {
+      const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let many = 0;
+      apps.forEach((app) => {
+        app.hidden = !words.every((word) => app.textContent.toLowerCase().includes(word));
+        many += !app.hidden;
+      });
+      every(".apps").forEach((list) => {
+        const none = ![...list.children].some((app) => !app.hidden);
+        list.hidden = none;
+        list.previousElementSibling.hidden = none;
+      });
+      find.nextElementSibling.textContent = words.length ? (many ? `${many} found` : "Nothing with that name") : "";
+    });
   }
 
-  document.querySelectorAll(".copy").forEach((button) => button.addEventListener("click", async () => {
-    const text = button.parentElement.querySelector("pre").textContent.trim();
-    try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; }
-    catch { button.textContent = "Press Ctrl+C"; getSelection().selectAllChildren(button.parentElement.querySelector("pre")); }
+  // ---- pictures, in a viewer on the page
+  const viewer = one(".viewer");
+  const pictures = every(".shot, .pics a");
+  if (viewer && viewer.showModal) {
+    const image = viewer.querySelector("img");
+    let at = 0;
+    const show = (index) => {
+      at = (index + pictures.length) % pictures.length;
+      const small = pictures[at].querySelector("img");
+      image.src = pictures[at].href;
+      image.alt = small.alt;
+      viewer.querySelector("p").textContent = `${at + 1} of ${pictures.length}`;
+    };
+    pictures.forEach((link, i) => link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      show(i);
+      viewer.showModal();
+    }));
+    viewer.addEventListener("click", (event) => {
+      const step = event.target.dataset.step;
+      if (step === "0" || event.target === viewer) viewer.close();
+      else if (step) show(at + Number(step));
+    });
+    viewer.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") show(at - 1);
+      if (event.key === "ArrowRight") show(at + 1);
+    });
+  }
+
+  // ---- buttons
+  every(".copy").forEach((button) => button.addEventListener("click", async () => {
+    const text = button.parentElement.querySelector("pre");
+    if (await copy(text.textContent.trim())) button.textContent = "Copied";
+    else { button.textContent = "Press Ctrl+C"; getSelection().selectAllChildren(text); }
     setTimeout(() => { button.textContent = "Copy"; }, 2500);
   }));
 
-  // On Linux the other button is the one you want
-  if (/Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) {
-    const [windows, linux] = document.querySelectorAll(".go [data-for]");
-    if (linux) { windows.classList.remove("main"); linux.classList.add("main"); linux.after(windows); }
+  const [windows, linux] = every(".go [data-for]");
+  const phone = /Android|iPhone|iPad/.test(navigator.userAgent);
+  if (linux && phone && navigator.share) {
+    // A phone can't install it, but it can send the page to a PC
+    const send = document.createElement("a");
+    send.href = "#main";
+    send.className = "main";
+    send.textContent = "Send this page to my PC";
+    send.addEventListener("click", (event) => { event.preventDefault(); navigator.share({ title: document.title, url: location.href.split("#")[0] }).catch(() => {}); });
+    windows.classList.remove("main");
+    windows.before(send);
+  } else if (linux && !phone && /Linux/.test(navigator.userAgent)) {
+    // On Linux the other button is the one you want
+    windows.classList.remove("main");
+    linux.classList.add("main");
+    linux.after(windows);
   }
+  if (phone && one("#use")) { one("#use").hidden = true; one("#said").textContent = "Send yourself the link and open it on your PC to use these colors there."; }
 
-  const facts = document.querySelector("[data-repo]");
+  const facts = one("[data-repo]");
   if (facts && location.protocol === "https:") {
     fetch(`https://api.github.com/repos/${facts.dataset.repo}/releases?per_page=100`).then((answer) => (answer.ok ? answer.json() : [])).then((all) => {
       if (!all.length) return;
-      const many = all.reduce((sum, one) => sum + one.assets.reduce((n, file) => n + file.download_count, 0), 0);
+      const many = all.reduce((sum, release) => sum + release.assets.reduce((n, file) => n + file.download_count, 0), 0);
       const day = new Date(all[0].published_at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
       facts.textContent += `, from ${day}` + (many >= 10 ? `. Downloaded ${many.toLocaleString()} times` : "");
     }).catch(() => {});

@@ -1375,6 +1375,14 @@ class Files(NebulaWindow):
             window.take(window.pages[0], older)  # type: ignore[attr-defined]
 
     @staticmethod
+    def _convert(paths: list[str]) -> None:
+        from nebula_apps import hub
+
+        hub.open_app("convert")
+        if window := hub._open.get("convert"):
+            window.take(paths)  # type: ignore[attr-defined]
+
+    @staticmethod
     def _to_phone(paths: list[str]) -> None:
         from nebula_apps import hub
 
@@ -1435,6 +1443,8 @@ class Files(NebulaWindow):
                     self._add(menu, "Use as wallpaper", lambda: win.set_wallpaper(one))
                 if one.lower().rsplit(".", 1)[-1] in SMALL - {"gif"}:
                     menu.addMenu(self._picture_menu(menu, one))
+            if len(paths) > 1 and all(p.lower().rsplit(".", 1)[-1] in PICTURES for p in paths):
+                self._add(menu, "Change these pictures...", lambda: self._convert(paths))
             menu.addSeparator()
             self._add(menu, "Cut\tCtrl+X", lambda: self.copy(True))
             self._add(menu, "Copy\tCtrl+C", self.copy)
@@ -1455,6 +1465,7 @@ class Files(NebulaWindow):
             self._add(more, "Make a copy here", lambda: self._after(lambda: win.file_job("copy", paths, os.path.dirname(one))))
             self._add(more, "Copy the name", lambda: QApplication.clipboard().setText("\n".join(os.path.basename(p) for p in paths)))  # type: ignore[union-attr]
             if folder and single:
+                self._add(more, "Change the pictures in it...", lambda: self._convert(paths))
                 self._add(more, "Find files that are there twice", lambda: self.find_twins(one))
                 self._add(more, "How big is it?", lambda: self._how_big(one))
             elif single:

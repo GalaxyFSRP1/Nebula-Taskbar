@@ -1,4 +1,4 @@
-"""Small games in your colors: Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi, Solitaire, Pairs and Typing."""
+"""Small games in your colors: Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi, Solitaire, Pairs, Word and Typing."""
 
 import math
 import random
@@ -126,7 +126,7 @@ class Game(QWidget):
             paint.drawRoundedRect(room.adjusted(-5, -5, 5, 5), 12, 12)
             high = min(46.0, room.width() / 8)
             self.words(paint, QRectF(room.x(), room.center().y() - high * 1.5, room.width(), high * 1.5), ("You won" if self.won else "Game over") if self.over else self.name if not self.score else "Pause", high, display=True)
-            self.words(paint, QRectF(room.x() + 14, room.center().y() + 6, room.width() - 28, 70), "Press Enter to play again" if self.over else self.hint, 14, SOFT)
+            self.words(paint, QRectF(room.x() + 14, room.center().y() + 6, room.width() - 28, 70), self.last + "Press Enter to play again" if self.over else self.hint, 14, SOFT)
 
     def keyPressEvent(self, a0: Any) -> None:
         if a0.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
@@ -1367,6 +1367,102 @@ class Pairs(Game):
                 paint.drawRoundedRect(room, size * 0.12, size * 0.12)
 
 
+class Word(Game):
+    name, hint, low = "Word", "Guess it in six tries. Green is right, yellow is in the word but somewhere else", True
+    wide, high = 10, 11
+    KEYS = ("qwertyuiop", "asdfghjkl", "zxcvbnm")
+    # Only words everybody knows. Any five letters may be tried
+    ALL = "about above actor adult after again agree alarm album alert alien alive allow alone along angel anger angle angry apple apron arena argue armor arrow aside aware bacon badge baker basic basin beach beard beast begin below bench berry birth black blade blame blank blast blaze blend bless blind block blood bloom board boast bonus boost booth bound brain brake brand brave bread break brick bride brief bring broad broke brown brush build bunch burst cabin cable camel candy cargo carry catch cause chain chair chalk charm chart chase cheap check cheek cheer cheese chess chest chief child chill choir chose civil claim clash class clean clear clerk click cliff climb clock close cloth cloud clown coach coast color comet comic coral couch count court cover crack craft crane crash crazy cream creek crime crisp cross crowd crown cruel crumb crush crust curve cycle daily dairy daisy dance death delay depth diary dirty ditch dizzy donor doubt dough dozen draft drain drama dream dress dried drift drill drink drive drown eager eagle early earth eight elbow elder empty enemy enjoy enter entry equal error event every exact exist extra faint fairy faith false fancy fault favor feast fence ferry fever field fight final first flame flash fleet flesh float flock flood floor flour fluid flute focus force forge forty found frame fresh front frost fruit funny ghost giant glass globe glory glove goose grace grade grain grand grant grape graph grass great green greet grief grill group guard guess guest guide habit happy harsh heart heavy hobby honey honor horse hotel house human humor hurry ideal image index inner input ivory jeans jelly jewel joint juice judge knife knock label labor large laser laugh layer learn leave lemon level light limit linen liver local logic loose lucky lunch magic major maple march marry match maybe mayor medal melon mercy merge merry metal meter micro might minor mixer model money month moral motor mount mouse mouth movie music nerve never night noble noise north novel nurse ocean offer often olive onion opera orbit order organ other outer owner paint panel panic paper party patch pause peace peach pearl phone photo piano piece pilot pizza place plain plane plant plate poem point polar porch pound power press price pride prize proof proud pulse punch pupil puppy purse queen quick quiet quite radar radio raise ranch range rapid razor reach ready reply rider right river robin robot rocky roast rough round route royal rugby ruler rural salad sauce scale scare scarf scene scent scout screw sense seven shade shake shape share shark sharp sheep sheet shelf shell shine shirt shock shore short shout shown sight silly since skate skill skirt sleep slice slide slope small smart smell smile smoke snack snake solar solid solve sound south space spare spark speak speed spell spend spice spoon sport spray squad stage stair stamp stand start state steam steel steep stick still stone storm story stove straw strip study style sugar sunny super sweet swift swing sword table taste teach teeth thank theme thick thief thing think third three throw thumb tiger tight timer title toast today token tooth topic total touch tough tower toxic trace track trade trail train treat trend trial tribe trick truck trust truth tulip twice twist uncle under union until upper urban usual valid value video virus visit vital voice wagon waste watch water weigh whale wheat wheel where white whole width woman world worry worth wound write wrong yacht young youth zebra".split()
+
+    def fresh(self) -> None:
+        self.secret = random.choice([w for w in self.ALL if len(w) == 5])
+        self.rows: list[str] = []
+        self.typed = ""
+
+    @staticmethod
+    def judge(guess: str, secret: str) -> str:
+        """g for the right place, y for another one, - for not in it. A letter that is in it once is only told once."""
+        said = ["g" if a == b else "-" for a, b in zip(guess, secret)]
+        left = [b for a, b in zip(guess, secret) if a != b]
+        for i, letter in enumerate(guess):
+            if said[i] == "-" and letter in left:
+                said[i] = "y"
+                left.remove(letter)
+        return "".join(said)
+
+    def press(self, letter: str) -> None:
+        if self.over:
+            return
+        if letter == "back":
+            self.typed = self.typed[:-1]
+        elif letter == "enter":
+            if len(self.typed) == 5:
+                self.rows.append(self.typed)
+                self.typed = ""
+                if self.rows[-1] == self.secret or len(self.rows) == 6:
+                    self.score = len(self.rows)
+                    self.last = f"The word was {self.secret.upper()}. "
+                    self.end(self.rows[-1] == self.secret)
+        elif len(self.typed) < 5:
+            self.typed += letter
+        self.told()
+        self.update()
+
+    def keyPressEvent(self, a0: Any) -> None:
+        text = a0.text().lower()
+        if not self.over and not a0.modifiers() & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier):
+            if a0.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                return self.press("enter")
+            if a0.key() == Qt.Key.Key_Backspace:
+                return self.press("back")
+            if len(text) == 1 and "a" <= text <= "z":
+                return self.press(text)
+        super().keyPressEvent(a0)
+
+    def _keys(self) -> list[tuple[QRectF, str]]:
+        """Where each key is, in fields."""
+        found = []
+        for row, letters in enumerate(self.KEYS):
+            x = (10 - len(letters)) / 2
+            found += [(QRectF(x + i, 7.85 + row, 1, 1), letter) for i, letter in enumerate(letters)]
+        return [*found, (QRectF(0, 9.85, 1.5, 1), "enter"), (QRectF(8.5, 9.85, 1.5, 1), "back")]
+
+    def mousePressEvent(self, a0: Any) -> None:
+        self.setFocus()
+        if self.over:
+            self.new()
+            return
+        room, size = self.board()
+        spot = QPointF((a0.position().x() - room.x()) / size, (a0.position().y() - room.y()) / size)
+        for place, letter in self._keys():
+            if place.contains(spot):
+                self.press(letter)
+
+    def draw(self, paint: QPainter, size: float) -> None:
+        shades = {"g": "#1f9d63", "y": "#c08a1a", "-": "#2a3350"}
+        known: dict[str, str] = {}
+        for guess in self.rows:
+            for letter, said in zip(guess, self.judge(guess, self.secret)):
+                if "-yg".index(said) >= "-yg".index(known.get(letter, "-")):
+                    known[letter] = said
+        for row in range(6):
+            text = self.rows[row] if row < len(self.rows) else self.typed if row == len(self.rows) else ""
+            said = self.judge(text, self.secret) if row < len(self.rows) else ""
+            for i in range(5):
+                room = QRectF((1.9 + i * 1.25) * size, (0.12 + row * 1.25) * size, 1.16 * size, 1.16 * size)
+                paint.setPen(Qt.PenStyle.NoPen if said else QPen(QColor(255, 255, 255, 120 if i < len(text) else 44), 1.4))
+                paint.setBrush(QColor(shades[said[i]]) if said else QColor(255, 255, 255, 10))
+                paint.drawRoundedRect(room, size * 0.16, size * 0.16)
+                if i < len(text):
+                    self.words(paint, room, text[i].upper(), size * 0.66)
+        for place, letter in self._keys():
+            room = QRectF((place.x() + 0.05) * size, (place.y() + 0.05) * size, (place.width() - 0.1) * size, (place.height() - 0.1) * size)
+            paint.setPen(Qt.PenStyle.NoPen)
+            paint.setBrush(QColor(shades[known[letter]]) if letter in known and known[letter] != "-" else QColor(255, 255, 255, 12 if letter in known else 34))
+            paint.drawRoundedRect(room, size * 0.14, size * 0.14)
+            self.words(paint, room, {"enter": "Enter", "back": "Back"}.get(letter, letter.upper()), size * (0.36 if len(letter) > 1 else 0.44), "#6b7696" if known.get(letter) == "-" else "#ffffff")
+
+
 class Arcade(NebulaWindow):
     app_name, app_code = "Games", "\ue7fc"
 
@@ -1377,7 +1473,7 @@ class Arcade(NebulaWindow):
         side = QVBoxLayout()
         side.setSpacing(4)
         self.stack = QStackedWidget()
-        self.games: list[Game] = [kind(self._told) for kind in (Blocks, Bricks, Snake, Twenty, Mines, Sudoku, Four, Reversi, Cards, Pairs, Typing)]
+        self.games: list[Game] = [kind(self._told) for kind in (Blocks, Bricks, Snake, Twenty, Mines, Sudoku, Four, Reversi, Cards, Pairs, Word, Typing)]
         self.picks = []
         for i, game in enumerate(self.games):
             self.stack.addWidget(game)
@@ -1415,7 +1511,7 @@ class Arcade(NebulaWindow):
         QTimer.singleShot(0, self.game().setFocus)
 
     def _told(self) -> None:
-        if not hasattr(self, "best") or len(self.games) < 11:
+        if not hasattr(self, "best") or len(self.games) < 12:
             return
         game, best = self.game(), scores()
         if isinstance(game, Mines):
@@ -1428,6 +1524,8 @@ class Arcade(NebulaWindow):
             self.said.setText("One moment..." if game.thinking and not game.said else game.said or f"You {sum(v == 1 for v in game.cells.values())}, red {sum(v == 2 for v in game.cells.values())}")
         elif isinstance(game, Pairs):
             self.said.setText(f"{game.tries} tries,  {len(game.found) // 2} of 15 pairs")
+        elif isinstance(game, Word):
+            self.said.setText((f"Got it in {game.score}" if game.won else "Not this time") if game.over else f"Try {len(game.rows) + 1} of 6")
         elif isinstance(game, Cards):
             self.said.setText(f"{game.score} seconds" if game.won else f"{sum(len(p) for p in game.piles[2:6])} of 52 home")
         elif isinstance(game, Typing):
@@ -1435,4 +1533,4 @@ class Arcade(NebulaWindow):
         else:
             self.said.setText(f"{game.score}")
         self.best.setToolTip(game.hint)
-        self.best.setText((f"Best: {best[game.name]}{' tries' if isinstance(game, Pairs) else ' s' if game.low else ''}      " if game.name in best else "") + game.hint)
+        self.best.setText((f"Best: {best[game.name]}{' tries' if isinstance(game, (Pairs, Word)) else ' s' if game.low else ''}      " if game.name in best else "") + game.hint)

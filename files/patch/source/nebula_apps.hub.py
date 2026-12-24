@@ -43,8 +43,10 @@ WINDOWS = {
     "terminal": ("terminal", "Terminal"),
     "prices": ("prices", "Prices"),
     "compare": ("compare", "Compare"),
+    "convert": ("convert", "Convert"),
     "todo": ("todos", "Todos"),
     "twins": ("twins", "Twins"),
+    "walls": ("walls", "Walls"),
     "weather": ("weather", "Weather"),
     "work": ("work", "Work"),
 }
@@ -117,6 +119,30 @@ def shot(mode: str = "") -> None:
         snip.take("" if mode == "area" else mode)  # what the system has itself
     else:
         capture.start(mode)
+
+
+def _theme_link(code: str) -> None:
+    """Three colors from the website, or from a friend. Nothing changes before you say yes."""
+    from PyQt6.QtWidgets import QFrame, QLabel
+
+    from nebula_apps import extras, themes
+    from nebula_apps.look import Ask, look
+
+    open_app("theme")
+    window, found = _open.get("settings"), extras.read_code("nebula:" + code)
+    if not window or not found:
+        return
+    colors = tuple(found[0])
+
+    def use() -> None:
+        look.follow = False  # the next wallpaper must not take it away again
+        themes.use(colors, window, lambda: window.again() if "settings" in _open else None)  # type: ignore[arg-type, attr-defined]
+
+    ask = Ask(window, "Use these colors?", "They come from the link you clicked. The bar and all our apps change to them.", [("Use them", use), ("No, thanks", None)])
+    strip = QLabel()
+    strip.setFixedHeight(44)
+    strip.setStyleSheet(f"border-radius: 8px; background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {colors[0]}, stop:0.5 {colors[1]}, stop:1 {colors[2]});")
+    ask.findChild(QFrame, "ask").layout().insertWidget(1, strip)  # type: ignore[union-attr]
 
 
 def flip_cards() -> None:
@@ -472,6 +498,10 @@ def _slow_look() -> None:
         for words in money.settle() if os.path.exists(money.path()) else []:
             card.emit(words, "You pay this one again and again")
 
+    from nebula_apps import walls
+
+    size = walls.screen_size() if walls.daily() else None
+
     def work() -> None:
         if win.LINUX:
             warm.look()
@@ -487,7 +517,9 @@ def _slow_look() -> None:
                 except (OSError, ValueError, KeyError, TypeError):
                     pass  # no internet, so later
         if not win.full_screen():  # not in the middle of a game or a film
-            if extras.slides_due():
+            if size:
+                walls.new_day(size)
+            elif extras.slides_due():
                 extras.change_wallpaper()
             setup = extras.follow_day()
             if setup:
@@ -546,6 +578,9 @@ def open_app(what: str) -> None:
     name, rest = name.lower(), rest.strip().strip('"')
     if name in ("alttab", "windows"):
         switcher().step(1, stay=True)
+        return
+    if name == "theme" and rest:
+        _theme_link(rest)
         return
     if name == "look":
         set_look(rest)

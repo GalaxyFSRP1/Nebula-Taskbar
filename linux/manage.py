@@ -59,6 +59,8 @@ APPS = (
     ("To-do", "todo", "todo", "Office;ProjectManagement;"),
     ("Money", "money", "money", "Office;Finance;"),
     ("Learn", "learn", "learn", "Education;"),
+    ("Wallpaper Maker", "walls", "walls", "Graphics;Utility;"),
+    ("Change Pictures", "convert", "convert", "Graphics;Utility;"),
     ("Passwords", "passwords", "passwords", "Utility;Security;"),
     ("Work", "work", "work", "Office;Finance;"),
     ("Prices", "prices", "prices", "Office;Finance;"),
@@ -279,6 +281,8 @@ def put_menu() -> None:
         more = {"files": "MimeType=inode/directory;\n", "notepad": "MimeType=text/plain;\n", "pictures": "MimeType=image/png;image/jpeg;image/webp;image/gif;image/bmp;\n"}.get(words, "")
         text = entry(f"Nebula {title}", words + (" %f" if more else ""), ART / f"app-{picture}.png", groups, f"nebula-{words}", more)
         write(MENU / f"nebula-{words}.desktop", text)
+    # So that a link like nebula:theme on a website opens it. It is not an app of its own in the menu
+    write(MENU / "nebula-link.desktop", entry("Nebula Link", "%u", star, "Utility;", "nebula-settings", "NoDisplay=true\nMimeType=x-scheme-handler/nebula;\n"))
     if shutil.which("update-desktop-database"):
         run("update-desktop-database", str(MENU))
 
@@ -647,7 +651,7 @@ def uninstall(words: list[str]) -> int:
     if "NebulaMapper" in (COMMAND.read_text(errors="replace") if COMMAND.is_file() else ""):
         COMMAND.unlink()
     START.unlink(missing_ok=True)
-    for name in ("taskbar", *(a[1] for a in APPS)):
+    for name in ("taskbar", "link", *(a[1] for a in APPS)):
         (MENU / f"nebula-{name}.desktop").unlink(missing_ok=True)
     if shutil.which("update-desktop-database"):
         run("update-desktop-database", str(MENU))

@@ -13,6 +13,8 @@
 <meta property="og:image" content="https://galaxyfsrp1.github.io/Nebula-Taskbar/preview-desktop.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /nebula:head -->
+<link rel="icon" href="site/icon.png">
+<link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site/style.css">
 </head>
 <body>
@@ -21,6 +23,7 @@
 <a class="name" href="index.html">Nebula<span>Mapper</span></a>
 <a href="index.html#apps">Apps</a>
 <a href="index.html#themes">Themes</a>
+<a href="index.html#wallpapers">Wallpapers</a>
 <a aria-current="page" href="guide.html">Guide</a>
 <a href="changes.html">What's new</a>
 <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar">GitHub</a>
@@ -123,7 +126,7 @@ If Windows shows &quot;Windows protected your PC&quot;, click More info &gt; Run
   Theme maker      Ctrl+Alt+.   Three colors, a ready-made theme, or the colors of your
                    wallpaper or a picture. How big the bar is, how see-through
                    everything is. &quot;Copy as a code&quot; is for sharing it. Changes save by
-                   themselves
+                   themselves. The website has more, and can send colors to here
   Picture viewer   Ctrl+Alt+6   Left and Right, scroll to zoom, R turns, H mirrors, D
                    draws, C crops, Space starts a slideshow, Ctrl+S saves a copy.
                    Also arrows, text, and hiding a part
@@ -165,9 +168,12 @@ If Windows shows &quot;Windows protected your PC&quot;, click More info &gt; Run
                    Type &quot;call Sam tomorrow !&quot; (Ctrl+Alt+Shift+G)
   Learn            Cards with a question and an answer: hola = hello. What you know comes
                    back later and later. There is a desktop card for it too
+  Wallpaper maker  New wallpapers in your colors, one every day if you like. Space makes
+                   another one, Left goes back, Ctrl+S saves it
+  Change pictures  Many at once: smaller, another format, or one PDF. Yours stay as they are
   Passwords        Makes strong ones and saves none. A copied one is gone after 45 seconds
   Games            Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi,
-                   Solitaire, Pairs and Typing
+                   Solitaire, Pairs, Word and Typing
   Read aloud       Copy a text and type read in the search of the bar. Again to stop it
   Colors           Mix one, take one from the screen, find what goes with it, or make it
                    your theme
@@ -431,6 +437,7 @@ To start again with fresh settings: .\Install.bat -Reset</pre>
 <footer><div class="wide">
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
+<dialog class="viewer" aria-label="Picture"><img alt=""><div><button type="button" data-step="-1">Back</button><p></p><button type="button" data-step="1">Next</button><button type="button" data-step="0">Close</button></div></dialog>
 <script src="site/site.js"></script>
 </body>
 </html>

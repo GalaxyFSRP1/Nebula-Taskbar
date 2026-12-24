@@ -66,7 +66,7 @@ THE APPS (star menu, Start menu, or the shortcut)
   Theme maker      Ctrl+Alt+.   Three colors, a ready-made theme, or the colors of your
                    wallpaper or a picture. How big the bar is, how see-through
                    everything is. "Copy as a code" is for sharing it. Changes save by
-                   themselves
+                   themselves. The website has more, and can send colors to here
   Picture viewer   Ctrl+Alt+6   Left and Right, scroll to zoom, R turns, H mirrors, D
                    draws, C crops, Space starts a slideshow, Ctrl+S saves a copy.
                    Also arrows, text, and hiding a part
@@ -108,9 +108,12 @@ THE APPS (star menu, Start menu, or the shortcut)
                    Type "call Sam tomorrow !" (Ctrl+Alt+Shift+G)
   Learn            Cards with a question and an answer: hola = hello. What you know comes
                    back later and later. There is a desktop card for it too
+  Wallpaper maker  New wallpapers in your colors, one every day if you like. Space makes
+                   another one, Left goes back, Ctrl+S saves it
+  Change pictures  Many at once: smaller, another format, or one PDF. Yours stay as they are
   Passwords        Makes strong ones and saves none. A copied one is gone after 45 seconds
   Games            Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi,
-                   Solitaire, Pairs and Typing
+                   Solitaire, Pairs, Word and Typing
   Read aloud       Copy a text and type read in the search of the bar. Again to stop it
   Colors           Mix one, take one from the screen, find what goes with it, or make it
                    your theme
