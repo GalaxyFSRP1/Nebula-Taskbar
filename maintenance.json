@@ -1,5 +1,5 @@
 {
-  "on": false,
-  "message": "We are updating the website. It will be back in a few minutes.",
-  "updated": ""
+    "on":  true,
+    "message":  "We are updating the website. It will be back in a few minutes.",
+    "updated":  "2026-12-25T19:59:36Z"
 }
