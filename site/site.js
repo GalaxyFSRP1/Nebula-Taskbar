@@ -1,4 +1,4 @@
-// The page works without this. It adds the theme maker, finding an app, looking at pictures, the copy button and how often it was downloaded.
+// The page works without this. It adds the theme maker, finding an app, looking at pictures, the copy button, how often it was downloaded and a little glow.
 (() => {
   const root = document.documentElement;
   const one = (name) => document.querySelector(name);
@@ -155,11 +155,12 @@
     tour.classList.add("on");
     pick(0);
     // The other pictures come when the tour is near, so that a click shows them at once
-    new IntersectionObserver((seen, watch) => {
+    if ("IntersectionObserver" in window) new IntersectionObserver((seen, watch) => {
       if (!seen.some((entry) => entry.isIntersecting)) return;
       watch.disconnect();
       parts.forEach((part) => { new Image().src = part.querySelector("img").src; });
     }, { rootMargin: "300px" }).observe(tour);
+    else parts.forEach((part) => { new Image().src = part.querySelector("img").src; });
   }
 
   // ---- the guide and the changes: finding something, and where you are
@@ -206,11 +207,13 @@
     addEventListener("hashchange", open);
     every(".versions nav a").forEach((link) => link.addEventListener("click", () => setTimeout(open)));
     open();
-    const watch = new IntersectionObserver(() => {
-      const now = parts.filter((part) => !part.hidden && part.getBoundingClientRect().top < 140).pop();
-      links.forEach((link, id) => { if (now && id === now.id) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current"); });
-    }, { rootMargin: "-130px 0px -60% 0px", threshold: [0, 0.01, 0.1, 0.5, 1] });
-    parts.forEach((part) => watch.observe(part));
+    if ("IntersectionObserver" in window) {
+      const watch = new IntersectionObserver(() => {
+        const now = parts.filter((part) => !part.hidden && part.getBoundingClientRect().top < 140).pop();
+        links.forEach((link, id) => { if (now && id === now.id) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current"); });
+      }, { rootMargin: "-130px 0px -60% 0px", threshold: [0, 0.01, 0.1, 0.5, 1] });
+      parts.forEach((part) => watch.observe(part));
+    }
   }
 
   // ---- pictures, in a viewer on the page
@@ -278,5 +281,33 @@
       const day = new Date(all[0].published_at).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
       facts.textContent += `, from ${day}` + (many >= 10 ? `. Downloaded ${many.toLocaleString()} times` : "");
     }).catch(() => {});
+  }
+
+  // ---- a little life: things rise in as you scroll, and a soft glow follows the mouse
+  const calm = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const rise = every(".rise");
+  if (rise.length) {
+    if (calm || !("IntersectionObserver" in window)) rise.forEach((item) => item.classList.add("seen"));
+    else {
+      root.classList.add("reveal");
+      const watcher = new IntersectionObserver((entries, watch) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("seen");
+          watch.unobserve(entry.target);
+        });
+      }, { rootMargin: "0px 0px -6% 0px", threshold: 0.04 });
+      rise.forEach((item) => watcher.observe(item));
+    }
+  }
+  const fine = !!(window.matchMedia && matchMedia("(pointer: fine)").matches);
+  if (!calm && fine) {
+    every(".shot, .two > div, .pics a, .walls a").forEach((card) => {
+      card.addEventListener("pointermove", (event) => {
+        const box = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${(((event.clientX - box.left) / box.width) * 100).toFixed(1)}%`);
+        card.style.setProperty("--my", `${(((event.clientY - box.top) / box.height) * 100).toFixed(1)}%`);
+      }, { passive: true });
+    });
   }
 })();

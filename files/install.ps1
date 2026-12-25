@@ -101,11 +101,11 @@ function Set-PicturesFolder([string]$File) {
 function Add-ToStarMenu([string]$File) {
     # The star menu is yours, so an app that is new in this version is added to it only once
     $text = [IO.File]::ReadAllText($File)
-    foreach ($name in 'pictures', 'shot', 'clock', 'phone', 'calendar', 'notes', 'music', 'paint', 'gallery', 'games', 'habits', 'todo', 'diary', 'plans', 'backup', 'birthdays', 'quick', 'connection', 'beats', 'pdf', 'tidy', 'ideas', 'recipes', 'learn', 'walls', 'money', 'work', 'weather', 'news', 'apps') {
+    foreach ($name in 'pictures', 'shot', 'clock', 'phone', 'calendar', 'notes', 'music', 'paint', 'gallery', 'games', 'habits', 'todo', 'diary', 'plans', 'backup', 'birthdays', 'contacts', 'quick', 'connection', 'beats', 'pdf', 'tidy', 'ideas', 'recipes', 'learn', 'walls', 'money', 'work', 'weather', 'news', 'apps') {
         if ($text.Contains('uri: "nebula:' + $name + '"')) { continue }
         $last = [regex]::Matches($text, '(?m)^(\s+- \{ title: [^\r\n]*uri: "nebula:(?:pictures|calculator|notepad|tasks|files|settings)" \})(\r?\n)') | Select-Object -Last 1
         if (-not $last) { return }
-        $title = @{ pictures = 'Picture viewer'; shot = 'Screenshot'; clock = 'Clock'; phone = 'Phone'; calendar = 'Calendar'; notes = 'Notes'; music = 'Music and films'; paint = 'Paint'; gallery = 'All screenshots'; games = 'Games'; habits = 'Habits'; todo = 'To-do'; diary = 'Diary'; plans = 'Plans'; backup = 'Backup'; birthdays = 'Birthdays'; quick = 'Quick texts'; connection = 'Connection'; beats = 'Beats'; pdf = 'PDF'; tidy = 'Tidy'; ideas = 'Ideas'; recipes = 'Recipes'; learn = 'Learn'; walls = 'Wallpaper maker'; money = 'Money'; work = 'Work'; weather = 'Weather'; news = 'News'; apps = 'All our apps' }[$name]
+        $title = @{ pictures = 'Picture viewer'; shot = 'Screenshot'; clock = 'Clock'; phone = 'Phone'; calendar = 'Calendar'; notes = 'Notes'; music = 'Music and films'; paint = 'Paint'; gallery = 'All screenshots'; games = 'Games'; habits = 'Habits'; todo = 'To-do'; diary = 'Diary'; plans = 'Plans'; backup = 'Backup'; birthdays = 'Birthdays'; contacts = 'Contacts'; quick = 'Quick texts'; connection = 'Connection'; beats = 'Beats'; pdf = 'PDF'; tidy = 'Tidy'; ideas = 'Ideas'; recipes = 'Recipes'; learn = 'Learn'; walls = 'Wallpaper maker'; money = 'Money'; work = 'Work'; weather = 'Weather'; news = 'News'; apps = 'All our apps' }[$name]
         $line = [regex]::Match($last.Value, '^\s+').Value + '- { title: "' + $title + '", uri: "nebula:' + $name + '" }' + $last.Groups[2].Value
         $text = $text.Insert($last.Index + $last.Length, $line)
     }
@@ -162,7 +162,10 @@ function Copy-Choices([string]$FromDir, [string]$ToDir, [bool]$NewLook) {
 try {
     Write-Host ''
     Write-Host 'NebulaMapper Taskbar' -ForegroundColor Magenta
-    if ([Environment]::OSVersion.Version.Build -lt 22000) { throw 'This is made for Windows 11.' }
+    $build = Get-WindowsBuild
+    if ($build -lt 19041) { throw "This needs Windows 10 version 2004 (build 19041) or newer, or Windows 11. This PC has build $build." }
+    $Win10 = $build -lt 22000
+    if ($Win10) { Say "Windows 10 (build $build) is supported too." }
 
     $yasb = Get-Yasb
     if ($yasb -and $yasb.Version.Major -ge 3) {
@@ -254,7 +257,7 @@ try {
     foreach ($f in 'config.yaml', 'styles.css') { Copy-Item -LiteralPath (Join-Path $PSScriptRoot $f) -Destination $ConfigDir -Force }
     $mine = Join-Path $ConfigDir 'my-style.css'
     if (-not (Test-Path -LiteralPath $mine)) { Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'my-style.css') -Destination $mine }
-    $newApp = -not $state.PSObject.Properties['Shortcuts'] -or $state.Shortcuts -ne '11.4'
+    $newApp = -not $state.PSObject.Properties['Shortcuts'] -or $state.Shortcuts -ne '11.5'
     $keys = Join-Path $ConfigDir 'shortcuts.txt'
     $ours = Join-Path $PSScriptRoot 'shortcuts.txt'
     if ($Reset -or -not (Test-Path -LiteralPath $keys)) { Copy-Item -LiteralPath $ours -Destination $keys -Force }
@@ -263,7 +266,7 @@ try {
         $added = Add-NewShortcuts $keys $ours (Join-Path $AppDir 'files\shortcuts.txt')
         if ($added) { Say "Added $added new $(if ($added -eq 1) { 'shortcut' } else { 'shortcuts' }) to your shortcuts.txt." }
     }
-    $state | Add-Member -NotePropertyName Shortcuts -NotePropertyValue '11.4' -Force
+    $state | Add-Member -NotePropertyName Shortcuts -NotePropertyValue '11.5' -Force
     Copy-Item -LiteralPath (Join-Path (Split-Path $PSScriptRoot) 'CHANGELOG.txt') -Destination $ArtDir -Force
     # Version 7 colored the whole screen. That is gone, and so is its setting.
     Remove-ItemProperty -Path 'HKCU:\Software\VioletTaskbar' -Name 'Tint' -ErrorAction SilentlyContinue
@@ -277,6 +280,12 @@ try {
         Say "Your old settings files are in $PreviousDir"
     }
     $state | Add-Member -NotePropertyName Look -NotePropertyValue '9' -Force
+    if ($Win10) {
+        # The tray hook is a Windows 11 feature. The standard way works on Windows 10.
+        $cfg = Join-Path $ConfigDir 'config.yaml'
+        $cfgText = [regex]::Replace([IO.File]::ReadAllText($cfg), '(?m)^(\s+use_hook: )\w+', '${1}false')
+        [IO.File]::WriteAllText($cfg, $cfgText)
+    }
     # A size you picked yourself is remembered for the next update
     if (-not $Size) { $Size = if ($state.PSObject.Properties['Size'] -and $state.Size) { $state.Size } else { 'auto' } }
     $state | Add-Member -NotePropertyName Size -NotePropertyValue $Size -Force

@@ -3,7 +3,7 @@
 //   2. Makes a tap on the Windows key open the bar's search. Win+E, Win+D and the rest are left alone.
 //      It also sends Alt+Tab to the bar's own menu. It only looks at those keys. Nothing is stored or sent anywhere.
 //   3. Gives every File Explorer window the same app name tag, so that the bar groups them under one icon.
-//   4. Glowing window borders and keeping the PC awake.
+//   4. Glowing window borders and keeping the PC awake. (The glow needs Windows 11; on Windows 10 it is skipped.)
 //   5. The shortcuts in shortcuts.txt, with tools for windows, colors and the clipboard. A tool only runs when
 //      you press its keys. It never changes the colors of the screen.
 //   6. Keeps the NebulaMapper apps (nebula.exe: settings, files, the Alt+Tab menu) ready while the bar is there.
@@ -30,7 +30,7 @@ namespace VioletTaskbar
         const string MutexName = "VioletTaskbar.Hider";
         const string StopName = "VioletTaskbar.Hider.Stop";
 
-        const int SW_HIDE = 0, SW_SHOWNOACTIVATE = 4;
+        const int SW_HIDE = 0, SW_MAXIMIZE = 3, SW_SHOWNOACTIVATE = 4, SW_SHOW = 5, SW_MINIMIZE = 6, SW_RESTORE = 9;
         const int ABM_GETSTATE = 4, ABM_SETSTATE = 10, ABS_AUTOHIDE = 1;
         const uint EVENT_OBJECT_CREATE = 0x8000, EVENT_OBJECT_SHOW = 0x8002, WINEVENT_OUTOFCONTEXT = 0, WINEVENT_SKIPOWNPROCESS = 2;
         const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
@@ -744,9 +744,71 @@ namespace VioletTaskbar
             return ProcessName(h) != "yasb.exe" && !IsNativeTaskbar(h);
         }
 
+        [StructLayout(LayoutKind.Sequential)]
+        struct OSVERSIONINFOEX
+        {
+            public int dwOSVersionInfoSize, dwMajorVersion, dwMinorVersion, dwBuildNumber, dwPlatformId;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string szCSDVersion;
+            public ushort wServicePackMajor, wServicePackMinor, wSuiteMask;
+            public byte wProductType, wReserved;
+        }
+        [DllImport("ntdll.dll")] static extern int RtlGetVersion(ref OSVERSIONINFOEX info);
+        static int winBuild = -1;
+
+        // Windows 10 and 11 both report 6.2 to programs without a manifest, so ask ntdll for the real number.
+        static int WinBuild()
+        {
+            if (winBuild < 0)
+            {
+                OSVERSIONINFOEX v = new OSVERSIONINFOEX();
+                v.dwOSVersionInfoSize = Marshal.SizeOf(typeof(OSVERSIONINFOEX));
+                winBuild = RtlGetVersion(ref v) == 0 ? v.dwBuildNumber : 0;
+            }
+            return winBuild;
+        }
+
+        static bool IsWin11() { return WinBuild() >= 22000; }
+
         static void SetBorder(IntPtr h, int color)
         {
+            if (!IsWin11()) return;   // DwmSetWindowAttribute(DWMWA_BORDER_COLOR) came with Windows 11
             DwmSetWindowAttribute(h, DWMWA_BORDER_COLOR, ref color, 4);
+        }
+
+        static void ToggleDesktopIcons()
+        {
+            IntPtr view = IntPtr.Zero;
+            IntPtr progman = FindWindowEx(IntPtr.Zero, IntPtr.Zero, "Progman", null);
+            if (progman != IntPtr.Zero) view = FindWindowEx(progman, IntPtr.Zero, "SHELLDLL_DefView", null);
+            if (view == IntPtr.Zero)
+            {
+                EnumWindows(delegate(IntPtr h, IntPtr l)
+                {
+                    view = FindWindowEx(h, IntPtr.Zero, "SHELLDLL_DefView", null);
+                    return view == IntPtr.Zero;
+                }, IntPtr.Zero);
+            }
+            IntPtr list = view == IntPtr.Zero ? IntPtr.Zero : FindWindowEx(view, IntPtr.Zero, "SysListView32", null);
+            if (list == IntPtr.Zero) { Tell("The desktop icons are not there to change"); return; }
+            bool showing = IsWindowVisible(list);
+            ShowWindow(list, showing ? SW_HIDE : SW_SHOW);
+            Tell(showing ? "Desktop icons: hidden" : "Desktop icons: shown");
+        }
+
+        static void ToggleMaximize()
+        {
+            IntPtr h;
+            if (!Front(out h)) return;
+            if (IsZoomed(h)) { ShowWindow(h, SW_RESTORE); Tell("Window restored"); }
+            else { ShowWindow(h, SW_MAXIMIZE); Tell("Window maximized"); }
+        }
+
+        static void MinimizeFront()
+        {
+            IntPtr h;
+            if (!Front(out h)) return;
+            ShowWindow(h, SW_MINIMIZE);
+            Tell("Window minimized");
         }
 
         static void UpdateGlow()
@@ -801,7 +863,7 @@ namespace VioletTaskbar
 
         // ---------------------------------------------------------------- moving windows, see-through windows
 
-        const int DWMWA_FRAME = 9, SW_RESTORE = 9, SW_MAXIMIZE = 3, GWL_EXSTYLE = -20, WS_EX_LAYERED = 0x80000;
+        const int DWMWA_FRAME = 9, GWL_EXSTYLE = -20, WS_EX_LAYERED = 0x80000;
         const uint SWP_MOVE = 0x0214;   // same place in the stack, no activate
 
         [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int what, out RECT r, int size);
@@ -1450,11 +1512,15 @@ namespace VioletTaskbar
                 case "@save-windows": SaveWindows(); return;
                 case "@restore-windows": RestoreWindows(); return;
                 case "@glow":
+                    if (!IsWin11()) { Tell("Glowing window borders need Windows 11"); return; }
                     int glow = ReadSetting("Glow", 1) != 0 ? 0 : 1;
                     WriteSetting("Glow", glow);
                     UpdateGlow();
                     Tell(glow != 0 ? "Glowing window borders: on" : "Glowing window borders: off");
                     return;
+                case "@icons": ToggleDesktopIcons(); return;
+                case "@maximize": ToggleMaximize(); return;
+                case "@minimize": MinimizeFront(); return;
                 case "@awake":
                     int awake = ReadSetting("Awake", 0) != 0 ? 0 : 1;
                     WriteSetting("Awake", awake);

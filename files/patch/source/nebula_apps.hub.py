@@ -30,6 +30,7 @@ WINDOWS = {
     "birthdays": ("birthdays", "Birthdays"),
     "calendar": ("days", "Days"),
     "connection": ("connection", "Connection"),
+    "contacts": ("contacts", "Contacts"),
     "colors": ("colors", "Colors"),
     "diary": ("diary", "Diary"),
     "ideas": ("ideas", "Ideas"),

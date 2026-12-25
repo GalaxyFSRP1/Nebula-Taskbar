@@ -13,8 +13,11 @@
 #   @top               keep the window above all others
 #   @mini              make the window small, in a corner, above all others
 #   @spotlight         make everything dark but the window you use
-#   @glow              glowing window borders, on or off
+#   @glow              glowing window borders, on or off (Windows 11)
 #   @awake             keep the PC awake, on or off
+#   @icons             desktop icons on or off
+#   @maximize          make the window big, or its old size again
+#   @minimize          make the window small in the taskbar
 #   @alt-tab           our own Alt+Tab menu, or the one from Windows
 # Updates never replace this file. They only add shortcuts that are new.
 
@@ -67,6 +70,10 @@ ctrl+alt+shift+i = nebula:shot again   # Screenshot of the same part
 ctrl+alt+shift+k = nebula:layouts   # Window layouts
 ctrl+alt+shift+g = nebula:todo   # To-do
 ctrl+alt+shift+f = nebula:do mic   # Microphone off or on
+ctrl+alt+shift+w = @icons   # Desktop icons on or off
+ctrl+alt+shift+space = @maximize   # Maximize or restore the window
+ctrl+alt+shift+backslash = @minimize   # Minimize the window
+ctrl+alt+shift+comma = nebula:contacts   # Contacts
 
 # Take the # away from one of these, or add your own
 # ctrl+alt+minus = nebula:shot gif   # Record a GIF

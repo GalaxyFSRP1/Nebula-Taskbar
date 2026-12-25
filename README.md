@@ -1,6 +1,6 @@
 # NebulaMapper Taskbar
 
-A custom taskbar for **Windows 11 and Linux** in deep blue, violet and crimson, with its own settings, files, notepad, calculator, picture viewer, clock, task manager, search, app drawer and Alt+Tab menu. It updates itself.
+A custom taskbar for **Windows 10, Windows 11 and Linux** in deep blue, violet and crimson, with its own settings, files, notepad, calculator, picture viewer, clock, task manager, search, app drawer and Alt+Tab menu. It updates itself.
 
 **[Website, with every app, a theme maker and wallpapers](https://galaxyfsrp1.github.io/Nebula-Taskbar/)**
 
@@ -14,7 +14,7 @@ A custom taskbar for **Windows 11 and Linux** in deep blue, violet and crimson, 
 2. Open it. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
 3. A window shows what it does. Click **Yes** when Windows asks for permission.
 
-You need Windows 11. The installer also downloads [YASB](https://github.com/amnweb/yasb) 2.1.0, the free program that draws the bar, if you don't have that yet.
+You need Windows 10 version 2004 (build 19041) or newer, or Windows 11. The installer also downloads [YASB](https://github.com/amnweb/yasb) 2.1.0, the free program that draws the bar, if you don't have that yet. On Windows 10 the bar works too; glowing window borders are a Windows 11 feature.
 
 No .msi? Click **Code** > **Download ZIP** above, extract it and double-click **Install.bat**.
 
@@ -34,11 +34,11 @@ It is the same bar with the same apps, and only for your own account. You need P
 | KDE Plasma on Wayland, GNOME 45 to 49 on Wayland | Almost everything. On GNOME, sign out and in once after installing |
 | Hyprland, Sway | Almost everything, shortcuts too |
 | labwc, river, Wayfire, COSMIC | The bar, windows, apps and popups. For the shortcuts, `nebula keys` shows lines for the settings of your desktop |
-| niri | Our apps, popups and buttons, with Waybar as the bar |
+| niri | Our apps, popups and buttons, with Waybar as the bar. The installer puts our buttons on Waybar for you |
 
 Hyprland, Sway, niri, labwc, river, Wayfire and COSMIC are new in 10.1 and have not been tried on real PCs yet. Please [say so](https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues) if something is wrong.
 
-**Waybar:** when it is installed, both bars live together without lying over each other. `nebula waybar add` puts our star menu, music, weather, focus timer and messages on it, after making a copy of your settings, and `nebula waybar remove` takes them away. In **Settings > The bar** you can also use only Waybar, with our apps and popups behind it.
+**Waybar:** when it is installed, both bars live together without lying over each other. `nebula waybar add` puts our star menu, music, weather, focus timer and messages on it, after making a copy of your settings, and `nebula waybar remove` takes them away. On niri the installer runs this for you. In **Settings > The bar** you can also use only Waybar, with our apps and popups behind it.
 
 The installer knows Ubuntu, Debian, Mint, Fedora, Arch, openSUSE, Alpine, Void, Gentoo, Solus and Mageia, and all that are made from those, like Pop!_OS, Zorin, Nobara, Manjaro, EndeavourOS and CachyOS. Bazzite, Silverblue and SteamOS get everything in a folder of their own. On NixOS it shows the command to use.
 
@@ -59,6 +59,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 ## What you get
 
 - A bar with desktops 1 to 5, weather, live CPU, GPU, memory and disk rings, internet speed, music controls, to-do list, notes, focus timer and more
+- A brighter bar: glowing glass islands, gradient desktop and app buttons, and 46 colour themes (10 new: Coral, Ultraviolet, Solar, Aqua, Magenta, Copper, Emerald, Blueberry, Flare and Haze)
 - Tap the Windows key to search apps, files, every setting and the web, or type `remind 10 min pizza` or `remind every day at 8 pills`
 - Game mode: quiet, fast and awake, with one click or by itself
 - Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown, pictures, quick switches, internet speed, battery, drives, clocks of the world, screen time, last screenshots, time that is over, speed test, habits, the moon, the year in dots, news, rain and air, diary, calm sounds, plans, backup, birthdays and quick texts
@@ -77,6 +78,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Beats: make your own music from drums, melody and bass, and save it
 - Connection: shows whether the Wi-Fi, the router or the line is slow or gone, writes breaks down, and lists who is in your network
 - Birthdays: tells you a week before, with room for gift ideas, from your contacts too
+- Contacts: a simple address book that imports and exports .vcf cards, with groups, notes and one-click copy for phone or email
 - Quick texts: a short word in the search pastes your address or any text you use a lot
 - Backup: copies of your folders on another drive, by themselves, with what you changed or deleted kept for a while
 - Plans: boards with lists of cards you drag along, with days, colors and steps
@@ -94,7 +96,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Games (Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi, Chess, Checkers, Solitaire, Pairs, Word, Typing, Rocks and Tower), Colors, Habits and a finder for duplicate files
 - Living wallpaper with stars, snow, rain, bubbles and more, hot corners, and an internet speed test
 - Clipboard history for text, links, pictures and files. Find it, press Enter, pasted
-- Settings > Shortcuts: every shortcut in one list. Click it, press other keys, or add your own
+- Settings > Shortcuts: every shortcut in one list. Click it, press other keys, or add your own. New: `Ctrl+Alt+Shift+W` desktop icons on or off, `Ctrl+Alt+Shift+Space` maximize or restore, `Ctrl+Alt+Shift+\` minimize
 - Phone: scan a code and send files, photos and text both ways, with no app and no account
 - Take your whole setup to another PC, also between Windows and Linux
 - Its own Paint, Calendar, Notes, Music and films, Voice Recorder, Terminal, Fonts and a map of what fills your drive

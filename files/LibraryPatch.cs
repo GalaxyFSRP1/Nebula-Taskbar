@@ -62,6 +62,10 @@ namespace NebulaTaskbar
             SortedDictionary<string, byte[]> parts = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
             foreach (string f in Directory.GetFiles(folder, "*.pyc"))
                 parts[Path.GetFileNameWithoutExtension(f).Replace('.', '/') + ".pyc"] = File.ReadAllBytes(f);
+            // Plain Python files are for parts that are new or changed since YASB's own copy was built. Python runs
+            // them straight from the library, so they need no matching bytecode. The old .pyc of the same name goes.
+            foreach (string f in Directory.GetFiles(folder, "*.py"))
+                parts[Path.GetFileNameWithoutExtension(f).Replace('.', '/') + ".py"] = File.ReadAllBytes(f);
             if (!parts.ContainsKey(Marker)) throw new FileNotFoundException("Some files of this taskbar are missing. Extract the zip again.");
             return parts;
         }
@@ -82,6 +86,8 @@ namespace NebulaTaskbar
             {
                 Entry e = lib.Find(p.Key);
                 if (e == null || !Same(lib.Read(e), p.Value)) return false;
+                // A source file is only current when the old bytecode next to it is gone
+                if (p.Key.EndsWith(".py") && lib.Find(p.Key + "c") != null) return false;
             }
             return true;
         }
@@ -104,7 +110,9 @@ namespace NebulaTaskbar
             {
                 w.Write(lib.Data, 0, (int)lib.TableStart);
                 List<byte[]> table = new List<byte[]>();
-                foreach (Entry e in lib.Entries) if (!parts.ContainsKey(e.Name)) table.Add(e.Record);
+                HashSet<string> replaced = new HashSet<string>(parts.Keys);
+                foreach (string key in parts.Keys) if (key.EndsWith(".py")) replaced.Add(key + "c");
+                foreach (Entry e in lib.Entries) if (!replaced.Contains(e.Name)) table.Add(e.Record);
                 foreach (KeyValuePair<string, byte[]> p in parts)
                 {
                     byte[] name = Encoding.UTF8.GetBytes(p.Key);

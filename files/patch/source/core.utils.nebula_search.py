@@ -31,6 +31,7 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Backup", "Copies of your folders on another drive", "\ue74e", "restore copy save usb external drive safe file history", "backup"),
     ("Make the backups now", "All of them, one after the other", "\ue74e", "backup copy save start", "do backup"),
     ("Birthdays", "Who has one next, and how old they get", "\ue77b", "anniversary gift age contacts wedding", "birthdays"),
+    ("Contacts", "Names, numbers and emails in one book", "\ue8d4", "address book phone email vcf vcard people friends family", "contacts"),
     ("Quick texts", "What you write again and again. A short word pastes it", "\ue8d2", "snippets template canned paste address", "quick"),
     ("Connection", "Why the internet is slow or gone, and who is in your network", "\ue839", "ping latency lag router wifi devices offline network", "connection"),
     ("Beats", "Make your own music", "\uec4f", "drum machine sequencer song melody bass compose", "beats"),

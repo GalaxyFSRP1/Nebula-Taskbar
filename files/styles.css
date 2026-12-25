@@ -6,14 +6,14 @@
 :root {
     --opacity: 0.25;
 
-    /* The seven islands, left to right */
-    --glass-1: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(12, 74, 158, var(--opacity)), stop:0.55 rgba(6, 38, 92, var(--opacity)), stop:1 rgba(6, 28, 72, var(--opacity)));
-    --glass-2: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(8, 44, 104, var(--opacity)), stop:0.55 rgba(6, 24, 62, var(--opacity)), stop:1 rgba(10, 18, 54, var(--opacity)));
-    --glass-3: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(10, 26, 66, var(--opacity)), stop:0.55 rgba(9, 14, 38, var(--opacity)), stop:1 rgba(18, 14, 46, var(--opacity)));
-    --glass-4: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(24, 22, 70, var(--opacity)), stop:0.55 rgba(12, 11, 34, var(--opacity)), stop:1 rgba(44, 14, 62, var(--opacity)));
-    --glass-5: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(46, 16, 66, var(--opacity)), stop:0.55 rgba(28, 9, 36, var(--opacity)), stop:1 rgba(58, 12, 48, var(--opacity)));
-    --glass-6: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(52, 14, 52, var(--opacity)), stop:0.55 rgba(30, 8, 30, var(--opacity)), stop:1 rgba(62, 11, 40, var(--opacity)));
-    --glass-7: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(66, 13, 42, var(--opacity)), stop:0.55 rgba(40, 8, 26, var(--opacity)), stop:1 rgba(104, 14, 44, var(--opacity)));
+    /* The seven islands, left to right. Brighter and more colourful than before, still see-through */
+    --glass-1: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(26, 122, 255, var(--opacity)), stop:0.5 rgba(10, 56, 142, var(--opacity)), stop:1 rgba(22, 36, 110, var(--opacity)));
+    --glass-2: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(18, 86, 196, var(--opacity)), stop:0.5 rgba(20, 36, 112, var(--opacity)), stop:1 rgba(32, 28, 104, var(--opacity)));
+    --glass-3: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(36, 64, 184, var(--opacity)), stop:0.5 rgba(32, 28, 108, var(--opacity)), stop:1 rgba(64, 30, 128, var(--opacity)));
+    --glass-4: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(64, 44, 176, var(--opacity)), stop:0.5 rgba(40, 28, 98, var(--opacity)), stop:1 rgba(112, 32, 152, var(--opacity)));
+    --glass-5: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(108, 38, 168, var(--opacity)), stop:0.5 rgba(60, 22, 92, var(--opacity)), stop:1 rgba(146, 30, 118, var(--opacity)));
+    --glass-6: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(140, 36, 146, var(--opacity)), stop:0.5 rgba(74, 20, 80, var(--opacity)), stop:1 rgba(178, 28, 100, var(--opacity)));
+    --glass-7: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(194, 34, 112, var(--opacity)), stop:0.5 rgba(114, 20, 70, var(--opacity)), stop:1 rgba(238, 34, 96, var(--opacity)));
 
     --blue: #2eb4ff;
     --blue-bright: #7fdcff;
@@ -25,7 +25,7 @@
 
     --card: rgba(9, 16, 42, 0.60);
     --well: rgba(5, 9, 27, 0.62);       /* behind text, so that it stays readable over a white window */
-    --card-hover: rgba(120, 180, 255, 0.15);
+    --card-hover: rgba(130, 190, 255, 0.22);
     --card-border: rgba(140, 180, 255, 0.13);
     --line: rgba(140, 180, 255, 0.14);
 
@@ -67,8 +67,18 @@
 .tools-island,
 .tray-island {
     border-radius: 13px;
-    border: 1px solid rgba(170, 195, 255, 0.13);
-    border-top: 1px solid rgba(190, 215, 255, 0.34);
+    border: 1px solid rgba(176, 202, 255, 0.20);
+    border-top: 1px solid rgba(226, 238, 255, 0.52);
+}
+.launcher-island:hover,
+.windows-desktops:hover,
+.stats-island:hover,
+.taskbar-widget:hover,
+.media-island:hover,
+.tools-island:hover,
+.tray-island:hover {
+    border-color: rgba(190, 214, 255, 0.34);
+    border-top-color: rgba(246, 250, 255, 0.78);
 }
 .launcher-island { padding: 0 4px; margin-right: 9px; background: var(--glass-1); }
 .windows-desktops { padding: 0 7px; background: var(--glass-2); }
@@ -97,11 +107,11 @@
     border-radius: 9px;
     font-size: 19px;
     color: var(--text);
-    background-color: rgba(120, 180, 255, 0);
-    transition: background-color 160ms ease;
+    background-color: rgba(130, 190, 255, 0);
+    transition: background-color 160ms ease, color 160ms ease;
 }
-.home-widget .icon { color: #ffffff; font-size: 20px; background-color: rgba(46, 160, 255, 0.55); margin-right: 4px; }
-.home-widget .icon:hover { background-color: rgba(70, 185, 255, 0.85); }
+.home-widget .icon { color: #ffffff; font-size: 20px; background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1a9cff, stop:0.55 #8a5ae0, stop:1 #ff3a68); margin-right: 4px; }
+.home-widget .icon:hover { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #49baff, stop:0.55 #a884f4, stop:1 #ff6088); }
 .launchpad-widget .icon:hover,
 .window-switcher-widget .icon:hover,
 .quick-launch-widget .icon:hover { background-color: var(--card-hover); }
@@ -117,7 +127,7 @@
     border: none;
     border-radius: 9px;
     background-color: rgba(120, 180, 255, 0);
-    color: rgba(150, 168, 205, 0.75);
+    color: rgba(164, 181, 218, 0.82);
     font-size: 15px;
     font-weight: 700;
     transition: min-width 220ms ease, max-width 220ms ease, background-color 160ms ease;
@@ -127,8 +137,11 @@
 .windows-desktops .ws-btn.active {
     min-width: 45px;
     max-width: 45px;
-    background-color: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #1a97ff, stop:1 #6f62ee);
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #1a97ff, stop:0.55 #8a5ae0, stop:1 #ff3a68);
     color: #ffffff;
+}
+.windows-desktops .ws-btn.active:hover {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #49b8ff, stop:0.55 #a986f6, stop:1 #ff628a);
 }
 
 /* Weather, performance rings and internet speed */
@@ -175,10 +188,11 @@
     padding-bottom: 6px;
     margin: 0 1px;
     border: none;
-    border-radius: 9px;
+    border-radius: 10px;
     background-color: transparent;
+    transition: background-color 160ms ease;
 }
-.taskbar-widget .app-container:hover { background-color: var(--card-hover); }
+.taskbar-widget .app-container:hover { background-color: rgba(126, 190, 255, 0.24); }
 .taskbar-widget .app-container.running,
 .taskbar-widget .app-container.minimized {
     background-image: url("nebula/dot.png");
@@ -186,7 +200,13 @@
     background-repeat: no-repeat;
 }
 .taskbar-widget .app-container.foreground {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(150, 165, 255, 0.10), stop:1 rgba(150, 120, 255, 0.30));
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(118, 188, 255, 0.22), stop:0.55 rgba(124, 120, 255, 0.26), stop:1 rgba(255, 70, 132, 0.36));
+    background-image: url("nebula/active.png");
+    background-position: bottom center;
+    background-repeat: no-repeat;
+}
+.taskbar-widget .app-container.foreground:hover {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(140, 204, 255, 0.34), stop:0.55 rgba(154, 152, 255, 0.36), stop:1 rgba(255, 92, 148, 0.46));
     background-image: url("nebula/active.png");
     background-position: bottom center;
     background-repeat: no-repeat;
@@ -200,18 +220,18 @@
     max-height: 16px;
     margin: 0 3px 0 0;
     border-radius: 8px;
-    background-color: rgba(140, 120, 255, 0.60);
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #8a5ae0, stop:1 #ff2a55);
     color: #ffffff;
     font-size: 11px;
     font-weight: 700;
 }
-.taskbar-widget .app-container.foreground .app-count { background-color: rgba(255, 42, 85, 0.90); }
-.taskbar-widget .app-container.flashing { background: rgba(255, 42, 85, 0.50); }
+.taskbar-widget .app-container.foreground .app-count { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #ff8a3a, stop:1 #ff2a55); }
+.taskbar-widget .app-container.flashing { background: rgba(255, 42, 85, 0.55); }
 
 /* Now playing. The cover shows behind the title */
 .audio-visualizer-widget .widget-container { padding: 0 4px 0 7px; }
 .audio-visualizer-widget .audio-visualizer-canvas {
-    qproperty-fillbrush: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #2eb4ff, stop:0.5 #8a5ae0, stop:1 #ff2a55);
+    qproperty-fillbrush: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #2ec8ff, stop:0.5 #a678ff, stop:1 #ff4a7a);
 }
 .media-widget .widget-container { margin: 4px 0; }
 .media-widget .label { font-size: 15px; font-weight: 700; padding: 0 11px 0 13px; }
@@ -226,7 +246,14 @@
     max-height: 31px;
     border-radius: 9px;
 }
-.media-widget .btn.play { color: #ffffff; font-size: 21px; }
+.media-widget .btn.play {
+    color: #ffffff;
+    font-size: 21px;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #1a9cff, stop:0.55 #8a5ae0, stop:1 #ff3a68);
+}
+.media-widget .btn.play:hover {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #49baff, stop:0.55 #a884f4, stop:1 #ff6088);
+}
 .media-widget .btn:hover { background-color: var(--card-hover); color: #ffffff; }
 .media-widget .btn.disabled { color: rgba(180, 192, 216, 0.30); }
 
@@ -294,7 +321,7 @@
 .notification-widget .widget-container:hover,
 .control-center-widget .widget-container:hover,
 .clock-widget .widget-container:hover { background-color: var(--card-hover); }
-.tools-island .icon { font-size: 18px; color: #c9b8f5; }
+.tools-island .icon { font-size: 18px; color: #d2c2ff; }
 .recycle-bin-widget .icon.bin-empty { color: rgba(201, 184, 245, 0.50); }
 .recycle-bin-widget .icon.bin-filled { color: var(--red-bright); }
 .pomodoro-widget .icon.work { color: var(--red-bright); }
@@ -319,7 +346,7 @@
 .microphone-widget .icon.no-device { color: rgba(180, 192, 216, 0.45); }
 .notification-widget .icon.new-notification { color: var(--red); }
 .clock-widget .widget-container { padding: 0 11px; }
-.clock-widget .label { font-size: 15px; font-weight: 700; }
+.clock-widget .label { font-size: 15px; font-weight: 700; color: #ffffff; }
 .clock-widget .label.alarm { color: var(--red-bright); }
 .control-center-widget .icon { font-size: 19px; }
 

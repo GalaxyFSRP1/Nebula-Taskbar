@@ -36,6 +36,14 @@ function Say([string]$Text)  { Write-Host "  $Text" }
 function Step([string]$Text) { Write-Host ''; Write-Host $Text -ForegroundColor Magenta }
 function Note([string]$Text) { Write-Host "  ! $Text" -ForegroundColor Yellow }
 
+function Get-WindowsBuild {
+    # Windows 10 and 11 both tell old programs they are 6.2, so ask ntdll for the real build number.
+    Initialize-Native
+    return [VioletTaskbar.Native]::WindowsBuild()
+}
+
+function Test-Windows11 { return (Get-WindowsBuild) -ge 22000 }
+
 function Get-RegValue([string]$Key, [string]$Name) {
     $item = Get-ItemProperty -Path $Key -Name $Name -ErrorAction SilentlyContinue
     if ($item) { return $item.$Name }
@@ -92,7 +100,7 @@ $AppsList  = [ordered]@{
     'Nebula Colors' = 'colors'; 'Nebula Games' = 'games'; 'Nebula Habits' = 'habits'; 'Nebula Duplicate Files' = 'twins'
     'Nebula Money' = 'money'; 'Nebula Work' = 'work'; 'Nebula Prices' = 'prices'; 'Nebula Compare' = 'compare'
     'Nebula Plans' = 'plans'; 'Nebula Backup' = 'backup'
-    'Nebula Birthdays' = 'birthdays'; 'Nebula Quick Texts' = 'quick'
+    'Nebula Birthdays' = 'birthdays'; 'Nebula Contacts' = 'contacts'; 'Nebula Quick Texts' = 'quick'
     'Nebula Connection' = 'connection'; 'Nebula Beats' = 'beats'
     'Nebula PDF' = 'pdf'; 'Nebula Tidy' = 'tidy'; 'Nebula Ideas' = 'ideas'; 'Nebula Recipes' = 'recipes'
     'Nebula Diary' = 'diary'; 'Nebula Calm Sounds' = 'sounds'
@@ -192,6 +200,20 @@ namespace VioletTaskbar {
         [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SendMessageTimeoutW")] static extern IntPtr SendSetting(IntPtr h, uint msg, IntPtr w, string l, uint flags, uint timeout, out IntPtr result);
         public static void ColorsChanged() { IntPtr r; SendSetting((IntPtr)0xffff, 0x001A, IntPtr.Zero, "ImmersiveColorSet", 2, 1000, out r); }
         public static void FontsChanged() { IntPtr r; SendMessageTimeout((IntPtr)0xffff, 0x001D, IntPtr.Zero, IntPtr.Zero, 2, 1000, out r); }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct OSVERSIONINFOEX {
+            public int dwOSVersionInfoSize, dwMajorVersion, dwMinorVersion, dwBuildNumber, dwPlatformId;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string szCSDVersion;
+            public ushort wServicePackMajor, wServicePackMinor, wSuiteMask;
+            public byte wProductType, wReserved;
+        }
+        [DllImport("ntdll.dll")] static extern int RtlGetVersion(ref OSVERSIONINFOEX info);
+        public static int WindowsBuild() {
+            OSVERSIONINFOEX v = new OSVERSIONINFOEX();
+            v.dwOSVersionInfoSize = Marshal.SizeOf(typeof(OSVERSIONINFOEX));
+            return RtlGetVersion(ref v) == 0 ? v.dwBuildNumber : 0;
+        }
     }
 }
 '@

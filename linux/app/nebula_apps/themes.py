@@ -52,6 +52,16 @@ THEMES = (
     ("Dollar", "#c8f0a8", "#3ac06a", "#0f7a5a"),
     ("Galaxy", "#7ad8ff", "#a05aff", "#ff4ac8"),
     ("Twilight", "#8ab0ff", "#4a60d8", "#2a2a8a"),
+    ("Coral", "#ff9a6a", "#ff5a8a", "#8a5ae0"),
+    ("Ultraviolet", "#b45cff", "#6a3cff", "#ff2e9a"),
+    ("Solar", "#fff06a", "#ff9a2e", "#ff3a2e"),
+    ("Aqua", "#3affd8", "#2eb4ff", "#6a5cff"),
+    ("Magenta", "#ff5ad8", "#c04aff", "#4a5cff"),
+    ("Copper", "#ffb87a", "#e0703a", "#a82a4a"),
+    ("Emerald", "#5affa8", "#1ac88a", "#1a7ac8"),
+    ("Blueberry", "#8ac8ff", "#5a7aff", "#3a3ad0"),
+    ("Flare", "#ffd24a", "#ff6a3a", "#ff2e6a"),
+    ("Haze", "#c8b8ff", "#8a9aff", "#ff8ad0"),
 )
 # How big the bar is. The files are made for the second one.
 SIZES = (("Small", 0.89), ("Normal", 1.0), ("Big", 1.13), ("Huge", 1.27))

@@ -63,6 +63,7 @@ APPS = (
     ("Plans", "plans", "plans", "Office;ProjectManagement;"),
     ("Backup", "backup", "backup", "System;Utility;"),
     ("Birthdays", "birthdays", "birthdays", "Office;Calendar;"),
+    ("Contacts", "contacts", "contacts", "Office;ContactManagement;"),
     ("Quick Texts", "quick", "quick", "Utility;"),
     ("Connection", "connection", "connection", "Network;Utility;"),
     ("Beats", "beats", "beats", "AudioVideo;Audio;"),
@@ -318,6 +319,29 @@ STARTS = {
 }  # fmt: skip
 
 
+def niri() -> bool:
+    here = (os.environ.get("XDG_CURRENT_DESKTOP", "") + ":" + os.environ.get("DESKTOP_SESSION", "") + ":niri" * bool(os.environ.get("NIRI_SOCKET"))).lower()
+    return "niri" in re.split(r"[^a-z0-9]+", here)
+
+
+def waybar_setup() -> str:
+    """On niri Waybar is the bar, so our buttons go on it right away. Returns what to tell you."""
+    if not niri():
+        return ""
+    if not shutil.which("waybar"):
+        return "niri uses Waybar as its bar, and Waybar is not installed yet. Install waybar, start it once, then run: nebula waybar add"
+    if not shutil.which("waybar") or not (CONF / "waybar" / "nebula.jsonc").is_file():
+        try:
+            done = subprocess.run([str(COMMAND), "waybar", "add"], capture_output=True, text=True, timeout=30)
+            said = (done.stdout or done.stderr).strip().splitlines()
+        except (OSError, subprocess.SubprocessError):
+            said = []
+        if (CONF / "waybar" / "nebula.jsonc").is_file():
+            return "Our buttons are on Waybar. Your old Waybar settings were saved next to them."
+        return (said[-1] if said else "") or "Put our buttons on Waybar: nebula waybar add"
+    return ""
+
+
 def by_hand() -> str:
     """The line that starts the bar at sign-in, where you have to write it yourself."""
     here = (os.environ.get("XDG_CURRENT_DESKTOP", "") + ":" + os.environ.get("DESKTOP_SESSION", "")).lower()
@@ -334,9 +358,9 @@ def by_hand() -> str:
     except OSError:
         pass
     line = line.format(str(COMMAND) if name == "niri" else f"{COMMAND} --stay")
-    more = "" if name in ("hyprland", "sway", "i3", "bspwm", "openbox", "awesome", "qtile", "herbstluftwm") else f"\nFor the shortcuts, this shows lines for the settings of your desktop:\n  {COMMAND} keys"
-    if shutil.which("waybar"):
-        more += f"\nYou have Waybar. Both bars live together. This puts our buttons on it, and Settings > The bar has more:\n  {COMMAND} waybar add"
+    more = "" if name in ("hyprland", "sway", "i3", "bspwm", "openbox", "awesome", "qtile", "herbstluftwm") else f"\nFor the shortcuts, this shows lines for the settings of your desktop:\n  {COMMAND} keys" + (f" {name}" if name == "niri" else "")
+    if shutil.which("waybar") and name == "niri" and not (CONF / "waybar/nebula.jsonc").is_file():
+        more += f"\nWaybar is your bar on niri. Run this once to put our buttons on it:\n  {COMMAND} waybar add"
     if os.environ.get("WAYLAND_DISPLAY") and (lacks := [n for n in ("grim", "wtype") if not shutil.which(n)]):
         more += "\nScreenshots and pasting need: " + " and ".join(lacks)
     return f"To start it when you sign in, put this line in {file}:\n  {line}{more}"
@@ -435,6 +459,8 @@ def install(words: list[str]) -> int:
         print(f"\n\033[32mDone. NebulaMapper Taskbar {mine} is ready.\033[0m")
         if todo:
             print(f"\n\033[33m{todo}\033[0m")
+        if extra := waybar_setup():
+            print(f"\n\033[33m{extra}\033[0m")
         if hand := by_hand():
             print(f"\n\033[33m{hand}\033[0m\n")
             say("It updates itself.")

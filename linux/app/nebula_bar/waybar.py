@@ -355,7 +355,11 @@ def add() -> str:
     global _old
     path = _mine("config.jsonc", "config")
     if not path:
-        return "Waybar has no settings yet. Start it once, then try again."
+        # A fresh Waybar has no settings of its own yet. Make a small one so that the buttons have a bar to sit on.
+        os.makedirs(folder(), exist_ok=True)
+        path = os.path.join(folder(), "config.jsonc")
+        with open(path, "w", encoding="utf-8") as file:
+            file.write(json.dumps({"layer": "top", "position": "top", "height": 34, "modules-left": [], "modules-right": []}, indent=4) + "\n")
     with open(path, encoding="utf-8") as file:
         old = file.read()
     try:

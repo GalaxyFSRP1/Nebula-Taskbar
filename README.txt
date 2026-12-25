@@ -1,10 +1,11 @@
-NEBULAMAPPER TASKBAR for Windows 11 and Linux
+NEBULAMAPPER TASKBAR for Windows 10, 11 and Linux
 
 This text is about Windows. The one for Linux is linux/README-LINUX.txt. What the parts of
 the bar and the apps do is the same on both.
 
 INSTALL     Open NebulaMapper-Taskbar.msi, or double-click Install.bat if you have the
-            zip. Click Yes if Windows asks.
+            zip. Click Yes if Windows asks. It works on Windows 10 version 2004 (build
+            19041) or newer, and on Windows 11.
 UPDATE      Nothing to do. It looks for new versions on GitHub every 3 hours and after
             you sign in, and installs them by itself. Your settings stay. You can
             turn that off in Settings > Updates and care. More under UPDATES below.
@@ -117,6 +118,9 @@ THE APPS (star menu, Start menu, or the shortcut)
   Backup           Copies of your folders on another drive. See BACKUP below
   Birthdays        Who has one next. Tells you a week before and on the day. Takes them
                    from contacts (.vcf), or type birthday Sam 14 May 1990 in the search
+  Contacts         Names, phone numbers and emails in one book. Takes people from a .vcf
+                   file of your phone, Google, Outlook or Apple, and saves them back as
+                   one. Ctrl+Alt+Shift+, or type contacts in the search of the bar
   Quick texts      What you write again and again. Type its short word in the search and
                    press Enter, and it is pasted where you were
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
@@ -340,6 +344,8 @@ SHORTCUTS, with Ctrl+Alt (press Ctrl+Alt+/ to see them on screen)
   Y  see-through window, again for more    P  keep this window on top
   Q  remember where all windows are        R  put them back, also after a restart
   G  glowing window borders                A  keep the PC awake
+  Glowing borders need Windows 11. On Windows 10 the shortcut says so, and the rest
+  of the bar works as usual.
   Enter  Terminal     J  Downloads folder  ,  settings         .  theme maker
   4  screenshot       5  copy text on the screen
   6  picture viewer   7  files             8  notepad          9  calculator
@@ -348,7 +354,9 @@ SHORTCUTS, with Ctrl+Alt (press Ctrl+Alt+/ to see them on screen)
   V  clipboard        O  numbers           M  mini window      L  spotlight
   T  clock            S  shelf             Q  QR code          P  phone
   R  ruler            C  calm sounds       E  emoji and signs  D  draw on the screen
-  Z  zoom in          X  change copied text
+  Z  zoom in          X  change copied text  W  desktop icons on or off
+  Space  maximize or restore the window   \  minimize the window
+  ,  contacts
   Change any of them in Settings > Shortcuts, or add your own for apps, folders, websites,
   or a text to type for you. They work at once.
 

@@ -34,9 +34,12 @@ WHICH DISTRIBUTIONS
   The installer knows apt, dnf, pacman, zypper, apk, xbps, emerge, eopkg and urpmi. On
   Bazzite, Silverblue, SteamOS and others whose system is locked, everything goes into a
   folder of its own. On NixOS it shows the command to use.
+  On Arch and Manjaro the pacman line already includes python-pip. If the fallback folder
+  still says pip is missing, run: sudo pacman -S python-pip
 
 WAYBAR
-  Both bars live together. Ours never lies over it.
+  Both bars live together. Ours never lies over it. On niri, where Waybar is the bar, the
+  installer runs "nebula waybar add" for you while you can see it.
   nebula waybar add      our star menu, music, weather, focus timer and messages on it. Your
                          settings are copied first, to a file that ends in .before-nebula
   nebula waybar remove   takes them away

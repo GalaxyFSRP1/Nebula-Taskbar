@@ -54,7 +54,7 @@ need() {
     if   command -v apt-get >/dev/null; then echo "sudo apt-get install -y python3 python3-venv python3-psutil python3-yaml python3-pil libxcb-cursor0 libxkbcommon-x11-0"
         echo "sudo apt-get install -y python3-pyqt6 python3-pyqt6.qtsvg"
     elif command -v dnf     >/dev/null; then echo "sudo dnf install -y python3 python3-pyqt6 python3-psutil python3-pyyaml python3-pillow xcb-util-cursor libxkbcommon-x11"
-    elif command -v pacman  >/dev/null; then echo "sudo pacman -S --needed --noconfirm python python-pyqt6 qt6-svg python-psutil python-yaml python-pillow xcb-util-cursor libxkbcommon-x11"
+    elif command -v pacman  >/dev/null; then echo "sudo pacman -S --needed --noconfirm python python-pip python-pyqt6 qt6-svg python-psutil python-yaml python-pillow xcb-util-cursor libxkbcommon-x11"
     elif command -v zypper  >/dev/null; then echo "sudo zypper --non-interactive install python3 python3-PyQt6 python3-psutil python3-PyYAML python3-Pillow libxcb-cursor0 libxkbcommon-x11-0"
     elif command -v apk     >/dev/null; then echo "sudo apk add python3 py3-pyqt6 py3-psutil py3-yaml py3-pillow qt6-qtsvg xcb-util-cursor libxkbcommon-x11 font-noto-emoji"
     elif command -v xbps-install >/dev/null; then echo "sudo xbps-install -y python3 python3-pip python3-PyQt6 python3-PyQt6-svg python3-psutil python3-yaml python3-Pillow xcb-util-cursor libxkbcommon-x11"
@@ -91,7 +91,8 @@ if [ -z "$python" ] || [ "$lib_ok" = 0 ]; then
         if ldd --version 2>&1 | grep -qi musl; then stop "PyQt6 has no ready package for this kind of system. Install it from your distribution (py3-pyqt6 or python3-PyQt6), then run this again."; fi
         say "Your distribution doesn't have all of it, so the rest goes into a folder of its own..."
         mkdir -p "$home"
-        "$plain" -m venv --system-site-packages "$home/python" || stop "Python can't make that folder. Install python3-venv, then run this again."
+        "$plain" -m venv --system-site-packages "$home/python" || stop "Python can't make that folder. Install python3-venv (on Arch: the python package has it), then run this again."
+        "$home/python/bin/python3" -m pip --version >/dev/null 2>&1 || stop "pip is missing. On Arch: sudo pacman -S python-pip. Then run this again."
         "$home/python/bin/python3" -m pip install --quiet --disable-pip-version-check "PyQt6>=6.4" psutil PyYAML Pillow || stop "that did not work. The lines above say why: usually no internet, or a full disk."
         python=$(pick "$modules") || stop "PyQt6 does not work here."
     fi
