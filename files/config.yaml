@@ -86,6 +86,8 @@ widgets:
         - { title: "\uEC32   Recipes", uri: "nebula:recipes" }
         - { title: "\uE77B   Birthdays", uri: "nebula:birthdays" }
         - { title: "\uE8D4   Contacts", uri: "nebula:contacts" }
+        - { title: "\uE71D   Links", uri: "nebula:links" }
+        - { title: "\uE74E   Stash", uri: "nebula:stash" }
         - { title: "\uE8D2   Quick texts", uri: "nebula:quick" }
         - { title: "\uE839   Connection", uri: "nebula:connection" }
         - { title: "\uEC4F   Beats", uri: "nebula:beats" }

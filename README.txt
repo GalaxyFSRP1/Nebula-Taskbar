@@ -119,8 +119,15 @@ THE APPS (star menu, Start menu, or the shortcut)
   Birthdays        Who has one next. Tells you a week before and on the day. Takes them
                    from contacts (.vcf), or type birthday Sam 14 May 1990 in the search
   Contacts         Names, phone numbers and emails in one book. Takes people from a .vcf
-                   file of your phone, Google, Outlook or Apple, and saves them back as
-                   one. Ctrl+Alt+Shift+, or type contacts in the search of the bar
+                   or .csv file of your phone, Google, Outlook or Apple, and saves them
+                   back as one. Ctrl+Alt+Shift+, or type contacts in the search of the bar
+  Links            Bookmarks and a reading list with folders and notes. Takes in the
+                   bookmark file of Chrome, Edge, Firefox, Brave or Safari (.html) or a
+                   .json file, opens and copies links, and saves a bookmarks file back.
+                   Type links in the search of the bar
+  Stash            Where your things are, what they cost, serial numbers and when the
+                   warranty ends. Warns when a warranty is near its end, and saves your
+                   things as a spreadsheet (.csv) or takes one in. Type stash in the search
   Quick texts      What you write again and again. Type its short word in the search and
                    press Enter, and it is pasted where you were
   Beats            Your own music from drums, melody and bass. Space plays, A to D change

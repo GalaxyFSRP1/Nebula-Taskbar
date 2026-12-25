@@ -64,6 +64,8 @@ APPS = (
     ("Backup", "backup", "backup", "System;Utility;"),
     ("Birthdays", "birthdays", "birthdays", "Office;Calendar;"),
     ("Contacts", "contacts", "contacts", "Office;ContactManagement;"),
+    ("Links", "links", "links", "Network;WebBrowser;"),
+    ("Stash", "stash", "stash", "Utility;"),
     ("Quick Texts", "quick", "quick", "Utility;"),
     ("Connection", "connection", "connection", "Network;Utility;"),
     ("Beats", "beats", "beats", "AudioVideo;Audio;"),

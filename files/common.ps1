@@ -100,7 +100,7 @@ $AppsList  = [ordered]@{
     'Nebula Colors' = 'colors'; 'Nebula Games' = 'games'; 'Nebula Habits' = 'habits'; 'Nebula Duplicate Files' = 'twins'
     'Nebula Money' = 'money'; 'Nebula Work' = 'work'; 'Nebula Prices' = 'prices'; 'Nebula Compare' = 'compare'
     'Nebula Plans' = 'plans'; 'Nebula Backup' = 'backup'
-    'Nebula Birthdays' = 'birthdays'; 'Nebula Contacts' = 'contacts'; 'Nebula Quick Texts' = 'quick'
+    'Nebula Birthdays' = 'birthdays'; 'Nebula Contacts' = 'contacts'; 'Nebula Links' = 'links'; 'Nebula Stash' = 'stash'; 'Nebula Quick Texts' = 'quick'
     'Nebula Connection' = 'connection'; 'Nebula Beats' = 'beats'
     'Nebula PDF' = 'pdf'; 'Nebula Tidy' = 'tidy'; 'Nebula Ideas' = 'ideas'; 'Nebula Recipes' = 'recipes'
     'Nebula Diary' = 'diary'; 'Nebula Calm Sounds' = 'sounds'

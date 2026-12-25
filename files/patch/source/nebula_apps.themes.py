@@ -62,6 +62,14 @@ THEMES = (
     ("Blueberry", "#8ac8ff", "#5a7aff", "#3a3ad0"),
     ("Flare", "#ffd24a", "#ff6a3a", "#ff2e6a"),
     ("Haze", "#c8b8ff", "#8a9aff", "#ff8ad0"),
+    ("Prism", "#ff4fa3", "#7a5cff", "#2ed8ff"),
+    ("Frost", "#d8f4ff", "#6ab8ff", "#8a7aff"),
+    ("Jade", "#9affc8", "#2ac89a", "#1a8a8a"),
+    ("Sorbet", "#ffd0b0", "#ff8a9a", "#b06aff"),
+    ("Mirage", "#ffb86a", "#ff6a8a", "#5a3ad0"),
+    ("Sunburst", "#fff29a", "#ff9a3a", "#ff3a5a"),
+    ("Deep Sea", "#2ad8e8", "#1a6ad8", "#2a2a8a"),
+    ("Lilac", "#e0c8ff", "#a87aff", "#ff8ae0"),
 )
 # How big the bar is. The files are made for the second one.
 SIZES = (("Small", 0.89), ("Normal", 1.0), ("Big", 1.13), ("Huge", 1.27))

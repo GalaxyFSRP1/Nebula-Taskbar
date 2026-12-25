@@ -1,5 +1,7 @@
-"""Contacts: a small address book. Imports and exports the .vcf cards phones, Google, Outlook and Apple use."""
+"""Contacts: a small address book. Imports and exports the .vcf cards and .csv files phones, Google, Outlook and Apple use."""
 
+import csv
+import io
 import os
 import re
 import time
@@ -115,12 +117,86 @@ def cards(rows: list[dict[str, Any]]) -> str:
     return "\r\n".join(card(one) for one in rows) + ("\r\n" if rows else "")
 
 
+def _unique(values: list[str]) -> list[str]:
+    seen: list[str] = []
+    for value in values:
+        value = value.strip()
+        if value and value not in seen:
+            seen.append(value)
+    return seen
+
+
+def parse_csv(text: str) -> list[dict[str, str]]:
+    """The people in a CSV file, from Google Contacts, Outlook, a phone or one saved here."""
+    stream = io.StringIO(text.replace("\r\n", "\n").replace("\r", "\n"))
+    reader = csv.DictReader(stream)
+    if not reader.fieldnames:
+        return []
+    keys = {name: re.sub(r"[^a-z0-9]+", "", (name or "").lower()) for name in reader.fieldnames}
+    found = []
+    for row in reader:
+        name = first = middle = last = ""
+        phones: list[str] = []
+        emails: list[str] = []
+        org = group = note = ""
+        for column, raw in row.items():
+            key = keys.get(column, "")
+            value = (raw or "").strip()
+            if not value:
+                continue
+            if key in ("name", "fullname", "displayname"):
+                name = name or value
+            elif key in ("firstname", "givenname", "first"):
+                first = first or value
+            elif key in ("middlename", "additionalname", "middle"):
+                middle = middle or value
+            elif key in ("lastname", "surname", "familyname", "last"):
+                last = last or value
+            elif "phone" in key or "mobile" in key or "tel" in key:
+                if "type" not in key:
+                    phones.append(value)
+            elif "mail" in key:
+                if "type" not in key:
+                    emails.append(value)
+            elif "organization" in key or "company" in key or key in ("org", "employer"):
+                if "type" not in key and "title" not in key:
+                    org = org or value
+            elif "group" in key or key in ("categories", "category", "label", "labels"):
+                if "type" not in key:
+                    group = group or re.sub(r"^\*\s*", "", value).replace(":::", ", ").strip()
+            elif key in ("note", "notes", "comment", "comments"):
+                note = note or value
+        who = name or " ".join(x for x in (first, middle, last) if x).strip()
+        phones, emails = _unique(phones), _unique(emails)
+        if not who and not phones and not emails:
+            continue
+        found.append({
+            "name": who[:LIMITS["name"]],
+            "phone": " / ".join(phones)[:LIMITS["phone"]],
+            "email": " / ".join(emails)[:LIMITS["email"]],
+            "org": org[:LIMITS["org"]],
+            "group": group[:LIMITS["group"]],
+            "note": note[:LIMITS["note"]],
+        })
+    return found
+
+
+def csv_text(rows: list[dict[str, Any]]) -> str:
+    stream = io.StringIO()
+    writer = csv.writer(stream, lineterminator="\r\n")
+    writer.writerow(["Name", "Phone", "Email", "Company", "Group", "Note"])
+    for one in rows:
+        writer.writerow([name(one), one["phone"], one["email"], one["org"], one["group"], one["note"]])
+    return stream.getvalue()
+
+
 def import_file(rows: list[dict[str, Any]], path: str) -> tuple[int, int]:
-    """Adds the people in a .vcf file that are not there yet. Returns how many are new, and how many were in it."""
+    """Adds the people in a .vcf or .csv file that are not there yet. Returns how many are new, and how many were in it."""
     if os.path.getsize(path) > 200_000_000:
         raise OSError("too big")
     with open(path, encoding="utf-8-sig", errors="replace") as file:
-        found = parse_cards(file.read())
+        text = file.read()
+    found = parse_csv(text) if path.lower().endswith(".csv") else parse_cards(text)
     have = {(one["name"].lower(), one["phone"].lower(), one["email"].lower()) for one in rows}
     new = 0
     for person in found:
@@ -152,8 +228,8 @@ class Contacts(NebulaWindow):
         self.id = self.rows[0]["id"] if self.rows else 0
         self.filling = False
         self.tools.addWidget(button("New contact", self.new, "", "Ctrl+N"))
-        self.tools.addWidget(button("From a .vcf...", self.bring, "", "People from your phone, Google, Outlook or Apple"))
-        self.tools.addWidget(button("Save as .vcf...", self.save, "", "A file you can take to your phone"))
+        self.tools.addWidget(button("From a file...", self.bring, "", "A .vcf or .csv file from your phone, Google, Outlook or Apple"))
+        self.tools.addWidget(button("Save as a file...", self.save, "", "A .vcf card file or a .csv spreadsheet"))
         whole = QHBoxLayout()
         whole.setContentsMargins(14, 2, 16, 14)
         whole.setSpacing(14)
@@ -326,14 +402,14 @@ class Contacts(NebulaWindow):
         Ask(self, f"Delete {name(one)}?", "They are gone from your contacts.", [("Delete", gone), ("Keep them", None)])
 
     def bring(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "A file with contacts", win.known_folder("Downloads"), "Contacts (*.vcf)")
+        path, _ = QFileDialog.getOpenFileName(self, "A file with contacts", win.known_folder("Downloads"), "Contacts (*.vcf *.csv);;vCard (*.vcf);;CSV (*.csv)")
         if path:
             self.bring_file(path)
 
     def bring_file(self, path: str) -> None:
         try:
             new, found = import_file(self.rows, path)
-        except OSError:
+        except (OSError, csv.Error):
             toast(self, "This file can't be read")
             return
         self.rows = read()
@@ -349,14 +425,15 @@ class Contacts(NebulaWindow):
             toast(self, "There is no one to save yet")
             return
         start = os.path.join(win.known_folder("Documents"), "contacts.vcf")
-        path, _ = QFileDialog.getSaveFileName(self, "Save your contacts", start, "Contacts (*.vcf)")
+        path, chosen = QFileDialog.getSaveFileName(self, "Save your contacts", start, "Contacts (*.vcf *.csv);;vCard (*.vcf);;CSV (*.csv)")
         if not path:
             return
-        if not path.lower().endswith(".vcf"):
-            path += ".vcf"
+        if not path.lower().endswith((".vcf", ".csv")):
+            path += ".csv" if "CSV" in chosen.upper() else ".vcf"
+        as_csv = path.lower().endswith(".csv")
         try:
-            with open(path, "w", encoding="utf-8", newline="") as file:
-                file.write(cards(rows))
+            with open(path, "w", encoding="utf-8-sig" if as_csv else "utf-8", newline="") as file:
+                file.write(csv_text(rows) if as_csv else cards(rows))
         except OSError:
             toast(self, "That folder can't be written to")
             return

@@ -31,6 +31,8 @@ WINDOWS = {
     "calendar": ("days", "Days"),
     "connection": ("connection", "Connection"),
     "contacts": ("contacts", "Contacts"),
+    "links": ("links", "Links"),
+    "stash": ("stash", "Stash"),
     "colors": ("colors", "Colors"),
     "diary": ("diary", "Diary"),
     "ideas": ("ideas", "Ideas"),

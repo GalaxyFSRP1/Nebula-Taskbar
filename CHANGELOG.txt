@@ -1,6 +1,20 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+11.6
+New apps
+- Links: bookmarks and a reading list, with folders, notes and a search. It takes in the bookmarks of Chrome, Edge, Firefox, Brave and Safari (an .html file) or a .json file, opens a link, copies it, and saves a bookmarks file that your browser can take in again.
+- Stash: where your things are, what they cost, their serial numbers and when the warranty ends. It warns you before a warranty runs out, adds up what the list is worth, copies a serial number, and saves or takes in a spreadsheet (.csv).
+- Both are in All our apps, the star menu, the Start menu, the Run box and the search of the bar. Type links or stash. They work on Windows and Linux, and have their own app icons.
+Contacts, more
+- Contacts now takes in and saves .csv files too, not only .vcf cards. It understands the columns of Google Contacts, Outlook and a phone, in any order, and leaves out people who are already there.
+Themes
+- Eight new colour themes: Prism, Frost, Jade, Sorbet, Mirage, Sunburst, Deep Sea and Lilac. There are 54 now.
+Website
+- The website is split into neat pages of its own: Home, Features, Apps, Themes, Download, Guide and What's new. Every page has the same header and footer, and the header shows where you are.
+- New pages for every feature, every app in groups with search, the full theme gallery with the live theme maker and wallpapers, and a download page with the system requirements, step-by-step install and questions.
+- More on every page: quick facts, cards, screenshots, bigger typography, animated borders and a table of contents in the guide.
+
 11.5
 Windows 10
 - It now works on Windows 10 as well as Windows 11: Windows 10 version 2004 (build 19041) or newer is needed, and 22H2 is recommended. The installer reads the real Windows build, so it no longer turns Windows 10 away.

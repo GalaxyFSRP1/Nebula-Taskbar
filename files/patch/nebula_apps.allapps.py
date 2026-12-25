@@ -10,8 +10,11 @@ from nebula_apps.look import NebulaWindow, app_badge, label
 GROUPS: tuple[tuple[str, tuple[tuple[str, str, str, str], ...]], ...] = (
     ("Every day", (
         ("files", "Files", "Folders, tabs, a command line", "\ue8b7"), ("notepad", "Notepad", "Text and Markdown", "\ue70b"), ("notes", "Notes", "Stick them on the screen", "\ue718"),
-        ("calendar", "Calendar", "Your events, with a reminder", "\ue787"), ("birthdays", "Birthdays", "Told in time for a gift", "\ue77b"), ("contacts", "Contacts", "Names, numbers, .vcf files", "\ue8d4"), ("clock", "Clock", "Timers, alarms, other cities", "\ue823"), ("calculator", "Calculator", "Also converts and does dates", "\ue8ef"),
+        ("calendar", "Calendar", "Your events, with a reminder", "\ue787"), ("birthdays", "Birthdays", "Told in time for a gift", "\ue77b"), ("contacts", "Contacts", "Names, numbers, .vcf and .csv files", "\ue8d4"), ("clock", "Clock", "Timers, alarms, other cities", "\ue823"), ("calculator", "Calculator", "Also converts and does dates", "\ue8ef"),
         ("phone", "Phone", "Files to it and from it", "\ue8ea"), ("terminal", "Terminal", "Commands, with tabs", "\ue756"), ("habits", "Habits", "Every day, and your best run", "\ue73e"), ("todo", "To-do", "What you still have to do", "\ue9d5"), ("plans", "Plans", "Boards with cards to move", "\ue8a9"), ("diary", "Diary", "A page for every day", "\ue70b"), ("ideas", "Ideas", "Mind maps from the keyboard", "\uea80"), ("recipes", "Recipes", "Step by step, for everyone", "\uec32"), ("learn", "Learn", "Cards that come back in time", "\ue7c3"), ("money", "Money", "Spending, bills and goals", "\ue94c"), ("work", "Work", "A clock, and invoices as PDF", "\ue823"), ("prices", "Prices", "Coins and currencies", "\ue9d2"), ("weather", "Weather", "Hours, ten days, sun and air", "\ue706"), ("news", "News", "From the websites you pick", "\ue8a5"), ("games", "Games", "Sixteen, with your best scores", "\ue7fc"), ("settings", "Settings", "The bar and the whole PC", "\ue713"),
+    )),
+    ("Links and things", (
+        ("links", "Links", "Bookmarks, folders and reading list", "\ue71d"), ("stash", "Stash", "Where things are, receipts and warranties", "\ue74e"),
     )),
     ("Pictures and sound", (
         ("walls", "Wallpaper maker", "Pictures in your colors", "\ue91b"), ("convert", "Change pictures", "Many at once, or as a PDF", "\ue895"), ("paint", "Paint", "Draw and change pictures", "\ue790"), ("pictures", "Picture viewer", "Look, crop, hide a part", "\ue8b9"), ("music", "Music and films", "Plays your folders", "\ue767"),
