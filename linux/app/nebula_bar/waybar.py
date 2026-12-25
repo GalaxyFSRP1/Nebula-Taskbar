@@ -30,9 +30,16 @@ def folder() -> str:
     return os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "waybar")
 
 
+_there: tuple[float, bool] = (-99.0, False)
+
+
 def there() -> bool:
-    """Installed."""
-    return bool(shutil.which("waybar"))
+    """Installed. Remembered for a minute so repeated layout checks stay cheap."""
+    global _there
+    now = time.monotonic()
+    if now - _there[0] > 60:
+        _there = (now, bool(shutil.which("waybar")))
+    return _there[1]
 
 
 _seen: tuple[float, list[int]] = (-99.0, [])
@@ -42,17 +49,18 @@ def running(fresh: bool = False) -> list[int]:
     """The numbers of its processes. Remembered for some seconds."""
     global _seen
     now = time.monotonic()
-    if fresh or now - _seen[0] > 5:
+    if fresh or now - _seen[0] > 15:
         found = []
-        for name in os.listdir("/proc"):
-            if name.isdigit():
-                try:
-                    with open(f"/proc/{name}/comm", encoding="utf-8", errors="replace") as file:
-                        said = file.read().strip()
-                    if said in ("waybar", ".waybar-wrapped") and os.stat(f"/proc/{name}").st_uid == os.getuid():
-                        found.append(int(name))
-                except OSError:
-                    continue
+        if there():  # no waybar binary: never scan every process every few seconds
+            for name in os.listdir("/proc"):
+                if name.isdigit():
+                    try:
+                        with open(f"/proc/{name}/comm", encoding="utf-8", errors="replace") as file:
+                            said = file.read().strip()
+                        if said in ("waybar", ".waybar-wrapped") and os.stat(f"/proc/{name}").st_uid == os.getuid():
+                            found.append(int(name))
+                    except OSError:
+                        continue
         _seen = (now, found)
     return _seen[1]
 

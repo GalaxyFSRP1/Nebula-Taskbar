@@ -154,6 +154,11 @@ class Players(QObject):
 _players: Players | None = None
 
 
+def forget_covers() -> None:
+    if _players is not None:
+        _players._covers.clear()
+
+
 def players() -> Players:
     global _players
     if _players is None:

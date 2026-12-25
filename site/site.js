@@ -201,7 +201,10 @@
     });
     // A link to an older version opens it
     const open = () => {
-      const to = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (location.hash.length < 2) return;
+      let id;
+      try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+      const to = document.getElementById(id);
       if (to && to.tagName === "DETAILS") { to.open = true; to.scrollIntoView({ behavior: "instant" }); }
     };
     addEventListener("hashchange", open);
@@ -219,44 +222,60 @@
   // ---- pictures, in a viewer on the page
   const viewer = one(".viewer");
   const pictures = every(".shot, .pics a");
-  if (viewer && viewer.showModal) {
-    const image = viewer.querySelector("img");
+  const viewerImage = viewer && viewer.querySelector("img");
+  const viewerCount = viewer && viewer.querySelector("p");
+  if (viewer && viewer.showModal && viewerImage && viewerCount && pictures.length) {
+    const image = viewerImage, count = viewerCount;
+    image.decoding = "async";
     let at = 0;
     const show = (index) => {
       at = (index + pictures.length) % pictures.length;
       const small = pictures[at].querySelector("img");
       image.src = pictures[at].href;
-      image.alt = small.alt;
-      viewer.querySelector("p").textContent = `${at + 1} of ${pictures.length}`;
+      image.alt = small ? small.alt : "";
+      count.textContent = `${at + 1} of ${pictures.length}`;
     };
     pictures.forEach((link, i) => link.addEventListener("click", (event) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
       event.preventDefault();
       show(i);
       viewer.showModal();
+      const first = viewer.querySelector("button");
+      if (first) first.focus();
     }));
     viewer.addEventListener("click", (event) => {
-      const step = event.target.dataset.step;
+      const step = event.target.dataset ? event.target.dataset.step : "";
       if (step === "0" || event.target === viewer) viewer.close();
       else if (step) show(at + Number(step));
     });
     viewer.addEventListener("keydown", (event) => {
       if (event.key === "ArrowLeft") show(at - 1);
-      if (event.key === "ArrowRight") show(at + 1);
+      else if (event.key === "ArrowRight") show(at + 1);
+      else if (event.key === "Home") show(0);
+      else if (event.key === "End") show(pictures.length - 1);
     });
+    // Blank the big picture when the viewer closes so it is not kept in memory
+    viewer.addEventListener("close", () => { image.removeAttribute("src"); });
   }
 
   // ---- buttons
   every(".copy").forEach((button) => button.addEventListener("click", async () => {
     const text = button.parentElement.querySelector("pre");
+    if (!text) return;
     if (await copy(text.textContent.trim())) button.textContent = "Copied";
-    else { button.textContent = "Press Ctrl+C"; getSelection().selectAllChildren(text); }
+    else {
+      button.textContent = "Press Ctrl+C";
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const pick = getSelection();
+      if (pick) { pick.removeAllRanges(); pick.addRange(range); }
+    }
     setTimeout(() => { button.textContent = "Copy"; }, 2500);
   }));
 
   const [windows, linux] = every(".go [data-for]");
   const phone = /Android|iPhone|iPad/.test(navigator.userAgent);
-  if (linux && phone && navigator.share) {
+  if (windows && linux && phone && navigator.share) {
     // A phone can't install it, but it can send the page to a PC
     const send = document.createElement("a");
     send.href = "#main";
@@ -265,7 +284,7 @@
     send.addEventListener("click", (event) => { event.preventDefault(); navigator.share({ title: document.title, url: location.href.split("#")[0] }).catch(() => {}); });
     windows.classList.remove("main");
     windows.before(send);
-  } else if (linux && !phone && /Linux/.test(navigator.userAgent)) {
+  } else if (windows && linux && !phone && /Linux/.test(navigator.userAgent)) {
     // On Linux the other button is the one you want
     windows.classList.remove("main");
     linux.classList.add("main");
@@ -300,14 +319,29 @@
       rise.forEach((item) => watcher.observe(item));
     }
   }
+  const motion = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   const fine = !!(window.matchMedia && matchMedia("(pointer: fine)").matches);
-  if (!calm && fine) {
+  const lively = () => fine && !(motion && motion.matches);
+  if (lively()) {
     every(".shot, .two > div, .pics a, .walls a").forEach((card) => {
-      card.addEventListener("pointermove", (event) => {
+      // At most one measurement per frame, only after a real pointer move, and clamped to the card
+      let waiting = 0, at = null;
+      const draw = () => {
+        waiting = 0;
+        const spot = at;
+        at = null;
+        if (!spot || !lively()) return;
         const box = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${(((event.clientX - box.left) / box.width) * 100).toFixed(1)}%`);
-        card.style.setProperty("--my", `${(((event.clientY - box.top) / box.height) * 100).toFixed(1)}%`);
+        if (!box.width || !box.height) return;
+        card.style.setProperty("--mx", `${Math.max(0, Math.min(100, ((spot.x - box.left) / box.width) * 100)).toFixed(1)}%`);
+        card.style.setProperty("--my", `${Math.max(0, Math.min(100, ((spot.y - box.top) / box.height) * 100)).toFixed(1)}%`);
+      };
+      card.addEventListener("pointermove", (event) => {
+        if (event.pointerType === "touch" || !lively()) return;
+        at = { x: event.clientX, y: event.clientY };
+        if (!waiting) waiting = requestAnimationFrame(draw);
       }, { passive: true });
+      card.addEventListener("pointerleave", () => { at = null; }, { passive: true });
     });
   }
 })();

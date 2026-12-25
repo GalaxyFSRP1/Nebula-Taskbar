@@ -18,6 +18,8 @@ nebula do game     does something: game, wallpaper, colors, dark, cards, sky, ov
 nebula waybar add  puts our buttons on Waybar (remove takes them away, show only shows the lines)
 nebula keys niri   lines for the settings of your desktop, where the shortcuts can't be set by us
 nebula doctor      shows the compositor, renderer, layer-shell state and errors
+nebula perf        measures the bar's whole process tree (PSS, RSS, CPU, growth over time)
+nebula --perf      starts the bar and writes performance samples to the perf log
 nebula --restart   starts the bar again
 nebula --quit      stops it
 nebula --update    gets the newest version
@@ -129,6 +131,11 @@ def _version() -> str:
 
 
 def main(words: list[str]) -> int:
+    if words[:1] == ["perf"]:
+        # Pure /proc measurement: no Qt, no display and no running bar needed.
+        from nebula_bar.perf import benchmark
+
+        return benchmark(words[1:])
     _surroundings()
     from nebula_apps import hub, win
 
@@ -172,6 +179,8 @@ def main(words: list[str]) -> int:
                 if not win.send_to_hub("keep"):
                     break
             time.sleep(0.3)
+    # --perf is a switch for this process, not something to open as an app
+    words = [w for w in words if w != "--perf"]
     words = [os.path.abspath(w) if len(w) > 2 and os.path.exists(w) else w for w in words]
     words = [w.removeprefix("file://") for w in words]
     wish = "" if words[:1] == ["--stay"] else " ".join(words)
@@ -195,13 +204,13 @@ def main(words: list[str]) -> int:
 
 
 def _run(wish: str) -> int:
-    from PyQt6.QtCore import QTimer
+    from PyQt6.QtCore import QSocketNotifier, QTimer
     from PyQt6.QtGui import QFontDatabase
     from PyQt6.QtWidgets import QApplication
 
     from nebula_apps import hub, win
     from nebula_apps.look import art, config_dir
-    from nebula_bar import actions, bar, desk, jobs, programs, shortcuts, waybar
+    from nebula_bar import actions, bar, desk, jobs, perf, programs, shortcuts, waybar
     from nebula_bar.facts import facts
 
     QApplication.setDesktopFileName("nebula-taskbar")
@@ -209,6 +218,7 @@ def _run(wish: str) -> int:
     app.setQuitOnLastWindowClosed(False)
     app.setApplicationName("NebulaMapper")
     app.setStyle("Fusion")
+    perf.start_sampler()  # does nothing unless --perf or NEBULA_PERF asked for it
     for folder in (os.path.join(config_dir(), "nebula", "fonts"), os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fonts")):
         if os.path.isdir(folder):
             for name in sorted(os.listdir(folder)):
@@ -266,6 +276,8 @@ def _run(wish: str) -> int:
         QTimer.singleShot(60_000, lambda: _safe(_updates))
     every(3 * 3600 * 1000, _updates)
     every(60_000, _install_update)
+    # Bounded caches are cleared and freed arenas returned twice an hour, so long sessions stay flat.
+    every(30 * 60 * 1000, perf.trim_memory)
     if wish:
         QTimer.singleShot(300, lambda: _safe(lambda: _heard(wish)))
     elif not os.path.exists(art("welcomed")):
@@ -276,8 +288,34 @@ def _run(wish: str) -> int:
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    every(500, lambda: None)  # so that Python hears the signals
+    # Wake Python for signals through a socket pair instead of a timer firing twice a second forever.
+    import socket
+
+    signal_r, signal_w = socket.socketpair()
+    signal_r.setblocking(False)
+    signal_w.setblocking(False)
+    old_wakeup = signal.set_wakeup_fd(signal_w.fileno())
+    signal_watch = QSocketNotifier(signal_r.fileno(), QSocketNotifier.Type.Read)
+
+    def woke(*_: Any) -> None:
+        try:
+            while signal_r.recv(512):
+                pass
+        except (BlockingIOError, OSError):
+            pass
+
+    signal_watch.activated.connect(woke)
     end = app.exec()
+    signal_watch.setEnabled(False)
+    try:
+        signal.set_wakeup_fd(old_wakeup)
+    except (ValueError, OSError):
+        pass
+    for line in (signal_r, signal_w):
+        try:
+            line.close()
+        except OSError:
+            pass
     from nebula_bar import power, sound
 
     for done in (shortcuts.now.close, facts().save, win.hang_up, lambda: power.hide_panel(False), waybar.quiet, lambda: sound.ears().stop() if hasattr(sound.ears(), "stop") else None, desk.desk().stop):

@@ -15,12 +15,14 @@
 <!-- /nebula:head -->
 <link rel="icon" href="site/icon.png">
 <link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="site/ui.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site/style.css">
 </head>
 <body>
 <a class="skip" href="#main">Go to the text</a>
 <header><div class="wide">
-<a class="name" href="index.html">Nebula<span>Mapper</span></a>
+<a class="name" href="index.html" aria-current="page">Nebula<span>Mapper</span></a>
+<nav class="top" aria-label="Main">
 <a href="features.html">Features</a>
 <a href="apps.html">Apps</a>
 <a href="themes.html">Themes</a>
@@ -28,6 +30,7 @@
 <a href="guide.html">Guide</a>
 <a href="changes.html">What's new</a>
 <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar">GitHub</a>
+</nav>
 </div></header>
 <main id="main">
 
@@ -41,9 +44,9 @@
 <!-- nebula:support --><!-- /nebula:support -->
 </div>
 <!-- nebula:version -->
-<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 11.7</p>
+<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 11.8</p>
 <!-- /nebula:version -->
-<a class="shot" href="preview-desktop.jpg"><img src="site/small-desktop.webp" srcset="site/phone-desktop.webp 900w, site/small-desktop.webp 1800w" sizes="(max-width: 1220px) 96vw, 1180px" width="1800" height="1012" fetchpriority="high" alt="A desktop with the taskbar, cards for the clock, weather and music, the settings and the task manager"></a>
+<a class="shot" href="preview-desktop.jpg"><img src="site/small-desktop.webp" srcset="site/phone-desktop.webp 900w, site/small-desktop.webp 1800w" sizes="(max-width: 1220px) 96vw, 1180px" width="1800" height="1012" fetchpriority="high" decoding="async" alt="A desktop with the taskbar, cards for the clock, weather and music, the settings and the task manager"></a>
 </div></section>
 
 <section id="explore"><div class="wide">
@@ -75,28 +78,20 @@
 <section id="look"><div class="wide">
 <h2 class="rise">A closer look</h2>
 <div class="pics rise">
-<a href="preview-ideas.jpg"><img src="site/small-ideas.webp" loading="lazy" alt="Ideas, PDF, Recipes and Tidy"><span>Mind maps, PDFs, recipes and a tidy folder</span></a>
-<a href="preview-beats.jpg"><img src="site/small-beats.webp" loading="lazy" alt="Beats, Connection, Birthdays and Checkers"><span>Music, your connection and birthdays</span></a>
-<a href="preview-plans.jpg"><img src="site/small-plans.webp" loading="lazy" alt="Plans, Backup, Rocks and Notes"><span>Plans, backups and a space game</span></a>
-<a href="preview-chess.jpg"><img src="site/small-chess.webp" loading="lazy" alt="Chess, Diary, Calm sounds and To-do"><span>Chess, a diary and calm sounds</span></a>
-<a href="preview-walls.jpg"><img src="site/small-walls.webp" loading="lazy" alt="Wallpaper maker, Change pictures and the word game"><span>Wallpapers, pictures and a word game</span></a>
-<a href="preview-linux.jpg"><img src="site/small-linux.webp" loading="lazy" alt="The same bar on a Linux desktop"><span>The same bar on Linux</span></a>
+<a href="preview-ideas.jpg"><img src="site/small-ideas.webp" loading="lazy" decoding="async" alt="Ideas, PDF, Recipes and Tidy"><span>Mind maps, PDFs, recipes and a tidy folder</span></a>
+<a href="preview-beats.jpg"><img src="site/small-beats.webp" loading="lazy" decoding="async" alt="Beats, Connection, Birthdays and Checkers"><span>Music, your connection and birthdays</span></a>
+<a href="preview-plans.jpg"><img src="site/small-plans.webp" loading="lazy" decoding="async" alt="Plans, Backup, Rocks and Notes"><span>Plans, backups and a space game</span></a>
+<a href="preview-chess.jpg"><img src="site/small-chess.webp" loading="lazy" decoding="async" alt="Chess, Diary, Calm sounds and To-do"><span>Chess, a diary and calm sounds</span></a>
+<a href="preview-walls.jpg"><img src="site/small-walls.webp" loading="lazy" decoding="async" alt="Wallpaper maker, Change pictures and the word game"><span>Wallpapers, pictures and a word game</span></a>
+<a href="preview-linux.jpg"><img src="site/small-linux.webp" loading="lazy" decoding="async" alt="The same bar on a Linux desktop"><span>The same bar on Linux</span></a>
 </div>
 </div></section>
 
 <section class="news"><div class="wide">
 <!-- nebula:news -->
-<h2 id="v11.7">New in 11.7</h2>
-<h3>niri: the bar is really there now</h3>
+<h2 id="v11.8">New in 11.8</h2>
 <ul>
-<li>The full Nebula taskbar now runs on niri as a native Wayland layer-shell surface of its own. It no longer needs Waybar to be installed or running, and stopping Waybar no longer leaves you without a bar.</li>
-<li>It anchors to the bottom edge of every screen, reserves its own space (exclusive zone) so windows stay above it, follows monitor selection, integer and fractional scaling (viewporter and fractional-scale when the compositor offers them) and hides itself over fullscreen windows.</li>
-<li>The bar keeps its original look: themes, animations, menus, popups, hover effects and pointer scrolling work because the same Qt widgets are rendered and fed with Wayland pointer events.</li>
-<li>niri's IPC still drives window tracking, focused-window detection, app switching, workspace switching, moving windows and show-desktop.</li>
-<li>The installer no longer rewrites or requires Waybar on niri. Waybar integration stays optional, and &quot;nebula waybar add&quot; still makes a backup first if you ask for it.</li>
-<li>Waybar, when installed, is treated like any other bar: ours sits above it instead of hiding.</li>
-<li>On Arch the installer now checks for qt6-wayland (and Xwayland when niri has no Xwayland yet) and asks before adding anything missing.</li>
-<li>New diagnostic mode: nebula doctor (also Settings &gt; The bar &gt; Check the bar, and Settings &gt; About this PC shows the compositor, renderer and layer-shell state). It reports the detected compositor, Qt platform and backend, layer-shell availability and surfaces, Wayland globals, niri outputs and protocol errors.</li>
+<li>Faster, lighter Linux bar and improved website.</li>
 </ul>
 <!-- /nebula:news -->
 <p><a href="changes.html">Every version so far</a></p>
@@ -140,7 +135,7 @@
 </nav>
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
-<dialog class="viewer" aria-label="Picture"><img alt=""><div><button type="button" data-step="-1">Back</button><p></p><button type="button" data-step="1">Next</button><button type="button" data-step="0">Close</button></div></dialog>
+<dialog class="viewer" aria-label="Picture"><img alt=""><div><button type="button" data-step="-1">Back</button><p aria-live="polite"></p><button type="button" data-step="1">Next</button><button type="button" data-step="0">Close</button></div></dialog>
 <script src="site/site.js"></script>
 </body>
 </html>

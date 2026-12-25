@@ -2,7 +2,6 @@
 
 import logging
 import os
-import threading
 import time
 from collections import deque
 from datetime import date
@@ -138,7 +137,9 @@ class Facts(QObject):
             self._busy = False
             self._cards.emit(card)
 
-        threading.Thread(target=work, daemon=True).start()
+        from nebula_apps import win
+
+        win.in_background(work)  # reused worker instead of a new thread every 2 seconds
 
     def _take(self, card: Any) -> None:
         self.gpu = card

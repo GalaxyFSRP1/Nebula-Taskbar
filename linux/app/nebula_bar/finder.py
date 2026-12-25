@@ -442,6 +442,10 @@ _provider: Any = None
 _icons: dict[str, QIcon] = {}
 
 
+def forget_caches() -> None:
+    _icons.clear()
+
+
 def _ours() -> Any:
     """Our commands, settings, reminders and routines: the same as on Windows."""
     global _provider
@@ -467,6 +471,8 @@ def _svg(sign: str) -> QIcon:
         found = re.search(r">([^<]+)</text>", sign)
         from nebula_apps.look import app_badge
 
+        if len(_icons) > 120:
+            _icons.clear()
         _icons[sign] = app_badge(found[1] if found else "\ue734")
     return _icons[sign]
 

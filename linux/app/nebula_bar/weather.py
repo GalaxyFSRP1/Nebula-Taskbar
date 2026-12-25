@@ -80,6 +80,12 @@ class Weather(QObject):
 _weather: Weather | None = None
 
 
+def forget_caches() -> None:
+    """The forecast itself stays; Qt's shared picture cache is dropped by perf.trim_memory."""
+
+
+
+
 def weather() -> Weather:
     global _weather
     if _weather is None:

@@ -1,7 +1,6 @@
 """The network and Bluetooth, looked at now and then in the background."""
 
 import logging
-import threading
 from typing import Any
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
@@ -39,7 +38,9 @@ class Watch(QObject):
             self._busy = False
             self._got.emit(found)
 
-        threading.Thread(target=work, daemon=True).start()
+        from nebula_apps import win
+
+        win.in_background(work)
 
     def _take(self, found: dict[str, Any]) -> None:
         if found != self.now:

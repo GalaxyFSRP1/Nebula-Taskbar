@@ -5,7 +5,7 @@ import os
 from collections.abc import Callable
 from typing import Any
 
-from PyQt6.QtCore import QEvent, QPoint, QRect, QSize, QTimer, Qt
+from PyQt6.QtCore import QEvent, QFileSystemWatcher, QPoint, QRect, QSize, QTimer, Qt
 from PyQt6.QtGui import QGuiApplication, QImage, QImageReader, QScreen
 from PyQt6.QtWidgets import QApplication, QMenu, QWidget
 
@@ -49,6 +49,10 @@ def away() -> bool:
 
 
 _paper: dict[str, Any] = {}
+
+
+def forget_paper() -> None:
+    _paper.clear()
 
 
 def paper_strip(screen: QScreen) -> QImage:
@@ -415,14 +419,26 @@ class Bars:
         self.wait.setSingleShot(True)
         self.wait.setInterval(600)
         self.wait.timeout.connect(self.make)
-        self.tick = QTimer()
-        self.tick.timeout.connect(self.look)
-        self.tick.start(700)
-        self.slow = QTimer()
-        self.slow.timeout.connect(self._room)
-        self.slow.start(5000)
         self._screens: list[tuple[Any, ...]] = []
+        # The settings and colors only change when those files change: no polling timer at all.
+        self.files = QFileSystemWatcher()
+        self.files.fileChanged.connect(self._file_changed)
+        self.files.directoryChanged.connect(self._file_changed)
+        self._watch_files()
         self.make()
+
+    def _watch_files(self) -> None:
+        folder = config_dir()
+        paths = [*[os.path.join(folder, name) for name in ("styles.css", "my-style.css", "config.yaml")], folder]
+        if not os.path.isdir(folder):
+            paths = [os.path.dirname(folder)]  # wait for the folder itself to be made
+        for path in paths:
+            if os.path.exists(path) and path not in self.files.files() and path not in self.files.directories():
+                self.files.addPath(path)
+
+    def _file_changed(self, *_: Any) -> None:
+        self._watch_files()  # editors often replace a file, which drops it from the watcher
+        QTimer.singleShot(120, self.look)  # a save often comes as several changes
 
     def _config(self, last: dict[str, Any]) -> dict[str, Any]:
         """With a mistake in the file the bar keeps the last good one."""
@@ -461,7 +477,16 @@ class Bars:
         screens = self._wanted()
         now = [(s.name(), s.geometry().getRect(), s.devicePixelRatio()) for s in screens]
         if now == self._screens and bars:
+            self._room()
             return
+        for old in getattr(self, "_watched", []):
+            try:
+                old.geometryChanged.disconnect(self._soon)
+            except (TypeError, RuntimeError):
+                pass
+        self._watched = list(screens)
+        for screen in screens:
+            screen.geometryChanged.connect(self._soon)
         self._screens = now
         host = getattr(desk(), "host", None) if getattr(desk(), "native_bar", False) else None
         while bars:
@@ -489,7 +514,8 @@ class Bars:
         """Where the desktop does not know that our bar is one, it hears it in another way."""
         here = desk()
         if getattr(here, "native_bar", False):
-            # The bar's own layer surface has the exclusive zone now; no invisible strip is needed
+            # The bar's own layer surface has the exclusive zone now; no invisible strip is needed.
+            # _room stays for when Waybar starts or stops underneath it.
             QTimer.singleShot(500, self._room)
             return
         if here.loose:

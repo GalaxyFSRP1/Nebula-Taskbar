@@ -5,6 +5,7 @@
 :root { color-scheme: dark; --a: #2eb4ff; --b: #8a5ae0; --c: #ff2a55; --back: #04060f; --card: #0b1124; --line: #202b4d; --text: #eef2ff; --soft: #aebadb; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+img { max-width: 100%; height: auto; }
 html { scroll-behavior: smooth; scroll-padding-top: 76px; scrollbar-color: color-mix(in srgb, var(--b) 60%, var(--back)) var(--back); }
 body { position: relative; margin: 0; overflow-x: hidden; color: var(--text); font: 17px/1.6 "Nebula UI", "Segoe UI", system-ui, sans-serif;
   background-color: var(--back);
@@ -22,12 +23,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 header { position: sticky; top: 0; z-index: 5; background: rgb(4 6 15 / .78); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); border-bottom: 1px solid color-mix(in srgb, var(--b) 32%, var(--line)); }
 header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--a) 70%, transparent) 22%, color-mix(in srgb, var(--b) 70%, transparent) 50%, color-mix(in srgb, var(--c) 60%, transparent) 78%, transparent); opacity: .7; }
 header .wide { display: flex; align-items: center; gap: 8px 26px; min-height: 60px; flex-wrap: wrap; }
+/* The page links sit in a nav landmark; display: contents keeps them as flex items of .wide */
+header .top { display: contents; }
 header a { position: relative; color: var(--soft); text-decoration: none; padding: 6px 0; transition: color .2s ease; }
 header a:hover, header a[aria-current] { color: var(--text); }
 header .name { font: 20px "Nebula Display", sans-serif; color: var(--text); margin-right: auto; }
 .name span { color: var(--c); }
-header .wide > a:not(.name)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--a), var(--b), var(--c)); transform: scaleX(0); transform-origin: left center; transition: transform .28s cubic-bezier(.2, .7, .2, 1); }
-header .wide > a:not(.name):hover::after, header .wide > a[aria-current]::after { transform: scaleX(1); }
+header .top a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--a), var(--b), var(--c)); transform: scaleX(0); transform-origin: left center; transition: transform .28s cubic-bezier(.2, .7, .2, 1); }
+header .top a:hover::after, header .top a[aria-current]::after { transform: scaleX(1); }
 
 h1 { font: clamp(38px, 6.4vw, 76px)/1.04 "Nebula Display", "Segoe UI", sans-serif; margin: 0 0 20px; max-width: 15ch; text-wrap: balance; letter-spacing: -.01em; }
 h2 { font: clamp(26px, 3.4vw, 38px)/1.15 "Nebula Display", "Segoe UI", sans-serif; margin: 0 0 12px; text-wrap: balance; }
@@ -40,6 +43,8 @@ p { max-width: 62ch; margin: 0 0 18px; color: var(--soft); }
 }
 section { padding: 84px 0 0; }
 main > section { position: relative; }
+/* Below-the-fold sections render as they approach the viewport; `auto` remembers the real height once seen. Hero and page headings are excluded so the first screen always paints at once. */
+main > section:not(.hero):not(.pagehead) { content-visibility: auto; contain-intrinsic-size: auto 700px; }
 main > section + section::before { content: ""; position: absolute; top: 36px; left: 50%; width: min(1180px, 100% - 40px); height: 1px; transform: translateX(-50%); pointer-events: none; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--a) 60%, transparent) 20%, color-mix(in srgb, var(--b) 60%, transparent) 50%, color-mix(in srgb, var(--c) 55%, transparent) 80%, transparent); opacity: .6; }
 .hero { padding: 84px 0 20px; overflow: hidden; isolation: isolate; }
 .hero::before { content: ""; position: absolute; z-index: -1; top: -24%; left: 50%; width: min(1500px, 130vw); height: 132%; pointer-events: none;
@@ -122,7 +127,7 @@ input[type="search"]:focus { outline: 2px solid var(--a); outline-offset: 0; bor
     linear-gradient(#04060f, #04060f) padding-box,
     linear-gradient(100deg, var(--a), var(--b) 35%, var(--c) 65%, var(--a)) border-box;
   background-size: auto, auto, auto, auto, 300% 100%;
-  animation: border-flow-screen 9s linear infinite, screen-glow 6s ease-in-out infinite alternate;
+  animation: border-flow-screen 9s linear infinite;
   box-shadow: 0 28px 70px -34px color-mix(in srgb, var(--b) 85%, transparent), 0 0 60px -28px color-mix(in srgb, var(--a) 70%, transparent); }
 .screen .window, .screen .card, .screen .bar { position: absolute; background: rgb(6 9 22 / .8); }
 .screen .window { left: 7%; top: 10%; width: 52%; height: 62%; padding: 3.4% 4%; border-radius: 10px; border: 1.5px solid transparent; background: linear-gradient(rgb(7 10 25), rgb(7 10 25)) padding-box, linear-gradient(110deg, var(--a), var(--b), var(--c)) border-box; box-shadow: 0 16px 34px -20px rgb(0 0 0 / .85); }
@@ -254,6 +259,9 @@ details p { margin: 10px 0 0; }
 .seek span { display: block; min-height: 24px; padding-top: 4px; font-size: 14px; }
 .part { margin-bottom: 48px; }
 .part { overflow-wrap: anywhere; }
+/* Guide chapters render as they approach the viewport. The 10px apron keeps focus rings from being clipped by paint containment; a chapter holding the :target row stays fully rendered so its highlight is never cut. */
+.guide div.part { padding-inline: 10px; margin-inline: -10px; content-visibility: auto; contain-intrinsic-size: auto 900px; }
+.guide div.part:has(:target) { content-visibility: visible; }
 .part p, .part ul { max-width: 78ch; }
 .part ul { color: var(--soft); padding-left: 20px; }
 .part li { margin-bottom: 7px; }
@@ -296,7 +304,9 @@ footer p { max-width: 80ch; }
 @keyframes shine { 0%, 55% { transform: translateX(-140%) skewX(-10deg); } 88%, 100% { transform: translateX(140%) skewX(-10deg); } }
 @keyframes border-flow { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
 @keyframes border-flow-screen { from { background-position: 0 0, 0 0, 0 0, 0 0, 0% 50%; } to { background-position: 0 0, 0 0, 0 0, 0 0, 300% 50%; } }
-@keyframes screen-glow { from { filter: brightness(1); } to { filter: brightness(1.06); } }
+/* The glow used to animate filter: brightness() on the whole mock screen (a repaint every frame). A fading white veil looks the same and animates only opacity. */
+.screen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: rgb(255 255 255 / .055); opacity: 0; animation: screen-glow 6s ease-in-out infinite alternate; }
+@keyframes screen-glow { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 760px) {
   body { font-size: 16px; }
@@ -358,4 +368,7 @@ footer p { max-width: 80ch; }
   .pics a:hover img, .walls a:hover img, .apps li:hover i { transform: none !important; }
   body::before, body::after, .hero::before { animation: none !important; }
 }
-@media print { .reveal .rise { opacity: 1 !important; transform: none !important; } }
+@media print {
+  .reveal .rise { opacity: 1 !important; transform: none !important; }
+  main > section, .guide div.part { content-visibility: visible; }
+}

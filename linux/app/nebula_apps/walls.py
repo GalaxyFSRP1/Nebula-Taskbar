@@ -317,6 +317,10 @@ def make(kind: str, colors: Colors, number: int, wide: int, high: int) -> QImage
 _kept: list[tuple[Any, QImage]] = []  # the last few small ones, so that going back and opening it again cost nothing
 
 
+def clear_caches() -> None:
+    _kept.clear()
+
+
 def small(kind: str, colors: Colors, number: int, wide: int, high: int) -> QImage:
     key = (kind, colors, number, wide, high)
     if found := next((image for k, image in _kept if k == key), None):

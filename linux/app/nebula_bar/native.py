@@ -11,10 +11,11 @@ import logging
 import mmap
 import os
 import queue
+import threading
 import time
 from typing import Any
 
-from PyQt6.QtCore import QEvent, QObject, QPoint, QPointF, QTimer, Qt
+from PyQt6.QtCore import QEvent, QObject, QPoint, QPointF, QTimer, Qt, pyqtSignal
 from PyQt6.QtGui import QEnterEvent, QImage, QMouseEvent, QPainter, QWheelEvent
 from PyQt6.QtWidgets import QApplication, QWidget
 
@@ -47,9 +48,13 @@ class _Dirty(QObject):
 
     def eventFilter(self, obj: Any, event: Any) -> bool:
         if event.type() in DIRTY_EVENTS:
-            self.host.dirty = True
+            if event.type() == QEvent.Type.ChildAdded and isinstance(obj, QWidget):
+                # New widgets (a new app button, a card, a popup part) are watched at once,
+                # so there is no periodic search for them while the bar sits idle.
+                self.host._watch(obj)
             for surface in list(self.host.surfaces.values()):
-                surface.dirty = True
+                surface.touch()
+            self.host._schedule()
         return False
 
 
@@ -72,14 +77,24 @@ class Surface:
         self.logical_h = 0
         self.buffer_scale = 1
         self.buffers: list[dict[str, Any]] = []
+        self.retiring: list[dict[str, Any]] = []  # old buffers the compositor is still reading
         self.pool = 0
         self.memfd = -1
         self.dead = False
         self.dirty = True
+        self.version = 0
+        self.waiting = False
         self.visible = False
         self.hidden = False
         self._size = (0, 0)
         self._props = (0, 0, 0)  # height, exclusive zone, bottom margin
+
+    def touch(self, wake: bool = False) -> None:
+        """Marks this surface as needing a paint. Protocol callbacks pass wake=True."""
+        self.dirty = True
+        self.version += 1
+        if wake:
+            self.host.notify()
 
     def find_output(self) -> int:
         wire = self.host.wire
@@ -158,16 +173,14 @@ class Surface:
         elif op == 1:  # leave
             args.u()
         elif op == 2:  # preferred_buffer_scale
-            self.host.dirty = True
-            self.dirty = True
+            self.touch(wake=True)
         elif op == 3:  # preferred_buffer_transform
             args.u()
 
     def _fractional_event(self, op: int, args: Any) -> None:
         if op == 0:
             self.fractional_scale = max(1.0, args.u() / 120.0)
-            self.host.dirty = True
-            self.dirty = True
+            self.touch(wake=True)
 
     def _layer_event(self, op: int, args: Any) -> None:
         if op == 0:  # configure(serial, width, height)
@@ -180,17 +193,28 @@ class Surface:
                 high = max(1, int(self.bar.tall))
             self.logical_w, self.logical_h = int(wide), int(high)
             self.configured = True
-            self.dirty = True
-            self.host.dirty = True
+            self.touch(wake=True)
         elif op == 1:  # closed
             self.dead = True
-            self.host.dirty = True
+            self.host.notify()
 
-    def _buffer_release(self, op: int, args: Any, which: int) -> None:
-        if op == 0 and 0 <= which < len(self.buffers):
-            self.buffers[which]["busy"] = False
-            self.dirty = True
-            self.host.dirty = True
+    def _buffer_release(self, op: int, args: Any, one: dict[str, Any]) -> None:
+        if op != 0:
+            return
+        one["busy"] = False
+        if one.get("retiring"):
+            # The compositor is done with an old buffer after a resize: release its memory
+            # now instead of keeping every past bar image until the process ends.
+            one["retiring"] = False
+            try:
+                self.retiring.remove(one)
+            except ValueError:
+                pass
+            self._free_buffer(one)
+            return
+        if self.waiting:
+            self.waiting = False
+            self.host.notify()
 
     # ---- drawing
 
@@ -222,27 +246,33 @@ class Surface:
             return True
         if any(one["busy"] for one in self.buffers):
             return False  # the compositor is still reading one; wait for its release
-        self._drop_buffers()
+        self._retire_buffers()
         wire = self.host.wire
         try:
-            for index in range(2):
+            for _ in range(2):
                 img = QImage(wide, high, QImage.Format.Format_ARGB32_Premultiplied)
                 stride = img.bytesPerLine()
                 size = stride * high
                 file = os.memfd_create("nebula-bar", os.MFD_CLOEXEC)
+                one: dict[str, Any] = {
+                    "id": 0, "busy": False, "retiring": False, "w": wide, "h": high, "stride": stride, "size": size,
+                    "mm": None, "img": img,
+                }  # fmt: skip
                 try:
                     os.ftruncate(file, size)
                     memory = mmap.mmap(file, size)
+                    one["mm"] = memory
                     with wire.lock:
                         pool = wire._new()
                         wire._say(wire.memory, 0, "ui", pool, size, file=file)
-                        buf = wire._new(lambda op, args, i=index: self._buffer_release(op, args, i))
-                        wire._say(pool, 0, "uiiiiu", buf, 0, wide, high, stride, FORMAT_ARGB8888)
+                        one["id"] = wire._new(lambda op, args, slot=one: self._buffer_release(op, args, slot))
+                        wire._say(pool, 0, "uiiiiu", one["id"], 0, wide, high, stride, FORMAT_ARGB8888)
                         wire._say(pool, 1)  # destroy the pool: the buffer keeps the memory
-                    self.buffers.append({
-                        "id": buf, "busy": False, "w": wide, "h": high, "stride": stride, "size": size,
-                        "mm": memory, "img": img,
-                    })  # fmt: skip
+                    self.buffers.append(one)
+                except (OSError, ValueError):
+                    if one["mm"] is not None:
+                        one["mm"].close()
+                    raise
                 finally:
                     os.close(file)
             with wire.lock:
@@ -258,15 +288,33 @@ class Surface:
             log.warning("No shared memory for the bar", exc_info=True)
             return False
 
-    def _drop_buffers(self) -> None:
+    def _free_buffer(self, one: dict[str, Any]) -> None:
+        """Destroys the wl_buffer and releases its shared memory. Only for buffers nobody reads."""
         wire = self.host.wire
-        with wire.lock:
-            for one in self.buffers:
-                wire._say(one["id"], 0)  # wl_buffer.destroy
+        number = one.get("id") or 0
+        if number and not wire.closed:
+            try:
+                with wire.lock:
+                    wire._say(number, 0)  # wl_buffer.destroy
+            except OSError:
+                pass
+        one["id"] = 0
+        mm, one["mm"] = one.get("mm"), None
+        if mm is not None:
+            try:
+                mm.close()
+            except (OSError, BufferError):
+                pass
+
+    def _retire_buffers(self) -> None:
+        """Lets go of the current buffers. A busy one is freed when its release event arrives."""
         for one in self.buffers:
-            mm = one.get("mm")
-            if mm is not None:
-                self.host.trash.append(mm)
+            if one["busy"]:
+                one["retiring"] = True
+                if one not in self.retiring:
+                    self.retiring.append(one)
+            else:
+                self._free_buffer(one)
         self.buffers = []
         self._size = (0, 0)
 
@@ -309,11 +357,15 @@ class Surface:
             self._props = (0, 0, 0)
 
     def render(self) -> bool:
+        seen = self.version  # any touch from here on, even by the protocol thread, asks for another frame
         if self.dead:
+            self.dirty = self.version != seen
             return True
         if not self.surface and not self.create():
+            self.dirty = self.version != seen
             return True
         if not self.configured or self.surface == 0:
+            self.dirty = self.version != seen  # the configure event will ask for the first frame
             return True
         bar = self.bar
         try:
@@ -322,19 +374,21 @@ class Surface:
             return True
         if not visible:
             self.hide()
-            self.dirty = False
+            self.dirty = self.version != seen
             return True
         self.sync_props()
         if not self.configured:
-            self.dirty = True
+            self.dirty = self.version != seen
             return True
         if self.logical_w <= 0 or self.logical_h <= 0:
-            self.dirty = False
+            self.dirty = self.version != seen
             return True
         if not self._ensure_buffers():
+            self.waiting = True
             return False
         free = next((one for one in self.buffers if not one["busy"]), None)
         if free is None:
+            self.waiting = True
             return False
         if bar.width() != self.logical_w or bar.height() != self.logical_h:
             bar.tall = max(1, self.logical_h)
@@ -367,7 +421,8 @@ class Surface:
             wire._say(self.surface, 2, "iiii", 0, 0, self.logical_w, self.logical_h)
             wire._say(self.surface, 6)
         self.visible = True
-        self.dirty = False
+        # A widget may ask for another frame while it is being painted; keep that request.
+        self.dirty = self.version != seen
         return True
 
     def close(self) -> None:
@@ -376,7 +431,7 @@ class Surface:
         self.dead = True
         wire = self.host.wire
         self.hide()
-        self._drop_buffers()
+        self._retire_buffers()
         with wire.lock:
             if self.fractional:
                 wire._say(self.fractional, 0)
@@ -391,6 +446,8 @@ class Surface:
 
 class Host(QObject):
     """Owns the layer surfaces of the bar and feeds the Qt widgets with input."""
+
+    _wake = pyqtSignal()
 
     def __init__(self, desk: Any):
         super().__init__()
@@ -408,16 +465,19 @@ class Host(QObject):
         self.buttons = Qt.MouseButton.NoButton
         self.grab: Any = None
         self.hover: Any = None
-        self.trash: list[Any] = []  # old shared memory, kept alive until the process ends
+        self.retired: list[Any] = []  # shared memory still owned by a closed connection, released at stop
         self.last_click: tuple[int, int, float, float] = (0, 0, 0.0, 0.0)
         self.dirty = True
-        self.filters: set[int] = set()
+        self.filters: dict[int, Any] = {}  # id -> widget, so ids are never reused while watched
         self.watcher = _Dirty(self)
-        self.last = 0.0
-        self.last_watch = 0.0
+        self._wake_lock = threading.Lock()
+        self._woken = False
+        self._wake.connect(self._woken_up)
+        # One single-shot frame timer: it only runs when something actually changed.
         self.timer = QTimer(self)
+        self.timer.setSingleShot(True)
         self.timer.setInterval(16)
-        self.timer.timeout.connect(self._tick)
+        self.timer.timeout.connect(self._render)
         wire = self.wire
         if "wp_viewporter" in wire.there and not getattr(wire, "viewporter", 0):
             wire.viewporter = wire._bind("wp_viewporter", 1)
@@ -438,6 +498,30 @@ class Host(QObject):
         STATE["last_error"] = text
         log.warning("Native bar: %s", text)
 
+    # ---- waking the Qt thread from protocol threads
+
+    def notify(self) -> None:
+        """Thread-safe, coalesced wake-up. Many pointer events become one queued signal."""
+        with self._wake_lock:
+            if self._woken:
+                return
+            self._woken = True
+        try:
+            self._wake.emit()
+        except RuntimeError:
+            pass
+
+    def _woken_up(self) -> None:
+        with self._wake_lock:
+            self._woken = False
+        self._drain()
+        self._schedule()
+
+    def _schedule(self) -> None:
+        if self.surfaces and any(s.dirty for s in self.surfaces.values() if s.bar is not None):
+            if not self.timer.isActive():
+                self.timer.start()
+
     # ---- bars
 
     def add(self, bar: Any) -> None:
@@ -447,11 +531,10 @@ class Host(QObject):
         surface = Surface(self, bar)
         self.surfaces[key] = surface
         STATE["surfaces"] = len(self.surfaces)
-        surface.dirty = True
+        surface.touch()
         self.dirty = True
         self._watch(bar)
-        if not self.timer.isActive():
-            self.timer.start()
+        self._schedule()
         if not surface.create():
             # The output may not be known yet; try again when the protocol has said its name
             if not surface.dead:
@@ -467,6 +550,7 @@ class Host(QObject):
         surface = self.surfaces.pop(id(bar), None)
         if surface is None:
             return
+        self._unwatch(bar)
         if surface.surface:
             self.by_surface.pop(surface.surface, None)
         surface.bar = None
@@ -479,19 +563,48 @@ class Host(QObject):
         surface = self.surfaces.get(id(bar))
         if surface is not None:
             surface.sync_props()
-            surface.dirty = True
-            self.dirty = True
+            surface.touch()
+            self._schedule()
 
     def stop(self) -> None:
         self.timer.stop()
         for key in list(self.surfaces):
             surface = self.surfaces.pop(key)
+            if surface.bar is not None:
+                self._unwatch(surface.bar)
             surface.bar = None
             surface.close()
+            if surface.retiring:
+                self.retired.extend(surface.retiring)
+                surface.retiring.clear()
+        self.by_surface.clear()
         STATE["active"] = False
         STATE["surfaces"] = 0
 
+    def release(self) -> None:
+        """After the Wayland connection is closed nobody reads the old buffers: let their memory go."""
+        for mm in self.retired:
+            try:
+                mm.close()
+            except (OSError, BufferError):
+                pass
+        self.retired.clear()
+
     # ---- painting
+
+    def _unwatch(self, bar: Any) -> None:
+        for key, widget in list(self.filters.items()):
+            try:
+                related = widget is bar or bar.isAncestorOf(widget)
+            except (RuntimeError, AttributeError):
+                related = True
+            if not related:
+                continue
+            self.filters.pop(key, None)
+            try:
+                widget.removeEventFilter(self.watcher)
+            except RuntimeError:
+                pass
 
     def _watch(self, bar: Any) -> None:
         try:
@@ -502,34 +615,33 @@ class Host(QObject):
             key = id(widget)
             if key in self.filters:
                 continue
-            self.filters.add(key)
+            self.filters[key] = widget
             try:
                 widget.installEventFilter(self.watcher)
-            except RuntimeError:
-                pass
+                widget.destroyed.connect(lambda _=None, k=key: self.filters.pop(k, None))
+            except (RuntimeError, TypeError):
+                self.filters.pop(key, None)
 
-    def _tick(self) -> None:
+    def _render(self) -> None:
         self._drain()
-        now = time.monotonic()
-        if now - self.last_watch > 0.5:
-            self.last_watch = now
-            for surface in list(self.surfaces.values()):
-                if surface.bar is not None:
-                    self._watch(surface.bar)
-        if not self.dirty and now - self.last < 1.5:
-            return
-        if now - self.last < 0.012:
-            return
         pending = False
         for key, surface in list(self.surfaces.items()):
             if surface.bar is None or id(surface.bar) != key:
                 continue
+            if not surface.dirty:
+                continue
+            surface.waiting = False
             if not surface.render():
                 pending = True
-        self.last = now
         self.dirty = pending or any(s.dirty for s in self.surfaces.values() if s.bar is not None)
+        if self.dirty and not self.timer.isActive():
+            self.timer.start()
 
     # ---- pointer events from the protocol thread
+
+    def _queue(self, item: tuple[Any, ...]) -> None:
+        self.events.put(item)
+        self.notify()
 
     def _pointer_event(self, op: int, args: Any) -> None:
         if op == 0:  # enter(serial, surface, x, y)
@@ -538,27 +650,27 @@ class Host(QObject):
             x, y = _fixed(args.i()), _fixed(args.i())
             self.entered = surface
             self.pointer_x, self.pointer_y = x, y
-            self.events.put(("enter", surface, x, y))
+            self._queue(("enter", surface, x, y))
         elif op == 1:  # leave(serial, surface)
             args.u()
             surface = args.u()
             if surface == self.entered:
                 self.entered = 0
-            self.events.put(("leave", surface))
+            self._queue(("leave", surface))
         elif op == 2:  # motion(time, x, y)
             args.u()
             x, y = _fixed(args.i()), _fixed(args.i())
             self.pointer_x, self.pointer_y = x, y
-            self.events.put(("motion", self.entered, x, y))
+            self._queue(("motion", self.entered, x, y))
         elif op == 3:  # button(serial, time, button, state)
             args.u(), args.u()
             code, state = args.u(), args.u()
-            self.events.put(("button", self.entered, code, state, self.pointer_x, self.pointer_y))
+            self._queue(("button", self.entered, code, state, self.pointer_x, self.pointer_y))
         elif op == 4:  # axis(time, axis, value)
             args.u()
             axis = args.u()
             value = _fixed(args.i())
-            self.events.put(("axis", self.entered, axis, value, self.pointer_x, self.pointer_y))
+            self._queue(("axis", self.entered, axis, value, self.pointer_x, self.pointer_y))
 
     # ---- input in the Qt thread
 
@@ -593,7 +705,9 @@ class Host(QObject):
         if surface.dead or bar.isHidden():
             return
         if kind == "leave":
-            self._set_hover(None)
+            if self._set_hover(None, bar):
+                surface.touch()
+                self._schedule()
             self.pointer_at = None
             return
         if kind in ("enter", "motion"):
@@ -607,7 +721,7 @@ class Host(QObject):
         else:
             return
         self.pointer_at = QPoint(int(bar.x() + x), int(bar.y() + y))
-        self.dirty = True
+        before = self.hover
         if kind == "enter":
             self._move(bar, x, y)
         elif kind == "motion":
@@ -616,6 +730,12 @@ class Host(QObject):
             self._button(bar, code, state, x, y)
         elif kind == "axis":
             self._axis(bar, axis, value, x, y)
+        # Moving over the same widget changes nothing on screen by itself: repaint only when the
+        # hovered widget changed or a click/wheel may have altered it. Dragging still repaints
+        # through the widgets' own update() calls, which the event filter sees.
+        if self.hover is not before or kind in ("button", "axis"):
+            surface.touch()
+            self._schedule()
 
     def _under(self, bar: Any, x: float, y: float) -> Any:
         try:
@@ -640,9 +760,9 @@ class Host(QObject):
         except (RuntimeError, AttributeError):
             return QPointF(bar.x() + x, bar.y() + y)
 
-    def _set_hover(self, widget: Any, bar: Any = None, x: float = 0.0, y: float = 0.0) -> None:
+    def _set_hover(self, widget: Any, bar: Any = None, x: float = 0.0, y: float = 0.0) -> bool:
         if widget is self.hover:
-            return
+            return False
         old = self.hover
         self.hover = widget
         if old is not None:
@@ -658,6 +778,7 @@ class Host(QObject):
                 QApplication.sendEvent(widget, QEnterEvent(local, local, glob))
             except RuntimeError:
                 pass
+        return True
 
     def _move(self, bar: Any, x: float, y: float) -> None:
         if self.grab is not None:

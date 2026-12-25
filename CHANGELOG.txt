@@ -1,6 +1,9 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+11.8
+- Faster, lighter Linux bar and improved website.
+
 11.7
 niri: the bar is really there now
 - The full Nebula taskbar now runs on niri as a native Wayland layer-shell surface of its own. It no longer needs Waybar to be installed or running, and stopping Waybar no longer leaves you without a bar.

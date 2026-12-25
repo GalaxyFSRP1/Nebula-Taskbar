@@ -178,8 +178,15 @@ def _snap(on: bool) -> None:
     win.spi_param(0x83, int(on))
 
 
-def _own(name: str, title: str, hint: str, start: int = 1, words: str = "") -> Row:
-    return value(title, win.OWN_KEY, name, start=start, hint=hint, words=words)
+def _own(name: str, title: str, hint: str, start: int = 1, words: str = "", after: Callable[[], Any] | None = None) -> Row:
+    return value(title, win.OWN_KEY, name, start=start, hint=hint, words=words, after=after)
+
+
+def _glow_changed() -> None:
+    if win.LINUX:
+        from nebula_bar import actions
+
+        actions.overlays().look()
 
 
 SLIDES = [("Never", 0), ("Every 15 minutes", 15), ("Every hour", 60), ("Every 6 hours", 360), ("Every day", 1440)]
@@ -360,7 +367,7 @@ def ours() -> list[Page]:
                     lambda on: win.reg_set(win.OWN_KEY, "WindowsKey", "search" if on else "start"),
                     words="start menu win key",
                 ),
-                _own("Glow", "Glowing window borders", "The window you are using gets a glowing edge.", words="border glow"),
+                _own("Glow", "Glowing window borders", "The window you are using gets a glowing edge.", words="border glow", after=lambda: _glow_changed()),
                 _own("Awake", "Keep the PC awake", "No sleep and no screen off while this is on.", 0, "caffeine sleep"),
             ],
         ),

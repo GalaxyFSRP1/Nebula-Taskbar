@@ -39,6 +39,7 @@ class Tiles(_Told):
 
     loose = True  # our windows are not managed there
     own_bar = True  # our bar can stay at its place
+    poll_after = 4.0  # safety refresh for desktops whose event stream may miss something
 
     def __init__(self) -> None:
         super().__init__()
@@ -67,7 +68,7 @@ class Tiles(_Told):
 
     def _run(self) -> None:
         while not self._stop:
-            self._news.wait(4)  # also without news now and then: not every desktop tells everything
+            self._news.wait(self.poll_after)  # news drives updates; the timeout is only a safety refresh
             time.sleep(0.04)  # several things often happen at once
             self._news.clear()
             try:
@@ -569,6 +570,12 @@ class Sway(Tiles):
 
     def below(self, name: str) -> int:
         """Since 1.10 it says where our strip ended up."""
+        if self.native_bar:
+            # Our layer-shell bar reserves its own exclusive zone. The only gap needed is for a
+            # Waybar running below it; without one, avoid an IPC round trip just to learn that.
+            from nebula_bar import waybar
+
+            return waybar.below(name)
         try:
             screen = next(o for o in self.ask(3) if o.get("name") == name)
             strip = next(s for s in screen["layer_shell_surfaces"] if s.get("namespace") == "nebula-taskbar-room")["extent"]
@@ -636,6 +643,8 @@ class Niri(Tiles):
     name = "niri"
     own_bar = True  # set per instance in start() when layer shell answers
     loose = False  # without anybody who manages them, ours would have no place at all
+    poll_after = 300.0  # niri's EventStream tells windows, workspaces and outputs; only check rarely
+    # niri needs no periodic IPC while the native layer-shell bar sits directly at the screen edge.
 
     def __init__(self) -> None:
         super().__init__()
@@ -677,7 +686,9 @@ class Niri(Tiles):
         host, self._host = self._host, None
         if host is not None:
             host.stop()
-        super().stop()
+        super().stop()  # closes the Wayland connection
+        if host is not None:
+            host.release()  # now any buffers the compositor had not released can be freed
 
     def pointer(self) -> QPoint | None:
         host = self._host
@@ -718,9 +729,11 @@ class Niri(Tiles):
         now = next((s for s in spaces.values() if s.get("is_focused")), {})
         self.out = str(now.get("output") or "")
         found = []
+        ours_now: set[int] = set()
         for one in self.ask("Windows")["Windows"]:
             sort, title = str(one.get("app_id") or ""), str(one.get("title") or "")
             if sort.lower() == OURS:
+                ours_now.add(int(one["id"]))
                 if one["id"] not in self._floats:  # a popup of ours
                     self._floats.add(one["id"])
                     if not one.get("is_floating"):
@@ -737,6 +750,7 @@ class Niri(Tiles):
                 "above": False, "box": box, "out": str(space.get("output") or ""),
             }))  # fmt: skip
         found.sort(key=lambda w: (not w[1]["front"], w[0]))
+        self._floats &= ours_now  # forget windows of ours that were closed
         return {"windows": [w for _, w in found], "spaces": sum(s.get("output") == self.out for s in spaces.values()) or 1, "space": int(now.get("idx") or 1)}
 
     def follow(self) -> None:
@@ -746,7 +760,7 @@ class Niri(Tiles):
             rest = b""
             while not self._stop and (part := line.recv(65536)):
                 *lines, rest = (rest + part).split(b"\n")
-                if any(raw.startswith((b'{"Window', b'{"Workspace')) and not raw.startswith(b'{"WindowFocusTimestamp') for raw in lines):
+                if any(raw.startswith((b'{"Window', b'{"Workspace', b'{"Outputs')) and not raw.startswith(b'{"WindowFocusTimestamp') for raw in lines):
                     self._news.set()
 
     def activate(self, hwnd: int) -> None:

@@ -15,12 +15,14 @@
 <!-- /nebula:head -->
 <link rel="icon" href="site/icon.png">
 <link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="site/ui.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site/style.css">
 </head>
 <body>
 <a class="skip" href="#main">Go to the text</a>
 <header><div class="wide">
-<a class="name" href="index.html">Nebula<span>Mapper</span></a>
+<a class="name" href="index.html" aria-current="page">Nebula<span>Mapper</span></a>
+<nav class="top" aria-label="Main">
 <a href="features.html">Features</a>
 <a href="apps.html">Apps</a>
 <a href="themes.html">Themes</a>
@@ -28,6 +30,7 @@
 <a aria-current="page" href="guide.html">Guide</a>
 <a href="changes.html">What's new</a>
 <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar">GitHub</a>
+</nav>
 </div></header>
 <main id="main">
 <section class="news"><div class="wide">
@@ -419,7 +422,7 @@
 </nav>
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
-<dialog class="viewer" aria-label="Picture"><img alt=""><div><button type="button" data-step="-1">Back</button><p></p><button type="button" data-step="1">Next</button><button type="button" data-step="0">Close</button></div></dialog>
+<dialog class="viewer" aria-label="Picture"><img alt=""><div><button type="button" data-step="-1">Back</button><p aria-live="polite"></p><button type="button" data-step="1">Next</button><button type="button" data-step="0">Close</button></div></dialog>
 <script src="site/site.js"></script>
 </body>
 </html>

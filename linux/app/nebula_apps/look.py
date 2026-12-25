@@ -461,6 +461,13 @@ class Switch(QWidget):
 _backs: dict[tuple[str, int, int], QPixmap] = {}
 
 
+def clear_caches() -> None:
+    """Lets go of drawn icons and backgrounds; they are made again the next time they are needed."""
+    _signs.clear()
+    _badges.clear()
+    _backs.clear()
+
+
 def look_color(index: int, alpha: int) -> QColor:
     color = QColor(look.colors[index])
     color.setAlpha(alpha)

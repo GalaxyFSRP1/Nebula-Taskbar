@@ -191,14 +191,31 @@ def arp_table() -> list[tuple[str, str]]:
     return [(r[0], r[3]) for r in rows if len(r) > 5 and r[3] != "00:00:00:00:00:00"]
 
 
-def in_background(job: Callable[[], None]) -> None:
-    def run() -> None:
+_work: queue.Queue[Callable[[], None]] = queue.Queue()
+_work_lock = threading.Lock()
+_workers = 0
+
+
+def _work_loop() -> None:
+    while True:
+        job = _work.get()
         try:
             job()
         except Exception:
             log.warning("Something in the background did not work", exc_info=True)
+        finally:
+            _work.task_done()
 
-    threading.Thread(target=run, daemon=True).start()
+
+def in_background(job: Callable[[], None]) -> None:
+    """Runs the job on one of a few reused threads. Creating a new thread for every small check
+    (several happen each few seconds) added up in memory and scheduler wake-ups."""
+    global _workers
+    with _work_lock:
+        if _workers < 4:
+            _workers += 1
+            threading.Thread(target=_work_loop, daemon=True, name=f"nebula-job-{_workers}").start()
+    _work.put(job)
 
 
 def setting(schema: str, key: str) -> Any:

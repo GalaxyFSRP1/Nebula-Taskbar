@@ -183,6 +183,7 @@ def do(what: str) -> None:
     elif name == "@glow":
         on = 0 if win.reg_get(win.OWN_KEY, "Glow", 0) else 1
         win.reg_set(win.OWN_KEY, "Glow", on)
+        overlays().look()
         say("Glowing borders are on" if on else "Glowing borders are off")
     elif name == "@awake":
         hub.do("awake")
@@ -289,7 +290,10 @@ class Overlays(QObject):
         self.tick = QTimer(self)
         self.tick.setInterval(1000)
         self.tick.timeout.connect(self.look)
-        self.tick.start()
+        # Only the glowing border needs a clock (to notice mouse buttons held down). With Glow
+        # off, which is the default, the changed signal of the desktop is enough.
+        if win.reg_get(win.OWN_KEY, "Glow", 0):
+            self.tick.start()
 
     def flip_dark(self) -> None:
         if not self.dim and not desk().front():
@@ -299,9 +303,14 @@ class Overlays(QObject):
         self.look()
 
     def look(self) -> None:
+        glowing = bool(win.reg_get(win.OWN_KEY, "Glow", 0))
+        if glowing and not self.tick.isActive():
+            self.tick.start()
+        elif not glowing and not self.dim and self.tick.isActive():
+            self.tick.stop()
         front = desk().front()
         busy = QApplication.mouseButtons() != Qt.MouseButton.NoButton
-        want = bool(win.reg_get(win.OWN_KEY, "Glow", 0)) and front is not None and not front.whole and not front.small and front.box[2] > 60
+        want = glowing and front is not None and not front.whole and not front.small and front.box[2] > 60
         box = near(front.box) if front else None
         if want and box and not (self.dim or busy and self.glow is None):
             self.glow = self.glow or Glow()

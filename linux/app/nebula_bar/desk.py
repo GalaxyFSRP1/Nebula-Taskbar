@@ -153,6 +153,12 @@ class X11(Desk):
         self._made = False
         self._pictures: dict[int, QImage] = {}
 
+    def forget_caches(self) -> None:
+        self._pictures.clear()
+        for hwnd in list(self._icons):
+            if self.find(hwnd) is None:
+                self._icons.pop(hwnd, None)
+
     # ---- reading
 
     def atom(self, name: str) -> int:
@@ -694,6 +700,9 @@ class Gnome(_Told):
         self._pictures: dict[int, QImage] = {}
         self._busy: set[int] = set()
 
+    def forget_caches(self) -> None:
+        self._pictures.clear()
+
     @staticmethod
     def there() -> bool:
         try:
@@ -918,6 +927,13 @@ def _portal_picture(choose: bool = False) -> Any:
 
 
 _desk: Any = None
+
+
+def forget_caches() -> None:
+    one = _desk
+    call = getattr(one, "forget_caches", None) if one is not None else None
+    if call is not None:
+        call()
 
 
 def desk() -> Any:
