@@ -96,8 +96,11 @@ THE APPS (star menu, Start menu, or the shortcut)
                    a box to tick, the pin keeps a note at the top
   Music and films  Ctrl+Alt+Shift+J   Plays your folders
   Terminal         Ctrl+Alt+Shift+H   Commands, with tabs
-  Voice recorder, Fonts and What fills the drive are in All our apps
-  Screenshots and Speed test are there too
+  Voice recorder   Saves what the microphone hears. It is in All our apps
+  Fonts            Your own words in every font you have
+  What fills the drive   The folders of a drive as blocks. The bigger, the more room
+  Screenshots      All you took, in one place
+  Speed test       How fast your internet is, and how it was before
   Weather          Hour by hour, ten days, rain, wind, sun and air, for up to six cities
   Money            What comes in and goes out. Type 12.50 lunch, or +800 salary. With a
                    budget, what you pay every month, goals, a year and your bank's CSV
@@ -119,6 +122,18 @@ THE APPS (star menu, Start menu, or the shortcut)
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below
+  PDF              Puts PDFs and pictures together, takes pages out, turns them, makes the
+                   file smaller. Write which pages: 1-3, 7, last. Or right-click PDFs in
+                   Files. A locked one has to be printed as a PDF first
+  Tidy             Puts the files of a full folder into folders. You see it first, and
+                   can take it back. See TIDY below
+  Ideas            Mind maps. Just type. Tab makes a branch, Enter one more beside it,
+                   arrows walk around, Space folds a branch, Ctrl+Enter marks it as done,
+                   Del deletes, Ctrl+Z takes back. Drag one to another to move it there.
+                   Or type idea summer trip in the search
+  Recipes          From many recipe websites, or typed in. Counts for more or fewer
+                   people, in cups or grams, and shows step by step with timers.
+                   Or type recipe eggs milk in the search to see what you can make
   Diary            A page for every day, and how it was. Each one is a text file in
                    Documents > Diary. Or type diary met Sam in the search of the bar
   Calm sounds      Nine sounds to mix, with a timer. See RULER AND CALM SOUNDS
@@ -139,6 +154,7 @@ THE APPS (star menu, Start menu, or the shortcut)
   Task manager     Ctrl+Alt+0   Delete ends the program you picked.
                    Right-click for priority and pause
   Screenshot       Ctrl+Alt+4   See SCREENSHOTS below
+
   Windows' own apps are all still there.
 
 YOUR CHOICES (in Settings)
@@ -250,6 +266,14 @@ ROUTINES
   open, in a Wi-Fi, with the charger in. All of them have to be true. "Wait" makes a
   break between two things.
 
+TIDY
+  It looks at the single files of one folder, Downloads if you pick no other. Nothing is
+  deleted and nothing is written over: a second photo.jpg becomes photo (2).jpg. Folders,
+  shortcuts, hidden files, unfinished downloads and what changed in the last two minutes
+  stay where they are, and it refuses folders of Windows and of programs. "Take it back"
+  works for the last three times. By itself it only runs when you switch that on: once a
+  day, with files older than a week.
+
 CONNECTION
   As long as its window is open, it asks your router and the internet (1.1.1.1, or 8.8.8.8)
   once a second, and says in words what is wrong. With "Tell me when the internet is gone"
@@ -312,7 +336,7 @@ SHORTCUTS, with Ctrl+Alt (press Ctrl+Alt+/ to see them on screen)
   V  volume           K  mute microphone   I  notifications    D  calendar
   C  control center
   X  copy the color under the mouse        E  paste as plain text
-  1, 2, 3  window to a third of the screen Z  center the window
+  1, 2, 3  window to a third of the screen  Z  center the window
   Y  see-through window, again for more    P  keep this window on top
   Q  remember where all windows are        R  put them back, also after a restart
   G  glowing window borders                A  keep the PC awake
@@ -335,7 +359,7 @@ THE THEME, INSIDE YOUR APPS
                         NebulaMapper in Settings > Appearance > Style
     Discord             only with Vencord or Vesktop, which are not made by
                         Discord and are against its rules. Not installed for you
-    Brave, Chrome, Edge double-click Browser-Theme.bat and follow the four steps
+    Brave, Chrome, Edge  double-click Browser-Theme.bat and follow the four steps
   Installed one of these later? Run Update.bat.
   Other apps keep their own colors inside, because they can't load a theme.
 

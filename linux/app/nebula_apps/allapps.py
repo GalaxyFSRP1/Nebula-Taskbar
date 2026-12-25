@@ -11,17 +11,17 @@ GROUPS: tuple[tuple[str, tuple[tuple[str, str, str, str], ...]], ...] = (
     ("Every day", (
         ("files", "Files", "Folders, tabs, a command line", "\ue8b7"), ("notepad", "Notepad", "Text and Markdown", "\ue70b"), ("notes", "Notes", "Stick them on the screen", "\ue718"),
         ("calendar", "Calendar", "Your events, with a reminder", "\ue787"), ("birthdays", "Birthdays", "Told in time for a gift", "\ue77b"), ("clock", "Clock", "Timers, alarms, other cities", "\ue823"), ("calculator", "Calculator", "Also converts and does dates", "\ue8ef"),
-        ("phone", "Phone", "Files to it and from it", "\ue8ea"), ("terminal", "Terminal", "Commands, with tabs", "\ue756"), ("habits", "Habits", "Every day, and how many in a row", "\ue73e"), ("todo", "To-do", "What you still have to do", "\ue9d5"), ("plans", "Plans", "Boards with cards to move", "\ue8a9"), ("diary", "Diary", "A page for every day", "\ue70b"), ("learn", "Learn", "Cards that come back in time", "\ue7c3"), ("money", "Money", "Spending, bills and goals", "\ue94c"), ("work", "Work", "A clock, and invoices as PDF", "\ue823"), ("prices", "Prices", "Coins and currencies", "\ue9d2"), ("weather", "Weather", "Hours, ten days, sun and air", "\ue706"), ("news", "News", "From the websites you pick", "\ue8a5"), ("games", "Games", "Sixteen of them, with your best scores", "\ue7fc"), ("settings", "Settings", "The bar and the whole PC", "\ue713"),
+        ("phone", "Phone", "Files to it and from it", "\ue8ea"), ("terminal", "Terminal", "Commands, with tabs", "\ue756"), ("habits", "Habits", "Every day, and your best run", "\ue73e"), ("todo", "To-do", "What you still have to do", "\ue9d5"), ("plans", "Plans", "Boards with cards to move", "\ue8a9"), ("diary", "Diary", "A page for every day", "\ue70b"), ("ideas", "Ideas", "Mind maps from the keyboard", "\uea80"), ("recipes", "Recipes", "Step by step, for everyone", "\uec32"), ("learn", "Learn", "Cards that come back in time", "\ue7c3"), ("money", "Money", "Spending, bills and goals", "\ue94c"), ("work", "Work", "A clock, and invoices as PDF", "\ue823"), ("prices", "Prices", "Coins and currencies", "\ue9d2"), ("weather", "Weather", "Hours, ten days, sun and air", "\ue706"), ("news", "News", "From the websites you pick", "\ue8a5"), ("games", "Games", "Sixteen, with your best scores", "\ue7fc"), ("settings", "Settings", "The bar and the whole PC", "\ue713"),
     )),
     ("Pictures and sound", (
         ("walls", "Wallpaper maker", "Pictures in your colors", "\ue91b"), ("convert", "Change pictures", "Many at once, or as a PDF", "\ue895"), ("paint", "Paint", "Draw and change pictures", "\ue790"), ("pictures", "Picture viewer", "Look, crop, hide a part", "\ue8b9"), ("music", "Music and films", "Plays your folders", "\ue767"),
         ("beats", "Beats", "Make your own music", "\uec4f"), ("sounds", "Calm sounds", "Rain, a campfire, or your mix", "\ue767"), ("recorder", "Voice recorder", "The microphone, saved", "\ue720"), ("shot", "Screenshot", "A part, a window, everything", "\ue722"), ("shot gif", "Record a GIF", "Of a part of the screen", "\ue714"),
         ("gallery", "Screenshots", "All you took, in one place", "\ue8b9"),
         ("fonts", "Fonts", "Your words in every font", "\ue8d2"), ("theme", "Theme maker", "Colors for everything", "\ue793"),
-        ("colors", "Colors", "Mix, pick from the screen, match", "\ue790"), ("shot again", "The same part again", "Like your last screenshot", "\ue72c"), ("shot wait 5", "Screenshot in 5 seconds", "Time to open a menu", "\ue823"),
+        ("colors", "Colors", "Mix, pick and match them", "\ue790"), ("shot again", "The same part again", "Like your last screenshot", "\ue72c"), ("shot wait 5", "Screenshot in 5 seconds", "Time to open a menu", "\ue823"),
     )),
     ("Tools", (
-        ("tasks", "Task manager", "What is running", "\ue9d9"), ("backup", "Backup", "Copies on another drive", "\ue74e"), ("connection", "Connection", "Why the internet is slow or gone", "\ue839"), ("speed", "Speed test", "How fast your internet is", "\ue774"), ("space", "What fills the drive", "Folders as blocks", "\ue9d2"), ("runbox", "Run", "A program, folder or website", "\ue768"),
+        ("tasks", "Task manager", "What is running", "\ue9d9"), ("backup", "Backup", "Copies on another drive", "\ue74e"), ("pdf", "PDF", "Join, split and turn pages", "\uf16a"), ("tidy", "Tidy", "A full folder becomes neat", "\uec05"), ("connection", "Connection", "Why the internet is slow or gone", "\ue839"), ("speed", "Speed test", "How fast your internet is", "\ue774"), ("space", "What fills the drive", "Folders as blocks", "\ue9d2"), ("runbox", "Run", "A program, folder or website", "\ue768"),
         ("clips", "Clipboard", "What you copied before", "\ue8c8"), ("quick", "Quick texts", "What you write again and again", "\ue8d2"), ("emoji", "Emoji and signs", "Find one and paste it", "\ue734"), ("texts", "Change copied text", "Capitals, sort, tidy", "\ue8ab"),
         ("compare", "Compare", "Two texts, what is different", "\ue8c8"), ("passwords", "Passwords", "Makes strong ones, saves none", "\ue72e"), ("do read", "Read aloud", "The text you copied", "\ue767"), ("twins", "Duplicate files", "The same thing twice", "\ue8c8"), ("do mouse", "Find my mouse", "Rings run to it", "\ue962"), ("layouts", "Window layouts", "All windows next to each other", "\ue8a9"), ("do standby", "Standby screen", "A big clock on every screen", "\ue708"), ("do mic", "Microphone", "Off or on for everything", "\ue720"),
         ("shelf", "Shelf", "Files on their way", "\ue838"), ("ruler", "Ruler", "Measures in pixels", "\ue70f"), ("zoom", "Zoom in", "Makes the screen bigger", "\ue8a3"),
@@ -44,7 +44,7 @@ class Tile(QFrame):
         inside.setHorizontalSpacing(12)
         inside.setVerticalSpacing(0)
         sign_ = QLabel()
-        sign_.setPixmap(app_badge(sign).pixmap(QSize(38, 38)))
+        sign_.setPixmap(app_badge(sign, 114).pixmap(QSize(38, 38)))
         inside.addWidget(sign_, 0, 0, 2, 1)
         inside.addWidget(label(name, "title"), 0, 1)
         inside.addWidget(label(hint, "dim"), 1, 1)
@@ -82,7 +82,7 @@ class Apps(NebulaWindow):
         self.list.setContentsMargins(0, 0, 8, 0)
         self.list.setSpacing(6)
         self.groups = []
-        self.columns = 3
+        self.columns = max(1, min(4, (self.width() - 40) // 262))
         for title, apps in GROUPS:
             head = label(title, "h2")
             head.setContentsMargins(4, 10, 0, 2)

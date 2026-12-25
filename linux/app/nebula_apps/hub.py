@@ -32,6 +32,10 @@ WINDOWS = {
     "connection": ("connection", "Connection"),
     "colors": ("colors", "Colors"),
     "diary": ("diary", "Diary"),
+    "ideas": ("ideas", "Ideas"),
+    "pdf": ("pdfs", "Pdf"),
+    "recipes": ("recipes", "Recipes"),
+    "tidy": ("tidy", "Tidy"),
     "fonts": ("fonts", "Fonts"),
     "gallery": ("gallery", "Gallery"),
     "games": ("arcade", "Arcade"),
@@ -338,6 +342,10 @@ def do(what: str) -> None:
             card.emit(f"{money.show(abs(found[0]))} {found[1]}", "It is in Money")
         else:
             card.emit("How much?", f"Try: {what} 12.50 lunch" if what == "spent" else "Try: earned 800 salary")
+    elif what in ("idea", "recipe"):
+        open_app(f"{what}s {rest}")
+    elif what == "tidy":
+        open_app("tidy")
     elif what == "diary":
         from nebula_apps import diary
 
@@ -534,6 +542,15 @@ def _backups() -> None:
 
     if os.path.exists(art("backup.json")):
         win.in_background(backup.look)
+    if os.path.exists(art("tidy.json")):
+
+        def tidy_up() -> None:
+            from nebula_apps import tidy
+
+            if said := tidy.look():
+                card.emit("Tidied up", said + ". Tidy can take it back", "")
+
+        win.in_background(tidy_up)
 
 
 def _lists() -> None:

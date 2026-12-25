@@ -70,6 +70,10 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Work: a clock for each client, and invoices as PDF
 - Prices of coins and currencies, with a message when one is where you want it
 - Compare two texts or files
+- PDF: joins, splits, turns and shrinks PDFs on your own PC, pictures too
+- Tidy: puts a full Downloads folder into folders, shows it first, and can take it back
+- Ideas: mind maps you make with the keyboard, saved as a picture or a list
+- Recipes: takes only the recipe from a website, counts it for as many as you are, and shows it step by step
 - Beats: make your own music from drums, melody and bass, and save it
 - Connection: shows whether the Wi-Fi, the router or the line is slow or gone, writes breaks down, and lists who is in your network
 - Birthdays: tells you a week before, with room for gift ideas, from your contacts too
@@ -114,6 +118,8 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Rests while a game fills the screen
 - A theme maker with 36 ready themes. Pick three colors yourself, or take them from your wallpaper
 - Matching themes for Terminal, VS Code, OBS and browsers
+
+![Ideas, PDF, Recipes and Tidy](preview-ideas.jpg)
 
 ![Beats, Connection, Birthdays and Checkers](preview-beats.jpg)
 

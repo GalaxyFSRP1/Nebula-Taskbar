@@ -1945,11 +1945,11 @@ class Arcade(NebulaWindow):
         self.stack = QStackedWidget()
         from nebula_apps.arcade_more import Checkers, Tower
 
-        self.games: list[Game] = [kind(self._told) for kind in (Blocks, Bricks, Snake, Twenty, Mines, Sudoku, Four, Reversi, Chess, Checkers, Cards, Pairs, Word, Typing, Rocks, Tower)]
+        self.kinds: tuple[Any, ...] = (Blocks, Bricks, Snake, Twenty, Mines, Sudoku, Four, Reversi, Chess, Checkers, Cards, Pairs, Word, Typing, Rocks, Tower)
+        self.made: dict[int, Game] = {}  # a game is only set up when somebody plays it
         self.picks = []
-        for i, game in enumerate(self.games):
-            self.stack.addWidget(game)
-            self.picks.append(button(game.name, lambda i=i: self.play(i), "nav"))
+        for i, kind in enumerate(self.kinds):
+            self.picks.append(button(kind.name, lambda i=i: self.play(i), "nav"))
             side.addWidget(self.picks[-1])
         side.addStretch(1)
         side.addWidget(button("New game", lambda: self.game().new(), "main", "Enter, when a game is over"))
@@ -1969,21 +1969,26 @@ class Arcade(NebulaWindow):
         self.go(rest or "blocks")
 
     def game(self) -> Game:
-        return self.games[max(0, self.stack.currentIndex())]
+        game: Any = self.stack.currentWidget()
+        return game
 
     def go(self, name: str) -> None:
-        self.play(next((i for i, g in enumerate(self.games) if g.name.lower() == name.lower()), 0))
+        self.play(next((i for i, g in enumerate(self.kinds) if g.name.lower() == name.lower()), 0))
 
     def play(self, index: int) -> None:
-        self.game().rest()
-        self.stack.setCurrentIndex(index)
+        if self.made:
+            self.game().rest()
+        if index not in self.made:
+            self.made[index] = self.kinds[index](self._told)
+            self.stack.addWidget(self.made[index])
+        self.stack.setCurrentWidget(self.made[index])
         for i, one in enumerate(self.picks):
             mark(one, i == index)
         self._told()
         QTimer.singleShot(0, self.game().setFocus)
 
     def _told(self) -> None:
-        if not hasattr(self, "best") or len(self.games) < 16:
+        if not hasattr(self, "best") or not self.made:
             return
         game, best = self.game(), scores()
         if isinstance(game, Mines):

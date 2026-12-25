@@ -134,6 +134,24 @@ def dark(color: str, light: float = 0.09) -> tuple[int, int, int]:
     return round(r * 255), round(g * 255), round(b * 255)
 
 
+def check_mark() -> str:
+    """The style sheet takes pictures only from files, so the check mark is drawn once."""
+    from PyQt6.QtCore import QPointF
+    from PyQt6.QtGui import QImage, QPainter, QPen, QPolygonF
+
+    path = art("check.png")
+    if not os.path.exists(path):
+        image = QImage(48, 48, QImage.Format.Format_ARGB32_Premultiplied)
+        image.fill(0)
+        with QPainter(image) as p:
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            p.setPen(QPen(QColor("#ffffff"), 6, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+            p.drawPolyline(QPolygonF([QPointF(11, 25), QPointF(20, 34), QPointF(37, 14)]))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        image.save(path)
+    return path.replace("\\", "/")
+
+
 def style() -> str:
     a, b, c = look.colors
     line = f"qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {a}, stop:0.5 {b}, stop:1 {c})"
@@ -226,6 +244,10 @@ QTabBar {{ qproperty-drawBase: 0; }}
 QTabBar::tab {{ background: transparent; border: 1px solid transparent; border-radius: 7px; padding: 6px 12px; margin-right: 3px; color: {SOFT}; font-size: 13px; max-width: 200px; }}
 QTabBar::tab:hover {{ background: {rgba(a, 0.16)}; }}
 QTabBar::tab:selected {{ background: {soft}; border-color: {rgba(a, 0.45)}; color: #ffffff; font-weight: 700; }}
+QCheckBox {{ spacing: 10px; }}
+QCheckBox::indicator {{ width: 16px; height: 16px; border: 1px solid {rgba(a, 0.55)}; border-radius: 5px; background: {card2}; }}
+QCheckBox::indicator:hover {{ border-color: {a}; }}
+QCheckBox::indicator:checked {{ background: {line}; border-color: transparent; image: url("{check_mark()}"); }}
 QSplitter::handle {{ background: transparent; width: 8px; }}
 """
 
@@ -241,7 +263,7 @@ def label(text: str, name: str = "", wrap: bool = False) -> QLabel:
 
 
 def button(text: str, action: Callable[[], Any], name: str = "", tip: str = "") -> QPushButton:
-    made = QPushButton(text)
+    made = QPushButton(text.replace("&", "&&"))  # one alone would underline the next letter
     if name:
         made.setObjectName(name)
     if tip:
@@ -344,11 +366,20 @@ def glyph_icon(code: str, size: int = 32, colored: bool = True) -> QIcon:
     return QIcon(picture)
 
 
-def app_badge(code: str) -> QIcon:
-    """The icon of one of our apps: a white sign on a gradient tile."""
-    picture = QPixmap(256, 256)
+_badges: dict[tuple[Any, ...], QIcon] = {}
+
+
+def app_badge(code: str, side: int = 256) -> QIcon:
+    """The icon of one of our apps: a white sign on a gradient tile. Drawn once for each set of colors."""
+    key = (code, side, *look.colors)
+    if key in _badges:
+        return _badges[key]
+    if len(_badges) > 300:
+        _badges.clear()  # after many themes
+    picture = QPixmap(side, side)
     picture.fill(Qt.GlobalColor.transparent)
     paint = QPainter(picture)
+    paint.scale(side / 256, side / 256)
     paint.setRenderHints(QPainter.RenderHint.Antialiasing)
     paint.setPen(Qt.PenStyle.NoPen)
     paint.setBrush(look.gradient(20, 20, 236, 236))
@@ -366,7 +397,8 @@ def app_badge(code: str) -> QIcon:
         paint.translate(-box.center().x(), -box.center().y())
         paint.fillPath(path, QColor("#ffffff"))
     paint.end()
-    return QIcon(picture)
+    _badges[key] = QIcon(picture)
+    return _badges[key]
 
 
 class Switch(QWidget):
@@ -849,7 +881,10 @@ class Note(QWidget):
 
 def toast(over: QWidget, text: str) -> None:
     """A short message at the bottom of a window."""
+    for old in over.findChildren(QLabel, "toast", Qt.FindChildOption.FindDirectChildrenOnly):
+        old.hide()  # one after the other, never on top of each other
     note = QLabel(text, over)
+    note.setObjectName("toast")
     r, g, b = dark(look.colors[1], 0.12)
     note.setStyleSheet(f"background: rgb({r}, {g}, {b}); border: 1px solid {look.colors[1]}; border-radius: 9px; padding: 9px 18px; font-weight: 700;")
     note.adjustSize()

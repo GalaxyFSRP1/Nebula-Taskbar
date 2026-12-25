@@ -85,7 +85,7 @@ class Shade(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.want: list[float] = []
         self.have: list[float] = []
-        self.busy = False
+        self.busy, self.same = False, 0
         self.seen.connect(self._seen)
         self.timer = QTimer(self)
         self.timer.setInterval(600)
@@ -157,7 +157,12 @@ class Shade(QWidget):
         if len(new) != len(self.want):
             self.have = (self.have + [0.0] * len(new))[: len(new)]
         elif all(abs(a - b) < 0.05 for a, b in zip(new, self.want)):
+            self.same += 1
+            if self.same == 8:
+                self.timer.setInterval(1500)  # nothing moves there, so looking less often is enough
             return
+        self.same = 0
+        self.timer.setInterval(600)
         self.want = new
         self.step.start()
 

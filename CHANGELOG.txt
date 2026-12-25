@@ -1,6 +1,28 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+11.4
+PDF
+- PDF puts PDFs and pictures together, takes pages out, turns them, changes their order, and saves every page as its own file. It can also make a file smaller. Forms can still be filled in afterwards.
+- Nothing is sent to a website. In Files: right-click a PDF, or several.
+Tidy
+- Tidy puts the files of a full folder, like Downloads, into folders by kind or by month. You see first where each one goes, and one button takes it all back.
+- Your own rules, like: names with "invoice" go to Bills. It can also do it once a day by itself. It leaves folders, shortcuts, unfinished downloads and the folders of programs alone.
+Ideas
+- Ideas draws mind maps. Tab makes a branch, Enter one more beside it, and everything finds its own place. Drag a thought to another one to move it there.
+- Save a map as a picture, copy it as a list, or make branches out of any list you copied. Type "idea summer trip" in the search of the bar.
+Recipes
+- Paste the address of a recipe, and only the recipe is taken over, not the story around it. If a website lets no programs in, copy the page and Recipes finds it in there.
+- Counted for as many people as you are, in cups or in grams, one step at a time while you cook, with timers. What is missing goes on your to-do list.
+- Type "recipe eggs milk" in the search, and you see what you can make with that.
+Faster
+- Wallpaper maker, Games and All our apps open much faster, and closing the Wallpaper maker no longer hangs for a moment.
+- The bar looks less often at what is behind it while nothing moves there.
+Better than before
+- A new website: a tour, a guide you can search, with links from every app to its page, and a list of changes you can search. The pictures weigh half as much.
+- Fixed: a name with "&" in it, like Tom & Kim, lost that sign on many buttons.
+- Fixed: two short messages at the bottom of a window could lie on top of each other.
+
 11.3
 Beats
 - Beats: make your own music. Click boxes for drums, melody and bass, and it plays them round and round. The notes always fit together, so nothing sounds wrong.

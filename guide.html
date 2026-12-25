@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -34,6 +34,7 @@
 <p>Every button, app and shortcut, and what it changes on your PC. This is about Windows. The bar and the apps do the same on Linux.</p>
 
 <div class="guide"><nav aria-label="Chapters">
+<p class="seek" hidden><input type="search" placeholder="Find in the guide" aria-label="Find in the guide"><span role="status"></span></p>
 <a href="#start-here">Start here</a>
 <a href="#what-s-on-the-bar-left-to-right">What's on the bar, left to right</a>
 <a href="#the-apps">The apps</a>
@@ -61,416 +62,337 @@
 <a href="#good-to-know">Good to know</a>
 <a href="#what-it-changes-on-your-pc">What it changes on your PC</a>
 </nav><div>
-<h2 id="start-here">Start here</h2>
-<pre>NEBULAMAPPER TASKBAR for Windows 11 and Linux
-
-This text is about Windows. The one for Linux is linux/README-LINUX.txt. What the parts of
-the bar and the apps do is the same on both.
-
-INSTALL     Open NebulaMapper-Taskbar.msi, or double-click Install.bat if you have the
-            zip. Click Yes if Windows asks.
-UPDATE      Nothing to do. It looks for new versions on GitHub every 3 hours and after
-            you sign in, and installs them by itself. Your settings stay. You can
-            turn that off in Settings &gt; Updates and care. More under UPDATES below.
-            Coming from version 9.0 or older? Run Update.bat once.
-UNDO        Windows Settings &gt; Apps &gt; NebulaMapper Taskbar &gt; Uninstall. Or
-            double-click Uninstall.bat.
-
-If Windows shows &quot;Windows protected your PC&quot;, click More info &gt; Run anyway.</pre>
-<h2 id="what-s-on-the-bar-left-to-right">What's on the bar, left to right</h2>
-<pre>  Star             The apps below, your folders, sleep, restart, shut down
-  Nine dots        All your apps, in folders like on a phone. It fills itself.
-                   Drag to reorder, right-click for more. Also Ctrl+Alt+Space
-  Magnifier        Search. Tap the Windows key to open it (see below)
-  Two windows      Everything you have open, as live pictures. Also Alt+` (the key
-                   under Esc)
-  Heart            Status of your PC, all in one panel (see below). Also Ctrl+Alt+S.
-                   Right-click shows all the shortcuts. Turns red when something
-                   needs attention; hover over it to see what
-  1 to 5           Desktops. Right-click one to rename it
-  Weather          Click it once and pick your city
-  CPU, GPU, RAM    Rings that fill up. Click for live graphs. The number turns red
-                   under heavy load. Right-click opens the task manager
-  DISK             How full your C drive is. Click to see all drives, then click one
-                   to open it. Right-click shows the free space
-  Down arrow       Internet speed. Click for today's totals, right-click to switch
-                   between download and upload
-  Apps             One icon per app, with a number when it has several windows.
-                   Click or hover to pick a window. File Explorer groups too. For a
-                   game with a debug console, a click goes to the game and hovering
-                   shows both
-  Now playing      Shows up while something plays and follows what plays now. Click it
-                   for the player, then the cover or title to go to that app. Scroll
-                   to pick another one
-  Updates          Only there when some of your apps have an update. Click it to
-                   install them all
-  Checklist        To-do list with categories. Click a task for its details
-  Note             Quick notes. The square button makes the window float
-  Stopwatch        Focus timer: 25 minutes of work, 5 of break. Right-click starts
-                   it straight away
-  Scissors         Screenshot (see below). Middle-click copies text from the screen
-  Picture          Scroll through your Pictures folder, double-click to set one
-                   as your wallpaper
-  Bin              Recycle bin. Click opens it, right-click empties it (asks first)
-  Up arrow         Apps running in the background, in a small window above the bar.
-                   Alt+click one to keep it on the bar
-  Microphone       Click for the level and the device, right-click to mute. Red
-                   means muted
-  Wi-Fi, Bluetooth, volume, battery (laptops only), notifications, clock
-  Sliders          Control center: do not disturb, mute, screenshot, dark mode,
-                   calculator, night light, second screen, brightness, volume,
-                   microphone, power mode</pre>
-<h2 id="the-apps">The apps</h2>
-<pre>  Settings         Ctrl+Alt+,   Wi-Fi, Bluetooth, screen, night light, sound, power, printers,
-                   VPN, users, privacy, updates and more, all in one place. Only your PIN,
-                   face, Microsoft account and default programs open a window of Windows,
-                   because it lets no other program change them
-  Theme maker      Ctrl+Alt+.   Three colors, a ready-made theme, or the colors of your
-                   wallpaper or a picture. How big the bar is, how see-through
-                   everything is. &quot;Copy as a code&quot; is for sharing it. Changes save by
-                   themselves. The website has more, and can send colors to here
-  Picture viewer   Ctrl+Alt+6   Left and Right, scroll to zoom, R turns, H mirrors, D
-                   draws, C crops, Space starts a slideshow, Ctrl+S saves a copy.
-                   Also arrows, text, and hiding a part
-  Files            Ctrl+Alt+7   Ctrl+T new tab, Ctrl+F search, Ctrl+P preview,
-                   Ctrl+H hidden files, Alt+Up one folder up. Right-click for renaming
-                   many, folder sizes and finding the same file twice.
-                   Shift+F4 opens cmd in this folder, F4 a command line under the
-                   files. Or type cmd, powershell or any command where the folder is
-                   written. Space shows a file big, Ctrl+Z takes back a rename or a
-                   move, Ctrl+Shift+F looks inside files, Ctrl+Shift+T opens the last
-                   closed tab, Ctrl and the wheel makes the icons bigger
-  Notepad          Ctrl+Alt+8   Ctrl+F find and replace, Ctrl+G go to a line,
-                   Ctrl+D date and time. Unsaved text is still there next time.
-                   The eye shows Markdown with its layout
-  Calculator       Ctrl+Alt+9   Type or click. Also converts units, counts
-                   days between dates, and does hex and binary
-  Clock            Ctrl+Alt+Shift+T   Other cities, timers, stopwatch and alarms. Timers
-                   and alarms go on when you close it. The PC has to be on
-  Phone            Ctrl+Alt+Shift+P   Sends files and text to your phone, and gets them
-                   from it. See PHONE below
-  All our apps     Ctrl+Alt+Shift+A   Everything here in one window, with a search
-  Paint            Ctrl+Alt+Shift+B   Draw, or change a picture. Shapes, text, fill, select
-                   and move, crop, turn
-  Calendar         Ctrl+Alt+Shift+Y   Your events with a reminder. Reads and saves .ics.
-                   Or type event dentist friday 14:30 in the search
-  Notes            Ctrl+Alt+Shift+N   Stick them on the screen. Ctrl+Enter makes
-                   a box to tick, the pin keeps a note at the top
-  Music and films  Ctrl+Alt+Shift+J   Plays your folders
-  Terminal         Ctrl+Alt+Shift+H   Commands, with tabs
-  Voice recorder, Fonts and What fills the drive are in All our apps
-  Screenshots and Speed test are there too
-  Weather          Hour by hour, ten days, rain, wind, sun and air, for up to six cities
-  Money            What comes in and goes out. Type 12.50 lunch, or +800 salary. With a
-                   budget, what you pay every month, goals, a year and your bank's CSV
-  Work             A clock for each client, what you earned, and invoices as PDF. They
-                   are saved in Documents &gt; Invoices. Your times as a table for Excel
-  Prices           Coins and currencies, with a message at the price you want
-  Compare          What is different in two texts or files
-  News             Headlines from the websites you pick. Add any that has a feed
-  To-do            The list from the bar, with days, important ones and reminders.
-                   Type &quot;call Sam tomorrow !&quot; (Ctrl+Alt+Shift+G), or &quot;water the plants
-                   every friday&quot; for what comes again
-  Plans            Boards with lists of cards to drag along. Ctrl and an arrow moves one
-                   too, Ctrl+Z takes it back. Or type plan call Sam friday in the search
-  Backup           Copies of your folders on another drive. See BACKUP below
-  Birthdays        Who has one next. Tells you a week before and on the day. Takes them
-                   from contacts (.vcf), or type birthday Sam 14 May 1990 in the search
-  Quick texts      What you write again and again. Type its short word in the search and
-                   press Enter, and it is pasted where you were
-  Beats            Your own music from drums, melody and bass. Space plays, A to D change
-                   the part, a right-click on a name makes it louder or quieter
-  Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below
-  Diary            A page for every day, and how it was. Each one is a text file in
-                   Documents &gt; Diary. Or type diary met Sam in the search of the bar
-  Calm sounds      Nine sounds to mix, with a timer. See RULER AND CALM SOUNDS
-  Learn            Cards with a question and an answer: hola = hello. What you know comes
-                   back later and later. There is a desktop card for it too
-  Wallpaper maker  New wallpapers in your colors, one every day if you like. Space makes
-                   another one, Left goes back, Ctrl+S saves it
-  Change pictures  Many at once: smaller, another format, or one PDF. Yours stay as they are
-  Passwords        Makes strong ones and saves none. A copied one is gone after 45 seconds
-  Games            Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi,
-                   Chess, Solitaire, Pairs, Word, Typing, Rocks,
-                   Checkers and Tower
-  Read aloud       Copy a text and type read in the search of the bar. Again to stop it
-  Colors           Mix one, take one from the screen, find what goes with it, or make it
-                   your theme
-  Habits           What you want to do every day, and how many days in a row you did it
-  Duplicate files  The same file twice. You choose what goes to the bin
-  Task manager     Ctrl+Alt+0   Delete ends the program you picked.
-                   Right-click for priority and pause
-  Screenshot       Ctrl+Alt+4   See SCREENSHOTS below
-  Windows' own apps are all still there.</pre>
-<h2 id="your-choices">Your choices</h2>
-<pre>  The bar          Switch parts of the bar off and on, 24-hour clock, date, Celsius. What
-                   you switch off stays off, also after an update
-  My setups        Save everything you chose under a name and go back to it later. One is
-                   made by itself before each update. Can also change with day and night
-  Open windows     Every window and why it is on the bar or not. Is a game missing? Start
-                   it, look here and set it to Always. &quot;Copy this list&quot; helps if you want
-                   to report a problem
-  Desktop cards    See below
-  Routines         See below. Your reminders are there too
-  The wheel        See below
-  Shortcuts        Click the keys of one and press others. Add your own there too
-  Your time        See below
-  Extras           Game mode, screenshots, Alt+Tab, the Windows key. Win+E, Win+I, Win+R,
-                   Win+dot and Ctrl+Shift+Esc open our own apps, and the
-                   volume keys show our own display. Switch that off here if you want
-                   the ones of Windows
-  Updates and care Updates, a check with &quot;Fix it&quot; buttons, a clean-up, the biggest files</pre>
-<h2 id="desktop-cards">Desktop cards</h2>
-<pre>  Clock, weather, music, your PC, calendar, to-do list, note, countdown, pictures,
-  quick switches, internet speed, battery, drives, clocks of the world, screen time, last
-  screenshots, time that is over, speed test, habits, the moon, the year in dots, news, rain and air, diary, calm sounds, plans, backup, on the
-  desktop under your windows. Switch them on in Settings &gt; Desktop cards. Drag to move, right-click for size and choices. Lock them there so that they can't move.</pre>
-<h2 id="screenshots">Screenshots</h2>
-<pre>  Win+Shift+S      The Snipping Tool of Windows. While you choose, the edges of the screen
-                   glow in your colors. Then a small card has buttons to edit the picture,
-                   read the text in it, pin it over your windows or save it. You can also
-                   drag it from there into another program
-  Ctrl+Alt+4       The same, and so do the scissors on the bar
-  Ctrl+Alt+5       Drag over text you can't select, and it is copied. Uses the text reader
-                   of Windows, in the languages Windows has
-  Our own tool from before is still there: Settings &gt; Extras &gt; Screenshot tool &gt; Ours. The
-  glow and the card have a switch there too. With ours you can change the part you chose,
-  draw on it, and take the same part again (Ctrl+Alt+Shift+I). On Linux ours is the normal
-  one, with Super+Shift+S, and you can pick another program there. All your screenshots are in one window: type
-  screenshots in the search, or right-click the scissors. Scroll over a pinned picture to change its size,
-  double-click closes it.</pre>
-<h2 id="living-wallpaper-and-hot-corners">Living wallpaper and hot corners</h2>
-<pre>  Ctrl+Alt+Shift+K puts all open windows next to each other: pick one of eight layouts, and
-  0 puts them back. Ctrl+Alt+Shift+F switches the microphone off for every program.
-  Standby screen: a big clock, the weather and your music when you are away. Switch it on in
-  Settings &gt; Extras.
-  Stars, snow, fireflies, rain, bubbles, embers, petals or shooting stars between your wallpaper and your windows: Settings &gt; Desktop
-  cards. It rests during games, on battery and when windows cover the desktop.
-  Lost your mouse? Ctrl+Alt+Shift+U, and rings run to it.
-  Hot corners are in Settings &gt; Extras: pick what happens when the mouse waits in a corner.</pre>
-<h2 id="clipboard">Clipboard</h2>
-<pre>  Win+V or Ctrl+Alt+Shift+V shows everything you copied. Switch it on there, or in
-  Settings &gt; Extras. Type to find something. Enter pastes it, Shift+Enter without fonts and
-  colors, Ctrl+P pins it, Delete takes it away. Right-click for more. It is gone when you
-  sign out, only what you pin is saved. While it is off, Win+V opens the one of Windows.</pre>
-<h2 id="the-wheel">The wheel</h2>
-<pre>  Hold Ctrl+Alt, press the key left of 1, move the mouse to one of the eight and let go.
-  Or let go first and click it, or press 1 to 8. Right-click it to change what is on it.</pre>
-<h2 id="shelf">Shelf</h2>
-<pre>  Ctrl+Alt+Shift+S opens a small place for files, links and text. Drag them in, go to the
-  other folder or program, drag them out one by one or all at once. The copy button puts
-  what you copied on it. Files are only copied or moved when you drop them somewhere.</pre>
-<h2 id="mini-window-spotlight-and-qr-code">Mini window, spotlight and QR code</h2>
-<pre>  Ctrl+Alt+Shift+M makes the window small, in a corner and above all others. Again puts it
-  back. Ctrl+Alt+Shift+L makes everything dark but the window you use. Ctrl+Alt+Shift+Q
-  makes a QR code of the link or text you copied, for your phone.</pre>
-<h2 id="phone">Phone</h2>
-<pre>  Ctrl+Alt+Shift+P shows a code. Scan it with the camera of your phone, and a page opens
-  there. It needs no app and no account, for iPhone and Android. Pictures and files you pick
-  on the phone land in Downloads, and text is copied, ready to paste. Drop files on the
-  window to get them on the phone. In Files: right-click &gt; Send to my phone.
-  Both have to be on the same Wi-Fi. If Windows asks, allow it for private networks.
-  Everything stays in your own network, but it is not encrypted, so don't use it on a Wi-Fi
-  you share with strangers. The address is new each time and stops working when you close
-  the window, or after half an hour without anybody.</pre>
-<h2 id="ruler-and-calm-sounds">Ruler and calm sounds</h2>
-<pre>  Ctrl+Alt+Shift+R measures: hold the mouse over something and it finds the edges, or drag a
-  box. A click copies the size. In real pixels.
-  Ctrl+Alt+Shift+C plays a calm sound, and stops it again. Pick which one and how loud in
-  Settings &gt; Extras. The app Calm sounds mixes nine of them: rain, waves, campfire, stream,
-  wind, summer night, train, space and fan. It can stop by itself while you fall asleep.</pre>
-<h2 id="another-pc">Another PC</h2>
-<pre>  Settings &gt; My setups &gt; Save as a file. Open that file in the same place on the other PC,
-  with Windows or Linux, and it has your theme, bar, shortcuts, routines and wheel. Between
-  Windows and Linux, shortcuts that open a program are left out: those have other names.</pre>
-<h2 id="your-time">Your time</h2>
-<pre>  Settings &gt; Your time counts which programs you use, once you switch it on. It counts the
-  window you are using, and stops when you leave the PC for two minutes. A game or film
-  that fills the screen counts on.</pre>
-<h2 id="numbers-over-games">Numbers over games</h2>
-<pre>  Settings &gt; Extras puts processor, graphics card, heat, memory and the time in a corner
-  while you play. Ctrl+Alt+Shift+O shows them all the time. A game in exclusive full screen
-  may cover them, so set it to borderless.</pre>
-<h2 id="routines">Routines</h2>
-<pre>  When something happens, your PC does what you want. Settings &gt; Routines has a few to
-  start with. Type the name of one in the search to start it yourself.
-  &quot;Only if&quot; makes it wait for more: between two times, on some days, while a program is
-  open, in a Wi-Fi, with the charger in. All of them have to be true. &quot;Wait&quot; makes a
-  break between two things.</pre>
-<h2 id="connection">Connection</h2>
-<pre>  As long as its window is open, it asks your router and the internet (1.1.1.1, or 8.8.8.8)
-  once a second, and says in words what is wrong. With &quot;Tell me when the internet is gone&quot;
-  it asks every ten seconds without the window too, and writes every break down. That is
-  off until you turn it on. &quot;Look&quot; asks all addresses of your home network once, to show
-  who is in it. Nothing about your network is sent anywhere.</pre>
-<h2 id="backup">Backup</h2>
-<pre>  Click New backup, pick your folders and another drive, and how often. In the folder
-  &quot;Nebula backup&quot; there, Now has the newest copies and Before has what you changed or
-  deleted. They are normal files. Bring back finds one and puts it where it was, next to
-  the one that is there now. Your own folders are only read.
-  Is the drive not plugged in? Then it copies when you plug it in, and tells you when the
-  copies are getting old. Files that are only in the cloud (OneDrive) are left out.
-  A drive that is always in the PC can be lost together with it, so a USB drive that you
-  keep somewhere else is better.
-
-ALT+TAB
-  Hold Alt and tap Tab. Shift goes back, arrow keys and the mouse work too, 1 to 9 goes
-  straight to a window, the key above Tab to the next window of the same program, Delete
-  closes a window, Esc cancels. It shows the windows of all desktops. Above a program that
-  runs as administrator you get the menu of Windows. Turn it off in Settings &gt; Extras.</pre>
-<h2 id="search">Search</h2>
-<pre>  Tap the Windows key, type, press Enter. Esc or another tap closes it.
-  Shortcuts like Win+E, Win+D and Win+L work as always. Alt+Space opens it too.
-  Just type        apps, all settings, sums like 12*7.5, web, shut down
-  Reminders        remind 10 min pizza, or: remind at 17:30 call Sam. &quot;remind&quot; shows them
-                   Again and again: remind every day at 8 pills, every monday at 9
-                   trash, every 2 hours drink
-  Commands         game mode, next wallpaper, surprise colors, dark or light, keep awake,
-                   desktop icons, restart the bar, clean up, screenshot, desktop cards,
-                   clipboard, the wheel, your time, numbers in the corner,
-                   clock, new timer, shelf, QR code, phone, ruler, calm sounds, shortcuts,
-                   emoji, draw on the screen, zoom in, change copied text,
-                   new password, and the names of your routines
-  Start with one of these, then a space, for more:
-    /  files          win  open windows     cb  clipboard history
-    :  emoji          bm   bookmarks        !   close a stuck program
-    $  currency       ~    units            tz  world clock      c:  colors
-  Clipboard history has to be on in Windows (Settings &gt; System &gt; Clipboard).
-  Want the Start menu back on the Windows key? Open a terminal in this folder:
-    .\Install.bat -WindowsKey start       (-WindowsKey search turns it on again)</pre>
-<h2 id="status-panel">Status panel</h2>
-<pre>  Status       Processor, graphics card, memory, disks, internet and ping, the
-               busiest apps, sound, weather, to-do, updates and more. The line on
-               top tells you when something needs attention. &quot;Test speed&quot; measures
-               your internet and uses up to 100 MB for that. The switches are for
-               how clear everything is, game mode, glowing borders and keeping the PC awake
-  History      Graphs of the last 5 minutes
-  This PC      Your parts, screens and Windows version. The copy button copies them
-  Shortcuts    All of them
-  What's new   The same list as CHANGELOG.txt
-
-SHORTCUTS, with Ctrl+Alt (press Ctrl+Alt+/ to see them on screen)
-  S  status           T  history graphs    H  star menu        Space  all apps
-  O  weather          M  now playing       L  to-do list       N  notes
-  F  focus timer      U  wallpapers        W  Wi-Fi            B  Bluetooth
-  V  volume           K  mute microphone   I  notifications    D  calendar
-  C  control center
-  X  copy the color under the mouse        E  paste as plain text
-  1, 2, 3  window to a third of the screen Z  center the window
-  Y  see-through window, again for more    P  keep this window on top
-  Q  remember where all windows are        R  put them back, also after a restart
-  G  glowing window borders                A  keep the PC awake
-  Enter  Terminal     J  Downloads folder  ,  settings         .  theme maker
-  4  screenshot       5  copy text on the screen
-  6  picture viewer   7  files             8  notepad          9  calculator
-  0  task manager     key left of 1  the wheel
-  With Shift too:
-  V  clipboard        O  numbers           M  mini window      L  spotlight
-  T  clock            S  shelf             Q  QR code          P  phone
-  R  ruler            C  calm sounds       E  emoji and signs  D  draw on the screen
-  Z  zoom in          X  change copied text
-  Change any of them in Settings &gt; Shortcuts, or add your own for apps, folders, websites,
-  or a text to type for you. They work at once.</pre>
-<h2 id="the-theme-inside-your-apps">The theme, inside your apps</h2>
-<pre>  Real themes are added to these when they are on your PC:
-    Terminal, VS Code   nothing to do
-    OBS 30.2 or newer   nothing to do if OBS was closed. Otherwise pick
-                        NebulaMapper in Settings &gt; Appearance &gt; Style
-    Discord             only with Vencord or Vesktop, which are not made by
-                        Discord and are against its rules. Not installed for you
-    Brave, Chrome, Edge double-click Browser-Theme.bat and follow the four steps
-  Installed one of these later? Run Update.bat.
-  Other apps keep their own colors inside, because they can't load a theme.
-
-  App icons on the bar, in search and in the tray are blue, violet and crimson.
-  Windows goes to dark mode with violet highlights and title bars. Some apps notice
-  this only after you sign out and in again.
-
-  To turn parts off, open a terminal in this folder:
-    .\Install.bat -AppThemes off          (-AppThemes on turns it on again)
-    .\Install.bat -Icons original         (-Icons nebula turns it on again)
-    .\Install.bat -Colors keep            (-Colors theme turns it on again)
-  Other colors? Use the theme maker.</pre>
-<h2 id="updates">Updates</h2>
-<pre>- They come from github.com/GalaxyFSRP1/Nebula-Taskbar. Only install this if you trust
-  the owner of that page, because updates run on your PC without asking.
-- They are installed right after you sign in, or when nobody has used the PC for 5
-  minutes. The bar goes away for a moment. Never during a game, a full-screen video, or
-  while one of the NebulaMapper apps is open.
-- Every file is checked before it is used. If the new version does not start, the one you
-  had comes back.
-- If Windows has to give permission, you see a message above the bar. Click it to install.
-- To do it now: Settings &gt; Updates and care &gt; Check now, or double-click Update.bat.
-- To turn it off: the switch right below that button.
-- What happened is in %LOCALAPPDATA%\VioletTaskbar\update\update.log</pre>
-<h2 id="smaller-screens">Smaller screens</h2>
-<pre>On smaller screens the installer leaves out some widgets so everything fits.
-To choose yourself, open a terminal in this folder and run one of these:
-  .\Install.bat -Size full
-  .\Install.bat -Size large
-  .\Install.bat -Size medium
-  .\Install.bat -Size small
-Updates remember the size you picked.</pre>
-<h2 id="good-to-know">Good to know</h2>
-<pre>- A shortcut does nothing? Look in Settings &gt; Shortcuts. One with a warning sign has the
-  same keys as another one: click them and press others. While a program that runs as
-  administrator is in front, keys that another program uses too don't reach the taskbar.
-- Wi-Fi list empty? Windows needs Location turned on to list networks.
-- Bar too small or too big? Change it in the theme maker.
-- An app or game is missing on the bar? See Settings &gt; Open windows.
-- The bar rests while a game or video fills the screen. Turn that off in Settings &gt; Nebula
-  theme.
-- A part of the bar is missing? When it is full, some parts make room for your apps:
-  internet speed first, then the bin, wallpapers and disk. They come back by themselves.
-- A game stands still and only its debug console moves or shows? A click inside a console
-  pauses the game. Click the console and press Esc.
-- No nine dots, heart or new apps? They need the permission that Windows asks for
-  during the install. Run Update.bat again and click Yes.
-- Celsius: Settings &gt; The bar.
-
-SETTINGS FILES, in  %USERPROFILE%\.config\yasb
-  config.yaml   What is on the bar
-  styles.css    How it looks. --opacity near the top sets how see-through the bar
-                is: 0.25 is 75% see-through, 1 is solid. The theme maker sets
-                this for the popups and apps too
-  my-style.css  Your own look. Updates never touch this file
-  shortcuts.txt Your own shortcuts. Updates only add the ones that are new
-
-Updates replace config.yaml and styles.css. They carry over your theme, your star menu, the
-parts you took out and every single value you changed in config.yaml. Widgets you added
-yourself and changes in styles.css are not carried over (use my-style.css for those). Your
-old files are in %LOCALAPPDATA%\VioletTaskbar\previous.
-To start again with fresh settings: .\Install.bat -Reset</pre>
-<h2 id="what-it-changes-on-your-pc">What it changes on your PC</h2>
-<pre>- Installs YASB 2.1.0, a free open-source bar for Windows (github.com/amnweb/yasb)
-- Replaces your YASB settings, if you had any (they are backed up)
-- Changes one file of YASB (lib\library.zip) for the colored icons, app drawer,
-  status panel and the apps, and adds nebula.exe, which is a copy of yasb.exe that
-  starts the apps. This needs permission once. The original is kept next to it. What
-  changed is readable in files\patch\source
-- Opens a page for your phone in your own network, only while the Phone window is open
-- Adds the apps to your Start menu. They keep running in the background for Alt+Tab,
-  which takes roughly 200 MB of memory
-- Lets your account change those files (library.zip, its original and nebula.exe), so that
-  updates don't need permission each time. The rest of YASB stays protected
-- Keeps a copy of itself in %LOCALAPPDATA%\VioletTaskbar\app, for updates. The .msi also
-  keeps its files in %LOCALAPPDATA%\NebulaMapper Setup
-- Asks GitHub every 3 hours for the newest version number. Nothing about you or your PC is
-  sent along
-- Sets dark mode, the accent color and title bar colors. The old values are saved
-- Adds a theme to Terminal, VS Code, OBS and Vencord if you have them, and picks it
-  there. Uninstall puts your old choice back
-- Adds 3 fonts for your user account
-- Adds virtual desktops until you have 5 (.\Install.bat -NoDesktops skips this)
-- Hides the Windows taskbar while the new bar is running. If the bar ever
-  closes, the Windows taskbar comes back by itself after a few seconds.
-- Listens for the Windows key so that a tap opens search, and for Alt+Tab. No keys
-  are saved or sent anywhere.
-- While the status panel is open, checks the internet by connecting to 1.1.1.1. The
-  speed test downloads from Cloudflare, only when you click it
-- Labels File Explorer windows so the bar can group them. Because of that, right-
-  clicking File Explorer on the bar shows the normal menu, without pinned folders.
-- Starts both when you sign in</pre>
+<div class="part" id="start-here"><h2>Start here</h2>
+<p>NEBULAMAPPER TASKBAR for Windows 11 and Linux</p>
+<p>This text is about Windows. The one for Linux is linux/README-LINUX.txt. What the parts of the bar and the apps do is the same on both.</p>
+<dl>
+<div><dt>INSTALL</dt><dd>Open NebulaMapper-Taskbar.msi, or double-click Install.bat if you have the zip. Click Yes if Windows asks.</dd></div>
+<div><dt>UPDATE</dt><dd>Nothing to do. It looks for new versions on GitHub every 3 hours and after you sign in, and installs them by itself. Your settings stay. You can turn that off in Settings &gt; Updates and care. More under UPDATES below. Coming from version 9.0 or older? Run Update.bat once.</dd></div>
+<div><dt>UNDO</dt><dd>Windows Settings &gt; Apps &gt; NebulaMapper Taskbar &gt; Uninstall. Or double-click Uninstall.bat.</dd></div>
+</dl>
+<p>If Windows shows &quot;Windows protected your PC&quot;, click More info &gt; Run anyway.</p>
+</div>
+<div class="part" id="what-s-on-the-bar-left-to-right"><h2>What's on the bar, left to right</h2>
+<dl>
+<div><dt>Star</dt><dd>The apps below, your folders, sleep, restart, shut down</dd></div>
+<div><dt>Nine dots</dt><dd>All your apps, in folders like on a phone. It fills itself. Drag to reorder, right-click for more. Also <kbd>Ctrl+Alt+Space</kbd></dd></div>
+<div><dt>Magnifier</dt><dd>Search. Tap the Windows key to open it (see below)</dd></div>
+<div><dt>Two windows</dt><dd>Everything you have open, as live pictures. Also <kbd>Alt+`</kbd> (the key under Esc)</dd></div>
+<div><dt>Heart</dt><dd>Status of your PC, all in one panel (see below). Also <kbd>Ctrl+Alt+S</kbd>. Right-click shows all the shortcuts. Turns red when something needs attention; hover over it to see what</dd></div>
+<div><dt>1 to 5</dt><dd>Desktops. Right-click one to rename it</dd></div>
+<div><dt>Weather</dt><dd>Click it once and pick your city</dd></div>
+<div><dt>CPU, GPU, RAM</dt><dd>Rings that fill up. Click for live graphs. The number turns red under heavy load. Right-click opens the task manager</dd></div>
+<div><dt>DISK</dt><dd>How full your C drive is. Click to see all drives, then click one to open it. Right-click shows the free space</dd></div>
+<div><dt>Down arrow</dt><dd>Internet speed. Click for today's totals, right-click to switch between download and upload</dd></div>
+<div><dt>Apps</dt><dd>One icon per app, with a number when it has several windows. Click or hover to pick a window. File Explorer groups too. For a game with a debug console, a click goes to the game and hovering shows both</dd></div>
+<div><dt>Now playing</dt><dd>Shows up while something plays and follows what plays now. Click it for the player, then the cover or title to go to that app. Scroll to pick another one</dd></div>
+<div><dt>Updates</dt><dd>Only there when some of your apps have an update. Click it to install them all</dd></div>
+<div><dt>Checklist</dt><dd>To-do list with categories. Click a task for its details</dd></div>
+<div><dt>Note</dt><dd>Quick notes. The square button makes the window float</dd></div>
+<div><dt>Stopwatch</dt><dd>Focus timer: 25 minutes of work, 5 of break. Right-click starts it straight away</dd></div>
+<div><dt>Scissors</dt><dd>Screenshot (see below). Middle-click copies text from the screen</dd></div>
+<div><dt>Picture</dt><dd>Scroll through your Pictures folder, double-click to set one as your wallpaper</dd></div>
+<div><dt>Bin</dt><dd>Recycle bin. Click opens it, right-click empties it (asks first)</dd></div>
+<div><dt>Up arrow</dt><dd>Apps running in the background, in a small window above the bar. <kbd>Alt+click</kbd> one to keep it on the bar</dd></div>
+<div><dt>Microphone</dt><dd>Click for the level and the device, right-click to mute. Red means muted</dd></div>
+</dl>
+<p>Wi-Fi, Bluetooth, volume, battery (laptops only), notifications, clock</p>
+<dl>
+<div><dt>Sliders</dt><dd>Control center: do not disturb, mute, screenshot, dark mode, calculator, night light, second screen, brightness, volume, microphone, power mode</dd></div>
+</dl>
+</div>
+<div class="part" id="the-apps"><h2>The apps</h2>
+<dl>
+<div id="app-settings"><dt>Settings</dt><dd><kbd>Ctrl+Alt+,</kbd> Wi-Fi, Bluetooth, screen, night light, sound, power, printers, VPN, users, privacy, updates and more, all in one place. Only your PIN, face, Microsoft account and default programs open a window of Windows, because it lets no other program change them</dd></div>
+<div id="app-theme-maker"><dt>Theme maker</dt><dd><kbd>Ctrl+Alt+.</kbd> Three colors, a ready-made theme, or the colors of your wallpaper or a picture. How big the bar is, how see-through everything is. &quot;Copy as a code&quot; is for sharing it. Changes save by themselves. The website has more, and can send colors to here</dd></div>
+<div id="app-picture-viewer"><dt>Picture viewer</dt><dd><kbd>Ctrl+Alt+6</kbd> Left and Right, scroll to zoom, R turns, H mirrors, D draws, C crops, Space starts a slideshow, <kbd>Ctrl+S</kbd> saves a copy. Also arrows, text, and hiding a part</dd></div>
+<div id="app-files"><dt>Files</dt><dd><kbd>Ctrl+Alt+7</kbd> <kbd>Ctrl+T</kbd> new tab, <kbd>Ctrl+F</kbd> search, <kbd>Ctrl+P</kbd> preview, <kbd>Ctrl+H</kbd> hidden files, <kbd>Alt+Up</kbd> one folder up. Right-click for renaming many, folder sizes and finding the same file twice. <kbd>Shift+F4</kbd> opens cmd in this folder, F4 a command line under the files. Or type cmd, powershell or any command where the folder is written. Space shows a file big, <kbd>Ctrl+Z</kbd> takes back a rename or a move, <kbd>Ctrl+Shift+F</kbd> looks inside files, <kbd>Ctrl+Shift+T</kbd> opens the last closed tab, Ctrl and the wheel makes the icons bigger</dd></div>
+<div id="app-notepad"><dt>Notepad</dt><dd><kbd>Ctrl+Alt+8</kbd> <kbd>Ctrl+F</kbd> find and replace, <kbd>Ctrl+G</kbd> go to a line, <kbd>Ctrl+D</kbd> date and time. Unsaved text is still there next time. The eye shows Markdown with its layout</dd></div>
+<div id="app-calculator"><dt>Calculator</dt><dd><kbd>Ctrl+Alt+9</kbd> Type or click. Also converts units, counts days between dates, and does hex and binary</dd></div>
+<div id="app-clock"><dt>Clock</dt><dd><kbd>Ctrl+Alt+Shift+T</kbd> Other cities, timers, stopwatch and alarms. Timers and alarms go on when you close it. The PC has to be on</dd></div>
+<div id="app-phone"><dt>Phone</dt><dd><kbd>Ctrl+Alt+Shift+P</kbd> Sends files and text to your phone, and gets them from it. See PHONE below</dd></div>
+<div id="app-all-our-apps"><dt>All our apps</dt><dd><kbd>Ctrl+Alt+Shift+A</kbd> Everything here in one window, with a search</dd></div>
+<div id="app-paint"><dt>Paint</dt><dd><kbd>Ctrl+Alt+Shift+B</kbd> Draw, or change a picture. Shapes, text, fill, select and move, crop, turn</dd></div>
+<div id="app-calendar"><dt>Calendar</dt><dd><kbd>Ctrl+Alt+Shift+Y</kbd> Your events with a reminder. Reads and saves .ics. Or type event dentist friday 14:30 in the search</dd></div>
+<div id="app-notes"><dt>Notes</dt><dd><kbd>Ctrl+Alt+Shift+N</kbd> Stick them on the screen. <kbd>Ctrl+Enter</kbd> makes a box to tick, the pin keeps a note at the top</dd></div>
+<div id="app-music-and-films"><dt>Music and films</dt><dd><kbd>Ctrl+Alt+Shift+J</kbd> Plays your folders</dd></div>
+<div id="app-terminal"><dt>Terminal</dt><dd><kbd>Ctrl+Alt+Shift+H</kbd> Commands, with tabs</dd></div>
+<div id="app-voice-recorder"><dt>Voice recorder</dt><dd>Saves what the microphone hears. It is in All our apps</dd></div>
+<div id="app-fonts"><dt>Fonts</dt><dd>Your own words in every font you have</dd></div>
+<div id="app-what-fills-the-drive"><dt>What fills the drive</dt><dd>The folders of a drive as blocks. The bigger, the more room</dd></div>
+<div id="app-screenshots"><dt>Screenshots</dt><dd>All you took, in one place</dd></div>
+<div id="app-speed-test"><dt>Speed test</dt><dd>How fast your internet is, and how it was before</dd></div>
+<div id="app-weather"><dt>Weather</dt><dd>Hour by hour, ten days, rain, wind, sun and air, for up to six cities</dd></div>
+<div id="app-money"><dt>Money</dt><dd>What comes in and goes out. Type 12.50 lunch, or +800 salary. With a budget, what you pay every month, goals, a year and your bank's CSV</dd></div>
+<div id="app-work"><dt>Work</dt><dd>A clock for each client, what you earned, and invoices as PDF. They are saved in Documents &gt; Invoices. Your times as a table for Excel</dd></div>
+<div id="app-prices"><dt>Prices</dt><dd>Coins and currencies, with a message at the price you want</dd></div>
+<div id="app-compare"><dt>Compare</dt><dd>What is different in two texts or files</dd></div>
+<div id="app-news"><dt>News</dt><dd>Headlines from the websites you pick. Add any that has a feed</dd></div>
+<div id="app-to-do"><dt>To-do</dt><dd>The list from the bar, with days, important ones and reminders. Type &quot;call Sam tomorrow !&quot; (<kbd>Ctrl+Alt+Shift+G</kbd>), or &quot;water the plants every friday&quot; for what comes again</dd></div>
+<div id="app-plans"><dt>Plans</dt><dd>Boards with lists of cards to drag along. Ctrl and an arrow moves one too, <kbd>Ctrl+Z</kbd> takes it back. Or type plan call Sam friday in the search</dd></div>
+<div id="app-backup"><dt>Backup</dt><dd>Copies of your folders on another drive. See BACKUP below</dd></div>
+<div id="app-birthdays"><dt>Birthdays</dt><dd>Who has one next. Tells you a week before and on the day. Takes them from contacts (.vcf), or type birthday Sam 14 May 1990 in the search</dd></div>
+<div id="app-quick-texts"><dt>Quick texts</dt><dd>What you write again and again. Type its short word in the search and press Enter, and it is pasted where you were</dd></div>
+<div id="app-beats"><dt>Beats</dt><dd>Your own music from drums, melody and bass. Space plays, A to D change the part, a right-click on a name makes it louder or quieter</dd></div>
+<div id="app-connection"><dt>Connection</dt><dd>Is it the Wi-Fi, the router or the line? See CONNECTION below</dd></div>
+<div id="app-pdf"><dt>PDF</dt><dd>Puts PDFs and pictures together, takes pages out, turns them, makes the file smaller. Write which pages: 1-3, 7, last. Or right-click PDFs in Files. A locked one has to be printed as a PDF first</dd></div>
+<div id="app-tidy"><dt>Tidy</dt><dd>Puts the files of a full folder into folders. You see it first, and can take it back. See TIDY below</dd></div>
+<div id="app-ideas"><dt>Ideas</dt><dd>Mind maps. Just type. Tab makes a branch, Enter one more beside it, arrows walk around, Space folds a branch, <kbd>Ctrl+Enter</kbd> marks it as done, Del deletes, <kbd>Ctrl+Z</kbd> takes back. Drag one to another to move it there. Or type idea summer trip in the search</dd></div>
+<div id="app-recipes"><dt>Recipes</dt><dd>From many recipe websites, or typed in. Counts for more or fewer people, in cups or grams, and shows step by step with timers. Or type recipe eggs milk in the search to see what you can make</dd></div>
+<div id="app-diary"><dt>Diary</dt><dd>A page for every day, and how it was. Each one is a text file in Documents &gt; Diary. Or type diary met Sam in the search of the bar</dd></div>
+<div id="app-calm-sounds"><dt>Calm sounds</dt><dd>Nine sounds to mix, with a timer. See RULER AND CALM SOUNDS</dd></div>
+<div id="app-learn"><dt>Learn</dt><dd>Cards with a question and an answer: hola = hello. What you know comes back later and later. There is a desktop card for it too</dd></div>
+<div id="app-wallpaper-maker"><dt>Wallpaper maker</dt><dd>New wallpapers in your colors, one every day if you like. Space makes another one, Left goes back, <kbd>Ctrl+S</kbd> saves it</dd></div>
+<div id="app-change-pictures"><dt>Change pictures</dt><dd>Many at once: smaller, another format, or one PDF. Yours stay as they are</dd></div>
+<div id="app-passwords"><dt>Passwords</dt><dd>Makes strong ones and saves none. A copied one is gone after 45 seconds</dd></div>
+<div id="app-games"><dt>Games</dt><dd>Blocks, Bricks, Snake, 2048, Mines, Sudoku, Four in a row, Reversi, Chess, Solitaire, Pairs, Word, Typing, Rocks, Checkers and Tower</dd></div>
+<div id="app-read-aloud"><dt>Read aloud</dt><dd>Copy a text and type read in the search of the bar. Again to stop it</dd></div>
+<div id="app-colors"><dt>Colors</dt><dd>Mix one, take one from the screen, find what goes with it, or make it your theme</dd></div>
+<div id="app-habits"><dt>Habits</dt><dd>What you want to do every day, and how many days in a row you did it</dd></div>
+<div id="app-duplicate-files"><dt>Duplicate files</dt><dd>The same file twice. You choose what goes to the bin</dd></div>
+<div id="app-task-manager"><dt>Task manager</dt><dd><kbd>Ctrl+Alt+0</kbd> Delete ends the program you picked. Right-click for priority and pause</dd></div>
+<div id="app-screenshot"><dt>Screenshot</dt><dd><kbd>Ctrl+Alt+4</kbd> See SCREENSHOTS below</dd></div>
+</dl>
+<p>Windows' own apps are all still there.</p>
+</div>
+<div class="part" id="your-choices"><h2>Your choices</h2>
+<dl>
+<div><dt>The bar</dt><dd>Switch parts of the bar off and on, 24-hour clock, date, Celsius. What you switch off stays off, also after an update</dd></div>
+<div><dt>My setups</dt><dd>Save everything you chose under a name and go back to it later. One is made by itself before each update. Can also change with day and night</dd></div>
+<div><dt>Open windows</dt><dd>Every window and why it is on the bar or not. Is a game missing? Start it, look here and set it to Always. &quot;Copy this list&quot; helps if you want to report a problem</dd></div>
+<div><dt>Desktop cards</dt><dd>See below</dd></div>
+<div><dt>Routines</dt><dd>See below. Your reminders are there too</dd></div>
+<div><dt>The wheel</dt><dd>See below</dd></div>
+<div><dt>Shortcuts</dt><dd>Click the keys of one and press others. Add your own there too</dd></div>
+<div><dt>Your time</dt><dd>See below</dd></div>
+<div><dt>Extras</dt><dd>Game mode, screenshots, <kbd>Alt+Tab</kbd>, the Windows key. <kbd>Win+E</kbd>, <kbd>Win+I</kbd>, <kbd>Win+R</kbd>, <kbd>Win+dot</kbd> and <kbd>Ctrl+Shift+Esc</kbd> open our own apps, and the volume keys show our own display. Switch that off here if you want the ones of Windows</dd></div>
+</dl>
+<p>Updates and care Updates, a check with &quot;Fix it&quot; buttons, a clean-up, the biggest files</p>
+</div>
+<div class="part" id="desktop-cards"><h2>Desktop cards</h2>
+<p>Clock, weather, music, your PC, calendar, to-do list, note, countdown, pictures, quick switches, internet speed, battery, drives, clocks of the world, screen time, last screenshots, time that is over, speed test, habits, the moon, the year in dots, news, rain and air, diary, calm sounds, plans, backup, on the desktop under your windows. Switch them on in Settings &gt; Desktop cards. Drag to move, right-click for size and choices. Lock them there so that they can't move.</p>
+</div>
+<div class="part" id="screenshots"><h2>Screenshots</h2>
+<dl>
+<div><dt><kbd>Win+Shift+S</kbd></dt><dd>The Snipping Tool of Windows. While you choose, the edges of the screen glow in your colors. Then a small card has buttons to edit the picture, read the text in it, pin it over your windows or save it. You can also drag it from there into another program</dd></div>
+<div><dt><kbd>Ctrl+Alt+4</kbd></dt><dd>The same, and so do the scissors on the bar</dd></div>
+<div><dt><kbd>Ctrl+Alt+5</kbd></dt><dd>Drag over text you can't select, and it is copied. Uses the text reader of Windows, in the languages Windows has</dd></div>
+</dl>
+<p>Our own tool from before is still there: Settings &gt; Extras &gt; Screenshot tool &gt; Ours. The glow and the card have a switch there too. With ours you can change the part you chose, draw on it, and take the same part again (<kbd>Ctrl+Alt+Shift+I</kbd>). On Linux ours is the normal one, with <kbd>Super+Shift+S</kbd>, and you can pick another program there. All your screenshots are in one window: type screenshots in the search, or right-click the scissors. Scroll over a pinned picture to change its size, double-click closes it.</p>
+</div>
+<div class="part" id="living-wallpaper-and-hot-corners"><h2>Living wallpaper and hot corners</h2>
+<p><kbd>Ctrl+Alt+Shift+K</kbd> puts all open windows next to each other: pick one of eight layouts, and 0 puts them back. <kbd>Ctrl+Alt+Shift+F</kbd> switches the microphone off for every program. Standby screen: a big clock, the weather and your music when you are away. Switch it on in Settings &gt; Extras. Stars, snow, fireflies, rain, bubbles, embers, petals or shooting stars between your wallpaper and your windows: Settings &gt; Desktop cards. It rests during games, on battery and when windows cover the desktop. Lost your mouse? <kbd>Ctrl+Alt+Shift+U</kbd>, and rings run to it. Hot corners are in Settings &gt; Extras: pick what happens when the mouse waits in a corner.</p>
+</div>
+<div class="part" id="clipboard"><h2>Clipboard</h2>
+<p><kbd>Win+V</kbd> or <kbd>Ctrl+Alt+Shift+V</kbd> shows everything you copied. Switch it on there, or in Settings &gt; Extras. Type to find something. Enter pastes it, <kbd>Shift+Enter</kbd> without fonts and colors, <kbd>Ctrl+P</kbd> pins it, Delete takes it away. Right-click for more. It is gone when you sign out, only what you pin is saved. While it is off, <kbd>Win+V</kbd> opens the one of Windows.</p>
+</div>
+<div class="part" id="the-wheel"><h2>The wheel</h2>
+<p>Hold <kbd>Ctrl+Alt</kbd>, press the key left of 1, move the mouse to one of the eight and let go. Or let go first and click it, or press 1 to 8. Right-click it to change what is on it.</p>
+</div>
+<div class="part" id="shelf"><h2>Shelf</h2>
+<p><kbd>Ctrl+Alt+Shift+S</kbd> opens a small place for files, links and text. Drag them in, go to the other folder or program, drag them out one by one or all at once. The copy button puts what you copied on it. Files are only copied or moved when you drop them somewhere.</p>
+</div>
+<div class="part" id="mini-window-spotlight-and-qr-code"><h2>Mini window, spotlight and QR code</h2>
+<p><kbd>Ctrl+Alt+Shift+M</kbd> makes the window small, in a corner and above all others. Again puts it back. <kbd>Ctrl+Alt+Shift+L</kbd> makes everything dark but the window you use. <kbd>Ctrl+Alt+Shift+Q</kbd> makes a QR code of the link or text you copied, for your phone.</p>
+</div>
+<div class="part" id="phone"><h2>Phone</h2>
+<p><kbd>Ctrl+Alt+Shift+P</kbd> shows a code. Scan it with the camera of your phone, and a page opens there. It needs no app and no account, for iPhone and Android. Pictures and files you pick on the phone land in Downloads, and text is copied, ready to paste. Drop files on the window to get them on the phone. In Files: right-click &gt; Send to my phone. Both have to be on the same Wi-Fi. If Windows asks, allow it for private networks. Everything stays in your own network, but it is not encrypted, so don't use it on a Wi-Fi you share with strangers. The address is new each time and stops working when you close the window, or after half an hour without anybody.</p>
+</div>
+<div class="part" id="ruler-and-calm-sounds"><h2>Ruler and calm sounds</h2>
+<p><kbd>Ctrl+Alt+Shift+R</kbd> measures: hold the mouse over something and it finds the edges, or drag a box. A click copies the size. In real pixels. <kbd>Ctrl+Alt+Shift+C</kbd> plays a calm sound, and stops it again. Pick which one and how loud in Settings &gt; Extras. The app Calm sounds mixes nine of them: rain, waves, campfire, stream, wind, summer night, train, space and fan. It can stop by itself while you fall asleep.</p>
+</div>
+<div class="part" id="another-pc"><h2>Another PC</h2>
+<p>Settings &gt; My setups &gt; Save as a file. Open that file in the same place on the other PC, with Windows or Linux, and it has your theme, bar, shortcuts, routines and wheel. Between Windows and Linux, shortcuts that open a program are left out: those have other names.</p>
+</div>
+<div class="part" id="your-time"><h2>Your time</h2>
+<p>Settings &gt; Your time counts which programs you use, once you switch it on. It counts the window you are using, and stops when you leave the PC for two minutes. A game or film that fills the screen counts on.</p>
+</div>
+<div class="part" id="numbers-over-games"><h2>Numbers over games</h2>
+<p>Settings &gt; Extras puts processor, graphics card, heat, memory and the time in a corner while you play. <kbd>Ctrl+Alt+Shift+O</kbd> shows them all the time. A game in exclusive full screen may cover them, so set it to borderless.</p>
+</div>
+<div class="part" id="routines"><h2>Routines</h2>
+<p>When something happens, your PC does what you want. Settings &gt; Routines has a few to start with. Type the name of one in the search to start it yourself. &quot;Only if&quot; makes it wait for more: between two times, on some days, while a program is open, in a Wi-Fi, with the charger in. All of them have to be true. &quot;Wait&quot; makes a break between two things.</p>
+<p>TIDY It looks at the single files of one folder, Downloads if you pick no other. Nothing is deleted and nothing is written over: a second photo.jpg becomes photo (2).jpg. Folders, shortcuts, hidden files, unfinished downloads and what changed in the last two minutes stay where they are, and it refuses folders of Windows and of programs. &quot;Take it back&quot; works for the last three times. By itself it only runs when you switch that on: once a day, with files older than a week.</p>
+</div>
+<div class="part" id="connection"><h2>Connection</h2>
+<p>As long as its window is open, it asks your router and the internet (1.1.1.1, or 8.8.8.8) once a second, and says in words what is wrong. With &quot;Tell me when the internet is gone&quot; it asks every ten seconds without the window too, and writes every break down. That is off until you turn it on. &quot;Look&quot; asks all addresses of your home network once, to show who is in it. Nothing about your network is sent anywhere.</p>
+</div>
+<div class="part" id="backup"><h2>Backup</h2>
+<p>Click New backup, pick your folders and another drive, and how often. In the folder &quot;Nebula backup&quot; there, Now has the newest copies and Before has what you changed or deleted. They are normal files. Bring back finds one and puts it where it was, next to the one that is there now. Your own folders are only read. Is the drive not plugged in? Then it copies when you plug it in, and tells you when the copies are getting old. Files that are only in the cloud (OneDrive) are left out. A drive that is always in the PC can be lost together with it, so a USB drive that you keep somewhere else is better.</p>
+<p>ALT+TAB Hold Alt and tap Tab. Shift goes back, arrow keys and the mouse work too, 1 to 9 goes straight to a window, the key above Tab to the next window of the same program, Delete closes a window, Esc cancels. It shows the windows of all desktops. Above a program that runs as administrator you get the menu of Windows. Turn it off in Settings &gt; Extras.</p>
+</div>
+<div class="part" id="search"><h2>Search</h2>
+<p>Tap the Windows key, type, press Enter. Esc or another tap closes it. Shortcuts like <kbd>Win+E</kbd>, <kbd>Win+D</kbd> and <kbd>Win+L</kbd> work as always. <kbd>Alt+Space</kbd> opens it too.</p>
+<dl>
+<div><dt>Just type</dt><dd>apps, all settings, sums like 12*7.5, web, shut down</dd></div>
+<div><dt>Reminders</dt><dd>remind 10 min pizza, or: remind at 17:30 call Sam. &quot;remind&quot; shows them Again and again: remind every day at 8 pills, every monday at 9 trash, every 2 hours drink</dd></div>
+<div><dt>Commands</dt><dd>game mode, next wallpaper, surprise colors, dark or light, keep awake, desktop icons, restart the bar, clean up, screenshot, desktop cards, clipboard, the wheel, your time, numbers in the corner, clock, new timer, shelf, QR code, phone, ruler, calm sounds, shortcuts, emoji, draw on the screen, zoom in, change copied text, new password, and the names of your routines</dd></div>
+</dl>
+<p>Start with one of these, then a space, for more:</p>
+<dl class="keys">
+<div><dt><kbd>/</kbd></dt><dd>files</dd></div>
+<div><dt><kbd>win</kbd></dt><dd>open windows</dd></div>
+<div><dt><kbd>cb</kbd></dt><dd>clipboard history</dd></div>
+<div><dt><kbd>:</kbd></dt><dd>emoji</dd></div>
+<div><dt><kbd>bm</kbd></dt><dd>bookmarks</dd></div>
+<div><dt><kbd>!</kbd></dt><dd>close a stuck program</dd></div>
+<div><dt><kbd>$</kbd></dt><dd>currency</dd></div>
+<div><dt><kbd>~</kbd></dt><dd>units</dd></div>
+<div><dt><kbd>tz</kbd></dt><dd>world clock</dd></div>
+<div><dt><kbd>c:</kbd></dt><dd>colors</dd></div>
+</dl>
+<p>Clipboard history has to be on in Windows (Settings &gt; System &gt; Clipboard). Want the Start menu back on the Windows key? Open a terminal in this folder:</p>
+<pre>.\Install.bat -WindowsKey start       (-WindowsKey search turns it on again)
+</pre>
+</div>
+<div class="part" id="status-panel"><h2>Status panel</h2>
+<dl>
+<div><dt>Status</dt><dd>Processor, graphics card, memory, disks, internet and ping, the busiest apps, sound, weather, to-do, updates and more. The line on top tells you when something needs attention. &quot;Test speed&quot; measures your internet and uses up to 100 MB for that. The switches are for how clear everything is, game mode, glowing borders and keeping the PC awake</dd></div>
+<div><dt>History</dt><dd>Graphs of the last 5 minutes</dd></div>
+<div><dt>This PC</dt><dd>Your parts, screens and Windows version. The copy button copies them</dd></div>
+<div><dt>Shortcuts</dt><dd>All of them</dd></div>
+<div><dt>What's new</dt><dd>The same list as CHANGELOG.txt</dd></div>
+</dl>
+<p>SHORTCUTS, with <kbd>Ctrl+Alt</kbd> (press <kbd>Ctrl+Alt+/</kbd> to see them on screen)</p>
+<dl class="keys">
+<div><dt><kbd>S</kbd></dt><dd>status</dd></div>
+<div><dt><kbd>T</kbd></dt><dd>history graphs</dd></div>
+<div><dt><kbd>H</kbd></dt><dd>star menu</dd></div>
+<div><dt><kbd>Space</kbd></dt><dd>all apps</dd></div>
+<div><dt><kbd>O</kbd></dt><dd>weather</dd></div>
+<div><dt><kbd>M</kbd></dt><dd>now playing</dd></div>
+<div><dt><kbd>L</kbd></dt><dd>to-do list</dd></div>
+<div><dt><kbd>N</kbd></dt><dd>notes</dd></div>
+<div><dt><kbd>F</kbd></dt><dd>focus timer</dd></div>
+<div><dt><kbd>U</kbd></dt><dd>wallpapers</dd></div>
+<div><dt><kbd>W</kbd></dt><dd>Wi-Fi</dd></div>
+<div><dt><kbd>B</kbd></dt><dd>Bluetooth</dd></div>
+<div><dt><kbd>V</kbd></dt><dd>volume</dd></div>
+<div><dt><kbd>K</kbd></dt><dd>mute microphone</dd></div>
+<div><dt><kbd>I</kbd></dt><dd>notifications</dd></div>
+<div><dt><kbd>D</kbd></dt><dd>calendar</dd></div>
+<div><dt><kbd>C</kbd></dt><dd>control center</dd></div>
+<div><dt><kbd>X</kbd></dt><dd>copy the color under the mouse</dd></div>
+<div><dt><kbd>E</kbd></dt><dd>paste as plain text</dd></div>
+<div><dt><kbd>1, 2, 3</kbd></dt><dd>window to a third of the screen</dd></div>
+<div><dt><kbd>Z</kbd></dt><dd>center the window</dd></div>
+<div><dt><kbd>Y</kbd></dt><dd>see-through window, again for more</dd></div>
+<div><dt><kbd>P</kbd></dt><dd>keep this window on top</dd></div>
+<div><dt><kbd>Q</kbd></dt><dd>remember where all windows are</dd></div>
+<div><dt><kbd>R</kbd></dt><dd>put them back, also after a restart</dd></div>
+<div><dt><kbd>G</kbd></dt><dd>glowing window borders</dd></div>
+<div><dt><kbd>A</kbd></dt><dd>keep the PC awake</dd></div>
+<div><dt><kbd>Enter</kbd></dt><dd>Terminal</dd></div>
+<div><dt><kbd>J</kbd></dt><dd>Downloads folder</dd></div>
+<div><dt><kbd>,</kbd></dt><dd>settings</dd></div>
+<div><dt><kbd>.</kbd></dt><dd>theme maker</dd></div>
+<div><dt><kbd>4</kbd></dt><dd>screenshot</dd></div>
+<div><dt><kbd>5</kbd></dt><dd>copy text on the screen</dd></div>
+<div><dt><kbd>6</kbd></dt><dd>picture viewer</dd></div>
+<div><dt><kbd>7</kbd></dt><dd>files</dd></div>
+<div><dt><kbd>8</kbd></dt><dd>notepad</dd></div>
+<div><dt><kbd>9</kbd></dt><dd>calculator</dd></div>
+<div><dt><kbd>0</kbd></dt><dd>task manager</dd></div>
+<div><dt><kbd>key left of 1</kbd></dt><dd>the wheel</dd></div>
+</dl>
+<p>With Shift too:</p>
+<dl class="keys">
+<div><dt><kbd>V</kbd></dt><dd>clipboard</dd></div>
+<div><dt><kbd>O</kbd></dt><dd>numbers</dd></div>
+<div><dt><kbd>M</kbd></dt><dd>mini window</dd></div>
+<div><dt><kbd>L</kbd></dt><dd>spotlight</dd></div>
+<div><dt><kbd>T</kbd></dt><dd>clock</dd></div>
+<div><dt><kbd>S</kbd></dt><dd>shelf</dd></div>
+<div><dt><kbd>Q</kbd></dt><dd>QR code</dd></div>
+<div><dt><kbd>P</kbd></dt><dd>phone</dd></div>
+<div><dt><kbd>R</kbd></dt><dd>ruler</dd></div>
+<div><dt><kbd>C</kbd></dt><dd>calm sounds</dd></div>
+<div><dt><kbd>E</kbd></dt><dd>emoji and signs</dd></div>
+<div><dt><kbd>D</kbd></dt><dd>draw on the screen</dd></div>
+<div><dt><kbd>Z</kbd></dt><dd>zoom in</dd></div>
+<div><dt><kbd>X</kbd></dt><dd>change copied text</dd></div>
+</dl>
+<p>Change any of them in Settings &gt; Shortcuts, or add your own for apps, folders, websites, or a text to type for you. They work at once.</p>
+</div>
+<div class="part" id="the-theme-inside-your-apps"><h2>The theme, inside your apps</h2>
+<p>Real themes are added to these when they are on your PC:</p>
+<dl>
+<div><dt>Terminal, VS Code</dt><dd>nothing to do</dd></div>
+<div><dt>OBS 30.2 or newer</dt><dd>nothing to do if OBS was closed. Otherwise pick NebulaMapper in Settings &gt; Appearance &gt; Style</dd></div>
+<div><dt>Discord</dt><dd>only with Vencord or Vesktop, which are not made by Discord and are against its rules. Not installed for you</dd></div>
+<div><dt>Brave, Chrome, Edge</dt><dd>double-click Browser-Theme.bat and follow the four steps</dd></div>
+</dl>
+<p>Installed one of these later? Run Update.bat. Other apps keep their own colors inside, because they can't load a theme.</p>
+<p>App icons on the bar, in search and in the tray are blue, violet and crimson. Windows goes to dark mode with violet highlights and title bars. Some apps notice this only after you sign out and in again.</p>
+<p>To turn parts off, open a terminal in this folder:</p>
+<pre>.\Install.bat -AppThemes off          (-AppThemes on turns it on again)
+.\Install.bat -Icons original         (-Icons nebula turns it on again)
+.\Install.bat -Colors keep            (-Colors theme turns it on again)
+</pre>
+<p>Other colors? Use the theme maker.</p>
+</div>
+<div class="part" id="updates"><h2>Updates</h2>
+<ul>
+<li>They come from github.com/GalaxyFSRP1/Nebula-Taskbar. Only install this if you trust the owner of that page, because updates run on your PC without asking.</li>
+<li>They are installed right after you sign in, or when nobody has used the PC for 5 minutes. The bar goes away for a moment. Never during a game, a full-screen video, or while one of the NebulaMapper apps is open.</li>
+<li>Every file is checked before it is used. If the new version does not start, the one you had comes back.</li>
+<li>If Windows has to give permission, you see a message above the bar. Click it to install.</li>
+<li>To do it now: Settings &gt; Updates and care &gt; Check now, or double-click Update.bat.</li>
+<li>To turn it off: the switch right below that button.</li>
+<li>What happened is in %LOCALAPPDATA%\VioletTaskbar\update\update.log</li>
+</ul>
+</div>
+<div class="part" id="smaller-screens"><h2>Smaller screens</h2>
+<p>On smaller screens the installer leaves out some widgets so everything fits. To choose yourself, open a terminal in this folder and run one of these:</p>
+<pre>.\Install.bat -Size full
+.\Install.bat -Size large
+.\Install.bat -Size medium
+.\Install.bat -Size small
+</pre>
+<p>Updates remember the size you picked.</p>
+</div>
+<div class="part" id="good-to-know"><h2>Good to know</h2>
+<ul>
+<li>A shortcut does nothing? Look in Settings &gt; Shortcuts. One with a warning sign has the same keys as another one: click them and press others. While a program that runs as administrator is in front, keys that another program uses too don't reach the taskbar.</li>
+<li>Wi-Fi list empty? Windows needs Location turned on to list networks.</li>
+<li>Bar too small or too big? Change it in the theme maker.</li>
+<li>An app or game is missing on the bar? See Settings &gt; Open windows.</li>
+<li>The bar rests while a game or video fills the screen. Turn that off in Settings &gt; Nebula theme.</li>
+<li>A part of the bar is missing? When it is full, some parts make room for your apps: internet speed first, then the bin, wallpapers and disk. They come back by themselves.</li>
+<li>A game stands still and only its debug console moves or shows? A click inside a console pauses the game. Click the console and press Esc.</li>
+<li>No nine dots, heart or new apps? They need the permission that Windows asks for during the install. Run Update.bat again and click Yes.</li>
+<li>Celsius: Settings &gt; The bar.</li>
+</ul>
+<dl>
+<div><dt>SETTINGS FILES, in</dt><dd>%USERPROFILE%\.config\yasb</dd></div>
+<div><dt>config.yaml</dt><dd>What is on the bar</dd></div>
+<div><dt>styles.css</dt><dd>How it looks. --opacity near the top sets how see-through the bar is: 0.25 is 75% see-through, 1 is solid. The theme maker sets this for the popups and apps too</dd></div>
+<div><dt>my-style.css</dt><dd>Your own look. Updates never touch this file</dd></div>
+</dl>
+<p>shortcuts.txt Your own shortcuts. Updates only add the ones that are new</p>
+<p>Updates replace config.yaml and styles.css. They carry over your theme, your star menu, the parts you took out and every single value you changed in config.yaml. Widgets you added yourself and changes in styles.css are not carried over (use my-style.css for those). Your old files are in %LOCALAPPDATA%\VioletTaskbar\previous. To start again with fresh settings: .\Install.bat -Reset</p>
+</div>
+<div class="part" id="what-it-changes-on-your-pc"><h2>What it changes on your PC</h2>
+<ul>
+<li>Installs YASB 2.1.0, a free open-source bar for Windows (github.com/amnweb/yasb)</li>
+<li>Replaces your YASB settings, if you had any (they are backed up)</li>
+<li>Changes one file of YASB (lib\library.zip) for the colored icons, app drawer, status panel and the apps, and adds nebula.exe, which is a copy of yasb.exe that starts the apps. This needs permission once. The original is kept next to it. What changed is readable in files\patch\source</li>
+<li>Opens a page for your phone in your own network, only while the Phone window is open</li>
+<li>Adds the apps to your Start menu. They keep running in the background for <kbd>Alt+Tab</kbd>, which takes roughly 200 MB of memory</li>
+<li>Lets your account change those files (library.zip, its original and nebula.exe), so that updates don't need permission each time. The rest of YASB stays protected</li>
+<li>Keeps a copy of itself in %LOCALAPPDATA%\VioletTaskbar\app, for updates. The .msi also keeps its files in %LOCALAPPDATA%\NebulaMapper Setup</li>
+<li>Asks GitHub every 3 hours for the newest version number. Nothing about you or your PC is sent along</li>
+<li>Sets dark mode, the accent color and title bar colors. The old values are saved</li>
+<li>Adds a theme to Terminal, VS Code, OBS and Vencord if you have them, and picks it there. Uninstall puts your old choice back</li>
+<li>Adds 3 fonts for your user account</li>
+<li>Adds virtual desktops until you have 5 (.\Install.bat -NoDesktops skips this)</li>
+<li>Hides the Windows taskbar while the new bar is running. If the bar ever closes, the Windows taskbar comes back by itself after a few seconds.</li>
+<li>Listens for the Windows key so that a tap opens search, and for <kbd>Alt+Tab</kbd>. No keys are saved or sent anywhere.</li>
+<li>While the status panel is open, checks the internet by connecting to 1.1.1.1. The speed test downloads from Cloudflare, only when you click it</li>
+<li>Labels File Explorer windows so the bar can group them. Because of that, right- clicking File Explorer on the bar shows the normal menu, without pinned folders.</li>
+<li>Starts both when you sign in</li>
+</ul>
+</div>
 </div></div>
 </div></section>
 </main>

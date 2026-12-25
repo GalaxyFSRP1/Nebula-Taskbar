@@ -34,6 +34,10 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Quick texts", "What you write again and again. A short word pastes it", "\ue8d2", "snippets template canned paste address", "quick"),
     ("Connection", "Why the internet is slow or gone, and who is in your network", "\ue839", "ping latency lag router wifi devices offline network", "connection"),
     ("Beats", "Make your own music", "\uec4f", "drum machine sequencer song melody bass compose", "beats"),
+    ("PDF", "Join files, take pages out, turn them, make it smaller", "\uf16a", "merge combine split extract pages rotate compress shrink scan document", "pdf"),
+    ("Tidy", "Puts a full folder, like Downloads, into folders", "\uec05", "sort organize clean downloads desktop files folders mess", "tidy"),
+    ("Ideas", "Mind maps, made with the keyboard", "\uea80", "mindmap mind map brainstorm thoughts tree branches", "ideas"),
+    ("Recipes", "From any website, for as many as you are", "\uec32", "cook cooking food kitchen meal dinner bake ingredients", "recipes"),
     ("Diary", "A page for every day, and how it was", "\ue70b", "journal mood write day log memory", "diary"),
     ("Mix calm sounds", "Rain, a campfire, wind, a train and more, with a timer", "\ue767", "ambient noise sleep focus relax mixer fire forest crickets", "sounds"),
     ("Change pictures", "Many at once: smaller, another format, or one PDF", "\ue895", "convert resize images photos jpg png webp pdf compress batch shrink", "convert"),
@@ -209,6 +213,8 @@ class NebulaProvider(BaseProvider):
                 return [ProviderResult(title=f"{money.show(abs(got[0]))}   {got[1]}", description=f"{first.capitalize()}, {got[2]}. Enter puts it in Money", icon_char=picture("\ue94c", _colors()), provider=self.name, action_data={"do": f"do {first.lower()} {rest}"})]
         if first.lower() == "diary" and rest.strip():
             return [ProviderResult(title=rest.strip(), description="Enter writes it in your diary, with the time", icon_char=picture("\ue70b", _colors()), provider=self.name, action_data={"do": "do diary " + rest.strip()})]
+        if first.lower() == "idea" and rest.strip():
+            return [ProviderResult(title=rest.strip(), description="Enter starts a mind map with it", icon_char=picture("\uea80", _colors()), provider=self.name, action_data={"do": "ideas " + rest.strip()})]
         if first.lower() in ("event", "birthday") and rest.strip():
             from nebula_apps import birthdays, days
 
@@ -268,6 +274,22 @@ class NebulaProvider(BaseProvider):
             logging.warning("The quick texts are not in the search", exc_info=True)
             return []
 
+    def _recipes(self, query: list[str], colors: tuple[str, str, str]) -> list[tuple[int, ProviderResult]]:
+        """By name. After "recipe" also by what is in them."""
+        try:
+            from nebula_apps import recipes
+
+            rows = recipes.read()
+            if len(query) > 1 and query[0] in ("recipe", "recipes", "cook"):
+                return [(900 - i, self._recipe(one, colors)) for i, one in enumerate(recipes.look_for(" ".join(query[1:]), rows)[:5])]
+            return [(score + 1, self._recipe(one, colors)) for one in rows if (score := fits(query, one["name"], "recipe"))]
+        except Exception:
+            logging.warning("The recipes are not in the search", exc_info=True)
+            return []
+
+    def _recipe(self, one: dict[str, Any], colors: tuple[str, str, str]) -> ProviderResult:
+        return ProviderResult(title=one["name"], description="Recipe" + (f", {one['minutes']} minutes" if one["minutes"] else ""), icon_char=picture("\uec32", colors), provider=self.name, action_data={"do": f"recipes {one['id']}"})
+
     def get_results(self, text: str, **kwargs: Any) -> list[ProviderResult]:
         text = self.get_query_text(text)
         query = text.lower().split()
@@ -287,6 +309,7 @@ class NebulaProvider(BaseProvider):
                 ranked.append((score + 1, ProviderResult(title=title, description=hint, icon_char=picture(sign, colors), provider=self.name, action_data={"do": action})))
         ranked += [(score, result) for score, result in self._routines(query, colors)]
         ranked += self._texts(query, colors)
+        ranked += self._recipes(query, colors)
         taken = {result.title.lower() for _, result in ranked}
         for title, hint, words, page, sign in self._settings():
             if title.lower() in taken:

@@ -120,6 +120,99 @@
     });
   }
 
+  // ---- the tour: one thing at a time
+  const tour = one(".tour");
+  if (tour) {
+    const parts = [...tour.querySelectorAll("article")];
+    const list = document.createElement("div");
+    list.className = "topics";
+    list.setAttribute("role", "tablist");
+    list.setAttribute("aria-label", "What you get");
+    const pick = (index, focus) => parts.forEach((part, i) => {
+      const on = i === (index + parts.length) % parts.length;
+      part.hidden = !on;
+      list.children[i].setAttribute("aria-selected", on);
+      list.children[i].tabIndex = on ? 0 : -1;
+      if (on && focus) list.children[i].focus();
+    });
+    parts.forEach((part, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.id = `${part.id}-tab`;
+      button.textContent = part.dataset.name;
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-controls", part.id);
+      part.setAttribute("role", "tabpanel");
+      part.setAttribute("aria-labelledby", button.id);
+      button.addEventListener("click", () => pick(i));
+      button.addEventListener("keydown", (event) => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+        if (step) { event.preventDefault(); pick(i + step, true); }
+      });
+      list.append(button);
+    });
+    tour.prepend(list);
+    tour.classList.add("on");
+    pick(0);
+    // The other pictures come when the tour is near, so that a click shows them at once
+    new IntersectionObserver((seen, watch) => {
+      if (!seen.some((entry) => entry.isIntersecting)) return;
+      watch.disconnect();
+      parts.forEach((part) => { new Image().src = part.querySelector("img").src; });
+    }, { rootMargin: "300px" }).observe(tour);
+  }
+
+  // ---- the guide and the changes: finding something, and where you are
+  const seek = one(".seek input");
+  if (seek) {
+    const parts = every(".part");
+    const said = seek.nextElementSibling;
+    const links = new Map(every(".guide nav a").map((link) => [link.hash.slice(1), link]));
+    const first = parts.map((part) => part.open);
+    seek.parentElement.hidden = false;
+    seek.addEventListener("input", () => {
+      const plain = (text) => text.toLowerCase().replace(/[-'’]/g, "");
+      const words = plain(seek.value).split(/\s+/).filter(Boolean);
+      let many = 0;
+      parts.forEach((part, i) => {
+        const title = plain(part.querySelector("h2").textContent);
+        const all = words.every((word) => title.includes(word));
+        let here = 0;
+        part.querySelectorAll("li, dl > div, p, pre").forEach((row) => {
+          // The words over a list count for every line in it
+          const over = row.parentElement.previousElementSibling;
+          const text = plain(row.textContent + (over && over.tagName === "H3" ? ` ${over.textContent}` : ""));
+          row.hidden = !all && !words.every((word) => text.includes(word));
+          here += !row.hidden;
+        });
+        part.querySelectorAll("ul, dl").forEach((list) => {
+          list.hidden = ![...list.children].some((row) => !row.hidden);
+          if (list.previousElementSibling && list.previousElementSibling.tagName === "H3") list.previousElementSibling.hidden = list.hidden;
+        });
+        part.hidden = !here;
+        if (part.tagName === "DETAILS") part.open = words.length ? true : first[i];
+        const link = links.get(part.id);
+        if (link) link.hidden = !here;
+        many += here;
+      });
+      said.textContent = words.length ? (many ? `${many} found` : "Nothing found. Try another word") : "";
+      if (words.length) scrollTo({ top: Math.min(scrollY, seek.closest(".guide").offsetTop - 90), behavior: "instant" });
+    });
+    // A link to an older version opens it
+    const open = () => {
+      const to = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (to && to.tagName === "DETAILS") { to.open = true; to.scrollIntoView({ behavior: "instant" }); }
+    };
+    addEventListener("hashchange", open);
+    every(".versions nav a").forEach((link) => link.addEventListener("click", () => setTimeout(open)));
+    open();
+    const watch = new IntersectionObserver(() => {
+      const now = parts.filter((part) => !part.hidden && part.getBoundingClientRect().top < 140).pop();
+      links.forEach((link, id) => { if (now && id === now.id) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current"); });
+    }, { rootMargin: "-130px 0px -60% 0px", threshold: [0, 0.01, 0.1, 0.5, 1] });
+    parts.forEach((part) => watch.observe(part));
+  }
+
   // ---- pictures, in a viewer on the page
   const viewer = one(".viewer");
   const pictures = every(".shot, .pics a");

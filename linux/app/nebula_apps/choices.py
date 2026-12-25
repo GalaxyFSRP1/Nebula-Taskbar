@@ -429,7 +429,7 @@ def save_setup(name: str, config: str = "", styles: str = "", auto: bool = False
 
 
 # What else goes along to another PC. Not your notes, reminders or times: those are private or belong to one PC.
-MOVE = ("routines.json", "wheel.json", "colors.json", "news.json", "cities-weather.json", "fonts.json", "money.json", "learn.json", "work.json", "prices.json", "beats.json")
+MOVE = ("routines.json", "wheel.json", "colors.json", "news.json", "cities-weather.json", "fonts.json", "money.json", "learn.json", "work.json", "prices.json", "beats.json", "recipes.json", "recipes-look.json", "ideas.json")
 
 
 def pack(path: str) -> None:

@@ -1408,6 +1408,8 @@ class Files(NebulaWindow):
                 self._add(menu, "Undo\tCtrl+Z", self.undo)
             menu.addMenu(self._sort_menu(menu))
             menu.addMenu(self._shell_menu(menu, self.here()))
+            if self.here():
+                self._add(menu, "Tidy this folder...", lambda: self.with_ours("tidy", self.here()))
             self._add(menu, "Properties", lambda: win.properties(self.here()))
         else:
             one = paths[0]
@@ -1423,6 +1425,7 @@ class Files(NebulaWindow):
                     self._add(menu, "Keep in the side", lambda: (self._save(pinned=[*pinned, one]), self._places()))
                 menu.addMenu(self._shell_menu(menu, one))
                 self._add(menu, "What fills this folder", lambda: self.with_ours("space", one))
+                self._add(menu, "Tidy this folder...", lambda: self.with_ours("tidy", one))
             elif single:
                 if one.lower().rsplit(".", 1)[-1] in VIDEO:
                     self._add(menu, "Play it in our player", lambda: self.with_ours("music", one))
@@ -1445,6 +1448,8 @@ class Files(NebulaWindow):
                     menu.addMenu(self._picture_menu(menu, one))
             if len(paths) > 1 and all(p.lower().rsplit(".", 1)[-1] in PICTURES for p in paths):
                 self._add(menu, "Change these pictures...", lambda: self._convert(paths))
+            if any(p.lower().endswith(".pdf") for p in paths) and all(p.lower().rsplit(".", 1)[-1] in PICTURES | {"pdf"} for p in paths):
+                self._add(menu, "Pages of this PDF..." if single else "Put these into one PDF...", lambda: self.with_ours("pdf", "|".join(paths)))
             menu.addSeparator()
             self._add(menu, "Cut\tCtrl+X", lambda: self.copy(True))
             self._add(menu, "Copy\tCtrl+C", self.copy)

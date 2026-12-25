@@ -314,6 +314,21 @@ def make(kind: str, colors: Colors, number: int, wide: int, high: int) -> QImage
     return image.convertToFormat(QImage.Format.Format_RGB32)
 
 
+_kept: list[tuple[Any, QImage]] = []  # the last few small ones, so that going back and opening it again cost nothing
+
+
+def small(kind: str, colors: Colors, number: int, wide: int, high: int) -> QImage:
+    key = (kind, colors, number, wide, high)
+    if found := next((image for k, image in _kept if k == key), None):
+        return found
+    image = make(*key)
+    _kept[:] = [(key, image), *_kept][:6]
+    return image
+
+
+_last = [0]  # the number you saw last
+
+
 def folder() -> str:
     made = os.path.join(win.known_folder("Pictures"), "Nebula wallpapers")
     os.makedirs(made, exist_ok=True)
@@ -390,7 +405,7 @@ class Walls(NebulaWindow):
 
     def __init__(self, rest: str = ""):
         super().__init__("Wallpaper maker", (980, 720), (720, 520))
-        self.kind, self.number, self.colors, self.turn = "nebula", random.randrange(1_000_000), tuple(look.colors), 0
+        self.kind, self.number, self.colors, self.turn = "nebula", _last[0] or random.randrange(1_000_000), tuple(look.colors), 0
         self.before = ""
         self.back: list[tuple[str, int, Any]] = []
         room = QVBoxLayout()
@@ -463,6 +478,7 @@ class Walls(NebulaWindow):
         from nebula_apps.settings import Later
 
         self.turn += 1
+        _last[0] = self.number
         turn, kind, colors, number = self.turn, self.kind, self.colors, self.number
         wide, high = screen_size()
         share = 1100 / max(wide, high)
@@ -475,7 +491,7 @@ class Walls(NebulaWindow):
                 self.view.image, self.view.busy = image, False
                 self.view.update()
 
-        Later(self, lambda: make(kind, colors, number, round(wide * share), round(high * share)), show)
+        Later(self, lambda: small(kind, colors, number, round(wide * share), round(high * share)), show)
 
     def _big(self, then: Any) -> None:
         from nebula_apps.settings import Later
