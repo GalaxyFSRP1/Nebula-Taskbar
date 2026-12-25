@@ -30,6 +30,7 @@
 <a href="themes.html">Themes</a>
 <a href="download.html">Download</a>
 <a href="guide.html">Guide</a>
+<a href="linux.html">Linux</a>
 <a href="changes.html">What's new</a>
 <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar">GitHub</a>
 </nav>
@@ -37,7 +38,7 @@
 <main id="main">
 
 <section class="hero"><div class="wide">
-<div class="badges"><span>Free</span><span>Windows 10 &amp; 11</span><span>Linux</span><span>60 color themes</span><span>New: Focus timer, Shred &amp; Speed reader</span></div>
+<div class="badges"><span>Free</span><span>Windows 10 &amp; 11</span><span>Linux</span><span>60 color themes</span><span>New in 13.2: native niri popups, keyboard &amp; Wayland reconnect</span></div>
 <h1>A taskbar that looks like your wallpaper</h1>
 <p>NebulaMapper replaces the taskbar on Windows 10, 11 and Linux. It brings its own search, apps and desktop cards, and takes its colors from your picture. It is free.</p>
 <div class="go">
@@ -58,7 +59,8 @@
 <a class="card" href="features.html"><i aria-hidden="true">&#xe7fc;</i><h3>Features</h3><p>The bar, search, windows, routines, desktop cards, screenshots and privacy, in one clear tour.</p><span>See every feature</span></a>
 <a class="card" href="apps.html"><i aria-hidden="true">&#xe71d;</i><h3>Apps</h3><p>Seventy-six apps and tools, from Files and Notes to Money, Recipes, Units, Rename files, Focus timer, Shred files, Speed reader, Checksums and more, with a search.</p><span>Browse the apps</span></a>
 <a class="card" href="playground.html"><i aria-hidden="true">&#xe7fc;</i><h3>Playground</h3><p>Try Pick one, Units, Rename files, Checksums, Speed reader and the theme lab right in your browser. Nothing you type or drop leaves your PC.</p><span>Try the apps now</span></a>
-<a class="card" href="tools.html"><i aria-hidden="true">&#xe8ab;</i><h3>Text tools</h3><p>A free browser toolbox: words and characters counted, letter case, sorting, duplicates, find and replace, Base64, links, JSON and SHA hashes.</p><span>Open the toolbox</span></a>
+<a class="card" href="tools.html"><i aria-hidden="true">&#xe8ab;</i><h3>Text tools</h3><p>A free browser toolbox: words and characters counted, letter case, sorting, duplicates, word frequencies, link and email extraction, find and replace, Base64, JSON and SHA hashes.</p><span>Open the toolbox</span></a>
+<a class="card" href="linux.html"><i aria-hidden="true">&#xe7fc;</i><h3>Linux &amp; niri</h3><p>Native Wayland layer-shell bar and anchored popups, popup keyboard input, hover previews, automatic reconnect and a live tiling anchor calculator.</p><span>See the Linux page</span></a>
 <a class="card" href="themes.html"><i aria-hidden="true">&#xe790;</i><h3>Themes</h3><p>60 colour themes, a live theme maker that keeps your favorites, wallpaper downloads and colors that follow your picture.</p><span>Try the colors</span></a>
 <a class="card" href="download.html"><i aria-hidden="true">&#xe896;</i><h3>Download</h3><p>Windows 10 and 11, Linux, what each one needs, how to install it and the answers to common questions.</p><span>Get it for your PC</span></a>
 <a class="card" href="guide.html"><i aria-hidden="true">&#xe8d2;</i><h3>Guide</h3><p>Every button, app, setting and keyboard shortcut, with a search that finds the line you need.</p><span>Read the guide</span></a>
@@ -74,7 +76,7 @@
 <div><h3>Apps that live on your PC</h3><p>Files, Notes, Calendar, Money, Recipes, PDF, Ideas, Learn, Units, Rename files, Focus timer, Shred files, Speed reader, Pick one, Checksums, Split files, Links, Stash and many more. No account, no ads, and your things stay on your PC.</p></div>
 <div><h3>Colors from your wallpaper</h3><p>60 themes, a theme maker that can keep your own mixes, and a wallpaper maker. Change the picture and the bar, its popups and your apps change with it.</p></div>
 <div><h3>Quiet during games</h3><p>While a game fills the screen the bar rests, messages wait and updates wait too. Game mode makes the PC faster.</p></div>
-<div><h3>Windows 10, 11 and Linux</h3><p>The same bar and the same apps on Windows 10 version 2004 or newer, Windows 11, and Linux desktops like KDE, GNOME, Hyprland, Sway and niri.</p></div>
+<div><h3>Windows 10, 11 and Linux</h3><p>The same bar and the same apps on Windows 10 version 2004 or newer, Windows 11, and Linux desktops like KDE, GNOME, Hyprland, Sway and niri. On niri the bar and its popups are native Wayland layer surfaces with keyboard input, native hover previews and an automatic Wayland reconnect.</p></div>
 </div>
 <p class="more rise"><a href="features.html">See all the features</a></p>
 </div></section>
@@ -96,7 +98,7 @@
 <p class="rise">No install needed to look around. The playground and the text tools run on your own PC and send nothing anywhere.</p>
 <div class="two rise">
 <div><h3>Playground</h3><p>Six little demos that work like the apps: Pick one, Units, Rename files with a live preview, Checksums on a file you choose, Speed reader and a theme lab with contrast checks. Switch between them with one click.</p><div class="go"><a class="main" href="playground.html">Open the Playground</a></div></div>
-<div><h3>Text tools</h3><p>Paste any text and see word, character, sentence and line counts plus reading and speaking time. Change case, sort lines, remove doubles, find and replace, encode Base64 or links, tidy JSON and make SHA hashes.</p><div class="go"><a class="main" href="tools.html">Open Text tools</a></div></div>
+<div><h3>Text tools</h3><p>Paste any text and see word, character, sentence and line counts plus reading and speaking time. Change case, sort lines or words, count each word, keep only links or emails, remove doubles, find and replace, encode Base64 or links, tidy JSON and make SHA hashes.</p><div class="go"><a class="main" href="tools.html">Open Text tools</a></div></div>
 </div>
 </div></section>
 
@@ -126,7 +128,7 @@
 <h3>Linux</h3>
 <p>Python 3.10 or newer. Works with GNOME, KDE, Xfce, Cinnamon, MATE, Hyprland, Sway, niri and more.</p>
 <div class="code"><pre>curl -fL https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar-Linux.tar.gz | tar xz &amp;&amp; bash nebula-taskbar/linux/install.sh</pre><button class="copy" type="button">Copy</button></div>
-<p class="small"><a href="download.html#linux">More about Linux install</a></p>
+<p class="small"><a href="download.html#linux">More about Linux install</a> · <a href="linux.html">Linux and niri</a></p>
 </div>
 </div>
 </div></section>
@@ -150,6 +152,7 @@
 <a href="themes.html">Themes</a>
 <a href="download.html">Download</a>
 <a href="guide.html">Guide</a>
+<a href="linux.html">Linux</a>
 <a href="changes.html">What's new</a>
 </nav>
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
