@@ -134,6 +134,12 @@ THE APPS (star menu, Start menu, or the shortcut)
                    Pick one (or Ctrl+Enter) and it chooses fairly. Switch on "Take it out
                    after picking" for choosing without repeats, and it remembers your last
                    choices. Type pick one in the search of the bar
+  Checksums        The MD5, SHA-1, SHA-256 and SHA-512 of a file, all in one read. Drop
+                   a file on it or choose one, copy a line, and paste a checksum you were
+                   given to see whether it matches. Type checksums or hash in the search
+  Split files      Cuts a big file into parts that fit, like 25 MB each, and puts the
+                   parts back together. Drop a file to split it, or a .part001 to join it.
+                   Type split files in the search of the bar
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below

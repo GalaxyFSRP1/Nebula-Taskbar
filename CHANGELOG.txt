@@ -1,6 +1,12 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+12.0
+- New app: Checksums. Drop a file on it or choose one for its MD5, SHA-1, SHA-256 and SHA-512 in one read, copy any line, or paste the checksum you were given to see at once whether it matches. Type checksums or hash in the search.
+- New app: Split files. Cut a big file into parts that fit (1 MB up to 1 GB), with progress and a stop button that cleans up, and drop a .part001 (or any part) to join them back together. Type split files in the search.
+- Website: find a theme by name on the themes page, pick a random ready-made theme, copy the app code for the theme maker, and try Pick one right on the page. Theme links from the site search now open the right colors.
+- Website copy and the guide now cover all 71 apps.
+
 11.9
 - Windows: fixed the taskbar so open apps can be clicked again. The soft dark layer behind bright windows was catching clicks; it now lets every click through to the taskbar buttons. Also, the mouse wheel over a grouped button walks through its windows, like on Linux.
 - New app: Pick one. Put one thing on each line, press Pick one and it chooses fairly. Switch on "Take it out after picking" for choosing without repeats, and it remembers recent picks. Type pick one in the search.

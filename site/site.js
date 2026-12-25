@@ -24,7 +24,7 @@
   };
   themes.forEach((button) => button.addEventListener("click", () => paint(button.dataset.colors.split(" "))));
 
-  const linked = () => /^#theme=([0-9a-f]{6})-([0-9a-f]{6})-([0-9a-f]{6})$/i.exec(location.hash);
+  const linked = () => /^#theme=([0-9a-f]{6})-?([0-9a-f]{6})-?([0-9a-f]{6})$/i.exec(location.hash);
   const follow = () => {
     const found = linked();
     if (!found) return false;
@@ -96,6 +96,18 @@
       const link = `${location.origin}${location.pathname}#theme=${code().toLowerCase()}`;
       said.textContent = (await copy(link)) ? "Copied. Whoever opens it sees these colors." : link;
     });
+    const copyCode = one("#code");
+    if (copyCode) copyCode.addEventListener("click", async () => {
+      const text = `Nebula:${code()}`;
+      said.textContent = (await copy(text)) ? "Copied the app code. Paste it into the search on the bar with 'do code', or send it to a friend." : text;
+    });
+    const lucky = one("#lucky");
+    if (lucky) lucky.addEventListener("click", () => {
+      if (!themes.length) return;
+      const pick = themes[Math.floor(Math.random() * themes.length)];
+      paint(pick.dataset.colors.split(" "));
+      said.textContent = `Tried ${pick.textContent.trim()} from the ready-made themes.`;
+    });
 
     // Kept colors, so a palette can be tried again later without a link
     const keepKey = "nebulaKeptColors";
@@ -150,6 +162,43 @@
   const before = (kept("theme") || "").trim();
   if (!follow() && /^(#[0-9a-f]{6} ?){3}$/i.test(before)) paint(before.split(" "));
   addEventListener("hashchange", follow);
+
+  // ---- finding a theme by name on the themes page
+  const themeFind = one("#theme-find");
+  if (themeFind) {
+    const buttons = every(".themes button");
+    themeFind.parentElement.hidden = false;
+    themeFind.addEventListener("input", () => {
+      const words = themeFind.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let many = 0;
+      buttons.forEach((button) => {
+        button.hidden = !words.every((word) => button.textContent.toLowerCase().includes(word));
+        many += !button.hidden;
+      });
+      themeFind.nextElementSibling.textContent = words.length ? (many ? `${many} found` : "No theme with that name") : "";
+    });
+  }
+
+  // ---- trying Pick one right on the apps page
+  const pickGo = one("#pick-go");
+  if (pickGo) {
+    const box = one("#pick-options");
+    const out = one("#pick-out");
+    const clear = one("#pick-clear");
+    const choose = () => {
+      const items = box.value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+      if (!items.length) {
+        out.textContent = "Add a few choices first, one on each line.";
+        return;
+      }
+      out.textContent = items[Math.floor(Math.random() * items.length)];
+    };
+    pickGo.addEventListener("click", choose);
+    box.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") { event.preventDefault(); choose(); }
+    });
+    if (clear) clear.addEventListener("click", () => { box.value = ""; out.textContent = "Ready when you are."; box.focus(); });
+  }
 
   // ---- finding an app
   const find = one("#find");

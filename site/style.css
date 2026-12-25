@@ -373,6 +373,14 @@ footer p { max-width: 80ch; }
   main > section, .guide div.part { content-visibility: visible; }
 }
 
+/* Trying Pick one on the apps page, and finding a theme by name */
+.try-pick label { display: block; font: 700 14px "Nebula UI", sans-serif; color: var(--soft); margin-bottom: 6px; }
+.try-pick textarea { width: 100%; min-height: 108px; resize: vertical; font: 16px/1.5 "Nebula UI", "Segoe UI", sans-serif; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px; }
+.try-pick textarea:focus { outline: 2px solid var(--a); outline-offset: 0; border-color: var(--a); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a) 20%, transparent); }
+.try-pick .row { margin-top: 10px; }
+.pick-out { margin: 12px 0 0; font: 700 22px/1.25 "Nebula Display", "Segoe UI", sans-serif; color: var(--text); min-height: 30px; overflow-wrap: anywhere; }
+#themes .find { margin-bottom: 4px; }
+
 /* Site find (Ctrl+K), kept colors, back to top and the maintenance screen */
 .top-find { font: 15px "Nebula UI", "Segoe UI", sans-serif; color: var(--soft); background: none; border: 1px solid color-mix(in srgb, var(--b) 38%, var(--line)); border-radius: 999px; padding: 5px 13px; cursor: pointer; transition: color .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .top-find:hover { color: var(--text); border-color: color-mix(in srgb, var(--a) 70%, var(--line)); box-shadow: 0 0 18px -10px color-mix(in srgb, var(--a) 80%, transparent); }

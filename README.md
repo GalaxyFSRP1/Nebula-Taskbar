@@ -83,6 +83,8 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Stash: where your things are, what they cost, serial numbers and warranty dates, with a countdown and .csv import/export
 - Quick texts: a short word in the search pastes your address or any text you use a lot
 - Pick one: put choices on separate lines and it picks fairly, with an optional "take it out after picking" mode for no repeats and a short history of what you picked before
+- Checksums: drop a file on it for its MD5, SHA-1, SHA-256 and SHA-512, copy a line, or paste the checksum you were given to see whether it matches
+- Split files: cut a big file into parts that fit and put the parts back together, with progress and a stop button
 - Backup: copies of your folders on another drive, by themselves, with what you changed or deleted kept for a while
 - Plans: boards with lists of cards you drag along, with days, colors and steps
 - Diary: a page for every day and how it was, saved as text files in your Documents

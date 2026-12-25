@@ -100,6 +100,8 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Shortcuts", "All keys: change them, or add your own", "\ue765", "keyboard hotkeys keys hotkey", "settings shortcuts"),
     ("The wheel", "Eight things around your mouse", "\ue739", "radial menu quick launch circle", "wheel"),
     ("Pick one", "Choose fairly from a list: lunch, chores, ideas, who goes first", "\ue8a9", "random choose decide raffle draw lottery shuffle picker coin flip", "pick"),
+    ("Checksums", "MD5, SHA-1, SHA-256 and SHA-512 of a file, and check one you were given", "\ue9d5", "hash checksum verify md5 sha1 sha256 sha512 integrity download file", "checksums"),
+    ("Split files", "Cut a big file into parts, and put the parts back together", "\ue8a9", "split join parts chunk cut big file piece send usb email", "split"),
     ("Your time", "Which programs you used today, and how long", "\ue9f9", "screen time usage hours limit", "settings screentime"),
     ("Numbers in the corner", "On or off: processor, graphics card, heat", "\uec4a", "overlay fps monitor temperature hud game", "do overlay"),
     ("New routine", "When something happens, your PC does the rest", "\ue916", "automation automatic schedule trigger", "settings routines"),

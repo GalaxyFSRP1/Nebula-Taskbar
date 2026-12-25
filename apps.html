@@ -36,14 +36,14 @@
 
 <section class="pagehead"><div class="wide">
 <p class="eyebrow">Apps</p>
-<h1>Sixty-nine apps and tools, one place</h1>
+<h1>Seventy-one apps and tools, one place</h1>
 <p class="lead">They open from the star on the bar, the search, the Start menu, the Run box or All our apps. Every one wears your colors, works on Windows and Linux, and keeps its files on your PC.</p>
 <!-- nebula:version -->
-<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 11.9</p>
+<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 12.0</p>
 <!-- /nebula:version -->
 <ul class="stats rise">
-<li><b>69</b><span>apps and tools in four clear groups</span></li>
-<li><b>3</b><span>recent highlights: Pick one, Links and Stash</span></li>
+<li><b>71</b><span>apps and tools in four clear groups</span></li>
+<li><b>4</b><span>recent highlights: Checksums, Split files, Pick one and Links</span></li>
 <li><b>1</b><span>search finds any of them by name or by what it does</span></li>
 <li><b>0</b><span>accounts needed. Everything works on your own PC</span></li>
 </ul>
@@ -55,10 +55,27 @@
 <div><h3>Links</h3><p>Bookmarks and a reading list with folders, notes and a search. Import the bookmarks of Chrome, Edge, Firefox, Brave or Safari, open and copy links, and save a bookmarks file to take back. Type <strong>links</strong> in the search.</p></div>
 <div><h3>Stash</h3><p>Where your things are, what they cost, their serial numbers and when a warranty ends. It counts down to the end of a warranty, totals what the list is worth, and saves or takes in a spreadsheet. Type <strong>stash</strong> in the search.</p></div>
 <div><h3>Contacts</h3><p>A simple address book with groups and notes. Import and export .vcf cards and .csv files from your phone, Google or Outlook, copy a phone number or email in one click, and open it with <kbd>Ctrl+Alt+Shift+,</kbd>.</p></div>
-<div><h3>Pick one</h3><p>Put lunch ideas, chores or who goes first on separate lines and press Pick one. It chooses fairly, remembers recent picks, can take the winner out of the list for choosing without repeats, and copies the result. Type <strong>pick one</strong> in the search.</p></div>
+<div><h3>Pick one</h3><p>Put lunch ideas, chores or who goes first on separate lines and press Pick one. It chooses fairly, remembers recent picks, can take the winner out of the list for choosing without repeats, and copies the result. Type <strong>pick one</strong> in the search, or <a href="#try">try it on this page</a>.</p></div>
+<div><h3>Checksums</h3><p>Drop a file on Checksums or choose one and it reads the file once for its MD5, SHA-1, SHA-256 and SHA-512. Copy any line, or paste the checksum you were given to see at once whether it matches. Type <strong>checksums</strong> or <strong>hash</strong> in the search.</p></div>
+<div><h3>Split files</h3><p>Cut a big file into parts that fit, with progress and a stop button that cleans up after itself. Drop a file to split it, or a <strong>.part001</strong> (or any part) to put them back together. Type <strong>split files</strong> in the search.</p></div>
 <div><h3>Files and Notepad</h3><p>Files with tabs, folders, quick look and a command line underneath. Notepad with Markdown, sticky Notes, a Diary and a keyboard-first mind-map app called Ideas.</p></div>
 <div><h3>Money, Work and Prices</h3><p>Track spending, bills, budgets and goals; keep a clock for every client and make invoices as PDF; follow coins and currencies with alerts.</p></div>
 <div><h3>Recipes, Learn and Habits</h3><p>Take only the recipe from a page and scale it for any table. Bring flashcards back in time. Keep every day habits and see your best run.</p></div>
+</div>
+</div></section>
+
+<section id="try"><div class="wide">
+<h2 class="rise">Try Pick one right here</h2>
+<div class="two rise">
+<div><h3>A fair pick, in one click</h3><p>It works like the Pick one app: one choice on each line, one fair pick. Nothing you type leaves this page. In the app it also remembers your recent picks and can take the winner out of the list for next time.</p></div>
+<div class="try-pick">
+<label for="pick-options">Your choices, one on each line</label>
+<textarea id="pick-options" rows="4" placeholder="Pizza&#10;Tacos&#10;Sushi">Pizza
+Tacos
+Sushi</textarea>
+<div class="row"><button type="button" id="pick-go" class="main">Pick one</button><button type="button" id="pick-clear">Clear</button></div>
+<p class="pick-out" id="pick-out" role="status" aria-live="polite">Ready when you are.</p>
+</div>
 </div>
 </div></section>
 
@@ -71,7 +88,7 @@
 <a href="#group-pictures-and-sound">Pictures and sound</a>
 <a href="#group-tools">Tools</a>
 </div>
-<p class="small rise">69 apps and tools, all free and all yours.</p>
+<p class="small rise">71 apps and tools, all free and all yours.</p>
 <p class="find" hidden><input type="search" id="find" placeholder="Find an app or a tool" aria-label="Find an app or a tool"><span role="status"></span></p>
 <div class="catalog">
 <!-- nebula:apps -->
@@ -155,6 +172,8 @@
 <li><i aria-hidden="true">&#xe8ea;</i><span>QR code<small>Of the link you copied</small></span></li>
 <li><i aria-hidden="true">&#xe739;</i><span>The wheel<small>Eight things at the mouse</small></span></li>
 <li><a href="guide.html#app-pick-one"><i aria-hidden="true">&#xe8a9;</i><span>Pick one<small>Choose fairly from a list</small></span></a></li>
+<li><a href="guide.html#app-checksums"><i aria-hidden="true">&#xe9d5;</i><span>Checksums<small>MD5 and SHA of a file, and check one</small></span></a></li>
+<li><a href="guide.html#app-split-files"><i aria-hidden="true">&#xe8a9;</i><span>Split files<small>Big files into parts, and back</small></span></a></li>
 </ul>
 <!-- /nebula:apps -->
 </div>
