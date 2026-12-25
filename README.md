@@ -85,6 +85,8 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Pick one: put choices on separate lines and it picks fairly, with an optional "take it out after picking" mode for no repeats and a short history of what you picked before
 - Checksums: drop a file on it for its MD5, SHA-1, SHA-256 and SHA-512, copy a line, or paste the checksum you were given to see whether it matches
 - Split files: cut a big file into parts that fit and put the parts back together, with progress and a stop button
+- Units: convert length, weight, temperature, data, time, area, volume and speed as you type, with the same amount shown in every other unit
+- Rename files: drop a folder or files and batch rename with find and replace, prefix, suffix, letter case, extension and numbering, with a live preview, safety checks and undo
 - Backup: copies of your folders on another drive, by themselves, with what you changed or deleted kept for a while
 - Plans: boards with lists of cards you drag along, with days, colors and steps
 - Diary: a page for every day and how it was, saved as text files in your Documents

@@ -1,6 +1,11 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+12.1
+- New app: Units. Convert length, weight, temperature, data, time, area, volume and speed as you type, swap the units, copy the result, and see the same amount in every other unit at once. Type units or convert in the search.
+- New app: Rename files. Drop a folder or files, then replace text, add a prefix or suffix, change letter case or extension and add numbers. See a live preview, stay safe with checks for collisions and reserved names, and Undo puts the names back. Type rename files in the search.
+- Website: filter the app list by group, try the Units converter right on the apps page, open a guide for a random app, and open or close every version at once on the What's new page. New copy and guide entries cover all 73 apps.
+
 12.0
 - New app: Checksums. Drop a file on it or choose one for its MD5, SHA-1, SHA-256 and SHA-512 in one read, copy any line, or paste the checksum you were given to see at once whether it matches. Type checksums or hash in the search.
 - New app: Split files. Cut a big file into parts that fit (1 MB up to 1 GB), with progress and a stop button that cleans up, and drop a .part001 (or any part) to join them back together. Type split files in the search.

@@ -203,8 +203,9 @@ input[type="search"]:focus { outline: 2px solid var(--a); outline-offset: 0; bor
 .count-line { margin-top: 24px; }
 .count-line strong { color: var(--text); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
-.chips a { display: inline-flex; align-items: center; gap: 7px; font: 700 14px/1 "Nebula UI", sans-serif; color: var(--text); text-decoration: none; padding: 9px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--b) 36%, var(--line)); background: linear-gradient(160deg, rgb(18 26 56 / .88), rgb(9 13 30 / .88)); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
-.chips a:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--a) 70%, var(--line)); box-shadow: 0 8px 22px -14px color-mix(in srgb, var(--a) 80%, transparent); }
+.chips a, .chips button { display: inline-flex; align-items: center; gap: 7px; font: 700 14px/1 "Nebula UI", sans-serif; color: var(--text); text-decoration: none; padding: 9px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--b) 36%, var(--line)); background: linear-gradient(160deg, rgb(18 26 56 / .88), rgb(9 13 30 / .88)); cursor: pointer; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease; }
+.chips a:hover, .chips button:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--a) 70%, var(--line)); box-shadow: 0 8px 22px -14px color-mix(in srgb, var(--a) 80%, transparent); }
+.chips button[aria-pressed="true"] { color: #07102a; border-color: rgb(255 255 255 / .42); background: linear-gradient(100deg, color-mix(in srgb, var(--a) 76%, #fff), color-mix(in srgb, var(--b) 70%, #fff) 52%, color-mix(in srgb, var(--c) 70%, #fff)); box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--b) 85%, transparent); }
 .catalog h3 { color: color-mix(in srgb, var(--a) 50%, var(--text)); margin-top: 38px; }
 .catalog h3:first-child { margin-top: 20px; }
 .more { margin-top: 22px; }
@@ -364,7 +365,7 @@ footer p { max-width: 80ch; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
   .reveal .rise { opacity: 1 !important; transform: none !important; }
-  .shot:hover, .pics a:hover, .walls a:hover, .two > div:hover, .apps li:hover, .themes button:hover, .topics button:hover, .go a:hover, .copy:hover, .row button:hover, .row a:hover, .wells input:hover, .explore .card:hover, .sources a:hover, .chips a:hover { transform: none !important; }
+  .shot:hover, .pics a:hover, .walls a:hover, .two > div:hover, .apps li:hover, .themes button:hover, .topics button:hover, .go a:hover, .copy:hover, .row button:hover, .row a:hover, .wells input:hover, .explore .card:hover, .sources a:hover, .chips a:hover, .chips button:hover, .try-units button:hover { transform: none !important; }
   .pics a:hover img, .walls a:hover img, .apps li:hover i { transform: none !important; }
   body::before, body::after, .hero::before { animation: none !important; }
 }
@@ -380,6 +381,19 @@ footer p { max-width: 80ch; }
 .try-pick .row { margin-top: 10px; }
 .pick-out { margin: 12px 0 0; font: 700 22px/1.25 "Nebula Display", "Segoe UI", sans-serif; color: var(--text); min-height: 30px; overflow-wrap: anywhere; }
 #themes .find { margin-bottom: 4px; }
+
+/* Trying Units on the apps page, and opening or closing every version */
+.try-units { display: flex; flex-direction: column; gap: 10px; }
+.try-units .unit-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.try-units .unit-row > input, .try-units .unit-row > select { flex: 1 1 140px; min-width: 0; min-height: 44px; font: 16px "Nebula UI", "Segoe UI", sans-serif; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+.try-units .unit-row > input:focus, .try-units .unit-row > select:focus { outline: 2px solid var(--a); outline-offset: 0; border-color: var(--a); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a) 20%, transparent); }
+.try-units .unit-row > button { flex: 0 0 auto; font: 700 15px "Nebula UI", sans-serif; padding: 11px 16px; border-radius: 10px; color: var(--text); border: 1px solid color-mix(in srgb, var(--b) 40%, var(--line)); background: linear-gradient(160deg, rgb(18 26 56 / .9), rgb(9 13 30 / .9)); cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease; }
+.try-units .unit-row > button:hover { border-color: color-mix(in srgb, var(--a) 70%, var(--line)); box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--a) 85%, transparent); }
+.try-units .row { margin-top: 0; }
+.try-units .row button { font-size: 15px; padding: 10px 16px; border-radius: 10px; }
+.apps-random { margin-top: 12px; }
+.versions-toggle { display: block; font: 700 14px "Nebula UI", sans-serif; color: var(--text); background: none; border: 1px solid color-mix(in srgb, var(--b) 38%, var(--line)); border-radius: 999px; padding: 7px 12px; margin: 12px 0 4px; cursor: pointer; transition: border-color .2s ease, box-shadow .2s ease; }
+.versions-toggle:hover { border-color: color-mix(in srgb, var(--a) 70%, var(--line)); box-shadow: 0 0 16px -10px color-mix(in srgb, var(--a) 80%, transparent); }
 
 /* Site find (Ctrl+K), kept colors, back to top and the maintenance screen */
 .top-find { font: 15px "Nebula UI", "Segoe UI", sans-serif; color: var(--soft); background: none; border: 1px solid color-mix(in srgb, var(--b) 38%, var(--line)); border-radius: 999px; padding: 5px 13px; cursor: pointer; transition: color .2s ease, border-color .2s ease, box-shadow .2s ease; }

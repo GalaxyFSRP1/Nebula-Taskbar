@@ -200,25 +200,145 @@
     if (clear) clear.addEventListener("click", () => { box.value = ""; out.textContent = "Ready when you are."; box.focus(); });
   }
 
-  // ---- finding an app
+  // ---- finding an app, filtering by group, and opening a random guide
   const find = one("#find");
   if (find) {
     const apps = every(".apps li");
-    find.parentElement.hidden = false;
-    find.addEventListener("input", () => {
+    const filters = every("#group-filter button");
+    const lists = every(".apps");
+    let group = "all";
+    const apply = () => {
       const words = find.value.toLowerCase().split(/\s+/).filter(Boolean);
       let many = 0;
       apps.forEach((app) => {
-        app.hidden = !words.every((word) => app.textContent.toLowerCase().includes(word));
+        const list = app.closest(".apps");
+        const heading = list ? list.previousElementSibling : null;
+        const inGroup = group === "all" || (heading && heading.id === group);
+        app.hidden = !inGroup || !words.every((word) => app.textContent.toLowerCase().includes(word));
         many += !app.hidden;
       });
-      every(".apps").forEach((list) => {
+      lists.forEach((list) => {
         const none = ![...list.children].some((app) => !app.hidden);
         list.hidden = none;
-        list.previousElementSibling.hidden = none;
+        if (list.previousElementSibling) list.previousElementSibling.hidden = none;
       });
-      find.nextElementSibling.textContent = words.length ? (many ? `${many} found` : "Nothing with that name") : "";
+      const narrowed = words.length > 0 || group !== "all";
+      find.nextElementSibling.textContent = narrowed ? (many ? `${many} found` : "Nothing with that name") : "";
+    };
+    find.parentElement.hidden = false;
+    find.addEventListener("input", apply);
+    filters.forEach((button) => button.addEventListener("click", () => {
+      group = button.dataset.group;
+      filters.forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+      apply();
+    }));
+    const random = one("#random-app");
+    if (random) random.addEventListener("click", () => {
+      const guides = apps.filter((app) => !app.hidden).map((app) => app.querySelector('a[href^="guide.html#app-"]')).filter(Boolean);
+      if (!guides.length) {
+        find.nextElementSibling.textContent = "Nothing to open. Try another search or group.";
+        return;
+      }
+      location.href = guides[Math.floor(Math.random() * guides.length)].getAttribute("href");
     });
+  }
+
+  // ---- trying Units right on the apps page
+  const unitKind = one("#unit-kind");
+  if (unitKind) {
+    const UNIT_TABLE = {
+      Length: { Meter: 1, Kilometer: 1000, Centimeter: 0.01, Millimeter: 0.001, Inch: 0.0254, Foot: 0.3048, Yard: 0.9144, Mile: 1609.344 },
+      Weight: { Kilogram: 1, Gram: 0.001, Milligram: 0.000001, Pound: 0.45359237, Ounce: 0.028349523125, Stone: 6.35029318, Tonne: 1000 },
+      Temperature: { Celsius: 1, Fahrenheit: 1, Kelvin: 1 },
+      Data: { Byte: 1, Kilobyte: 1000, Megabyte: 1e6, Gigabyte: 1e9, Terabyte: 1e12, Kibibyte: 1024, Mebibyte: 1048576, Gibibyte: 1073741824 },
+      Time: { Second: 1, Minute: 60, Hour: 3600, Day: 86400, Week: 604800 },
+      Area: { "Square meter": 1, "Square kilometer": 1e6, Hectare: 10000, "Square foot": 0.09290304, "Square mile": 2589988.110336, Acre: 4046.8564224 },
+      Volume: { Liter: 1, Milliliter: 0.001, "Cubic meter": 1000, "Gallon (US)": 3.785411784, "Cup (US)": 0.2365882365, "Fluid ounce (US)": 0.0295735295625 },
+      Speed: { "Kilometer per hour": 0.2777777777777778, "Mile per hour": 0.44704, "Meter per second": 1, Knot: 0.5144444444444445 },
+    };
+    const UNIT_DEFAULTS = {
+      Length: ["Meter", "Foot"], Weight: ["Kilogram", "Pound"], Temperature: ["Celsius", "Fahrenheit"],
+      Data: ["Megabyte", "Mebibyte"], Time: ["Hour", "Minute"], Area: ["Square meter", "Square foot"],
+      Volume: ["Liter", "Gallon (US)"], Speed: ["Kilometer per hour", "Mile per hour"],
+    };
+    const unitAmount = one("#unit-amount");
+    const unitFrom = one("#unit-from");
+    const unitTo = one("#unit-to");
+    const unitOut = one("#unit-out");
+    const unitNote = one("#unit-note");
+    const unitCopy = one("#unit-copy");
+    const unitSwap = one("#unit-swap");
+    let lastRaw = "";
+    const unitValue = () => {
+      const text = unitAmount.value.trim();
+      if (!text) return null;
+      const value = Number(text);
+      return Number.isFinite(value) ? value : null;
+    };
+    const unitConvert = (kind, value, from, to) => {
+      if (kind === "Temperature") {
+        const kelvin = from === "Celsius" ? value + 273.15 : from === "Fahrenheit" ? (value - 32) * 5 / 9 + 273.15 : value;
+        return to === "Celsius" ? kelvin - 273.15 : to === "Fahrenheit" ? (kelvin - 273.15) * 9 / 5 + 32 : kelvin;
+      }
+      const table = UNIT_TABLE[kind];
+      return value * table[from] / table[to];
+    };
+    const unitShow = (value) => {
+      if (!Number.isFinite(value)) return "—";
+      if (value === 0) return "0";
+      const size = Math.abs(value);
+      if (size >= 1e15 || size < 0.000001) return value.toExponential(6).replace(/\.?0+e/, "e");
+      return value.toLocaleString("en-US", { maximumFractionDigits: 8 });
+    };
+    const fillUnits = (kind, preferFrom, preferTo) => {
+      const names = Object.keys(UNIT_TABLE[kind]);
+      const defaults = UNIT_DEFAULTS[kind] || [];
+      const from = names.includes(preferFrom) ? preferFrom : (names.includes(defaults[0]) ? defaults[0] : names[0]);
+      const to = names.includes(preferTo) && preferTo !== from ? preferTo : (names.includes(defaults[1]) && defaults[1] !== from ? defaults[1] : (names.find((name) => name !== from) || names[0]));
+      unitFrom.replaceChildren(...names.map((name) => new Option(name, name)));
+      unitTo.replaceChildren(...names.map((name) => new Option(name, name)));
+      unitFrom.value = from;
+      unitTo.value = to;
+    };
+    const drawUnits = () => {
+      const kind = unitKind.value, from = unitFrom.value, to = unitTo.value, value = unitValue();
+      if (value === null) {
+        unitOut.textContent = "—";
+        unitNote.textContent = unitAmount.value.trim() ? "Type a number, like 12 or 3.5." : "Type an amount above.";
+        lastRaw = "";
+        return;
+      }
+      const answer = unitConvert(kind, value, from, to);
+      if (!Number.isFinite(answer)) {
+        unitOut.textContent = "—";
+        unitNote.textContent = "Those units could not be changed.";
+        lastRaw = "";
+        return;
+      }
+      const shown = unitShow(answer);
+      unitOut.textContent = `${unitShow(value)} ${from} = ${shown} ${to}`;
+      unitNote.textContent = "Copy the number, or swap the units to go back the other way.";
+      lastRaw = Number(answer.toPrecision(10)).toString();
+    };
+    unitKind.addEventListener("change", () => { fillUnits(unitKind.value); drawUnits(); });
+    unitFrom.addEventListener("change", drawUnits);
+    unitTo.addEventListener("change", drawUnits);
+    unitAmount.addEventListener("input", drawUnits);
+    unitSwap.addEventListener("click", () => {
+      const at = unitFrom.value;
+      unitFrom.value = unitTo.value;
+      unitTo.value = at;
+      drawUnits();
+    });
+    if (unitCopy) unitCopy.addEventListener("click", async () => {
+      if (!lastRaw) {
+        unitNote.textContent = "Nothing to copy yet.";
+        return;
+      }
+      unitNote.textContent = (await copy(lastRaw)) ? "Copied the result." : lastRaw;
+    });
+    fillUnits("Length");
+    drawUnits();
   }
 
   // ---- the tour: one thing at a time
@@ -317,6 +437,32 @@
         links.forEach((link, id) => { if (now && id === now.id) link.setAttribute("aria-current", "true"); else link.removeAttribute("aria-current"); });
       }, { rootMargin: "-130px 0px -60% 0px", threshold: [0, 0.01, 0.1, 0.5, 1] });
       parts.forEach((part) => watch.observe(part));
+    }
+  }
+
+  // ---- open or close every version on the changes page
+  const versions = one(".versions");
+  if (versions) {
+    const boxes = every(".versions details.part");
+    const nav = versions.querySelector("nav");
+    if (boxes.length && nav) {
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "versions-toggle";
+      const shown = () => boxes.filter((box) => !box.hidden);
+      const check = () => {
+        const all = shown();
+        toggle.textContent = all.length && all.every((box) => box.open) ? "Close all versions" : "Open all versions";
+      };
+      toggle.addEventListener("click", () => {
+        const all = shown();
+        const openAll = all.some((box) => !box.open);
+        all.forEach((box) => { box.open = openAll; });
+        check();
+      });
+      nav.append(toggle);
+      boxes.forEach((box) => box.addEventListener("toggle", check));
+      check();
     }
   }
 

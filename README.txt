@@ -140,6 +140,14 @@ THE APPS (star menu, Start menu, or the shortcut)
   Split files      Cuts a big file into parts that fit, like 25 MB each, and puts the
                    parts back together. Drop a file to split it, or a .part001 to join it.
                    Type split files in the search of the bar
+  Units            Changes lengths, weights, temperatures, data, time, area, volume
+                   and speed as you type. Pick the kind, type an amount, swap the
+                   units, copy the result, and see the same amount in every other
+                   unit at once. Type units or convert in the search of the bar
+  Rename files     Changes many file names at once: replace text, add a prefix or
+                   suffix, change letter case or extension, and number them. See the
+                   preview first, and Undo puts the names back. Drop a folder or files
+                   on it. Type rename files in the search of the bar
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below

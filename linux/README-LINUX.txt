@@ -72,8 +72,10 @@ WHAT IS DIFFERENT FROM WINDOWS
     itself is our own here, because YASB only exists for Windows.
   - New apps work here too: Contacts (with .vcf and .csv files), Links (browser bookmarks
     as .html or .json), Stash (things, prices and warranties as .csv), Pick one (a fair
-    choice from a list), Checksums (MD5 to SHA-512, and check a download) and Split files
-    (cut a big file into parts and join them back).
+    choice from a list), Checksums (MD5 to SHA-512, and check a download), Split files
+    (cut a big file into parts and join them back), Units (length, weight, temperature,
+    data, time, area, volume and speed) and Rename files (many names at once, with a
+    preview and undo).
   - The panel of your desktop at the bottom hides while our bar runs, and comes back when it
     stops. Switch that off in Settings > The bar.
   - Most desktops use Alt+Space for something else. The search then gets Super+Space,

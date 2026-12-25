@@ -49,6 +49,8 @@ WINDOWS = {
     "pick": ("pick", "Pick"),
     "checksums": ("checksums", "Checksums"),
     "split": ("split", "Split"),
+    "units": ("units", "Units"),
+    "rename": ("rename", "Rename"),
     "music": ("music", "Music"),
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),
