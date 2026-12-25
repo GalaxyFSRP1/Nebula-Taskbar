@@ -1,0 +1,23 @@
+# Keep the app source, build tools and notes off the public Cloudflare site.
+# Everything not listed here (the HTML pages, site/, preview-*.jpg, sitemap.xml)
+# is uploaded as static assets.
+.scratch/
+.git/
+.github/
+maker/
+files/
+linux/
+node_modules/
+.wrangler/
+*.bat
+*.md
+*.ps1
+README.txt
+CHANGELOG.txt
+wrangler.toml
+package.json
+package-lock.json
+site-url.txt
+.gitattributes
+.gitignore
+.nojekyll

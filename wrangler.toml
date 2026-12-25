@@ -1,0 +1,10 @@
+# Cloudflare Workers static-assets deployment for the NebulaMapper Taskbar website.
+# Connect GalaxyFSRP1/Nebula-Taskbar in Cloudflare Workers Builds and use: npx wrangler deploy
+name = "nebula-taskbar"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[assets]
+directory = "."
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"

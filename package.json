@@ -1,0 +1,13 @@
+{
+  "name": "nebula-taskbar-site",
+  "private": true,
+  "description": "Static website for NebulaMapper Taskbar, deployed with Cloudflare Workers Static Assets.",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "preview": "wrangler versions upload",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
