@@ -1,7 +1,7 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
-13.0
+13.1
 - New app: Focus timer. Work in stretches with breaks between them: a ring fills as the time goes by, today's focus sessions are counted, and a card and a sound tell you when a stretch is over. Set the lengths, or let the next stretch start by itself. Type focus timer or pomodoro in the search.
 - New app: Shred files. Overwrites the contents of files with random bytes, then removes them, so they cannot be read back. Choose 1, 3 or 7 passes, drop files or a folder, watch the progress and stop any time. Type shred files in the search.
 - New app: Speed reader. Shows one word at a time in the same place with the letter to catch first in your theme colors, at the words a minute you pick. Paste text or drop a text file, step back, restart. Type speed reader or rsvp in the search.
