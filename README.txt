@@ -148,6 +148,20 @@ THE APPS (star menu, Start menu, or the shortcut)
                    suffix, change letter case or extension, and number them. See the
                    preview first, and Undo puts the names back. Drop a folder or files
                    on it. Type rename files in the search of the bar
+  Focus timer      Work in stretches with breaks between them. A ring fills as the
+                   time goes by, today's focus sessions are counted, and a card and a
+                   sound tell you when a stretch is over. Set how long each one is,
+                   or let the next one start by itself. Space starts and pauses.
+                   Type focus timer or pomodoro in the search of the bar
+  Shred files      Overwrites the contents of files with random bytes, then removes
+                   them, so they cannot be read back. Choose 1, 3 or 7 passes, drop
+                   files or a folder, and stop any time. On an SSD or flash drive old
+                   data can stay behind; full-disk encryption protects those. Type
+                   shred files in the search of the bar
+  Speed reader     Shows one word at a time in the same place, so your eyes do not
+                   have to move, and colors the letter to catch first. Set the words
+                   a minute, paste text or drop a text file, then Start. Back goes one
+                   word back. Type speed reader or rsvp in the search of the bar
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below

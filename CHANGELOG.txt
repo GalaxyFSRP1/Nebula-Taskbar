@@ -1,6 +1,13 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+13.0
+- New app: Focus timer. Work in stretches with breaks between them: a ring fills as the time goes by, today's focus sessions are counted, and a card and a sound tell you when a stretch is over. Set the lengths, or let the next stretch start by itself. Type focus timer or pomodoro in the search.
+- New app: Shred files. Overwrites the contents of files with random bytes, then removes them, so they cannot be read back. Choose 1, 3 or 7 passes, drop files or a folder, watch the progress and stop any time. Type shred files in the search.
+- New app: Speed reader. Shows one word at a time in the same place with the letter to catch first in your theme colors, at the words a minute you pick. Paste text or drop a text file, step back, restart. Type speed reader or rsvp in the search.
+- Website: new Text tools page that works offline in your browser - word, character, reading and speaking time counts, letter case, sorting, duplicates, find and replace, Base64, links, JSON, SHA hashes and download. A new Playground page brings Pick one, Units, Rename files, Checksums, Speed reader and a theme lab together. Find things with Ctrl+K and filter by kind, press ? for keyboard shortcuts, see contrast checks in the theme maker, copy CSS variables, follow a reading bar, and a menu for phones.
+- Website copy and the guide now cover all 76 apps.
+
 12.1
 - New app: Units. Convert length, weight, temperature, data, time, area, volume and speed as you type, swap the units, copy the result, and see the same amount in every other unit at once. Type units or convert in the search.
 - New app: Rename files. Drop a folder or files, then replace text, add a prefix or suffix, change letter case or extension and add numbers. See a live preview, stay safe with checks for collisions and reserved names, and Undo puts the names back. Type rename files in the search.

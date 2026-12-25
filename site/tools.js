@@ -1,0 +1,221 @@
+// Text tools: counts, clean-ups, find and replace, encoders, JSON and SHA hashes. Everything stays in this tab.
+(() => {
+  const box = document.getElementById("tool-text");
+  if (!box) return;
+  const one = (id) => document.getElementById(id);
+  const said = one("tool-said");
+  const undoButton = one("tool-undo");
+  let past = [];
+  const SAMPLE = "The quick brown fox jumps over the lazy dog. It was a bright cold day in April, and the clocks were striking thirteen.\n\nSmall tools should be quick, private and easy to understand.";
+
+  const say = (text) => { if (said) said.textContent = text; };
+  const seconds = (value) => {
+    if (!value) return "0 sec";
+    if (value < 60) return `${Math.max(1, Math.round(value))} sec`;
+    const minutes = Math.floor(value / 60), rest = Math.round(value % 60);
+    return `${minutes} min ${String(rest).padStart(2, "0")} sec`;
+  };
+  const stats = () => {
+    const text = box.value;
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const sentences = text.trim() ? text.split(/[.!?]+(?:\s+|$)/).map((part) => part.trim()).filter(Boolean).length || 1 : 0;
+    const lines = text ? text.split(/\r\n|\r|\n/).length : 0;
+    const set = (id, value) => { const el = one(id); if (el) el.textContent = value; };
+    set("st-words", words.toLocaleString());
+    set("st-chars", text.length.toLocaleString());
+    set("st-nospace", text.replace(/\s/g, "").length.toLocaleString());
+    set("st-sentences", sentences.toLocaleString());
+    set("st-lines", lines.toLocaleString());
+    set("st-read", seconds(words * 0.3));
+    set("st-speak", seconds(words * 60 / 130));
+    if (undoButton) undoButton.disabled = !past.length;
+  };
+  const remember = () => {
+    past.push(box.value);
+    if (past.length > 40) past.shift();
+  };
+  const set = (text, message) => {
+    box.value = text;
+    stats();
+    if (message) say(message);
+    box.focus();
+  };
+  const apply = (message, work) => {
+    const before = box.value;
+    let after;
+    try {
+      after = work(before);
+    } catch (error) {
+      say(`Could not do that: ${error && error.message ? error.message : "the text is not the right shape"}.`);
+      return;
+    }
+    if (after === before) {
+      say("Nothing changed.");
+      return;
+    }
+    remember();
+    set(after, message);
+  };
+
+  const words = (text) => text.split(/[^A-Za-z0-9]+/).filter(Boolean);
+  const lines = (text) => text.split(/\r\n|\r|\n/);
+  const base64Encode = (text) => {
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(binary);
+  };
+  const base64Decode = (text) => {
+    const clean = text.replace(/\s/g, "").replace(/-/g, "+").replace(/_/g, "/");
+    const padded = clean + "=".repeat((4 - (clean.length % 4)) % 4);
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  };
+
+  const jobs = {
+    upper: ["Changed to capitals.", (text) => text.toUpperCase()],
+    lower: ["Changed to small letters.", (text) => text.toLowerCase()],
+    sentence: ["Changed to sentences.", (text) => text.toLowerCase().replace(/(^\s*|[.!?]\s+|\n\s*)([a-z])/g, (m, lead, letter) => lead + letter.toUpperCase())],
+    title: ["Capitalized every word.", (text) => text.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase())],
+    camel: ["Changed to camelCase.", (text) => {
+      const parts = words(text).map((part) => part.toLowerCase());
+      return parts.map((part, i) => i ? part.charAt(0).toUpperCase() + part.slice(1) : part).join("");
+    }],
+    snake: ["Joined with underscores.", (text) => words(text).map((part) => part.toLowerCase()).join("_")],
+    kebab: ["Joined with hyphens.", (text) => words(text).map((part) => part.toLowerCase()).join("-")],
+    slug: ["Made a link slug.", (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")],
+    "sort-asc": ["Sorted lines from A to Z.", (text) => lines(text).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })).join("\n")],
+    "sort-desc": ["Sorted lines from Z to A.", (text) => lines(text).sort((a, b) => b.localeCompare(a, undefined, { sensitivity: "base" })).join("\n")],
+    unique: ["Removed double lines.", (text) => [...new Set(lines(text))].join("\n")],
+    "no-empty": ["Removed empty lines.", (text) => lines(text).filter((line) => line.trim()).join("\n")],
+    "reverse-lines": ["Turned the lines around.", (text) => lines(text).reverse().join("\n")],
+    "number-lines": ["Numbered the lines.", (text) => lines(text).map((line, i) => `${i + 1}. ${line}`).join("\n")],
+    trim: ["Trimmed the edges.", (text) => lines(text).map((line) => line.trim()).join("\n").replace(/^\n+|\n+$/g, "")],
+    squash: ["Squashed extra spaces.", (text) => text.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim()],
+    "join-lines": ["Joined the lines into one.", (text) => lines(text).map((line) => line.trim()).filter(Boolean).join(" ")],
+    "reverse-text": ["Read the text backwards.", (text) => Array.from(text).reverse().join("")],
+    "base64-encode": ["Encoded as Base64.", base64Encode],
+    "base64-decode": ["Decoded from Base64.", base64Decode],
+    "url-encode": ["Made safe for a link.", (text) => encodeURIComponent(text)],
+    "url-decode": ["Decoded from a link.", (text) => decodeURIComponent(text)],
+    "json-pretty": ["Tidied the JSON.", (text) => JSON.stringify(JSON.parse(text), null, 2)],
+    "json-min": ["Made the JSON small.", (text) => JSON.stringify(JSON.parse(text))],
+  };
+
+  box.addEventListener("input", stats);
+  document.querySelectorAll("[data-tool]").forEach((button) => button.addEventListener("click", () => {
+    const job = jobs[button.dataset.tool];
+    if (job) apply(job[0], job[1]);
+  }));
+
+  const find = one("tool-find"), replace = one("tool-replace"), match = one("tool-match");
+  const replaceButton = one("tool-replace-all");
+  if (replaceButton) replaceButton.addEventListener("click", () => {
+    const wanted = find.value;
+    if (!wanted) {
+      say("Type what to look for first.");
+      find.focus();
+      return;
+    }
+    const withWhat = replace.value;
+    const before = box.value;
+    let after, count = 0;
+    if (match && match.checked) {
+      const parts = before.split(wanted);
+      count = parts.length - 1;
+      after = parts.join(withWhat);
+    } else {
+      const safe = wanted.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      after = before.replace(new RegExp(safe, "gi"), () => { count += 1; return withWhat; });
+    }
+    if (!count) {
+      say(`Nothing matched "${wanted}".`);
+      return;
+    }
+    remember();
+    set(after, `Replaced ${count} ${count === 1 ? "match" : "matches"}.`);
+  });
+
+  const copyText = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch { return false; }
+  };
+
+  const copyButton = one("tool-copy");
+  if (copyButton) copyButton.addEventListener("click", async () => {
+    if (!box.value) {
+      say("Nothing to copy yet.");
+      return;
+    }
+    say((await copyText(box.value)) ? "Copied the text." : "Could not copy it. Select the text and copy it by hand.");
+  });
+
+  const downloadButton = one("tool-download");
+  if (downloadButton) downloadButton.addEventListener("click", () => {
+    const blob = new Blob([box.value], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "text-tools.txt";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    say("Saved text-tools.txt from this tab.");
+  });
+
+  if (undoButton) undoButton.addEventListener("click", () => {
+    if (!past.length) return;
+    box.value = past.pop();
+    stats();
+    say("Undone.");
+    box.focus();
+  });
+
+  const sampleButton = one("tool-sample");
+  if (sampleButton) sampleButton.addEventListener("click", () => {
+    remember();
+    set(SAMPLE, "A sample is in the box. Try the buttons below.");
+  });
+
+  const clearButton = one("tool-clear");
+  if (clearButton) clearButton.addEventListener("click", () => {
+    if (!box.value) return;
+    remember();
+    set("", "Cleared. Undo brings it back.");
+  });
+
+  const hashBox = one("tool-hash"), hashOut = one("tool-hash-out");
+  const makeHash = async (algo) => {
+    if (!box.value) {
+      say("Type some text first.");
+      return;
+    }
+    if (!window.crypto || !window.crypto.subtle) {
+      say("This browser only makes hashes on https pages. The Checksums app in NebulaMapper does the same on your PC.");
+      return;
+    }
+    try {
+      const bytes = new TextEncoder().encode(box.value);
+      const digest = new Uint8Array(await crypto.subtle.digest(algo, bytes));
+      const hex = [...digest].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      if (hashOut) hashOut.textContent = hex;
+      if (hashBox) hashBox.hidden = false;
+      say(`${algo} of your text is ready.`);
+    } catch {
+      say("Your browser could not make that hash. Try another one.");
+    }
+  };
+  document.querySelectorAll("[data-hash]").forEach((button) => button.addEventListener("click", () => makeHash(button.dataset.hash)));
+  const hashCopy = one("tool-hash-copy");
+  if (hashCopy) hashCopy.addEventListener("click", async () => {
+    if (!hashOut || !hashOut.textContent) return;
+    say((await copyText(hashOut.textContent)) ? "Copied the hash." : "Could not copy the hash.");
+  });
+
+  stats();
+})();

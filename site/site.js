@@ -14,12 +14,40 @@
   const wells = every(".wells input");
   let colors = ["#2eb4ff", "#8a5ae0", "#ff2a55"];
   const code = () => colors.map((color) => color.slice(1).toUpperCase()).join("-");
+  const lum = (hex) => {
+    const parts = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2];
+  };
+  const contrast = (a, b) => {
+    const x = lum(a), y = lum(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  };
+  const drawContrast = () => {
+    const box = one("#contrast");
+    if (!box) return;
+    box.replaceChildren();
+    ["Start", "Middle", "End"].forEach((name, i) => {
+      const value = contrast(colors[i], "#04060f");
+      const row = document.createElement("div");
+      const swatch = document.createElement("i");
+      swatch.style.background = colors[i];
+      const label = document.createElement("span");
+      label.textContent = name;
+      const num = document.createElement("b");
+      num.textContent = `${value.toFixed(1)} : 1`;
+      const badge = document.createElement("em");
+      badge.textContent = value >= 7 ? "AAA" : value >= 4.5 ? "AA" : value >= 3 ? "AA large" : "Low";
+      row.append(swatch, label, num, badge);
+      box.append(row);
+    });
+  };
   const paint = (next, save = true) => {
     colors = next.map((color) => color.toLowerCase());
     ["--a", "--b", "--c"].forEach((name, i) => root.style.setProperty(name, colors[i]));
     wells.forEach((well, i) => { well.value = colors[i]; });
     themes.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.colors.toLowerCase() === colors.join(" "))));
     if (one("#use")) one("#use").href = `nebula:theme%20${code()}`;
+    drawContrast();
     if (save) keep("theme", colors.join(" "));
   };
   themes.forEach((button) => button.addEventListener("click", () => paint(button.dataset.colors.split(" "))));
@@ -101,6 +129,11 @@
       const text = `Nebula:${code()}`;
       said.textContent = (await copy(text)) ? "Copied the app code. Paste it into the search on the bar with 'do code', or send it to a friend." : text;
     });
+    const copyCss = one("#css-copy");
+    if (copyCss) copyCss.addEventListener("click", async () => {
+      const text = `:root {\n  --a: ${colors[0]};\n  --b: ${colors[1]};\n  --c: ${colors[2]};\n}`;
+      said.textContent = (await copy(text)) ? "Copied the CSS variables for your own page." : text;
+    });
     const lucky = one("#lucky");
     if (lucky) lucky.addEventListener("click", () => {
       if (!themes.length) return;
@@ -161,6 +194,7 @@
   }
   const before = (kept("theme") || "").trim();
   if (!follow() && /^(#[0-9a-f]{6} ?){3}$/i.test(before)) paint(before.split(" "));
+  drawContrast();
   addEventListener("hashchange", follow);
 
   // ---- finding a theme by name on the themes page
@@ -566,6 +600,27 @@
       rise.forEach((item) => watcher.observe(item));
     }
   }
+  // ---- numbers in the stat strips count up once, the first time they are seen
+  every(".stats b").forEach((stat) => {
+    const target = Number(stat.textContent.trim());
+    if (!Number.isFinite(target) || target < 10 || calm || !("IntersectionObserver" in window)) return;
+    let started = false;
+    const finish = () => { stat.textContent = String(target); };
+    const watch = new IntersectionObserver((entries) => {
+      if (started || !entries.some((entry) => entry.isIntersecting)) return;
+      started = true;
+      watch.disconnect();
+      const begin = performance.now();
+      const step = (now) => {
+        const part = Math.min(1, (now - begin) / 800);
+        stat.textContent = String(Math.round(target * (1 - Math.pow(1 - part, 3))));
+        if (part < 1) requestAnimationFrame(step); else finish();
+      };
+      stat.textContent = "0";
+      requestAnimationFrame(step);
+    }, { threshold: 0.3 });
+    watch.observe(stat);
+  });
   const motion = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : null;
   const fine = !!(window.matchMedia && matchMedia("(pointer: fine)").matches);
   const lively = () => fine && !(motion && motion.matches);
@@ -618,13 +673,32 @@
     const said = document.createElement("p");
     said.className = "small finder-said";
     said.setAttribute("role", "status");
+    const kinds = document.createElement("div");
+    kinds.className = "finder-kinds";
+    kinds.setAttribute("role", "group");
+    kinds.setAttribute("aria-label", "Show only one kind");
+    let kind = "All";
+    ["All", "Page", "App", "Theme", "Guide", "Version"].forEach((name) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.kind = name;
+      button.textContent = name === "All" ? "All" : `${name}s`;
+      button.setAttribute("aria-pressed", String(name === "All"));
+      button.addEventListener("click", () => {
+        kind = name;
+        [...kinds.children].forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
+        draw();
+        input.focus();
+      });
+      kinds.append(button);
+    });
     const list = document.createElement("ul");
     list.className = "finder-list";
     list.id = "sitefind-list";
     const tip = document.createElement("p");
     tip.className = "small finder-keys";
-    tip.textContent = "Enter opens · Up and Down choose · Esc closes";
-    box.append(input, said, list, tip);
+    tip.textContent = "Enter opens · Up and Down choose · Esc closes · ? shortcuts";
+    box.append(input, kinds, said, list, tip);
     finder.append(box);
     document.body.append(finder);
     let data = null, loading = null, shown = [], at = 0;
@@ -672,11 +746,12 @@
         if (words.every((word) => title.includes(word))) value += 2;
         return value;
       };
-      shown = data.map((item) => ({ item, score: score(item) })).filter((x) => x.score > 0)
+      const pool = data.filter((item) => kind === "All" || item.k === kind);
+      shown = pool.map((item) => ({ item, score: score(item) })).filter((x) => x.score > 0)
         .sort((a, b) => b.score - a.score || a.item.t.localeCompare(b.item.t))
         .slice(0, 14).map((x) => x.item);
       if (!shown.length) {
-        said.textContent = "Nothing found. Try another word.";
+        said.textContent = kind === "All" ? "Nothing found. Try another word." : `Nothing found in ${kind}s. Try All or another word.`;
         return;
       }
       said.textContent = `${shown.length} found`;
@@ -730,6 +805,106 @@
         show();
       }
     });
+  }
+
+  // ---- keyboard shortcuts, in one small window
+  const keysDialog = document.createElement("dialog");
+  keysDialog.className = "keys-dialog";
+  keysDialog.setAttribute("aria-label", "Keyboard shortcuts");
+  const keysBox = document.createElement("div");
+  keysBox.className = "keys-box";
+  const keysTitle = document.createElement("h2");
+  keysTitle.textContent = "Keyboard shortcuts";
+  const keysList = document.createElement("div");
+  keysList.className = "keys-list";
+  [
+    ["Ctrl + K  or  /", "Find apps, themes, tools, pages and versions"],
+    ["Up / Down", "Choose a result in the finder"],
+    ["Enter", "Open the chosen result"],
+    ["Esc", "Close the finder or this window"],
+    ["?", "Show these shortcuts"],
+    ["Left / Right", "Move between pictures in the viewer"],
+  ].forEach(([keys, what]) => {
+    const key = document.createElement("kbd");
+    key.textContent = keys;
+    const line = document.createElement("span");
+    line.textContent = what;
+    keysList.append(key, line);
+  });
+  const keysRow = document.createElement("div");
+  keysRow.className = "row";
+  const keysClose = document.createElement("button");
+  keysClose.type = "button";
+  keysClose.textContent = "Close";
+  keysClose.addEventListener("click", () => keysDialog.close());
+  keysRow.append(keysClose);
+  keysBox.append(keysTitle, keysList, keysRow);
+  keysDialog.append(keysBox);
+  document.body.append(keysDialog);
+  keysDialog.addEventListener("click", (event) => { if (event.target === keysDialog) keysDialog.close(); });
+  const openKeys = () => {
+    if (typeof keysDialog.showModal === "function") keysDialog.showModal(); else keysDialog.setAttribute("open", "");
+  };
+  const foot = one("footer .wide");
+  if (foot) {
+    const keysButton = document.createElement("button");
+    keysButton.type = "button";
+    keysButton.className = "keys-open";
+    keysButton.textContent = "Keyboard shortcuts";
+    keysButton.addEventListener("click", openKeys);
+    foot.append(keysButton);
+  }
+  addEventListener("keydown", (event) => {
+    const typing = event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA" || event.target.tagName === "SELECT" || event.target.isContentEditable);
+    if (event.key === "?" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      openKeys();
+    }
+  });
+
+  // ---- a reading bar at the top, and a menu for small screens
+  const progress = document.createElement("div");
+  progress.className = "reading-bar";
+  progress.setAttribute("aria-hidden", "true");
+  const progressFill = document.createElement("i");
+  progress.append(progressFill);
+  document.body.append(progress);
+  let progressWait = 0;
+  const drawProgress = () => {
+    progressWait = 0;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const part = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    progressFill.style.transform = `scaleX(${part})`;
+    progress.classList.toggle("on", part > 0.005);
+  };
+  addEventListener("scroll", () => { if (!progressWait) progressWait = requestAnimationFrame(drawProgress); }, { passive: true });
+  addEventListener("resize", drawProgress);
+  drawProgress();
+
+  const header = one("header");
+  const topNav = one("header .top");
+  if (header && topNav) {
+    const menu = document.createElement("button");
+    menu.type = "button";
+    menu.className = "menu-toggle";
+    menu.textContent = "Menu";
+    menu.setAttribute("aria-expanded", "false");
+    menu.setAttribute("aria-label", "Open menu");
+    topNav.after(menu);
+    header.classList.add("menu-ready");
+    const closeMenu = () => {
+      header.classList.remove("open");
+      menu.setAttribute("aria-expanded", "false");
+      menu.setAttribute("aria-label", "Open menu");
+    };
+    menu.addEventListener("click", () => {
+      const opened = header.classList.toggle("open");
+      menu.setAttribute("aria-expanded", String(opened));
+      menu.setAttribute("aria-label", opened ? "Close menu" : "Open menu");
+    });
+    every("header .top a").forEach((link) => link.addEventListener("click", closeMenu));
+    addEventListener("keydown", (event) => { if (event.key === "Escape" && header.classList.contains("open")) closeMenu(); });
   }
 
   // ---- back to top for the long pages

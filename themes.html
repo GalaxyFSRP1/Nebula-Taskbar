@@ -25,6 +25,8 @@
 <nav class="top" aria-label="Main">
 <a href="features.html">Features</a>
 <a href="apps.html">Apps</a>
+<a href="playground.html">Playground</a>
+<a href="tools.html">Tools</a>
 <a href="themes.html" aria-current="page">Themes</a>
 <a href="download.html">Download</a>
 <a href="guide.html">Guide</a>
@@ -39,7 +41,7 @@
 <h1>Your colors, everywhere</h1>
 <p class="lead">A theme changes the bar, every window, the popups and the glow around your windows. Pick one below and this whole page changes with it. In the app, themes can also follow the strongest colors in your wallpaper.</p>
 <!-- nebula:version -->
-<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 12.1</p>
+<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 13.0</p>
 <!-- /nebula:version -->
 <ul class="stats rise">
 <li><b>60</b><span>ready-made themes, from calm to electric</span></li>
@@ -126,10 +128,12 @@
 <div class="tools">
 <h3>Make your own</h3>
 <div class="wells"><label><input type="color" value="#2eb4ff">Start</label><label><input type="color" value="#8a5ae0">Middle</label><label><input type="color" value="#ff2a55">End</label></div>
+<p class="small contrast-head">How the colors read on the dark background</p>
+<div class="contrast" id="contrast" aria-live="polite"></div>
 <div class="row"><button type="button" id="dice">Surprise me</button><button type="button" id="lucky">Try a ready-made</button><button type="button" id="photo">From a picture</button><input type="file" accept="image/*" id="file" hidden></div>
 <div class="row"><button type="button" id="keep">Keep these colors</button><button type="button" id="forget" hidden>Clear kept</button></div>
 <div class="saved" id="saved" aria-label="Kept colors" hidden></div>
-<div class="row"><a class="main" id="use" href="nebula:theme">Use it on this PC</a><button type="button" id="share">Copy a link to it</button><button type="button" id="code">Copy the app code</button></div>
+<div class="row"><a class="main" id="use" href="nebula:theme">Use it on this PC</a><button type="button" id="share">Copy a link to it</button><button type="button" id="code">Copy the app code</button><button type="button" id="css-copy">Copy CSS variables</button></div>
 <p class="small" id="said" role="status">"Use it on this PC" needs version 11 or newer. Your picture stays on your PC.</p>
 </div>
 </div>
@@ -139,7 +143,7 @@
 <h2 class="rise">How themes work</h2>
 <ol class="steps rise">
 <li><h3>Pick and try</h3><p>Open Theme maker in the taskbar, click a theme and watch everything change at once. It remembers the one you picked.</p></li>
-<li><h3>Make it yours</h3><p>Move the three color wells, roll Surprise me, try a ready-made theme, or hand it a picture and it takes the three strongest colors. Keep a few favorites on this page, share any mix with a link, or copy the app code to paste into the search on the bar with <code>do code</code>.</p></li>
+<li><h3>Make it yours</h3><p>Move the three color wells, roll Surprise me, try a ready-made theme, or hand it a picture and it takes the three strongest colors. Keep a few favorites on this page, check how each color reads on the dark background, share any mix with a link, copy the CSS variables for your own page, or copy the app code to paste into the search on the bar with <code>do code</code>.</p></li>
 <li><h3>Follow your wallpaper</h3><p>Switch it on and a new wallpaper changes the colors of the bar and the apps by itself. Colors are also used in Windows title bars and some apps.</p></li>
 </ol>
 </div></section>
@@ -173,6 +177,8 @@
 <a href="index.html">Home</a>
 <a href="features.html">Features</a>
 <a href="apps.html">Apps</a>
+<a href="playground.html">Playground</a>
+<a href="tools.html">Tools</a>
 <a href="themes.html">Themes</a>
 <a href="download.html">Download</a>
 <a href="guide.html">Guide</a>

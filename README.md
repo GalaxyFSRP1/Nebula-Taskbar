@@ -87,6 +87,9 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Split files: cut a big file into parts that fit and put the parts back together, with progress and a stop button
 - Units: convert length, weight, temperature, data, time, area, volume and speed as you type, with the same amount shown in every other unit
 - Rename files: drop a folder or files and batch rename with find and replace, prefix, suffix, letter case, extension and numbering, with a live preview, safety checks and undo
+- Focus timer: focus sessions with breaks between them, a filling ring, today's count, adjustable lengths and an option to start the next stretch by itself
+- Shred files: overwrites files with random bytes before deleting them, with 1, 3 or 7 passes, progress, a stop button and an honest word about SSDs
+- Speed reader: shows one word at a time with the pivot letter in your theme colors, adjustable words per minute, paste or drop a text file, back and restart
 - Backup: copies of your folders on another drive, by themselves, with what you changed or deleted kept for a while
 - Plans: boards with lists of cards you drag along, with days, colors and steps
 - Diary: a page for every day and how it was, saved as text files in your Documents
