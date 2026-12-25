@@ -59,7 +59,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 ## What you get
 
 - A bar with desktops 1 to 5, weather, live CPU, GPU, memory and disk rings, internet speed, music controls, to-do list, notes, focus timer and more
-- A brighter bar: glowing glass islands, gradient desktop and app buttons, and 54 colour themes (8 new: Prism, Frost, Jade, Sorbet, Mirage, Sunburst, Deep Sea and Lilac)
+- A brighter bar: glowing glass islands, gradient desktop and app buttons, and 60 colour themes (6 new: Wisteria, Sandstone, Deep Forest, Electric, Autumn and Moonlight)
 - Tap the Windows key to search apps, files, every setting and the web, or type `remind 10 min pizza` or `remind every day at 8 pills`
 - Game mode: quiet, fast and awake, with one click or by itself
 - Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown, pictures, quick switches, internet speed, battery, drives, clocks of the world, screen time, last screenshots, time that is over, speed test, habits, the moon, the year in dots, news, rain and air, diary, calm sounds, plans, backup, birthdays and quick texts
@@ -82,6 +82,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Links: bookmarks and a reading list with folders, notes, browser bookmark import (.html or .json), open and copy, and a bookmarks file to save back
 - Stash: where your things are, what they cost, serial numbers and warranty dates, with a countdown and .csv import/export
 - Quick texts: a short word in the search pastes your address or any text you use a lot
+- Pick one: put choices on separate lines and it picks fairly, with an optional "take it out after picking" mode for no repeats and a short history of what you picked before
 - Backup: copies of your folders on another drive, by themselves, with what you changed or deleted kept for a while
 - Plans: boards with lists of cards you drag along, with days, colors and steps
 - Diary: a page for every day and how it was, saved as text files in your Documents

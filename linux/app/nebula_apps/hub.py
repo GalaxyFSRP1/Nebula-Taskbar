@@ -46,6 +46,7 @@ WINDOWS = {
     "money": ("money", "Money"),
     "learn": ("learn", "Learn"),
     "passwords": ("passwords", "Passwords"),
+    "pick": ("pick", "Pick"),
     "music": ("music", "Music"),
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),

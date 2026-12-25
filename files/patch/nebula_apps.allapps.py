@@ -29,6 +29,7 @@ GROUPS: tuple[tuple[str, tuple[tuple[str, str, str, str], ...]], ...] = (
         ("compare", "Compare", "Two texts, what is different", "\ue8c8"), ("passwords", "Passwords", "Makes strong ones, saves none", "\ue72e"), ("do read", "Read aloud", "The text you copied", "\ue767"), ("twins", "Duplicate files", "The same thing twice", "\ue8c8"), ("do mouse", "Find my mouse", "Rings run to it", "\ue962"), ("layouts", "Window layouts", "All windows next to each other", "\ue8a9"), ("do standby", "Standby screen", "A big clock on every screen", "\ue708"), ("do mic", "Microphone", "Off or on for everything", "\ue720"),
         ("shelf", "Shelf", "Files on their way", "\ue838"), ("ruler", "Ruler", "Measures in pixels", "\ue70f"), ("zoom", "Zoom in", "Makes the screen bigger", "\ue8a3"),
         ("draw", "Draw on the screen", "Circle something", "\ue70e"), ("qr", "QR code", "Of the link you copied", "\ue8ea"), ("wheel", "The wheel", "Eight things at the mouse", "\ue739"),
+        ("pick", "Pick one", "Choose fairly from a list", "\ue8a9"),
     )),
 )  # fmt: skip
 

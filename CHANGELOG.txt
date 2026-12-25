@@ -1,6 +1,13 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+11.9
+- Windows: fixed the taskbar so open apps can be clicked again. The soft dark layer behind bright windows was catching clicks; it now lets every click through to the taskbar buttons. Also, the mouse wheel over a grouped button walks through its windows, like on Linux.
+- New app: Pick one. Put one thing on each line, press Pick one and it chooses fairly. Switch on "Take it out after picking" for choosing without repeats, and it remembers recent picks. Type pick one in the search.
+- Six new colour themes: Wisteria, Sandstone, Deep Forest, Electric, Autumn and Moonlight. There are 60 now.
+- Website: search everything with Ctrl+K (or /) for apps, themes, guide chapters and versions, keep your favorite color mixes on the themes page, and use the back-to-top button on long pages.
+- Website maintenance mode for the owner: maker/Maintenance.bat switches every page to a clean "We are updating the site" screen (with a Try again button) while you push website updates, then back again. It pushes only the website and keeps the version.
+
 11.8
 - Faster, lighter Linux bar and improved website.
 

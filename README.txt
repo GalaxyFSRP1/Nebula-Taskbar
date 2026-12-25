@@ -130,6 +130,10 @@ THE APPS (star menu, Start menu, or the shortcut)
                    things as a spreadsheet (.csv) or takes one in. Type stash in the search
   Quick texts      What you write again and again. Type its short word in the search and
                    press Enter, and it is pasted where you were
+  Pick one         Who decides when nobody wants to? Put one thing on each line, press
+                   Pick one (or Ctrl+Enter) and it chooses fairly. Switch on "Take it out
+                   after picking" for choosing without repeats, and it remembers your last
+                   choices. Type pick one in the search of the bar
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below

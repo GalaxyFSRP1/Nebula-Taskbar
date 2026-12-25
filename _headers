@@ -8,5 +8,15 @@
 /site/*
   Cache-Control: public, max-age=604800
 
+/site/maintenance.js
+  Cache-Control: no-cache
+
+/maintenance.json
+  Cache-Control: no-store
+  Content-Type: application/json; charset=utf-8
+
+/maintenance.html
+  Cache-Control: no-store
+
 /preview-desktop.jpg
   Cache-Control: public, max-age=604800

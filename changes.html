@@ -39,6 +39,7 @@
 
 <div class="guide versions"><nav aria-label="Versions">
 <p class="seek" hidden><input type="search" placeholder="Find a change" aria-label="Find a change"><span role="status"></span></p>
+<a href="#v11.9">11.9</a>
 <a href="#v11.8">11.8</a>
 <a href="#v11.7">11.7</a>
 <a href="#v11.6">11.6</a>
@@ -76,6 +77,15 @@
 <a href="#v2.0">2.0</a>
 <a href="#v1.0">1.0</a>
 </nav><div>
+<details class="part" id="v11.9" open><summary><h2>Version 11.9</h2></summary>
+<ul>
+<li>Windows: fixed the taskbar so open apps can be clicked again. The soft dark layer behind bright windows was catching clicks; it now lets every click through to the taskbar buttons. Also, the mouse wheel over a grouped button walks through its windows, like on Linux.</li>
+<li>New app: Pick one. Put one thing on each line, press Pick one and it chooses fairly. Switch on &quot;Take it out after picking&quot; for choosing without repeats, and it remembers recent picks. Type pick one in the search.</li>
+<li>Six new colour themes: Wisteria, Sandstone, Deep Forest, Electric, Autumn and Moonlight. There are 60 now.</li>
+<li>Website: search everything with Ctrl+K (or /) for apps, themes, guide chapters and versions, keep your favorite color mixes on the themes page, and use the back-to-top button on long pages.</li>
+<li>Website maintenance mode for the owner: maker/Maintenance.bat switches every page to a clean &quot;We are updating the site&quot; screen (with a Try again button) while you push website updates, then back again. It pushes only the website and keeps the version.</li>
+</ul>
+</details>
 <details class="part" id="v11.8" open><summary><h2>Version 11.8</h2></summary>
 <ul>
 <li>Faster, lighter Linux bar and improved website.</li>
@@ -94,7 +104,7 @@
 <li>New diagnostic mode: nebula doctor (also Settings &gt; The bar &gt; Check the bar, and Settings &gt; About this PC shows the compositor, renderer and layer-shell state). It reports the detected compositor, Qt platform and backend, layer-shell availability and surfaces, Wayland globals, niri outputs and protocol errors.</li>
 </ul>
 </details>
-<details class="part" id="v11.6" open><summary><h2>Version 11.6</h2></summary>
+<details class="part" id="v11.6"><summary><h2>Version 11.6</h2></summary>
 <h3>New apps</h3>
 <ul>
 <li>Links: bookmarks and a reading list, with folders, notes and a search. It takes in the bookmarks of Chrome, Edge, Firefox, Brave and Safari (an .html file) or a .json file, opens a link, copies it, and saves a bookmarks file that your browser can take in again.</li>
@@ -912,6 +922,7 @@
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
 <dialog class="viewer" aria-label="Picture"><img alt=""><div><button type="button" data-step="-1">Back</button><p aria-live="polite"></p><button type="button" data-step="1">Next</button><button type="button" data-step="0">Close</button></div></dialog>
+<script src="site/maintenance.js"></script>
 <script src="site/site.js"></script>
 </body>
 </html>

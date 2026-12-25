@@ -105,7 +105,7 @@ $AppsList  = [ordered]@{
     'Nebula PDF' = 'pdf'; 'Nebula Tidy' = 'tidy'; 'Nebula Ideas' = 'ideas'; 'Nebula Recipes' = 'recipes'
     'Nebula Diary' = 'diary'; 'Nebula Calm Sounds' = 'sounds'
     'Nebula Wallpaper Maker' = 'walls'; 'Nebula Change Pictures' = 'convert'
-    'Nebula Learn' = 'learn'; 'Nebula Passwords' = 'passwords'
+    'Nebula Learn' = 'learn'; 'Nebula Passwords' = 'passwords'; 'Nebula Pick One' = 'pick'
     'Nebula To-do' = 'todo'; 'Nebula Weather' = 'weather'; 'Nebula News' = 'news'
 }
 

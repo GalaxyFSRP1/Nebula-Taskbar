@@ -39,10 +39,10 @@
 <h1>Your colors, everywhere</h1>
 <p class="lead">A theme changes the bar, every window, the popups and the glow around your windows. Pick one below and this whole page changes with it. In the app, themes can also follow the strongest colors in your wallpaper.</p>
 <!-- nebula:version -->
-<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 11.8</p>
+<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 11.9</p>
 <!-- /nebula:version -->
 <ul class="stats rise">
-<li><b>54</b><span>ready-made themes, from calm to electric</span></li>
+<li><b>60</b><span>ready-made themes, from calm to electric</span></li>
 <li><b>3</b><span>colors make a theme: start, middle and end</span></li>
 <li><b>1</b><span>click on this page to try any theme live</span></li>
 <li><b>0</b><span>cost. Make your own and share it as a link</span></li>
@@ -52,7 +52,7 @@
 <section id="themes"><div class="wide">
 <h2 class="rise">Pick a palette</h2>
 <!-- nebula:themes -->
-<p class="count-line"><strong>54 themes</strong>, all included. Click one to try it on this page right now.</p>
+<p class="count-line"><strong>60 themes</strong>, all included. Click one to try it on this page right now.</p>
 <div class="themes">
 <button type="button" aria-pressed="true" data-colors="#2eb4ff #8a5ae0 #ff2a55"><i style="background: linear-gradient(90deg, #2eb4ff, #8a5ae0, #ff2a55)"></i>Nebula</button>
 <button type="button" aria-pressed="false" data-colors="#2ee6a8 #2ea8e0 #8a5ae0"><i style="background: linear-gradient(90deg, #2ee6a8, #2ea8e0, #8a5ae0)"></i>Aurora</button>
@@ -108,6 +108,12 @@
 <button type="button" aria-pressed="false" data-colors="#fff29a #ff9a3a #ff3a5a"><i style="background: linear-gradient(90deg, #fff29a, #ff9a3a, #ff3a5a)"></i>Sunburst</button>
 <button type="button" aria-pressed="false" data-colors="#2ad8e8 #1a6ad8 #2a2a8a"><i style="background: linear-gradient(90deg, #2ad8e8, #1a6ad8, #2a2a8a)"></i>Deep Sea</button>
 <button type="button" aria-pressed="false" data-colors="#e0c8ff #a87aff #ff8ae0"><i style="background: linear-gradient(90deg, #e0c8ff, #a87aff, #ff8ae0)"></i>Lilac</button>
+<button type="button" aria-pressed="false" data-colors="#c8a2ff #8e6ae8 #ff7ab8"><i style="background: linear-gradient(90deg, #c8a2ff, #8e6ae8, #ff7ab8)"></i>Wisteria</button>
+<button type="button" aria-pressed="false" data-colors="#ffe0b8 #d8a070 #a05a4a"><i style="background: linear-gradient(90deg, #ffe0b8, #d8a070, #a05a4a)"></i>Sandstone</button>
+<button type="button" aria-pressed="false" data-colors="#7ae0a8 #2a9a7a #1a5a6a"><i style="background: linear-gradient(90deg, #7ae0a8, #2a9a7a, #1a5a6a)"></i>Deep Forest</button>
+<button type="button" aria-pressed="false" data-colors="#4affff #7a5cff #ff4ac8"><i style="background: linear-gradient(90deg, #4affff, #7a5cff, #ff4ac8)"></i>Electric</button>
+<button type="button" aria-pressed="false" data-colors="#ffc46a #e0703a #8a3a2a"><i style="background: linear-gradient(90deg, #ffc46a, #e0703a, #8a3a2a)"></i>Autumn</button>
+<button type="button" aria-pressed="false" data-colors="#d8e4ff #8aa0e0 #5a50a8"><i style="background: linear-gradient(90deg, #d8e4ff, #8aa0e0, #5a50a8)"></i>Moonlight</button>
 </div>
 <!-- /nebula:themes -->
 <div class="maker rise" id="maker" hidden>
@@ -120,6 +126,8 @@
 <h3>Make your own</h3>
 <div class="wells"><label><input type="color" value="#2eb4ff">Start</label><label><input type="color" value="#8a5ae0">Middle</label><label><input type="color" value="#ff2a55">End</label></div>
 <div class="row"><button type="button" id="dice">Surprise me</button><button type="button" id="photo">From a picture</button><input type="file" accept="image/*" id="file" hidden></div>
+<div class="row"><button type="button" id="keep">Keep these colors</button><button type="button" id="forget" hidden>Clear kept</button></div>
+<div class="saved" id="saved" aria-label="Kept colors" hidden></div>
 <div class="row"><a class="main" id="use" href="nebula:theme">Use it on this PC</a><button type="button" id="share">Copy a link to it</button></div>
 <p class="small" id="said" role="status">"Use it on this PC" needs version 11 or newer. Your picture stays on your PC.</p>
 </div>
@@ -130,7 +138,7 @@
 <h2 class="rise">How themes work</h2>
 <ol class="steps rise">
 <li><h3>Pick and try</h3><p>Open Theme maker in the taskbar, click a theme and watch everything change at once. It remembers the one you picked.</p></li>
-<li><h3>Make it yours</h3><p>Move the three color wells, roll Surprise me, or hand it a picture and it takes the three strongest colors. Share the result with a link.</p></li>
+<li><h3>Make it yours</h3><p>Move the three color wells, roll Surprise me, or hand it a picture and it takes the three strongest colors. Keep a few favorites on this page, and share any mix with a link.</p></li>
 <li><h3>Follow your wallpaper</h3><p>Switch it on and a new wallpaper changes the colors of the bar and the apps by itself. Colors are also used in Windows title bars and some apps.</p></li>
 </ol>
 </div></section>
@@ -172,6 +180,7 @@
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
 <dialog class="viewer" aria-label="Picture"><img alt=""><div><button type="button" data-step="-1">Back</button><p aria-live="polite"></p><button type="button" data-step="1">Next</button><button type="button" data-step="0">Close</button></div></dialog>
+<script src="site/maintenance.js"></script>
 <script src="site/site.js"></script>
 </body>
 </html>

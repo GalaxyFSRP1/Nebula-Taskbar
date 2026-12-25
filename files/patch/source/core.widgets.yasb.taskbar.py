@@ -17,6 +17,7 @@ from PyQt6.QtGui import (
     QMouseEvent,
     QPixmap,
     QShowEvent,
+    QWheelEvent,
 )
 from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QSizePolicy, QWidget
 
@@ -236,6 +237,26 @@ class DraggableAppButton(QFrame):
             a0.accept()
             return
         super().mouseReleaseEvent(a0)
+
+    @override
+    def wheelEvent(self, a0: QWheelEvent | None) -> None:
+        # NebulaMapper: the wheel walks through the windows of a group, like on our Linux bar
+        if a0 is None:
+            return
+        try:
+            members = self._taskbar.group_hwnds.get(self._taskbar.hwnd_to_group.get(self.hwnd, "")) or []
+            real = self._taskbar._real_windows(members)
+            if len(real) > 1 and a0.angleDelta().y():
+                windows = self._taskbar.task_manager.get_windows() if self._taskbar.task_manager else {}
+                active = next((i for i, m in enumerate(real) if getattr(windows.get(m), "is_active", False)), 0)
+                step = 1 if a0.angleDelta().y() < 0 else -1
+                self._taskbar.hide_preview()
+                self._taskbar.bring_to_foreground(real[(active + step) % len(real)])
+                a0.accept()
+                return
+        except Exception:
+            pass
+        a0.ignore()
 
 
 class TaskbarDropWidget(QFrame):

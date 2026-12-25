@@ -70,6 +70,12 @@ THEMES = (
     ("Sunburst", "#fff29a", "#ff9a3a", "#ff3a5a"),
     ("Deep Sea", "#2ad8e8", "#1a6ad8", "#2a2a8a"),
     ("Lilac", "#e0c8ff", "#a87aff", "#ff8ae0"),
+    ("Wisteria", "#c8a2ff", "#8e6ae8", "#ff7ab8"),
+    ("Sandstone", "#ffe0b8", "#d8a070", "#a05a4a"),
+    ("Deep Forest", "#7ae0a8", "#2a9a7a", "#1a5a6a"),
+    ("Electric", "#4affff", "#7a5cff", "#ff4ac8"),
+    ("Autumn", "#ffc46a", "#e0703a", "#8a3a2a"),
+    ("Moonlight", "#d8e4ff", "#8aa0e0", "#5a50a8"),
 )
 # How big the bar is. The files are made for the second one.
 SIZES = (("Small", 0.89), ("Normal", 1.0), ("Big", 1.13), ("Huge", 1.27))

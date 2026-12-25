@@ -96,6 +96,35 @@ class Shade(QWidget):
         self.step.timeout.connect(self._fade)
         self.lower()
         self.show()
+        QTimer.singleShot(0, self._settle)
+
+    def _settle(self) -> None:
+        """Keep the shade under the islands and let the mouse through.
+        Qt gives a child that paints itself its own window on Windows, and show() puts it over
+        its neighbours; the Qt click-through attribute alone does not cross native windows."""
+        try:
+            self.lower()
+            if sys.platform == "win32":
+                import ctypes
+                from ctypes import wintypes
+
+                user = ctypes.windll.user32
+                user.GetWindowLongPtrW.restype = ctypes.c_ssize_t
+                user.GetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int]
+                user.SetWindowLongPtrW.restype = ctypes.c_ssize_t
+                user.SetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_ssize_t]
+                user.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, wintypes.UINT]
+                user.SetWindowPos.restype = wintypes.BOOL
+                hwnd = int(self.winId())
+                style = user.GetWindowLongPtrW(hwnd, -20)
+                user.SetWindowLongPtrW(hwnd, -20, style | 0x20 | 0x08000000)  # WS_EX_TRANSPARENT | WS_EX_NOACTIVATE
+                user.SetWindowPos(hwnd, wintypes.HWND(1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010)  # bottom, keep size/place, no activate
+        except Exception:
+            logging.debug("The shade could not be kept out of the way", exc_info=True)
+
+    def showEvent(self, a0: Any) -> None:
+        super().showEvent(a0)
+        QTimer.singleShot(0, self._settle)
 
     def islands(self) -> list[QWidget]:
         under = self.parentWidget()

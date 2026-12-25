@@ -99,6 +99,7 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Take my setup to another PC", "A file for Windows and Linux", "\ue8c8", "export import backup move sync settings", "settings setups"),
     ("Shortcuts", "All keys: change them, or add your own", "\ue765", "keyboard hotkeys keys hotkey", "settings shortcuts"),
     ("The wheel", "Eight things around your mouse", "\ue739", "radial menu quick launch circle", "wheel"),
+    ("Pick one", "Choose fairly from a list: lunch, chores, ideas, who goes first", "\ue8a9", "random choose decide raffle draw lottery shuffle picker coin flip", "pick"),
     ("Your time", "Which programs you used today, and how long", "\ue9f9", "screen time usage hours limit", "settings screentime"),
     ("Numbers in the corner", "On or off: processor, graphics card, heat", "\uec4a", "overlay fps monitor temperature hud game", "do overlay"),
     ("New routine", "When something happens, your PC does the rest", "\ue916", "automation automatic schedule trigger", "settings routines"),

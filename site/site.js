@@ -6,6 +6,8 @@
   const keep = (name, value) => { try { localStorage.setItem(name, value); } catch { /* private window */ } };
   const kept = (name) => { try { return localStorage.getItem(name); } catch { return null; } };
   const copy = async (text) => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
+  const script = document.currentScript;
+  const base = script && script.src ? script.src.replace(/site\/site\.js(?:\?.*)?$/, "") : "";
 
   // ---- colors
   const themes = every(".themes button");
@@ -94,6 +96,56 @@
       const link = `${location.origin}${location.pathname}#theme=${code().toLowerCase()}`;
       said.textContent = (await copy(link)) ? "Copied. Whoever opens it sees these colors." : link;
     });
+
+    // Kept colors, so a palette can be tried again later without a link
+    const keepKey = "nebulaKeptColors";
+    const keepButton = one("#keep");
+    const forgetButton = one("#forget");
+    const shelf = one("#saved");
+    const isTriple = (value) => Array.isArray(value) && value.length === 3 && value.every((color) => /^#[0-9a-f]{6}$/i.test(color));
+    const readKept = () => {
+      try {
+        const list = JSON.parse(kept(keepKey) || "[]");
+        return Array.isArray(list) ? list.filter(isTriple).slice(0, 12) : [];
+      } catch { return []; }
+    };
+    let keptList = readKept();
+    const drawKept = () => {
+      if (!shelf || !forgetButton || !keepButton) return;
+      shelf.replaceChildren();
+      keptList.forEach((triple) => {
+        const swatch = document.createElement("button");
+        swatch.type = "button";
+        swatch.title = triple.map((c) => c.toUpperCase()).join(" ");
+        swatch.setAttribute("aria-label", `Use kept colors ${triple.map((c) => c.toUpperCase()).join(" ")}`);
+        swatch.style.background = `linear-gradient(90deg, ${triple[0]}, ${triple[1]}, ${triple[2]})`;
+        swatch.addEventListener("click", () => paint(triple));
+        shelf.append(swatch);
+      });
+      shelf.hidden = !keptList.length;
+      forgetButton.hidden = !keptList.length;
+    };
+    const saveKept = (list) => {
+      keptList = list.slice(0, 12);
+      keep(keepKey, JSON.stringify(keptList));
+      drawKept();
+    };
+    if (keepButton && forgetButton && shelf) {
+      keepButton.addEventListener("click", () => {
+        const next = colors.map((c) => c.toLowerCase());
+        if (!keptList.some((triple) => triple.join(" ") === next.join(" "))) {
+          saveKept([next, ...keptList]);
+          said.textContent = "Kept. Click its swatch to try it again, or share it as a link.";
+        } else {
+          said.textContent = "Those colors are already kept below.";
+        }
+      });
+      forgetButton.addEventListener("click", () => {
+        saveKept([]);
+        said.textContent = "Kept colors cleared.";
+      });
+      drawKept();
+    }
   }
   const before = (kept("theme") || "").trim();
   if (!follow() && /^(#[0-9a-f]{6} ?){3}$/i.test(before)) paint(before.split(" "));
@@ -344,4 +396,157 @@
       card.addEventListener("pointerleave", () => { at = null; }, { passive: true });
     });
   }
+
+  // ---- finding anything on the site: apps, themes, guide pages and versions (Ctrl+K or /)
+  const top = one("header .top");
+  if (top) {
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "top-find";
+    trigger.textContent = "Find";
+    trigger.title = "Find on this site (Ctrl+K)";
+    trigger.setAttribute("aria-label", "Find on this site");
+    const github = top.querySelector('a[href*="github.com"]');
+    if (github) top.insertBefore(trigger, github); else top.append(trigger);
+    const finder = document.createElement("dialog");
+    finder.className = "finder";
+    finder.setAttribute("aria-label", "Find on this site");
+    const box = document.createElement("div");
+    box.className = "finder-box";
+    const input = document.createElement("input");
+    input.type = "search";
+    input.id = "sitefind";
+    input.placeholder = "Find apps, themes, guide pages, versions...";
+    input.autocomplete = "off";
+    input.setAttribute("aria-label", "Find on this site");
+    input.setAttribute("aria-controls", "sitefind-list");
+    const said = document.createElement("p");
+    said.className = "small finder-said";
+    said.setAttribute("role", "status");
+    const list = document.createElement("ul");
+    list.className = "finder-list";
+    list.id = "sitefind-list";
+    const tip = document.createElement("p");
+    tip.className = "small finder-keys";
+    tip.textContent = "Enter opens · Up and Down choose · Esc closes";
+    box.append(input, said, list, tip);
+    finder.append(box);
+    document.body.append(finder);
+    let data = null, loading = null, shown = [], at = 0;
+    const loadData = () => {
+      if (window.NEBULA_FIND) return Promise.resolve(window.NEBULA_FIND);
+      if (!loading) loading = new Promise((resolve, reject) => {
+        const tag = document.createElement("script");
+        tag.src = `${base}site/find.js`;
+        tag.onload = () => resolve(window.NEBULA_FIND || []);
+        tag.onerror = () => { loading = null; reject(new Error("no index")); };
+        document.head.append(tag);
+      });
+      return loading;
+    };
+    const choose = (url) => { finder.close(); location.href = url; };
+    const mark = () => {
+      [...list.children].forEach((item, i) => {
+        const btn = item.querySelector("button");
+        if (!btn) return;
+        btn.setAttribute("aria-selected", String(i === at));
+        if (i === at) {
+          btn.scrollIntoView({ block: "nearest" });
+          input.setAttribute("aria-activedescendant", btn.id);
+        }
+      });
+    };
+    const draw = () => {
+      const plain = input.value.toLowerCase().trim();
+      const words = plain.split(/\s+/).filter(Boolean);
+      list.replaceChildren();
+      at = 0;
+      if (!data || !words.length) {
+        said.textContent = data ? "Type a word to find an app, a theme, a guide page or a version." : "Loading the list...";
+        shown = [];
+        return;
+      }
+      const score = (item) => {
+        const title = item.t.toLowerCase();
+        const all = `${title} ${item.d.toLowerCase()} ${item.k.toLowerCase()}`;
+        if (!words.every((word) => all.includes(word))) return 0;
+        let value = 1;
+        if (title === plain) value += 12;
+        else if (title.startsWith(plain)) value += 8;
+        else if (title.includes(plain)) value += 4;
+        if (words.every((word) => title.includes(word))) value += 2;
+        return value;
+      };
+      shown = data.map((item) => ({ item, score: score(item) })).filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score || a.item.t.localeCompare(b.item.t))
+        .slice(0, 14).map((x) => x.item);
+      if (!shown.length) {
+        said.textContent = "Nothing found. Try another word.";
+        return;
+      }
+      said.textContent = `${shown.length} found`;
+      shown.forEach((item, i) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.url = item.u;
+        btn.id = `sitefind-${i}`;
+        const kind = document.createElement("span");
+        kind.className = "finder-kind";
+        kind.textContent = item.k;
+        const title = document.createElement("b");
+        title.textContent = item.t;
+        const small = document.createElement("small");
+        small.textContent = item.d;
+        btn.append(kind, title, small);
+        li.append(btn);
+        list.append(li);
+      });
+      mark();
+    };
+    const show = () => {
+      if (finder.open) { input.focus(); input.select(); return; }
+      if (typeof finder.showModal === "function") finder.showModal(); else finder.setAttribute("open", "");
+      input.focus();
+      draw();
+      if (data) return;
+      loadData().then((loaded) => { data = loaded; draw(); })
+        .catch(() => { said.textContent = "The find list could not load. Try again in a moment."; });
+    };
+    trigger.addEventListener("click", show);
+    input.addEventListener("input", draw);
+    list.addEventListener("click", (event) => {
+      const btn = event.target.closest ? event.target.closest("button[data-url]") : null;
+      if (btn) choose(btn.dataset.url);
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") { event.preventDefault(); if (shown.length) { at = (at + 1) % shown.length; mark(); } }
+      else if (event.key === "ArrowUp") { event.preventDefault(); if (shown.length) { at = (at - 1 + shown.length) % shown.length; mark(); } }
+      else if (event.key === "Enter") { event.preventDefault(); if (shown[at]) choose(shown[at].u); }
+    });
+    finder.addEventListener("click", (event) => { if (event.target === finder) finder.close(); });
+    addEventListener("keydown", (event) => {
+      const typing = event.target && (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA" || event.target.tagName === "SELECT" || event.target.isContentEditable);
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (finder.open) finder.close(); else show();
+      } else if (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey && !finder.open) {
+        event.preventDefault();
+        show();
+      }
+    });
+  }
+
+  // ---- back to top for the long pages
+  const up = document.createElement("button");
+  up.type = "button";
+  up.className = "to-top";
+  up.textContent = "↑";
+  up.setAttribute("aria-label", "Back to top");
+  up.title = "Back to top";
+  document.body.append(up);
+  let scrollWait = 0;
+  const checkTop = () => { scrollWait = 0; up.classList.toggle("on", scrollY > 650); };
+  addEventListener("scroll", () => { if (!scrollWait) scrollWait = requestAnimationFrame(checkTop); }, { passive: true });
+  up.addEventListener("click", () => scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" }));
 })();
