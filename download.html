@@ -41,7 +41,7 @@
 <!-- nebula:support --><!-- /nebula:support -->
 </div>
 <!-- nebula:version -->
-<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 11.6</p>
+<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 11.7</p>
 <!-- /nebula:version -->
 </div></section>
 
@@ -89,7 +89,7 @@
 <ul>
 <li>GNOME, KDE, Xfce, Cinnamon, MATE: almost everything, with our own bar.</li>
 <li>Hyprland, Sway, niri, labwc, river, Wayfire, COSMIC: bar, windows, apps and popups.</li>
-<li>On niri, Waybar is the bar and the installer puts our buttons on it for you.</li>
+<li>niri: our own bar is a native Wayland layer-shell surface with its own exclusive zone, monitor scaling and fullscreen hiding. Waybar is optional and is never changed by the installer.</li>
 <li>X11 adds find-my-mouse, the living wallpaper and hot corners.</li>
 </ul>
 </div>
@@ -112,11 +112,11 @@
 <ol class="steps rise">
 <li><h3>Paste the command</h3><p>Open a terminal and paste the line below. If Python or PyQt6 is missing, it shows the command that adds them and asks first. Only that needs your password.</p></li>
 <li><h3>Sign out and in once</h3><p>On GNOME with Wayland, sign out and back in once after the install so the new bar can load.</p></li>
-<li><h3>Add Waybar on niri</h3><p>On niri the installer runs <code>nebula waybar add</code> for you to put our star menu, music, weather, focus timer and messages on Waybar. The shortcuts are shown with <code>nebula keys niri</code>.</p></li>
+<li><h3>niri and Waybar</h3><p>On niri our full bar starts by itself as a native layer-shell surface; Waybar does not have to be installed or running. Waybar stays optional: <code>nebula waybar add</code> (or Settings &gt; The bar) puts our buttons on it if you want, after a backup. Shortcuts are shown with <code>nebula keys niri</code>, and <code>nebula doctor</code> reports the compositor, renderer and layer-shell state.</p></li>
 </ol>
 <div class="code rise"><pre>curl -fL https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar-Linux.tar.gz | tar xz &amp;&amp; bash nebula-taskbar/linux/install.sh</pre><button class="copy" type="button">Copy</button></div>
 <div class="two rise">
-<div><h3>Waybar</h3><p>When Waybar is installed, both bars live together without covering each other. <code>nebula waybar add</code> adds our buttons after copying your settings, and <code>nebula waybar remove</code> takes them away.</p></div>
+<div><h3>Waybar (optional)</h3><p>Waybar is never required and the installer never changes its settings. When it is installed, both bars live together without covering each other. <code>nebula waybar add</code> adds our buttons after copying your settings, and <code>nebula waybar remove</code> takes them away.</p></div>
 <div><h3>Removing it</h3><p>Run <code>nebula --uninstall</code>. Your desktop panel comes back, and the files you made in our apps stay where they are.</p></div>
 </div>
 <p class="more rise"><a href="guide.html">See the Linux notes in the guide</a></p>
@@ -141,7 +141,7 @@
 <details class="rise"><summary>How do updates work?</summary><p>It looks for a new version every 3 hours and installs it when nobody is using the PC, never during a game. You can switch that off in Settings.</p></details>
 <details class="rise"><summary>How do I remove it?</summary><p>Windows Settings &gt; Apps &gt; Installed apps &gt; NebulaMapper Taskbar &gt; Uninstall. On Linux: <code>nebula --uninstall</code>. You get your old taskbar and settings back.</p></details>
 <details class="rise"><summary>What does it change on my PC?</summary><p>The guide lists all of it, under <a href="guide.html#what-it-changes-on-your-pc">What it changes on your PC</a>. Nothing is hidden, and uninstalling puts things back.</p></details>
-<details class="rise"><summary>Does it work on Linux with Wayland and niri?</summary><p>Yes. Our bar works on the common desktops, and on niri Waybar is the bar: the installer puts our buttons on it and the shortcuts are shown for niri. See the Linux notes in the guide.</p></details>
+<details class="rise"><summary>Does it work on Linux with Wayland and niri?</summary><p>Yes. Our bar works on the common desktops, and on niri the full bar runs as a native Wayland layer-shell surface: it reserves its own space, follows monitor scaling and hides over fullscreen windows, with Waybar stopped. Waybar is optional. Run <code>nebula doctor</code> if you want to see what the bar detected. See the Linux notes in the guide.</p></details>
 <details class="rise"><summary>Is anything sent to a website?</summary><p>No. Apps like PDF, Contacts, Links, Stash, Notes and Money work on your own PC. Weather, news, prices and updates use the internet only when you ask for them.</p></details>
 <details class="rise"><summary>Can I take my settings to another PC or Linux?</summary><p>Yes. Save a setup in Settings and load it on the other PC, also between Windows and Linux. Your app files stay in your own folder.</p></details>
 <details class="rise"><summary>What if something breaks?</summary><p>Open Settings &gt; Updates and care and run Check the taskbar. If it still misbehaves, uninstall and run the installer again; your files stay. You can also tell us on GitHub.</p></details>

@@ -34,11 +34,11 @@ It is the same bar with the same apps, and only for your own account. You need P
 | KDE Plasma on Wayland, GNOME 45 to 49 on Wayland | Almost everything. On GNOME, sign out and in once after installing |
 | Hyprland, Sway | Almost everything, shortcuts too |
 | labwc, river, Wayfire, COSMIC | The bar, windows, apps and popups. For the shortcuts, `nebula keys` shows lines for the settings of your desktop |
-| niri | Our apps, popups and buttons, with Waybar as the bar. The installer puts our buttons on Waybar for you |
+| niri | Everything. The full bar is a native Wayland layer-shell surface with its own exclusive zone, monitor scale and fullscreen hiding. Waybar is optional and never changed by the installer |
 
 Hyprland, Sway, niri, labwc, river, Wayfire and COSMIC are new in 10.1 and have not been tried on real PCs yet. Please [say so](https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues) if something is wrong.
 
-**Waybar:** when it is installed, both bars live together without lying over each other. `nebula waybar add` puts our star menu, music, weather, focus timer and messages on it, after making a copy of your settings, and `nebula waybar remove` takes them away. On niri the installer runs this for you. In **Settings > The bar** you can also use only Waybar, with our apps and popups behind it.
+**Waybar is optional:** our own bar runs beside it without lying over it, and on niri it is a native layer-shell bar that starts without Waybar at all. The installer never changes Waybar's settings. If you want our star menu, music, weather, focus timer and messages on Waybar, `nebula waybar add` puts them there after making a copy of your settings, and `nebula waybar remove` takes them away. In **Settings > The bar** you can also use only Waybar, with our apps and popups behind it, or run `nebula doctor` to see the compositor, renderer and layer-shell state.
 
 The installer knows Ubuntu, Debian, Mint, Fedora, Arch, openSUSE, Alpine, Void, Gentoo, Solus and Mageia, and all that are made from those, like Pop!_OS, Zorin, Nobara, Manjaro, EndeavourOS and CachyOS. Bazzite, Silverblue and SteamOS get everything in a folder of their own. On NixOS it shows the command to use.
 

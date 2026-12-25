@@ -1,6 +1,17 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+11.7
+niri: the bar is really there now
+- The full Nebula taskbar now runs on niri as a native Wayland layer-shell surface of its own. It no longer needs Waybar to be installed or running, and stopping Waybar no longer leaves you without a bar.
+- It anchors to the bottom edge of every screen, reserves its own space (exclusive zone) so windows stay above it, follows monitor selection, integer and fractional scaling (viewporter and fractional-scale when the compositor offers them) and hides itself over fullscreen windows.
+- The bar keeps its original look: themes, animations, menus, popups, hover effects and pointer scrolling work because the same Qt widgets are rendered and fed with Wayland pointer events.
+- niri's IPC still drives window tracking, focused-window detection, app switching, workspace switching, moving windows and show-desktop.
+- The installer no longer rewrites or requires Waybar on niri. Waybar integration stays optional, and "nebula waybar add" still makes a backup first if you ask for it.
+- Waybar, when installed, is treated like any other bar: ours sits above it instead of hiding.
+- On Arch the installer now checks for qt6-wayland (and Xwayland when niri has no Xwayland yet) and asks before adding anything missing.
+- New diagnostic mode: nebula doctor (also Settings > The bar > Check the bar, and Settings > About this PC shows the compositor, renderer and layer-shell state). It reports the detected compositor, Qt platform and backend, layer-shell availability and surfaces, Wayland globals, niri outputs and protocol errors.
+
 11.6
 New apps
 - Links: bookmarks and a reading list, with folders, notes and a search. It takes in the bookmarks of Chrome, Edge, Firefox, Brave and Safari (an .html file) or a .json file, opens a link, copies it, and saves a bookmarks file that your browser can take in again.

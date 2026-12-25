@@ -17,6 +17,7 @@ nebula bar search  opens a part of the bar: drawer, search, status, weather, med
 nebula do game     does something: game, wallpaper, colors, dark, cards, sky, overlay, awake, calm, mouse, standby, mic, bright up, layout 1, layout back, todo <words>, plan <words>, event <words>, birthday <name and day>, text <its short word>, idea <words>, recipe <name>, diary <words>, backup, spent <12.50 lunch>, earned <800 salary>, work, read, routine <name>
 nebula waybar add  puts our buttons on Waybar (remove takes them away, show only shows the lines)
 nebula keys niri   lines for the settings of your desktop, where the shortcuts can't be set by us
+nebula doctor      shows the compositor, renderer, layer-shell state and errors
 nebula --restart   starts the bar again
 nebula --quit      stops it
 nebula --update    gets the newest version
@@ -147,6 +148,11 @@ def main(words: list[str]) -> int:
         from nebula_bar import lines
 
         return lines.main(words[1:])
+    if words[:1] in (["doctor"], ["diagnose"], ["--diagnose"]):
+        from nebula_bar.diagnose import report
+
+        print(report())
+        return 0
     if words[:1] == ["--quit"]:
         return 0 if win.send_to_hub("quit") else 1
     if words[:1] in (["--update"], ["--uninstall"]):
@@ -332,9 +338,9 @@ def _welcome() -> None:
         if waybar.there() and waybar.in_use():
             hub.card.emit("Ready on Waybar", "Our buttons are on Waybar. For keyboard shortcuts, run: nebula keys " + ("niri" if "niri" in here else here))
         elif waybar.there():
-            hub.card.emit("One step left", "Put our buttons on Waybar: nebula waybar add, then nebula keys " + ("niri" if "niri" in here else here))
+            hub.card.emit("Our bar did not start", "Run 'nebula doctor' to see why. Waybar still works with 'nebula waybar add', then 'nebula keys " + ("niri" if "niri" in here else here) + "'.")
         else:
-            hub.card.emit("Waybar is needed for the bar here", "Install Waybar, start it once, then run: nebula waybar add")
+            hub.card.emit("Our bar did not start", "Run 'nebula doctor' to see why. On niri the bar needs zwlr_layer_shell_v1, which niri has by default.")
         return
     hub.card.emit("Your bar is ready", text)
     if waybar.there():

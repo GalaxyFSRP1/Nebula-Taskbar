@@ -89,6 +89,10 @@ class Bar(QWidget):
         self.menu_open = False
         self._preview: Any = None
         self._whole = False
+        self._native = bool(getattr(desk(), "native_bar", False))
+        if self._native:
+            # Rendered into our own Wayland layer surface; never a normal window on screen
+            self.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
         back = QWidget(self)
         back.setProperty("class", "nebula-bar")
         back.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
@@ -146,14 +150,18 @@ class Bar(QWidget):
         lowest = max(desks.far(s.geometry())[1] + desks.far(s.geometry())[3] for s in QGuiApplication.screens())
         edge = lowest - (whole[1] + whole[3]) + round((self.tall + gap) * much)
         self._dock = (edge, whole[0], whole[0] + whole[2] - 1)
-        if self.isVisible():
+        if self.isVisible() and not self._native:
             desk().dock(int(self.winId()), *self._dock)
         self.fit()
+        if self._native and (host := getattr(desk(), "host", None)) is not None:
+            host.bar_changed(self)
 
     def gap(self) -> int:
         """How far from the edge of the screen it sits: above other panels, and as much higher as you want."""
         lift = int(win.reg_get(win.OWN_KEY, "BarUp", 0) or 0)
         here = desk()
+        if getattr(here, "native_bar", False):
+            return lift + round(here.below(self.on.name()))
         if here.loose:
             return lift + round(here.below(self.on.name()) / self.on.devicePixelRatio())
         whole = desks.far(self.on.geometry())
@@ -165,7 +173,8 @@ class Bar(QWidget):
             QGuiApplication.sync()
             side.name_it(int(self.winId()), desks.OURS + "-bar")
         super().showEvent(a0)
-        QTimer.singleShot(0, lambda: desk().dock(int(self.winId()), *self._dock))
+        if not self._native:
+            QTimer.singleShot(0, lambda: desk().dock(int(self.winId()), *self._dock))
         self.fit_soon()
 
     def _behind(self, spans: list[tuple[int, int]]) -> list[float] | None:
@@ -267,8 +276,10 @@ class Bar(QWidget):
         whole = bool(front and front.whole and (front.out == self.on.name() if named else desks.near(front.box).intersects(self.on.geometry()) or not front.box[2]))
         if whole != self._whole:
             self._whole = whole
-            if desk().loose:  # nobody would put it behind the game
+            if desk().loose or getattr(desk(), "native_bar", False):  # nobody would put it behind the game
                 self.setVisible(not whole and not away())
+                if getattr(desk(), "native_bar", False) and (host := getattr(desk(), "host", None)) is not None:
+                    host.bar_changed(self)
             elif whole:
                 self.lower()
             else:
@@ -452,24 +463,35 @@ class Bars:
         if now == self._screens and bars:
             return
         self._screens = now
+        host = getattr(desk(), "host", None) if getattr(desk(), "native_bar", False) else None
         while bars:
             old = bars.pop()
             try:
                 desk().changed.disconnect(old._look)
             except (TypeError, RuntimeError):
                 pass
+            if host is not None:
+                host.remove(old)
             old.close()
             old.deleteLater()
         for screen in screens:
             one = Bar(screen, self.config)
             bars.append(one)
+            if host is not None:
+                host.add(one)
             if not away():
                 one.show()
+            if host is not None:
+                host.bar_changed(one)
         self.keep_room()
 
     def keep_room(self) -> None:
         """Where the desktop does not know that our bar is one, it hears it in another way."""
         here = desk()
+        if getattr(here, "native_bar", False):
+            # The bar's own layer surface has the exclusive zone now; no invisible strip is needed
+            QTimer.singleShot(500, self._room)
+            return
         if here.loose:
             lift = int(win.reg_get(win.OWN_KEY, "BarUp", 0) or 0)
             here.room({} if away() else {b.on.name(): round((b.tall + lift) * b.on.devicePixelRatio()) for b in bars})

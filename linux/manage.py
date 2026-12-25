@@ -327,21 +327,10 @@ def niri() -> bool:
 
 
 def waybar_setup() -> str:
-    """On niri Waybar is the bar, so our buttons go on it right away. Returns what to tell you."""
+    """Waybar is optional. niri gets our own native layer-shell bar now, so never touch Waybar's settings here."""
     if not niri():
         return ""
-    if not shutil.which("waybar"):
-        return "niri uses Waybar as its bar, and Waybar is not installed yet. Install waybar, start it once, then run: nebula waybar add"
-    if not shutil.which("waybar") or not (CONF / "waybar" / "nebula.jsonc").is_file():
-        try:
-            done = subprocess.run([str(COMMAND), "waybar", "add"], capture_output=True, text=True, timeout=30)
-            said = (done.stdout or done.stderr).strip().splitlines()
-        except (OSError, subprocess.SubprocessError):
-            said = []
-        if (CONF / "waybar" / "nebula.jsonc").is_file():
-            return "Our buttons are on Waybar. Your old Waybar settings were saved next to them."
-        return (said[-1] if said else "") or "Put our buttons on Waybar: nebula waybar add"
-    return ""
+    return "Our own bar starts natively on niri. Waybar is optional: you can also put our buttons on it in Settings > The bar, or run: nebula waybar add"
 
 
 def by_hand() -> str:
@@ -361,8 +350,8 @@ def by_hand() -> str:
         pass
     line = line.format(str(COMMAND) if name == "niri" else f"{COMMAND} --stay")
     more = "" if name in ("hyprland", "sway", "i3", "bspwm", "openbox", "awesome", "qtile", "herbstluftwm") else f"\nFor the shortcuts, this shows lines for the settings of your desktop:\n  {COMMAND} keys" + (f" {name}" if name == "niri" else "")
-    if shutil.which("waybar") and name == "niri" and not (CONF / "waybar/nebula.jsonc").is_file():
-        more += f"\nWaybar is your bar on niri. Run this once to put our buttons on it:\n  {COMMAND} waybar add"
+    if name == "niri":
+        more += f"\nOn niri our own bar is now a native layer-shell surface; Waybar is optional.\nIf the bar does not show: {COMMAND} doctor"
     if os.environ.get("WAYLAND_DISPLAY") and (lacks := [n for n in ("grim", "wtype") if not shutil.which(n)]):
         more += "\nScreenshots and pasting need: " + " and ".join(lacks)
     return f"To start it when you sign in, put this line in {file}:\n  {line}{more}"

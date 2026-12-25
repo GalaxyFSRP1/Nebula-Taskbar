@@ -41,7 +41,7 @@
 <!-- nebula:support --><!-- /nebula:support -->
 </div>
 <!-- nebula:version -->
-<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 11.6</p>
+<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 11.7</p>
 <!-- /nebula:version -->
 <a class="shot" href="preview-desktop.jpg"><img src="site/small-desktop.webp" srcset="site/phone-desktop.webp 900w, site/small-desktop.webp 1800w" sizes="(max-width: 1220px) 96vw, 1180px" width="1800" height="1012" fetchpriority="high" alt="A desktop with the taskbar, cards for the clock, weather and music, the settings and the task manager"></a>
 </div></section>
@@ -86,26 +86,17 @@
 
 <section class="news"><div class="wide">
 <!-- nebula:news -->
-<h2 id="v11.6">New in 11.6</h2>
-<h3>New apps</h3>
+<h2 id="v11.7">New in 11.7</h2>
+<h3>niri: the bar is really there now</h3>
 <ul>
-<li>Links: bookmarks and a reading list, with folders, notes and a search. It takes in the bookmarks of Chrome, Edge, Firefox, Brave and Safari (an .html file) or a .json file, opens a link, copies it, and saves a bookmarks file that your browser can take in again.</li>
-<li>Stash: where your things are, what they cost, their serial numbers and when the warranty ends. It warns you before a warranty runs out, adds up what the list is worth, copies a serial number, and saves or takes in a spreadsheet (.csv).</li>
-<li>Both are in All our apps, the star menu, the Start menu, the Run box and the search of the bar. Type links or stash. They work on Windows and Linux, and have their own app icons.</li>
-</ul>
-<h3>Contacts, more</h3>
-<ul>
-<li>Contacts now takes in and saves .csv files too, not only .vcf cards. It understands the columns of Google Contacts, Outlook and a phone, in any order, and leaves out people who are already there.</li>
-</ul>
-<h3>Themes</h3>
-<ul>
-<li>Eight new colour themes: Prism, Frost, Jade, Sorbet, Mirage, Sunburst, Deep Sea and Lilac. There are 54 now.</li>
-</ul>
-<h3>Website</h3>
-<ul>
-<li>The website is split into neat pages of its own: Home, Features, Apps, Themes, Download, Guide and What's new. Every page has the same header and footer, and the header shows where you are.</li>
-<li>New pages for every feature, every app in groups with search, the full theme gallery with the live theme maker and wallpapers, and a download page with the system requirements, step-by-step install and questions.</li>
-<li>More on every page: quick facts, cards, screenshots, bigger typography, animated borders and a table of contents in the guide.</li>
+<li>The full Nebula taskbar now runs on niri as a native Wayland layer-shell surface of its own. It no longer needs Waybar to be installed or running, and stopping Waybar no longer leaves you without a bar.</li>
+<li>It anchors to the bottom edge of every screen, reserves its own space (exclusive zone) so windows stay above it, follows monitor selection, integer and fractional scaling (viewporter and fractional-scale when the compositor offers them) and hides itself over fullscreen windows.</li>
+<li>The bar keeps its original look: themes, animations, menus, popups, hover effects and pointer scrolling work because the same Qt widgets are rendered and fed with Wayland pointer events.</li>
+<li>niri's IPC still drives window tracking, focused-window detection, app switching, workspace switching, moving windows and show-desktop.</li>
+<li>The installer no longer rewrites or requires Waybar on niri. Waybar integration stays optional, and &quot;nebula waybar add&quot; still makes a backup first if you ask for it.</li>
+<li>Waybar, when installed, is treated like any other bar: ours sits above it instead of hiding.</li>
+<li>On Arch the installer now checks for qt6-wayland (and Xwayland when niri has no Xwayland yet) and asks before adding anything missing.</li>
+<li>New diagnostic mode: nebula doctor (also Settings &gt; The bar &gt; Check the bar, and Settings &gt; About this PC shows the compositor, renderer and layer-shell state). It reports the detected compositor, Qt platform and backend, layer-shell availability and surfaces, Wayland globals, niri outputs and protocol errors.</li>
 </ul>
 <!-- /nebula:news -->
 <p><a href="changes.html">Every version so far</a></p>

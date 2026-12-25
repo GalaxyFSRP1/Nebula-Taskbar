@@ -54,7 +54,12 @@ need() {
     if   command -v apt-get >/dev/null; then echo "sudo apt-get install -y python3 python3-venv python3-psutil python3-yaml python3-pil libxcb-cursor0 libxkbcommon-x11-0"
         echo "sudo apt-get install -y python3-pyqt6 python3-pyqt6.qtsvg"
     elif command -v dnf     >/dev/null; then echo "sudo dnf install -y python3 python3-pyqt6 python3-psutil python3-pyyaml python3-pillow xcb-util-cursor libxkbcommon-x11"
-    elif command -v pacman  >/dev/null; then echo "sudo pacman -S --needed --noconfirm python python-pip python-pyqt6 qt6-svg python-psutil python-yaml python-pillow xcb-util-cursor libxkbcommon-x11"
+    elif command -v pacman  >/dev/null; then
+        arch_extra=()
+        if { [ -n "${NIRI_SOCKET:-}" ] || printf '%s' "${XDG_CURRENT_DESKTOP:-}" | grep -qi niri; } && ! command -v Xwayland >/dev/null 2>&1 && ! command -v xwayland-satellite >/dev/null 2>&1; then
+            arch_extra+=(xorg-xwayland)
+        fi
+        echo "sudo pacman -S --needed --noconfirm python python-pip python-pyqt6 qt6-svg qt6-wayland python-psutil python-yaml python-pillow xcb-util-cursor libxkbcommon-x11 ${arch_extra[*]}"
     elif command -v zypper  >/dev/null; then echo "sudo zypper --non-interactive install python3 python3-PyQt6 python3-psutil python3-PyYAML python3-Pillow libxcb-cursor0 libxkbcommon-x11-0"
     elif command -v apk     >/dev/null; then echo "sudo apk add python3 py3-pyqt6 py3-psutil py3-yaml py3-pillow qt6-qtsvg xcb-util-cursor libxkbcommon-x11 font-noto-emoji"
     elif command -v xbps-install >/dev/null; then echo "sudo xbps-install -y python3 python3-pip python3-PyQt6 python3-PyQt6-svg python3-psutil python3-yaml python3-Pillow xcb-util-cursor libxkbcommon-x11"
@@ -65,7 +70,9 @@ need() {
 }
 # An update of one that works already doesn't ask for libraries again
 [ "$auto" = 1 ] && lib_ok=1
+asked=0
 if [ -z "$python" ] || [ "$lib_ok" = 0 ]; then
+    asked=1
     # Without anybody there to give a password, an update waits
     [ "$auto" = 1 ] && exit 5
     command=$(need)
@@ -98,5 +105,31 @@ if [ -z "$python" ] || [ "$lib_ok" = 0 ]; then
     fi
     "$python" -c "$libraries" >/dev/null 2>&1 || say "Still missing: libxcb-cursor or libxkbcommon-x11. If the bar does not show up, install those."
 fi
+
+# Arch: make sure the Wayland pieces for the native niri bar and Qt Wayland are there too
+arch_check() {
+    command -v pacman >/dev/null 2>&1 || return 0
+    [ -e /run/ostree-booted ] && return 0
+    [ "$auto" = 1 ] && return 0
+    packages=(python python-pip python-pyqt6 qt6-svg qt6-wayland python-psutil python-yaml python-pillow xcb-util-cursor libxkbcommon-x11)
+    if { [ -n "${NIRI_SOCKET:-}" ] || printf '%s' "${XDG_CURRENT_DESKTOP:-}" | grep -qi niri; } && ! command -v Xwayland >/dev/null 2>&1 && ! command -v xwayland-satellite >/dev/null 2>&1; then
+        packages+=(xorg-xwayland)
+    fi
+    missing=()
+    for one in "${packages[@]}"; do
+        pacman -Q "$one" >/dev/null 2>&1 || missing+=("$one")
+    done
+    [ ${#missing[@]} -eq 0 ] && return 0
+    line="sudo pacman -S --needed --noconfirm ${missing[*]}"
+    say "Arch Linux: these packages help Qt on Wayland and the native bar:"
+    printf '    %s\n' "$line"
+    answer=''
+    [ "$yes" = 1 ] || { [ -t 0 ] || return 0; read -rp '  Press Enter to install them, or type N: ' answer; }
+    case "$answer" in
+        [nN]*) say "Left out. Run the line above when you want them." ;;
+        *) $line || say "That did not work. Going on without them." ;;
+    esac
+}
+[ "$asked" = 0 ] && arch_check
 
 exec "$python" "$here/manage.py" install ${pass[@]+"${pass[@]}"}

@@ -84,6 +84,8 @@ class Wire:
         self.spaces: dict[int, Space] = {}
         self.groups: dict[int, set[int]] = {}  # group -> screens
         self.strips: dict[int, Strip] = {}
+        self.outputs: dict[int, dict[str, Any]] = {}  # wl_output -> name, scale, mode, transform, geometry
+        self.errors: list[str] = []
         self.wanted: dict[str, int] = {}
         self.seat = self.shell = self.maker = self.memory = self.info = self.boss = self.space_boss = 0
         self.wlr = False
@@ -174,7 +176,9 @@ class Wire:
 
     def _display(self, op: int, args: Args) -> None:
         if op == 0:
-            log.warning("The desktop refuses something: %s %s %s", args.u(), args.u(), args.s())
+            who, code, said = args.u(), args.u(), args.s()
+            self.errors.append(f"object {who}, code {code}: {said}")
+            log.warning("The desktop refuses something: %s %s %s", who, code, said)
         elif op == 1:
             self.who.pop(args.u(), None)
 
@@ -192,6 +196,7 @@ class Wire:
             gone = self.out_names.pop(args.u(), 0)
             if gone:
                 self.outs.pop(gone, None)
+                self.outputs.pop(gone, None)
                 self.strips.pop(gone, None)
                 self.heard()
 
@@ -207,17 +212,39 @@ class Wire:
     def _screen(self, number: int, version: int) -> None:
         self.there[f"wl_output {number}"] = (number, version)
 
-        def said(op: int, args: Args) -> None:
-            if op == 4:
-                self.outs[made] = args.s()
-                self._strips()
-                self.heard()
-
         with self.lock:
-            made = self.next
+            made = self._new()
             self.outs[made] = ""
             self.out_names[number] = made
-            self._bind(f"wl_output {number}", 4, said)
+            self.outputs[made] = {"name": "", "scale": 1, "transform": 0, "mode": (0, 0, 0), "geometry": (0, 0)}
+            self.who[made] = lambda op, args: self._output_said(made, op, args)
+            self._say(self.registry, 0, "usuu", number, "wl_output", min(version, 4), made)
+
+    def _output_said(self, out: int, op: int, args: Args) -> None:
+        facts = self.outputs.setdefault(out, {})
+        if op == 0:  # geometry
+            x, y, wide, high, sub = args.i(), args.i(), args.i(), args.i(), args.i()
+            make, model = args.s(), args.s()
+            facts["geometry"] = (x, y)
+            facts["physical"] = (wide, high)
+            facts["make"], facts["model"] = make, model
+            facts["transform"] = args.i()
+        elif op == 1:  # mode
+            flags, wide, high, rate = args.u(), args.i(), args.i(), args.i()
+            if not facts.get("mode") or flags & 1:
+                facts["mode"] = (wide, high, rate)
+        elif op == 2:  # done
+            self.heard()
+        elif op == 3:  # scale
+            facts["scale"] = max(1, args.i())
+        elif op == 4:  # name
+            name = args.s()
+            facts["name"] = name
+            self.outs[out] = name
+            self._strips()
+            self.heard()
+        elif op == 5:  # description
+            facts["description"] = args.s()
 
     def _bind_all(self) -> None:
         self.maker = self._bind("wl_compositor", 4)

@@ -124,6 +124,12 @@ def about() -> list[tuple[str, str]]:
         ("Memory", f"{psutil.virtual_memory().total / 1024**3:.0f} GB"),
         ("Folder", os.path.expanduser("~")),
     ]
+    try:
+        from nebula_bar.diagnose import summary
+
+        found.extend(summary())
+    except Exception:
+        pass
     return [(name, value) for name, value in found if value]
 
 
@@ -194,6 +200,11 @@ def _place() -> list[Row]:
         win.reg_set(win.OWN_KEY, "BarUp", int(much))
         again()
 
+    def check() -> None:
+        from nebula_bar.diagnose import report
+
+        hub.card.emit("Diagnostics", report())
+
     def which(kind: str) -> None:
         win.reg_set(win.OWN_KEY, "Waybar", kind)
         waybar.running(True)
@@ -213,6 +224,8 @@ def _place() -> list[Row]:
         if desk().own_bar:
             rows.append(Row("Which bar you want", "Ours stays at the bottom and never lies over Waybar. Only Waybar: our apps, popups and shortcuts still work.", "choice", lambda: win.reg_get(win.OWN_KEY, "Waybar", "both"), which, [("Both", "both"), ("Only Waybar", "alone")], "waybar hyprland sway panel"))
         rows.append(Row("Our buttons on Waybar", "The star menu, music, weather, focus timer and messages. A copy of your settings is made first, and off takes them away again.", "switch", waybar.in_use, buttons, words="waybar module custom hyprland sway"))
+    rows.append(head("If something is wrong"))
+    rows.append(Row("Check the bar", "Shows the compositor, renderer and layer-shell state with a report you can copy. Also in a terminal: nebula doctor.", "button", set=check, more="Show report", words="doctor diagnose report layer shell niri wayland"))
     return rows
 
 

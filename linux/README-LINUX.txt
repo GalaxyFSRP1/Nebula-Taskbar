@@ -24,8 +24,11 @@ WHERE IT WORKS
                      desktop. Install grim and slurp for screenshots and wtype for pasting
   Most of it         labwc, river, Wayfire, COSMIC: the bar, windows, apps and popups. The
                      shortcuts have to be in the settings there, see "nebula keys" below
-  With Waybar        niri has no place for our own bar. Our apps, popups and buttons work
-                     with Waybar, and the shortcuts with "nebula keys"
+  niri               The full bar is a native Wayland layer-shell surface of its own: it
+                     anchors to the bottom of every screen, reserves its own space (exclusive
+                     zone), follows monitor scale and hides over fullscreen windows. Windows,
+                     apps and popups are tracked through niri's IPC. Waybar is optional and
+                     never has to run. Shortcuts with "nebula keys niri"
   Desktop cards are made for X11, KDE and GNOME. Elsewhere they are normal windows.
   Hyprland, Sway, niri, labwc, river, Wayfire and COSMIC are new in 10.1 and have not been
   tried on real PCs yet.
@@ -34,12 +37,15 @@ WHICH DISTRIBUTIONS
   The installer knows apt, dnf, pacman, zypper, apk, xbps, emerge, eopkg and urpmi. On
   Bazzite, Silverblue, SteamOS and others whose system is locked, everything goes into a
   folder of its own. On NixOS it shows the command to use.
-  On Arch and Manjaro the pacman line already includes python-pip. If the fallback folder
-  still says pip is missing, run: sudo pacman -S python-pip
+  On Arch and Manjaro the pacman line includes python-pip, python-pyqt6, qt6-svg, qt6-wayland
+  and xcb-util-cursor. The installer also checks for missing Wayland packages on Arch and asks
+  before adding them. If the fallback folder still says pip is missing, run:
+  sudo pacman -S python-pip
 
 WAYBAR
-  Both bars live together. Ours never lies over it. On niri, where Waybar is the bar, the
-  installer runs "nebula waybar add" for you while you can see it.
+  Waybar is optional. Our own bar runs natively on niri and beside Waybar on the other
+  desktops. The installer never changes Waybar's settings; "nebula waybar add" is only done
+  when you ask for it, and copies your settings first to a file ending in .before-nebula.
   nebula waybar add      our star menu, music, weather, focus timer and messages on it. Your
                          settings are copied first, to a file that ends in .before-nebula
   nebula waybar remove   takes them away
@@ -91,6 +97,7 @@ IN A TERMINAL
   nebula press ctrl+alt+s     does what that shortcut does
   nebula keys        lines with all shortcuts for the settings of your desktop. Or say which:
                      nebula keys niri, river, labwc, wayfire, sxhkd, openbox, i3...
+  nebula doctor      reports the compositor, Qt rendering backend, layer-shell state and errors
   nebula --help      everything it knows
 
 WHERE THINGS ARE
@@ -102,5 +109,8 @@ WHERE THINGS ARE
   ~/.local/share/gnome-shell/extensions                only on GNOME
 
 SOMETHING IS WRONG?
-  Settings > Updates and care has a check, with a report you can copy. Or stop the bar with
-  nebula --quit and start it with   NEBULA_LOUD=1 nebula   to read what it says.
+  Settings > Updates and care has a check, with a report you can copy. For the bar itself run
+  nebula doctor (or Settings > The bar > Check the bar): it shows the detected compositor, Qt
+  platform and renderer, layer-shell availability and surfaces, Wayland globals, niri outputs
+  and protocol errors. Or stop the bar with nebula --quit and start it with
+  NEBULA_LOUD=1 nebula to read what it says.

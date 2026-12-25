@@ -631,10 +631,10 @@ class Sway(Tiles):
 
 
 class Niri(Tiles):
-    """X11 programs can't choose their place here, so Waybar or another bar has to be the bar. Our apps and popups work."""
+    """niri: our bar is a native Wayland layer-shell surface (see native.py). Our apps and popups stay in Xwayland."""
 
     name = "niri"
-    own_bar = False
+    own_bar = True  # set per instance in start() when layer shell answers
     loose = False  # without anybody who manages them, ours would have no place at all
 
     def __init__(self) -> None:
@@ -642,6 +642,48 @@ class Niri(Tiles):
         self.path = os.environ["NIRI_SOCKET"]
         self._floats: set[int] = set()
         self._rooms: dict[int, tuple[str, int]] = {}
+        self._outputs: dict[str, dict[str, Any]] = {}
+        self._host: Any = None
+
+    @property
+    def native_bar(self) -> bool:
+        return self._host is not None
+
+    @property
+    def host(self) -> Any:
+        return self._host
+
+    def start(self) -> None:
+        super().start()
+        layer = bool(self.wire and getattr(self.wire, "shell", 0) and getattr(self.wire, "maker", 0) and getattr(self.wire, "memory", 0))
+        self.own_bar = layer
+        from PyQt6.QtWidgets import QApplication
+
+        if layer and QApplication.instance() is not None:
+            try:
+                from nebula_bar.native import Host
+
+                self._host = Host(self)
+            except Exception:
+                log.exception("The native bar could not start; Waybar can still be used")
+                self.own_bar = False
+                self._host = None
+        elif layer:
+            log.info("No bar application here; only the desktop connection was opened")
+        else:
+            log.warning("niri did not offer zwlr_layer_shell_v1; the standalone bar is off")
+
+    def stop(self) -> None:
+        host, self._host = self._host, None
+        if host is not None:
+            host.stop()
+        super().stop()
+
+    def pointer(self) -> QPoint | None:
+        host = self._host
+        if host is not None and host.pointer_at is not None:
+            return host.pointer_at
+        return None
 
     def ask(self, what: Any) -> Any:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as line:
@@ -662,7 +704,17 @@ class Niri(Tiles):
 
     def read(self) -> dict[str, Any]:
         spaces = {s["id"]: s for s in self.ask("Workspaces")["Workspaces"]}
-        screens = {n: (o.get("logical") or {}) for n, o in self.ask("Outputs")["Outputs"].items()}
+        raw_outputs = self.ask("Outputs")["Outputs"]
+        screens = {n: (o.get("logical") or {}) for n, o in raw_outputs.items()}
+        self._outputs = {
+            n: {
+                "logical": dict(o.get("logical") or {}),
+                "scale": float(o.get("scale") or 1),
+                "transform": o.get("transform") or "Normal",
+                "layer_shell_surfaces": list(o.get("layer_shell_surfaces") or []),
+            }
+            for n, o in raw_outputs.items()
+        }
         now = next((s for s in spaces.values() if s.get("is_focused")), {})
         self.out = str(now.get("output") or "")
         found = []
