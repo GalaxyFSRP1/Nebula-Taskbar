@@ -298,7 +298,7 @@ class Bar(QWidget):
     def preview(self, app: Any) -> None:
         from nebula_bar import popups
 
-        if popups.now is not None and popups.now.isVisible() or self.menu_open:
+        if popups.shown() or self.menu_open:
             return
         if self._preview is None:
             from nebula_bar.finder import Preview
@@ -489,6 +489,10 @@ class Bars:
             screen.geometryChanged.connect(self._soon)
         self._screens = now
         host = getattr(desk(), "host", None) if getattr(desk(), "native_bar", False) else None
+        if bars:
+            from nebula_bar import popups
+
+            popups.close()
         while bars:
             old = bars.pop()
             try:

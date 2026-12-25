@@ -16,7 +16,7 @@ from nebula_bar import net, power
 from nebula_bar.facts import amount, facts, speed
 from nebula_bar.focus import focus
 from nebula_bar.players import players
-from nebula_bar.popups import Graph, Popup, card, empty, line, quietly, scroll, short, slider, tool, Pages
+from nebula_bar.popups import Graph, Popup, card, empty, line, quietly, scroll, short, slider, tool, Pages, unhook
 from nebula_bar.small import Player, in_thread, row_button
 from nebula_bar.sound import sound
 from nebula_bar.weather import weather
@@ -217,7 +217,7 @@ class Focus(Popup):
         self.look()
 
     def gone(self) -> None:
-        focus().changed.disconnect(self.look)
+        unhook(focus().changed, self.look)
 
     def look(self) -> None:
         now = focus()
@@ -371,13 +371,13 @@ class Weather(Popup):
         self.look()
 
     def gone(self) -> None:
-        weather().changed.disconnect(self.look)
-        weather().found.disconnect(self._places)
+        unhook(weather().changed, self.look)
+        unhook(weather().found, self._places)
 
     def _more(self, what: str) -> None:
         from nebula_apps import hub
 
-        self.close()
+        self.leave()
         hub.open_app(what)
 
     def _ask(self) -> None:
@@ -601,7 +601,7 @@ class Center(Popup):
 
     def gone(self) -> None:
         if sound().there:
-            sound().changed.disconnect(self.look)
+            unhook(sound().changed, self.look)
 
     def look(self) -> None:
         if self.volume:
@@ -716,7 +716,7 @@ class Status(Popup):
         self.turn(self.first)
 
     def gone(self) -> None:
-        facts().fresh.disconnect(self.look)
+        unhook(facts().fresh, self.look)
 
     def _pin(self) -> None:
         self.stay = not self.stay

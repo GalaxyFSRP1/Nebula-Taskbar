@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linux and niri - NebulaMapper Taskbar</title>
+<meta name="description" content="NebulaMapper Taskbar on Linux and niri: a native Wayland layer-shell bar, anchored popups with keyboard input, hover previews, automatic reconnect and diagnostics.">
+<meta name="theme-color" content="#04060f">
+<!-- nebula:head -->
+<link rel="canonical" href="https://galaxyfsrp1.github.io/Nebula-Taskbar/linux.html">
+<meta property="og:title" content="Linux and niri">
+<meta property="og:url" content="https://galaxyfsrp1.github.io/Nebula-Taskbar/linux.html">
+<meta property="og:image" content="https://galaxyfsrp1.github.io/Nebula-Taskbar/preview-desktop.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /nebula:head -->
+<link rel="icon" href="site/icon.png">
+<link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="site/ui.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Go to the text</a>
+<header><div class="wide">
+<a class="name" href="index.html">Nebula<span>Mapper</span></a>
+<nav class="top" aria-label="Main">
+<a href="features.html">Features</a>
+<a href="apps.html">Apps</a>
+<a href="playground.html">Playground</a>
+<a href="tools.html">Tools</a>
+<a href="themes.html">Themes</a>
+<a href="download.html">Download</a>
+<a href="linux.html" aria-current="page">Linux</a>
+<a href="guide.html">Guide</a>
+<a href="changes.html">What's new</a>
+<a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar">GitHub</a>
+</nav>
+</div></header>
+<main id="main">
+
+<section class="pagehead"><div class="wide">
+<p class="eyebrow">Linux &amp; niri</p>
+<h1>A real bar for Wayland, not a window pretending</h1>
+<p class="lead">On niri the NebulaMapper bar is a native Wayland layer-shell surface. Since version 13.2 every bar popup is an anchored layer-shell popup too, with pointer and keyboard input, native hover previews and a Wayland connection that can heal itself and tells you why it broke.</p>
+<!-- nebula:version -->
+<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 13.2</p>
+<!-- /nebula:version -->
+<ul class="stats rise">
+<li><b>100%</b><span>native layer-shell bar and popups on niri</span></li>
+<li><b>0</b><span>XWayland application windows for bar popups</span></li>
+<li><b>Keys</b><span>typing, Tab and Escape in native popups</span></li>
+<li><b>Auto</b><span>reconnect if the compositor closes the socket</span></li>
+</ul>
+</div></section>
+
+<section id="fixed"><div class="wide">
+<h2 class="rise">What changed in 13.2</h2>
+<p class="rise">Three bugs confirmed on Arch Linux with niri 26.04, Qt 6.12.1 and PyQt 6.12.2 are fixed at the cause, not hidden with a try/except.</p>
+<div class="linux-cards rise">
+<article>
+<span class="tag">Popup safety</span>
+<h3>Deleted Qt widgets are never touched</h3>
+<p>Every popup access checks PyQt's <code>sip.isdeleted()</code> first. Closing a popup clears the global reference through its token, the <code>destroyed</code> signal also cleans the native surface, and an old popup can never clear a newer one. Opening and closing the tray and volume popups repeatedly, deleting them underneath the bar, and running <code>nebula bar volume right</code> now stay quiet.</p>
+</article>
+<article>
+<span class="tag">Wayland lifetime</span>
+<h3>One owner for the connection and its objects</h3>
+<p>All writes take the wire lock, every request checks for a closed socket, and a <code>wl_display.error</code> is recorded with the object and message that caused it. Destroy requests are sent once, never to an object already gone and never on a dead socket. If the compositor closes the connection anyway, the bar opens a fresh one with backoff and puts its layer surfaces back, and <code>nebula doctor</code> shows the reason and reconnect count.</p>
+</article>
+<article>
+<span class="tag">Anchored popups</span>
+<h3>Popups are Wayland layer surfaces now</h3>
+<p>On niri every bar popup is painted into its own overlay layer surface, anchored above the bar with layer-shell margins. It is no longer an XWayland application window, so it cannot be moved by the window manager, steals no task entry, never loses its place, and works on every monitor and scale. Pointer clicks, wheels, hover, Tab focus and the keyboard are forwarded to the same Qt widgets.</p>
+</article>
+</div>
+<div class="two rise" style="margin-top:22px">
+<div><h3>Hover previews too</h3><p>Window previews above the bar use the same native surface pipeline, but with keyboard interactivity off so hovering over an app never steals typing from your editor.</p></div>
+<div><h3>Popup text works</h3><p>Text fields, search boxes and note editors in native popups receive keys from the compositor's own XKB keymap through libxkbcommon, with a US-layout fallback when the library is not installed. Escape closes the popup, Tab moves focus, and clicking a field focuses it.</p></div>
+</div>
+</div></section>
+
+<section id="lab"><div class="wide">
+<h2 class="rise">Try the popup anchor maths</h2>
+<p class="rise">This is the exact calculation the native layer-shell popups use: clamp the popup above its bar button, then convert its rectangle into bottom and left margins for <code>zwlr_layer_surface_v1.set_margin</code>. Change the numbers and watch it move.</p>
+<div class="anchor-grid rise">
+<div class="anchor-fields">
+<label for="al-w">Screen width (px)<input type="number" id="al-w" value="1280" min="640" max="3840" step="10"></label>
+<label for="al-h">Screen height (px)<input type="number" id="al-h" value="800" min="480" max="2160" step="10"></label>
+<label for="al-bar">Bar height (px)<input type="number" id="al-bar" value="34" min="20" max="90" step="2"></label>
+<label for="al-pw">Popup width (px)<input type="number" id="al-pw" value="360" min="160" max="900" step="10"></label>
+<label for="al-ph">Popup height (px)<input type="number" id="al-ph" value="230" min="80" max="900" step="10"></label>
+<label for="al-cx">Button center (px from left)<input type="number" id="al-cx" value="980" min="0" max="3840" step="10"></label>
+</div>
+<div class="anchor-stage">
+<div class="anchor-screen" aria-hidden="true">
+<div class="anchor-bar" id="al-view-bar"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="anchor-pop" id="al-view-pop"><b id="al-view-title">Volume</b><span></span><span></span><span></span><small id="al-view-margin"></small></div>
+</div>
+<div class="anchor-out">
+<div><b id="al-left">0</b><span>left margin</span></div>
+<div><b id="al-bottom">0</b><span>bottom margin</span></div>
+<div><b id="al-x">0</b><span>popup x</span></div>
+<div><b id="al-y">0</b><span>popup y</span></div>
+</div>
+<p class="anchor-said" id="al-said" role="status" aria-live="polite"></p>
+<p class="anchor-note" id="al-note"></p>
+</div>
+</div>
+</div></section>
+
+<section id="doctor"><div class="wide">
+<h2 class="rise">Check what the bar sees</h2>
+<p class="rise">Run <code>nebula doctor</code> on the machine. It reads the live protocol state: compositor, renderer, popup renderer, keyboard, layer-shell surfaces, connection reason, protocol refusals and reconnects.</p>
+<div class="doctor-sample rise"><pre>NebulaMapper Taskbar 13.2 - doctor
+
+Session
+  Desktop: niri
+  niri: 26.04
+  Qt: 6.12.1 (PyQt 6.12.2), platform: xcb
+
+Bar
+  Native layer-shell host: active
+  Renderer: Wayland layer-shell (wl_shm) with Qt Widgets
+  Popups: Wayland layer-shell (anchored, native)
+  Layer-shell surfaces: 1 (+ 0 popup)
+  Popup keyboard: xkbcommon
+  Pointer forwarding: active
+  Wayland connection: open
+  Protocol errors: none</pre></div>
+<div class="two rise" style="margin-top:20px">
+<div><h3>If popups look like ordinary windows</h3><p>Check that the line <code>Popups</code> says <em>anchored, native</em>. If it says Qt windows on xcb, the bar did not get a layer-shell host; the log and <code>nebula doctor</code> show why. Restart the bar with <code>nebula --restart</code>.</p></div>
+<div><h3>If a connection drops</h3><p>The log line <em>Wayland connection lost</em> now includes the socket error or the compositor's refusal. The bar reconnects by itself after a short wait; <code>Wayland reconnects</code> counts how often. Send that line with a GitHub issue if it repeats.</p></div>
+</div>
+</div></section>
+
+<section id="install"><div class="wide">
+<h2 class="rise">Install or update on Linux</h2>
+<p class="rise">The installer only changes things for your account, detects apt, pacman, dnf and others, and never edits Waybar's settings. The latest Linux tarball is version 13.2.</p>
+<div class="code rise"><pre>curl -fL https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar-Linux.tar.gz | tar xz &amp;&amp; bash nebula-taskbar/linux/install.sh</pre><button class="copy" type="button">Copy</button></div>
+<p class="small rise" style="margin-top:12px">After updating, run <code>nebula --restart</code>, then <code>nebula doctor</code>. Waybar stays optional and is never touched. <a href="download.html#linux">More install notes</a>.</p>
+</div></section>
+
+<section id="questions"><div class="wide">
+<h2 class="rise">Linux questions</h2>
+<details class="rise" open><summary>Do popups still use XWayland on niri?</summary><p>No. Bar popups and the window hover preview are native <code>zwlr_layer_shell_v1</code> overlay surfaces anchored to the bar's screen. Their Qt widgets are rendered into shared memory and never mapped as X11 windows. Tray context menus and combo-box drop-downs are still Qt's own menu popups.</p></details>
+<details class="rise"><summary>Can I type in a native popup?</summary><p>Yes. The bar asks the seat for a keyboard, loads the compositor's keymap with libxkbcommon (or a built-in US fallback), and sends keys to the focused field. Click a field, type, use Tab and Escape. Clicking another window closes the popup unless it is pinned or a menu is open.</p></details>
+<details class="rise"><summary>Why did the connection break before?</summary><p>The old code could send buffer-destroy requests after the compositor had already closed the socket, and it sent layer-surface requests without serializing threads or tracking destroyed objects. The protocol error that made niri hang up is now written to the log and to <code>nebula doctor</code>, duplicate destroys are suppressed, surface and buffer lifetimes are owned by the connection, and the bar reconnects on its own.</p></details>
+<details class="rise"><summary>Does it need Waybar?</summary><p>No. On niri the bar is its own layer surface with its own exclusive zone, monitor selection and scaling. Waybar can run beside it or not at all; <code>nebula waybar add</code> is optional.</p></details>
+<details class="rise"><summary>Which desktops use native popups?</summary><p>The native popup path is used when our bar is a native layer-shell surface, which today is the niri bar host. Other desktops keep working with the previous popup windows. We cannot test every compositor release; if something looks wrong, <code>nebula doctor</code> output helps us fix it quickly.</p></details>
+</div></section>
+
+<section><div class="wide">
+<div class="banner rise">
+<h2>More of the same on Windows and in your browser</h2>
+<p>The Windows bar runs on YASB and shares the same apps, themes and settings. Try the Playground and Tools pages in your browser without installing anything.</p>
+<div class="go"><a class="main" href="download.html">Download</a><a href="tools.html">Open Tools</a><a href="playground.html">Open Playground</a></div>
+</div>
+</div></section>
+</main>
+<footer><div class="wide">
+<nav class="foot" aria-label="Pages">
+<a href="index.html">Home</a>
+<a href="features.html">Features</a>
+<a href="apps.html">Apps</a>
+<a href="playground.html">Playground</a>
+<a href="tools.html">Tools</a>
+<a href="themes.html">Themes</a>
+<a href="download.html">Download</a>
+<a href="linux.html">Linux</a>
+<a href="guide.html">Guide</a>
+<a href="changes.html">What's new</a>
+</nav>
+<p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
+</div></footer>
+<script src="site/maintenance.js"></script>
+<script src="site/site.js"></script>
+<script src="site/linux.js"></script>
+</body>
+</html>

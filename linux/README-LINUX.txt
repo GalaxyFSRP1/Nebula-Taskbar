@@ -24,14 +24,21 @@ WHERE IT WORKS
                      desktop. Install grim and slurp for screenshots and wtype for pasting
   Most of it         labwc, river, Wayfire, COSMIC: the bar, windows, apps and popups. The
                      shortcuts have to be in the settings there, see "nebula keys" below
-  niri               The full bar is a native Wayland layer-shell surface of its own: it
-                     anchors to the bottom of every screen, reserves its own space (exclusive
-                     zone), follows monitor scale and hides over fullscreen windows. Windows,
-                     apps and popups are tracked through niri's IPC. Waybar is optional and
-                     never has to run. Shortcuts with "nebula keys niri"
+  niri               The full bar and every bar popup are native Wayland layer-shell surfaces:
+                     the bar anchors to the bottom of every screen, reserves its own space
+                     (exclusive zone), follows monitor scale and hides over fullscreen windows.
+                     Popups are painted into their own overlay layer surfaces above the bar,
+                     never XWayland application windows, with pointer clicks, scrolling, hover,
+                     hover window previews and keyboard input (typing, Tab, Escape, modifiers)
+                     through libxkbcommon with a US fallback. Native popups close when you click
+                     another window. Deleted Qt popups are cleaned up safely. The Wayland
+                     connection serializes all requests, never destroys objects on a dead socket
+                     or twice, records the compositor's refusal and reconnects automatically.
+                     Windows, apps and popups are tracked through niri's IPC. Waybar is optional
+                     and never has to run. Shortcuts with "nebula keys niri"
   Desktop cards are made for X11, KDE and GNOME. Elsewhere they are normal windows.
-  Hyprland, Sway, niri, labwc, river, Wayfire and COSMIC are new in 10.1 and have not been
-  tried on real PCs yet.
+  niri 26.04 with Qt 6.12 and PyQt 6.12 has been checked with the 13.2 fixes; other Wayland
+  desktops still need your reports, please open an issue if something is wrong.
 
 WHICH DISTRIBUTIONS
   The installer knows apt, dnf, pacman, zypper, apk, xbps, emerge, eopkg and urpmi. On
@@ -103,7 +110,9 @@ IN A TERMINAL
   nebula press ctrl+alt+s     does what that shortcut does
   nebula keys        lines with all shortcuts for the settings of your desktop. Or say which:
                      nebula keys niri, river, labwc, wayfire, sxhkd, openbox, i3...
-  nebula doctor      reports the compositor, Qt rendering backend, layer-shell state and errors
+  nebula doctor      reports the compositor, Qt rendering backend, bar and popup renderers,
+                     popup keyboard, native popup count, layer-shell state, Wayland connection
+                     reason, last protocol refusal, reconnects and errors
   nebula --help      everything it knows
 
 WHERE THINGS ARE
@@ -117,6 +126,9 @@ WHERE THINGS ARE
 SOMETHING IS WRONG?
   Settings > Updates and care has a check, with a report you can copy. For the bar itself run
   nebula doctor (or Settings > The bar > Check the bar): it shows the detected compositor, Qt
-  platform and renderer, layer-shell availability and surfaces, Wayland globals, niri outputs
-  and protocol errors. Or stop the bar with nebula --quit and start it with
-  NEBULA_LOUD=1 nebula to read what it says.
+  platform and renderer, popup renderer, popup keyboard, native surfaces and popups, Wayland
+  connection reason and reconnects, last protocol refusal, Wayland globals, niri outputs and
+  protocol errors. Or stop the bar with nebula --quit and start it with NEBULA_LOUD=1 nebula to
+  read what it says. On niri the log line "Wayland connection lost:" now carries the socket
+  error or the compositor's wl_display.error message, and "Wayland connection restored" shows
+  that the automatic reconnect worked.

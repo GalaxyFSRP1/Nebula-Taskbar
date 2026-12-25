@@ -132,9 +132,11 @@ def summary() -> list[tuple[str, str]]:
     elif errors:
         layer += " - " + errors[-1]
     renderer = state.get("renderer") if getattr(desk(), "native_bar", False) else _platform()
+    popups = state.get("popup_renderer") if getattr(desk(), "native_bar", False) else _platform()
     return [
         ("Compositor", f"{session_name() or os.environ.get('XDG_CURRENT_DESKTOP') or here}" + (f" {niri_version()}" if niri_version() else "")),
         ("Bar renderer", str(renderer or "Qt Widgets")),
+        ("Popups", str(popups or _platform())),
         ("Layer shell", layer),
     ]
 
@@ -175,18 +177,35 @@ def report() -> str:
             f"  Standalone bar on this desktop: {'yes' if here.own_bar else 'no'}",
             f"  Native layer-shell host: {'active' if state.get('active') else 'not active'}",
             f"  Renderer: {state.get('renderer') or ('Qt Widgets on ' + _platform())}",
-            f"  Layer-shell surfaces: {state.get('surfaces', 0)}",
+            f"  Popups: {state.get('popup_renderer') if getattr(here, 'native_bar', False) else 'Qt windows on ' + _platform()}",
+            f"  Layer-shell surfaces: {state.get('surfaces', 0)} (+ {state.get('popups', 0)} popup)",
+            f"  Popup keyboard: {state.get('keyboard') or ('not needed' if not getattr(here, 'native_bar', False) else 'not ready')}",
         ])
         if getattr(here, "native_bar", False):
             lines.append("  Pointer forwarding: active")
         if state.get("last_error"):
             lines.append(f"  Last layer-shell error: {state['last_error']}")
+        if wire is not None:
+            connection = "closed" if getattr(wire, "closed", False) else "open"
+            if getattr(wire, "closing", False):
+                connection += " (bar closing)"
+            reason = getattr(wire, "lost", "") or getattr(here, "lost_reason", "")
+            lines.append(f"  Wayland connection: {connection}" + (f" - {reason}" if reason and connection != "open" else ""))
+            reconnects = int(getattr(here, "reconnects", 0) or 0)
+            if reconnects:
+                lines.append(f"  Wayland reconnects: {reconnects}" + (f" (last loss: {getattr(here, 'lost_reason', '')})" if getattr(here, "lost_reason", "") else ""))
         errors = list(getattr(wire, "errors", []) or [])
         if errors:
             lines.append("  Protocol errors:")
             lines.extend("    " + one for one in errors[-5:])
         else:
             lines.append("  Protocol errors: none")
+        fatal = getattr(wire, "fatal", "") if wire is not None else ""
+        if fatal:
+            lines.append(f"  Last protocol refusal: {fatal}")
+        last_request = getattr(wire, "last_request", "") if wire is not None else ""
+        if last_request and wire is not None and getattr(wire, "closed", False):
+            lines.append(f"  Last request sent: {last_request}")
     else:
         lines.extend([
             "  (doctor is running on its own, not inside the bar; the live surface state is only known to the bar process)",

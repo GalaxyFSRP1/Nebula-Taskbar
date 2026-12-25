@@ -12,10 +12,10 @@ import threading
 import time
 from typing import Any
 
-from PyQt6.QtCore import QPoint
+from PyQt6.QtCore import QPoint, Qt
 from PyQt6.QtGui import QImage
 
-from nebula_bar.desk import OURS, _Told, _portal_picture, _side_x, _tool_picture, _type_tool
+from nebula_bar.desk import OURS, _Told, _portal_picture, _side_x, _tool_picture, _type_tool, later
 
 log = logging.getLogger("nebula")
 AWAY = "nebula-small"  # where minimized windows wait on Hyprland
@@ -49,28 +49,78 @@ class Tiles(_Told):
         self._stop = False
         self._news = threading.Event()
         self._said = ""
+        self._room_wanted: dict[str, int] = {}
+        self.reconnects = 0
+        self.lost_reason = ""
+
+    def _new_wire(self) -> Any:
+        from nebula_bar.wire import Wire
+
+        return Wire(self._news.set, self._wire_lost)
+
+    def _wire_lost(self, reason: str) -> None:
+        """Called from the protocol thread once when the compositor closes our connection."""
+        if not self._stop:
+            self.lost_reason = reason
+            self._news.set()
+
+    def _reconnect(self) -> None:
+        """Opens the Wayland connection again after the compositor closed it."""
+        old, self.wire = self.wire, None
+        if old is not None:
+            try:
+                old.close()
+            except OSError:
+                pass
+        try:
+            made = self._new_wire()
+        except (OSError, struct.error, ValueError) as error:
+            log.warning("Could not reconnect to the desktop: %s", error)
+            self._news.set()
+            return
+        self.wire = made
+        self.reconnects += 1
+        log.info("Wayland connection restored (reconnect %s)", self.reconnects)
+        if self._room_wanted:
+            try:
+                made.room(dict(self._room_wanted))
+            except (OSError, ValueError, KeyError):
+                log.debug("Room could not be restored after reconnecting", exc_info=True)
 
     def start(self) -> None:
         try:
-            from nebula_bar.wire import Wire
-
-            self.wire = Wire(self._news.set)
+            self.wire = self._new_wire()
         except (OSError, struct.error, ValueError):
             log.warning("No room for the bar can be kept", exc_info=True)
         self.look()
-        threading.Thread(target=self._run, daemon=True).start()
-        threading.Thread(target=self._listen, daemon=True).start()
+        threading.Thread(target=self._run, daemon=True, name="nebula-desktop").start()
+        threading.Thread(target=self._listen, daemon=True, name="nebula-desktop-news").start()
 
     def stop(self) -> None:
         self._stop = True
         if self.wire:
-            self.wire.close()
+            try:
+                self.wire.close()
+            except OSError:
+                pass
 
     def _run(self) -> None:
         while not self._stop:
-            self._news.wait(self.poll_after)  # news drives updates; the timeout is only a safety refresh
+            live = self.wire is not None and not self.wire.closed
+            # news drives updates; without a connection, try again every few seconds
+            self._news.wait(self.poll_after if live else 2.0)
+            if self._stop:
+                return
             time.sleep(0.04)  # several things often happen at once
             self._news.clear()
+            if self._stop:
+                return
+            if self.wire is None or self.wire.closed:
+                self._reconnect()
+                if self._stop:
+                    return
+                if self.wire is None or self.wire.closed:
+                    continue
             try:
                 self.look()
             except (OSError, ValueError, KeyError, TypeError):
@@ -119,9 +169,11 @@ class Tiles(_Told):
     # ---- our own bar
 
     def room(self, wanted: dict[str, int]) -> None:
-        if self.wire:
+        scaled = {name: round(tall / self.ratio(name)) for name, tall in wanted.items()}
+        self._room_wanted = scaled
+        if self.wire and not self.wire.closed:
             try:
-                self.wire.room({name: round(tall / self.ratio(name)) for name, tall in wanted.items()})
+                self.wire.room(scaled)
             except OSError:
                 log.warning("No room for the bar", exc_info=True)
 
@@ -653,6 +705,8 @@ class Niri(Tiles):
         self._rooms: dict[int, tuple[str, int]] = {}
         self._outputs: dict[str, dict[str, Any]] = {}
         self._host: Any = None
+        self._remake_pending = False
+        self._remake_lock = threading.Lock()
 
     @property
     def native_bar(self) -> bool:
@@ -682,8 +736,103 @@ class Niri(Tiles):
         else:
             log.warning("niri did not offer zwlr_layer_shell_v1; the standalone bar is off")
 
+    def _reconnect(self) -> None:
+        """The layer surfaces live on the Qt thread, so the whole host is rebuilt there."""
+        with self._remake_lock:
+            if self._remake_pending or self._stop:
+                return
+            self._remake_pending = True
+        later(0, self._remake_wire)
+
+    def _remake_wire(self) -> None:
+        with self._remake_lock:
+            self._remake_pending = False
+        if self._stop:
+            return
+        try:
+            from nebula_bar import popups
+
+            popups.close()  # native surfaces of the old connection cannot carry on in the new host
+        except Exception:
+            log.debug("Open popups could not be closed for the reconnect", exc_info=True)
+        old_host, self._host = self._host, None
+        if old_host is not None:
+            try:
+                old_host.stop()
+            except Exception:
+                log.debug("The old native host did not stop cleanly", exc_info=True)
+            try:
+                old_host.release()
+            except Exception:
+                pass
+        old, self.wire = self.wire, None
+        if old is not None:
+            try:
+                old.close()
+            except OSError:
+                pass
+        try:
+            made = self._new_wire()
+        except (OSError, struct.error, ValueError) as error:
+            log.warning("Could not reconnect to the desktop: %s", error)
+            self._news.set()
+            return
+        self.wire = made
+        self.reconnects += 1
+        log.info("Wayland connection restored (reconnect %s)", self.reconnects)
+        layer = bool(made.shell and made.maker and made.memory)
+        self.own_bar = layer
+        from PyQt6.QtWidgets import QApplication
+
+        if layer and QApplication.instance() is not None:
+            try:
+                from nebula_bar.native import Host
+
+                self._host = Host(self)
+            except Exception:
+                log.exception("The native bar could not start again; popups fall back to XWayland")
+                self.own_bar = False
+                self._host = None
+        from nebula_bar import bar as bars_module
+
+        try:
+            current_bars = list(bars_module.bars)
+        except Exception:
+            current_bars = []
+        had_native = any(getattr(one, "_native", False) for one in current_bars)
+        if self._host is None and had_native:
+            # No new layer host: turn the old bar widgets back into ordinary windows.
+            for one in current_bars:
+                try:
+                    one._native = False
+                    one.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, False)
+                except Exception:
+                    pass
+            try:
+                if bars_module.all_bars is not None:
+                    bars_module.all_bars.again()
+            except Exception:
+                log.debug("The bars could not be rebuilt as ordinary windows", exc_info=True)
+        elif self._host is not None and current_bars and not all(getattr(one, "_native", False) for one in current_bars):
+            # They were ordinary windows before the reconnect: build fresh native bars.
+            try:
+                if bars_module.all_bars is not None:
+                    bars_module.all_bars.again()
+            except Exception:
+                log.debug("The bars could not be rebuilt for the new layer surfaces", exc_info=True)
+        elif self._host is not None:
+            for one in current_bars:
+                try:
+                    self._host.add(one)
+                    self._host.bar_changed(one)
+                except Exception:
+                    log.debug("A bar could not be put back on its layer surface", exc_info=True)
+        self._news.set()
+
     def stop(self) -> None:
         host, self._host = self._host, None
+        with self._remake_lock:
+            self._remake_pending = False
         if host is not None:
             host.stop()
         super().stop()  # closes the Wayland connection
@@ -795,9 +944,7 @@ class Common(Tiles):
     def try_it() -> "Common | None":
         try:
             made = Common()
-            from nebula_bar.wire import Wire
-
-            made.wire = Wire(made._news.set)
+            made.wire = made._new_wire()
             if made.wire.sees:
                 return made
             made.wire.close()

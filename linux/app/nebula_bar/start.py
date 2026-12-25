@@ -17,7 +17,8 @@ nebula bar search  opens a part of the bar: drawer, search, status, weather, med
 nebula do game     does something: game, wallpaper, colors, dark, cards, sky, overlay, awake, calm, mouse, standby, mic, bright up, layout 1, layout back, todo <words>, plan <words>, event <words>, birthday <name and day>, text <its short word>, idea <words>, recipe <name>, diary <words>, backup, spent <12.50 lunch>, earned <800 salary>, work, read, routine <name>
 nebula waybar add  puts our buttons on Waybar (remove takes them away, show only shows the lines)
 nebula keys niri   lines for the settings of your desktop, where the shortcuts can't be set by us
-nebula doctor      shows the compositor, renderer, layer-shell state and errors
+nebula doctor      shows the compositor, bar and popup renderers, popup keyboard,
+                   layer-shell surfaces, Wayland connection reason, reconnects and errors
 nebula perf        measures the bar's whole process tree (PSS, RSS, CPU, growth over time)
 nebula --perf      starts the bar and writes performance samples to the perf log
 nebula --restart   starts the bar again

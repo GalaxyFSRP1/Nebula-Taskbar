@@ -534,3 +534,38 @@ body.updating-page { min-height: 100vh; display: grid; place-items: center; }
   .keys-list kbd { width: fit-content; margin-top: 6px; }
   .play-panel .two { grid-template-columns: 1fr; }
 }
+
+/* Linux & Niri page */
+.linux-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 24px; }
+.linux-cards article { padding: 18px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(160deg, rgb(15 22 48 / .72), rgb(7 11 26 / .72)); }
+.linux-cards h3 { margin: 0 0 8px; color: var(--text); font-size: 18px; }
+.linux-cards p { margin: 0; font-size: 15px; }
+.linux-cards .tag { display: inline-block; margin-bottom: 10px; font: 700 11px/1 "Nebula UI", sans-serif; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--a) 60%, var(--text)); }
+.anchor-grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 22px; }
+.anchor-fields { padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(160deg, rgb(15 22 48 / .6), rgb(7 11 26 / .6)); display: grid; gap: 12px; }
+.anchor-fields label { display: grid; grid-template-columns: 1fr 96px; align-items: center; gap: 10px; font: 700 14px "Nebula UI", sans-serif; color: var(--soft); }
+.anchor-fields input { width: 100%; font: 15px "Nebula UI", "Segoe UI", sans-serif; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.anchor-fields input:focus { outline: 2px solid var(--a); outline-offset: 0; border-color: var(--a); }
+.anchor-stage { padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: linear-gradient(160deg, rgb(15 22 48 / .65), rgb(7 11 26 / .65)); }
+.anchor-screen { position: relative; width: 100%; max-width: 640px; margin: 0 auto; aspect-ratio: 16 / 10; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--b) 40%, var(--line)); background: radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--a) 22%, transparent), transparent 45%), radial-gradient(circle at 80% 75%, color-mix(in srgb, var(--c) 16%, transparent), transparent 50%), linear-gradient(160deg, rgb(10 16 34 / .95), rgb(4 7 18 / .95)); overflow: hidden; }
+.anchor-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 5px; padding: 0 10px; box-sizing: border-box; background: linear-gradient(90deg, color-mix(in srgb, var(--a) 55%, #0b1124), color-mix(in srgb, var(--b) 50%, #0b1124)); }
+.anchor-bar i { display: block; height: 30%; aspect-ratio: 1; border-radius: 50%; background: rgb(4 12 30 / .55); }
+.anchor-bar i:last-child { margin-left: auto; aspect-ratio: 5; border-radius: 999px; }
+.anchor-pop { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; padding: 8px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--a) 70%, #fff); background: linear-gradient(160deg, rgb(26 36 74 / .96), rgb(9 14 32 / .96)); box-shadow: 0 16px 36px -20px rgb(0 0 0 / .9), 0 0 24px -12px color-mix(in srgb, var(--a) 85%, transparent); }
+.anchor-pop b { font: 700 10px "Nebula UI", sans-serif; color: var(--text); }
+.anchor-pop span { display: block; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--a) 52%, transparent); }
+.anchor-pop span:nth-child(3) { width: 64%; }
+.anchor-pop span:nth-child(4) { width: 82%; }
+.anchor-pop small { font: 10px/1.3 Consolas, monospace; color: color-mix(in srgb, var(--a) 70%, #fff); }
+.anchor-out { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; }
+.anchor-out div { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); }
+.anchor-out b { display: block; font: 700 18px "Nebula Display", sans-serif; color: var(--text); font-variant-numeric: tabular-nums; }
+.anchor-out span { font-size: 12px; color: var(--soft); }
+.anchor-note { margin: 12px 0 0; font-size: 13px; color: var(--soft); }
+.anchor-said { margin: 10px 0 0; font: 13px/1.6 Consolas, "Courier New", monospace; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; overflow-wrap: anywhere; }
+.doctor-sample { margin: 18px 0 0; }
+.doctor-sample pre { white-space: pre-wrap; }
+@media (max-width: 760px) {
+  .anchor-grid { grid-template-columns: 1fr; }
+  .anchor-fields label { grid-template-columns: 1fr 96px; }
+}

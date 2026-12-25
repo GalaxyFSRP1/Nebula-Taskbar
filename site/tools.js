@@ -1,4 +1,4 @@
-// Text tools: counts, clean-ups, find and replace, encoders, JSON and SHA hashes. Everything stays in this tab.
+// Text tools: counts, clean-ups, find and replace, word frequencies, links, encoders, JSON and SHA hashes. Everything stays in this tab.
 (() => {
   const box = document.getElementById("tool-text");
   if (!box) return;
@@ -96,6 +96,23 @@
     squash: ["Squashed extra spaces.", (text) => text.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim()],
     "join-lines": ["Joined the lines into one.", (text) => lines(text).map((line) => line.trim()).filter(Boolean).join(" ")],
     "reverse-text": ["Read the text backwards.", (text) => Array.from(text).reverse().join("")],
+    "sort-words": ["Sorted every word from A to Z.", (text) => words(text).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })).join(" ")],
+    "word-count": ["Counted every word, most used first.", (text) => {
+      const counts = new Map();
+      words(text.toLowerCase()).forEach((word) => counts.set(word, (counts.get(word) || 0) + 1));
+      if (!counts.size) throw new Error("there are no words to count");
+      return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([word, count]) => `${word}  ${count}`).join("\n");
+    }],
+    "extract-links": ["Kept only the links.", (text) => {
+      const found = [...new Set((text.match(/https?:\/\/[^\s<>"'`]+/gi) || []).map((link) => link.replace(/[.,;:)\]}]+$/, "")))];
+      if (!found.length) throw new Error("there are no http or https links in the text");
+      return found.join("\n");
+    }],
+    "extract-emails": ["Kept only the email addresses.", (text) => {
+      const found = [...new Set(text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [])];
+      if (!found.length) throw new Error("there are no email addresses in the text");
+      return found.join("\n");
+    }],
     "base64-encode": ["Encoded as Base64.", base64Encode],
     "base64-decode": ["Decoded from Base64.", base64Decode],
     "url-encode": ["Made safe for a link.", (text) => encodeURIComponent(text)],

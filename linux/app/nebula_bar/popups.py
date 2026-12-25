@@ -6,6 +6,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
+from PyQt6 import sip
 from PyQt6.QtCore import QEasingCurve, QEvent, QPoint, QPointF, QPropertyAnimation, QRectF, QTimer, Qt
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QRegion
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QScrollArea, QSlider, QTabBar, QVBoxLayout, QWidget
@@ -16,8 +17,50 @@ from nebula_bar.desk import clear, desk
 
 log = logging.getLogger("nebula")
 now: "Popup | None" = None
+_token: object | None = None  # which popup `now` is, so a late destroyed signal cannot clear a newer one
 _closed: tuple[str, float] = ("", 0.0)
 side = ""  # left or right, when Waybar asked for it
+
+
+def alive(widget: Any) -> bool:
+    """Whether the C++ object behind a Qt wrapper is still there."""
+    return widget is not None and not sip.isdeleted(widget)
+
+
+def current() -> "Popup | None":
+    """The popup that is open, if its Qt object still exists. A stale reference is cleared safely."""
+    global now, _token
+    if now is not None and not alive(now):
+        now = None
+        _token = None
+    return now
+
+
+def shown() -> bool:
+    """Whether there is a popup on screen. Safe even right after one was destroyed."""
+    popup = current()
+    if popup is None:
+        return False
+    try:
+        return popup.isVisible() and not popup.leaving
+    except RuntimeError:
+        return False
+
+
+def _forget(token: object | None) -> None:
+    """Clears the module reference only when it still belongs to this popup."""
+    global now, _token
+    if token is not None and _token is token:
+        now = None
+        _token = None
+
+
+def unhook(signal: Any, slot: Any) -> None:
+    """Disconnects a signal if that connection is still there; deleted widgets may be gone already."""
+    try:
+        signal.disconnect(slot)
+    except (TypeError, RuntimeError):
+        pass
 
 # Which popup is where
 PLACES = {
@@ -34,8 +77,14 @@ def toggle(name: str, part: Any = None) -> None:
     """Opens it, or closes it when it is the one that is open."""
     from nebula_bar import bar
 
-    global now
-    open_now = now.name if now is not None and now.isVisible() and not now.leaving else ""
+    global now, _token
+    open_now = ""
+    if (here_now := current()) is not None:
+        try:
+            if here_now.isVisible() and not here_now.leaving:
+                open_now = here_now.name
+        except RuntimeError:
+            open_now = ""
     # The click that closed it a moment ago was the one on its own button
     just = _closed[0] == name and time.monotonic() - _closed[1] < 0.25
     close()
@@ -44,7 +93,10 @@ def toggle(name: str, part: Any = None) -> None:
     place = PLACES.get(name)
     if not place:
         return
-    here = part.bar if part is not None and hasattr(part, "bar") else bar.here()
+    try:
+        here = part.bar if part is not None and hasattr(part, "bar") else bar.here()
+    except RuntimeError:
+        return
     if here is None:
         return
     here.preview_close()
@@ -56,14 +108,28 @@ def toggle(name: str, part: Any = None) -> None:
     except Exception:
         log.exception("%s did not open", name)
         return
-    now = made
-    made.come(here, part)
+    now, _token = made, made._token
+    try:
+        made.come(here, part)
+    except Exception:
+        log.exception("%s did not open", name)
+        close()
 
 
 def close() -> None:
-    if now is not None:
+    popup = current()
+    if popup is None:
+        return
+    try:
+        popup.leave()
+    except RuntimeError:
+        _forget(getattr(popup, "_token", None))
+    except Exception:
+        log.exception("A popup did not close cleanly")
+        _forget(getattr(popup, "_token", None))
         try:
-            now.leave()
+            if alive(popup):
+                popup.close()
         except RuntimeError:
             pass
 
@@ -73,6 +139,7 @@ class Popup(QWidget):
     title = ""
     middle = False  # in the middle of the screen, not above a button
     sky = "panel-status.png"
+    wants_keyboard = True  # native layer surface takes keyboard focus; hover previews do not
 
     def __init__(self, name: str):
         super().__init__(None, win.TOOL | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
@@ -80,6 +147,21 @@ class Popup(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setWindowTitle(self.title or "NebulaMapper")
         self.setStyleSheet(style() + EXTRA())
+        self._token = object()
+        # The cleanup only keeps the token, never a reference to this widget, and can never clear a newer popup.
+        self.destroyed.connect(lambda *_, token=self._token: _forget(token))
+        # On niri the bar is a Wayland layer surface; on Wayland its popups become anchored layer surfaces too.
+        self._native = False
+        self._native_host: Any = None
+        try:
+            here = desk()
+            host = getattr(here, "host", None) if getattr(here, "native_bar", False) else None
+            self._native = host is not None and hasattr(host, "add_popup")
+        except Exception:
+            self._native = False
+        if self._native:
+            # Painted into shared memory and placed by native.py; never an XWayland application window.
+            self.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
         self.name, self.leaving, self.stay = name, False, False
         self.setFixedWidth(self.wide)
         self.page = QVBoxLayout(self)
@@ -113,6 +195,26 @@ class Popup(QWidget):
         if self.tall:
             self.setFixedHeight(min(self.tall, bar.on.geometry().height() - bar.tall - 30))
         self.sit()
+        if self._native:
+            host = None
+            try:
+                here = desk()
+                host = getattr(here, "host", None) if getattr(here, "native_bar", False) else None
+            except Exception:
+                host = None
+            if host is not None and hasattr(host, "add_popup"):
+                self._native_host = host
+                self.show()
+                try:
+                    host.add_popup(self, bar)
+                except Exception:
+                    log.exception("The native popup could not be shown")
+                    self._native_host = None
+                    self.leave()
+                return
+            # No native host after all: show as an ordinary tool window as before.
+            self._native = False
+            self.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, False)
         end = self.pos()
         self.setWindowOpacity(0.0)
         self.move(end + QPoint(0, 14))
@@ -153,32 +255,71 @@ class Popup(QWidget):
 
         if bars.away():  # next to Waybar, wherever that is
             top, tall = waybar.place()
-            self.move(x, room.y() + tall + 8 if top else room.bottom() + 1 - tall - self.height() - 8)
-            return
-        self.move(x, bar.y() - self.height() - 8)
+            y = room.y() + tall + 8 if top else room.bottom() + 1 - tall - self.height() - 8
+        else:
+            y = bar.y() - self.height() - 8
+        if self._native:
+            self.setGeometry(x, y, self.width(), self.height())
+            host = self._native_host or getattr(desk(), "host", None)
+            if host is not None and hasattr(host, "move_popup"):
+                host.move_popup(self)
+        else:
+            self.move(x, y)
 
     def fresh(self) -> None:
         """After something in it became bigger or smaller."""
-        QTimer.singleShot(0, lambda: None if self.leaving else self.sit())
+        QTimer.singleShot(0, self._fresh)
+
+    def _fresh(self) -> None:
+        try:
+            if not self.leaving and alive(self):
+                self.sit()
+        except RuntimeError:
+            pass
 
     def leave(self) -> None:
-        global now, _closed
+        global _closed
         if self.leaving:
+            return
+        if not alive(self):
+            _forget(self._token)
             return
         self.leaving = True
         _closed = (self.name, time.monotonic())
-        self._watch.stop()
-        self.gone()
-        if now is self:
-            now = None
-        self.close()
+        try:
+            self._watch.stop()
+        except RuntimeError:
+            pass
+        try:
+            self.gone()
+        except (RuntimeError, TypeError):
+            log.debug("A popup listener was already gone", exc_info=True)
+        if self._native:
+            host, self._native_host = self._native_host, None
+            if host is None:
+                try:
+                    host = getattr(desk(), "host", None)
+                except Exception:
+                    host = None
+            if host is not None and hasattr(host, "remove_popup"):
+                try:
+                    host.remove_popup(self)
+                except Exception:
+                    log.debug("The native popup surface was already gone", exc_info=True)
+        _forget(self._token)
+        try:
+            self.close()
+        except RuntimeError:
+            pass
 
     def gone(self) -> None: ...
 
     def _outside(self) -> None:
         """A click on another window or on the desktop. Not every desktop says that by taking the keyboard away."""
-        if self.stay:
+        if not alive(self) or self.leaving or self.stay or current() is not self:
             return
+        if self._native:
+            return  # Wayland puts keyboard focus elsewhere when you click another window; native_focus_lost closes it
         front = desk().front()
         if desk().loose and time.monotonic() - self._since > 0.5:
             # Another window came to the front: you went on with something else
@@ -207,16 +348,35 @@ class Popup(QWidget):
                 return
         self._down = down
 
+    def native_focus_lost(self) -> None:
+        """The compositor gave keyboard focus to something else: close unless pinned or one of our menus is open."""
+        if self._native and not self.leaving and not self.stay and alive(self):
+            QTimer.singleShot(90, self._maybe_native)
+
+    def _maybe_native(self) -> None:
+        if not alive(self) or self.leaving or self.stay or not self._native:
+            return
+        from PyQt6.QtWidgets import QApplication
+
+        try:
+            if QApplication.activePopupWidget() or QApplication.activeModalWidget():
+                return
+            self.leave()
+        except RuntimeError:
+            pass
+
     def event(self, a0: Any) -> bool:
-        if a0.type() == QEvent.Type.WindowDeactivate and not self.stay and not self.leaving:
+        if a0.type() == QEvent.Type.WindowDeactivate and not self.stay and not self.leaving and not self._native:
             QTimer.singleShot(60, self._maybe)
         return super().event(a0)
 
     def _maybe(self) -> None:
         from PyQt6.QtWidgets import QApplication
 
+        if not alive(self) or self._native:
+            return
         try:
-            if self.leaving or self.stay or self.isActiveWindow() or QApplication.activePopupWidget() or QApplication.activeModalWidget():
+            if self.leaving or self.stay or current() is not self or self.isActiveWindow() or QApplication.activePopupWidget() or QApplication.activeModalWidget():
                 return
             if time.monotonic() - self._since < 0.5:  # the window manager is still busy with showing it
                 QTimer.singleShot(400, self._maybe)

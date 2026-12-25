@@ -41,6 +41,7 @@
 
 <div class="guide versions"><nav aria-label="Versions">
 <p class="seek" hidden><input type="search" placeholder="Find a change" aria-label="Find a change"><span role="status"></span></p>
+<a href="#v13.2">13.2</a>
 <a href="#v13.1">13.1</a>
 <a href="#v12.1">12.1</a>
 <a href="#v12.0">12.0</a>
@@ -82,6 +83,15 @@
 <a href="#v2.0">2.0</a>
 <a href="#v1.0">1.0</a>
 </nav><div>
+<details class="part" id="v13.2" open><summary><h2>Version 13.2</h2></summary>
+<ul>
+<li>Linux / niri: fixed deleted Qt popup references. Every popup access checks sip.isdeleted first, closing clears the global reference only through its own token, the QObject destroyed signal cleans up safely, and the native popup surface is released too. Repeatedly opening and closing tray, volume and other popups, deleting a popup while it is open, and `nebula bar volume right` no longer raise &quot;wrapped C/C++ object of type Tray has been deleted&quot;.</li>
+<li>Linux / niri: fixed BrokenPipeError on the Wayland connection and the causes behind it. All wire writes are serialized, every request checks for a closed socket and for objects already destroyed, buffer and layer-surface destruction happens once and never after a dead socket, strip layers and buffers are cleaned up on output removal and resize, and wl_display.error is recorded with the object and message that caused it. If the compositor still closes the connection, the bar reconnects with backoff and restores its bars, popups and room.</li>
+<li>Linux / niri: bar popups are now anchored native Wayland layer-shell overlay surfaces instead of XWayland application windows. They are painted into shared memory, placed with layer-shell margins above the bar on the right monitor, follow the popup's geometry, forward pointer clicks, hover and scrolling to the Qt widgets, and get keyboard input (typing, Tab, Escape, modifiers) from the compositor keymap through libxkbcommon with a US fallback. Window hover previews use the same native path without taking keyboard focus. Clicking another window closes a native popup safely.</li>
+<li>Linux: `nebula doctor` and Settings &gt; About now show the popup renderer, native popup count, keyboard status, Wayland connection state and reason, last protocol refusal, last request, reconnect count and protocol errors. The anchor maths of the native popup placement can be tried live on the new Linux &amp; niri website page.</li>
+<li>Website: new Linux &amp; niri page with the 13.2 fixes explained, an interactive layer-shell popup anchor calculator, a sample doctor report and troubleshooting answers; new Text tools: sort words A to Z, count each word, keep only links and keep only emails (28 one-click clean-ups now); Linux links in the navigation and footer, updated download/features/index copy and site search, sitemap and Linux docs.</li>
+</ul>
+</details>
 <details class="part" id="v13.1" open><summary><h2>Version 13.1</h2></summary>
 <ul>
 <li>New app: Focus timer. Work in stretches with breaks between them: a ring fills as the time goes by, today's focus sessions are counted, and a card and a sound tell you when a stretch is over. Set the lengths, or let the next stretch start by itself. Type focus timer or pomodoro in the search.</li>
@@ -98,7 +108,7 @@
 <li>Website: filter the app list by group, try the Units converter right on the apps page, open a guide for a random app, and open or close every version at once on the What's new page. New copy and guide entries cover all 73 apps.</li>
 </ul>
 </details>
-<details class="part" id="v12.0" open><summary><h2>Version 12.0</h2></summary>
+<details class="part" id="v12.0"><summary><h2>Version 12.0</h2></summary>
 <ul>
 <li>New app: Checksums. Drop a file on it or choose one for its MD5, SHA-1, SHA-256 and SHA-512 in one read, copy any line, or paste the checksum you were given to see at once whether it matches. Type checksums or hash in the search.</li>
 <li>New app: Split files. Cut a big file into parts that fit (1 MB up to 1 GB), with progress and a stop button that cleans up, and drop a .part001 (or any part) to join them back together. Type split files in the search.</li>

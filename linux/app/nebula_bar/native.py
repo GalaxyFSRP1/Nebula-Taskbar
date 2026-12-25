@@ -15,15 +15,21 @@ import threading
 import time
 from typing import Any
 
+from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, QPoint, QPointF, QTimer, Qt, pyqtSignal
-from PyQt6.QtGui import QEnterEvent, QImage, QMouseEvent, QPainter, QWheelEvent
+from PyQt6.QtGui import QEnterEvent, QImage, QKeyEvent, QMouseEvent, QPainter, QWheelEvent
 from PyQt6.QtWidgets import QApplication, QWidget
+
+from nebula_bar import wkeys
+from nebula_bar.wire import Closed
 
 log = logging.getLogger("nebula")
 
 ANCHOR_TOP, ANCHOR_BOTTOM, ANCHOR_LEFT, ANCHOR_RIGHT = 1, 2, 4, 8
 LAYER_TOP = 2
+LAYER_OVERLAY = 3
 KEYBOARD_NONE = 0
+KEYBOARD_EXCLUSIVE = 1
 FORMAT_ARGB8888 = 0
 DIRTY_EVENTS = {
     QEvent.Type.UpdateRequest, QEvent.Type.LayoutRequest, QEvent.Type.Resize, QEvent.Type.Move,
@@ -32,7 +38,10 @@ DIRTY_EVENTS = {
     QEvent.Type.PolishRequest, QEvent.Type.ActionChanged, QEvent.Type.ContentsRectChange,
     QEvent.Type.DynamicPropertyChange,
 }  # fmt: skip
-STATE: dict[str, Any] = {"active": False, "renderer": "", "surfaces": 0, "last_error": "", "namespaces": []}
+STATE: dict[str, Any] = {
+    "active": False, "renderer": "", "surfaces": 0, "popups": 0, "popup_renderer": "", "keyboard": "",
+    "last_error": "", "namespaces": [],
+}  # fmt: skip
 
 
 def _fixed(value: int) -> float:
@@ -51,8 +60,9 @@ class _Dirty(QObject):
             if event.type() == QEvent.Type.ChildAdded and isinstance(obj, QWidget):
                 # New widgets (a new app button, a card, a popup part) are watched at once,
                 # so there is no periodic search for them while the bar sits idle.
-                self.host._watch(obj)
-            for surface in list(self.host.surfaces.values()):
+                owner = self.host.roots.get(id(obj), id(obj))
+                self.host._watch(obj, owner)
+            for surface in self.host._all_surfaces():
                 surface.touch()
             self.host._schedule()
         return False
@@ -61,9 +71,12 @@ class _Dirty(QObject):
 class Surface:
     """One layer-shell surface showing the bar of one screen."""
 
+    kind = "bar"
+
     def __init__(self, host: "Host", bar: Any):
         self.host = host
-        self.bar = bar
+        self.bar = bar  # the bar of this screen (for a popup: the bar it is anchored over)
+        self.widget = bar  # the Qt widget this surface shows
         self.name = ""
         self.output = 0
         self.surface = 0
@@ -96,6 +109,37 @@ class Surface:
         if wake:
             self.host.notify()
 
+    def _send(self, who: int, op: int, kinds: str = "", *values: Any, file: int = -1) -> bool:
+        """Sends one request only while the Wayland connection is alive, and never raises BrokenPipe into Qt."""
+        wire = self.host.wire
+        if not who or wire is None or wire.closed:
+            return False
+        try:
+            wire._say(who, op, kinds, *values, file=file)
+            return True
+        except (Closed, OSError):
+            self.dead = True
+            return False
+
+    def _drop(self, who: int, op: int = 0) -> None:
+        """Destroys a protocol object once; never sends on a dead wire and never raises BrokenPipe."""
+        wire = self.host.wire
+        if not who or wire is None:
+            return
+        destroy = getattr(wire, "_destroy", None)
+        if destroy is not None:
+            try:
+                destroy(who, op)
+            except (Closed, OSError, ValueError):
+                pass
+            return
+        if wire.closed:
+            return
+        try:
+            wire._say(who, op)
+        except (Closed, OSError, ValueError):
+            pass
+
     def find_output(self) -> int:
         wire = self.host.wire
         name = self.bar.on.name() if self.bar is not None else ""
@@ -126,6 +170,9 @@ class Surface:
         if not self.output:
             return False
         wire = self.host.wire
+        if wire is None or wire.closed:
+            self.dead = True
+            return False
         if not (wire.shell and wire.maker and wire.memory):
             self.host.error("the compositor has no zwlr_layer_shell_v1")
             self.dead = True
@@ -139,27 +186,41 @@ class Surface:
             zone = tall + lift
             self._props = (tall, zone, gap)
             with wire.lock:
-                self.surface = wire._new(self._surface_event)
-                self.layer = wire._new(self._layer_event)
-                wire._say(wire.maker, 0, "u", self.surface)  # wl_compositor.create_surface
-                wire._say(wire.shell, 0, "uuuus", self.layer, self.surface, self.output, LAYER_TOP, "nebula-taskbar")
-                if wire.viewporter:
-                    self.viewport = wire._new(lambda _op, _args: None)
-                    wire._say(wire.viewporter, 1, "uu", self.viewport, self.surface)
-                if wire.fractional:
-                    self.fractional = wire._new(self._fractional_event)
-                    wire._say(wire.fractional, 1, "uu", self.fractional, self.surface)
-                wire._say(self.layer, 0, "uu", 0, tall)  # set_size: full width, bar height
-                wire._say(self.layer, 1, "u", ANCHOR_BOTTOM | ANCHOR_LEFT | ANCHOR_RIGHT)
-                wire._say(self.layer, 2, "i", zone)
-                wire._say(self.layer, 3, "iiii", 0, 0, gap, 0)  # top, right, bottom, left
-                wire._say(self.layer, 4, "u", KEYBOARD_NONE)
-                wire._say(self.surface, 8, "i", 1)  # buffer scale: the viewport does the scaling
-                wire._say(self.surface, 6)  # commit, so that the compositor sends configure
+                if wire.closed:
+                    self.dead = True
+                    return False
+                self.surface = wire._new(self._surface_event, "bar-surface")
+                self.layer = wire._new(self._layer_event, "bar-layer")
+                # wl_compositor.create_surface, then zwlr_layer_shell_v1.get_layer_surface
+                ok = self._send(wire.maker, 0, "u", self.surface) and self._send(wire.shell, 0, "uuuus", self.layer, self.surface, self.output, LAYER_TOP, "nebula-taskbar")
+                if ok and wire.viewporter:
+                    self.viewport = wire._new(lambda _op, _args: None, "bar-viewport")
+                    ok = self._send(wire.viewporter, 1, "uu", self.viewport, self.surface)
+                if ok and wire.fractional:
+                    self.fractional = wire._new(self._fractional_event, "bar-fractional")
+                    ok = self._send(wire.fractional, 1, "uu", self.fractional, self.surface)
+                if ok:
+                    ok = (
+                        self._send(self.layer, 0, "uu", 0, tall)  # set_size: full width, bar height
+                        and self._send(self.layer, 1, "u", ANCHOR_BOTTOM | ANCHOR_LEFT | ANCHOR_RIGHT)
+                        and self._send(self.layer, 2, "i", zone)
+                        and self._send(self.layer, 3, "iiii", 0, 0, gap, 0)  # top, right, bottom, left
+                        and self._send(self.layer, 4, "u", KEYBOARD_NONE)
+                        and self._send(self.surface, 8, "i", 1)  # buffer scale: the viewport does the scaling
+                        and self._send(self.surface, 6)  # commit, so that the compositor sends configure
+                    )
+                if not ok:
+                    self.dead = True
+                    if not wire.closed:
+                        self.host.error("the layer surface could not be made")
+                    return False
             self.host.by_surface[self.surface] = self
             log.info("Native bar surface on %s", self.name)
             return True
         except (OSError, ValueError, KeyError) as error:
+            if wire.closed:
+                self.dead = True
+                return False
             self.host.error(f"layer surface: {error}")
             log.warning("No native bar surface on %s", self.bar.on.name(), exc_info=True)
             self.dead = True
@@ -185,8 +246,10 @@ class Surface:
     def _layer_event(self, op: int, args: Any) -> None:
         if op == 0:  # configure(serial, width, height)
             serial, wide, high = args.u(), args.u(), args.u()
+            if self.dead or not self.layer:
+                return  # a configure for a surface we already let go of: never send to a destroyed object
             with self.host.wire.lock:
-                self.host.wire._say(self.layer, 6, "u", serial)  # ack_configure
+                self._send(self.layer, 6, "u", serial)  # ack_configure
             if wide <= 0:
                 wide = max(1, int(self.bar.width()))
             if high <= 0:
@@ -201,20 +264,22 @@ class Surface:
     def _buffer_release(self, op: int, args: Any, one: dict[str, Any]) -> None:
         if op != 0:
             return
-        one["busy"] = False
-        if one.get("retiring"):
-            # The compositor is done with an old buffer after a resize: release its memory
-            # now instead of keeping every past bar image until the process ends.
-            one["retiring"] = False
-            try:
-                self.retiring.remove(one)
-            except ValueError:
-                pass
-            self._free_buffer(one)
-            return
-        if self.waiting:
-            self.waiting = False
-            self.host.notify()
+        wire = self.host.wire
+        with wire.lock:
+            one["busy"] = False
+            if one.get("retiring"):
+                # The compositor is done with an old buffer after a resize: release its memory
+                # now instead of keeping every past bar image until the process ends.
+                one["retiring"] = False
+                try:
+                    self.retiring.remove(one)
+                except ValueError:
+                    pass
+                self._free_buffer(one)
+                return
+            if self.waiting:
+                self.waiting = False
+                self.host.notify()
 
     # ---- drawing
 
@@ -232,8 +297,12 @@ class Surface:
         return max(1.0, what)
 
     def _ensure_buffers(self) -> bool:
+        wire = self.host.wire
+        if wire is None or wire.closed:
+            self.dead = True
+            return False
         scale = self._scale()
-        viewport = bool(self.viewport and self.host.wire.viewporter)
+        viewport = bool(self.viewport and wire.viewporter)
         if viewport:
             self.buffer_scale = 1
             pixel_scale = scale
@@ -242,18 +311,18 @@ class Surface:
             pixel_scale = float(self.buffer_scale)
         wide = max(1, round(self.logical_w * pixel_scale))
         high = max(1, round(self.logical_h * pixel_scale))
-        if (wide, high) == self._size and self.buffers:
-            return True
-        if any(one["busy"] for one in self.buffers):
-            return False  # the compositor is still reading one; wait for its release
-        self._retire_buffers()
-        wire = self.host.wire
+        with wire.lock:
+            if (wide, high) == self._size and self.buffers:
+                return True
+            if any(one["busy"] for one in self.buffers):
+                return False  # the compositor is still reading one; wait for its release
+            self._retire_buffers()
         try:
             for _ in range(2):
                 img = QImage(wide, high, QImage.Format.Format_ARGB32_Premultiplied)
                 stride = img.bytesPerLine()
                 size = stride * high
-                file = os.memfd_create("nebula-bar", os.MFD_CLOEXEC)
+                file = os.memfd_create("nebula-" + self.kind, os.MFD_CLOEXEC)
                 one: dict[str, Any] = {
                     "id": 0, "busy": False, "retiring": False, "w": wide, "h": high, "stride": stride, "size": size,
                     "mm": None, "img": img,
@@ -263,11 +332,16 @@ class Surface:
                     memory = mmap.mmap(file, size)
                     one["mm"] = memory
                     with wire.lock:
-                        pool = wire._new()
-                        wire._say(wire.memory, 0, "ui", pool, size, file=file)
-                        one["id"] = wire._new(lambda op, args, slot=one: self._buffer_release(op, args, slot))
-                        wire._say(pool, 0, "uiiiiu", one["id"], 0, wide, high, stride, FORMAT_ARGB8888)
-                        wire._say(pool, 1)  # destroy the pool: the buffer keeps the memory
+                        if wire.closed:
+                            raise Closed("the Wayland connection closed while making a buffer")
+                        pool = wire._new(label=self.kind + "-pool")
+                        if not self._send(wire.memory, 0, "ui", pool, size, file=file):
+                            raise Closed("the Wayland connection closed before the pool was made")
+                        one["id"] = wire._new(lambda op, args, slot=one: self._buffer_release(op, args, slot), self.kind + "-buffer")
+                        if not self._send(pool, 0, "uiiiiu", one["id"], 0, wide, high, stride, FORMAT_ARGB8888):
+                            raise Closed("the Wayland connection closed before the buffer was made")
+                        if not self._send(pool, 1):  # destroy the pool: the buffer keeps the memory
+                            raise Closed("the Wayland connection closed while the pool was released")
                     self.buffers.append(one)
                 except (OSError, ValueError):
                     if one["mm"] is not None:
@@ -276,28 +350,33 @@ class Surface:
                 finally:
                     os.close(file)
             with wire.lock:
+                ok = True
                 if viewport:
-                    wire._say(self.viewport, 2, "ii", self.logical_w, self.logical_h)
-                wire._say(self.surface, 8, "i", self.buffer_scale)
-                wire._say(self.surface, 6)
+                    ok = self._send(self.viewport, 2, "ii", self.logical_w, self.logical_h)
+                ok = ok and self._send(self.surface, 8, "i", self.buffer_scale) and self._send(self.surface, 6)
+                if not ok:
+                    self.dead = True
+                    return False
             self._size = (wide, high)
             self.host.dirty = True
             return True
+        except Closed:
+            self.dead = True
+            return False
         except (OSError, ValueError) as error:
+            if wire.closed:
+                self.dead = True
+                return False
             self.host.error(f"shared memory: {error}")
-            log.warning("No shared memory for the bar", exc_info=True)
+            log.warning("No shared memory for the %s", self.kind, exc_info=True)
             return False
 
     def _free_buffer(self, one: dict[str, Any]) -> None:
         """Destroys the wl_buffer and releases its shared memory. Only for buffers nobody reads."""
         wire = self.host.wire
         number = one.get("id") or 0
-        if number and not wire.closed:
-            try:
-                with wire.lock:
-                    wire._say(number, 0)  # wl_buffer.destroy
-            except OSError:
-                pass
+        if number:
+            self._drop(number, 0)  # wl_buffer.destroy
         one["id"] = 0
         mm, one["mm"] = one.get("mm"), None
         if mm is not None:
@@ -308,19 +387,30 @@ class Surface:
 
     def _retire_buffers(self) -> None:
         """Lets go of the current buffers. A busy one is freed when its release event arrives."""
-        for one in self.buffers:
-            if one["busy"]:
-                one["retiring"] = True
-                if one not in self.retiring:
-                    self.retiring.append(one)
-            else:
-                self._free_buffer(one)
-        self.buffers = []
-        self._size = (0, 0)
+        wire = self.host.wire
+        lock = wire.lock if wire is not None else None
+        if lock is not None:
+            lock.acquire()
+        try:
+            for one in self.buffers:
+                if one["busy"]:
+                    one["retiring"] = True
+                    if one not in self.retiring:
+                        self.retiring.append(one)
+                else:
+                    self._free_buffer(one)
+            self.buffers = []
+            self._size = (0, 0)
+        finally:
+            if lock is not None:
+                lock.release()
 
     def sync_props(self) -> None:
         """Updates height, exclusive zone and bottom margin when the bar moved or changed its size."""
         if not self.surface or self.bar is None:
+            return
+        wire = self.host.wire
+        if wire is None or wire.closed:
             return
         try:
             from nebula_apps import win
@@ -335,29 +425,38 @@ class Surface:
             return
         old = self._props
         self._props = want
-        wire = self.host.wire
         with wire.lock:
+            if wire.closed:
+                return
+            ok = True
             if want[0] != old[0]:
-                wire._say(self.layer, 0, "uu", 0, want[0])
-            if want[1] != old[1]:
-                wire._say(self.layer, 2, "i", want[1])
-            if want[2] != old[2]:
-                wire._say(self.layer, 3, "iiii", 0, 0, want[2], 0)
-            wire._say(self.surface, 6)
+                ok = self._send(self.layer, 0, "uu", 0, want[0])
+            if ok and want[1] != old[1]:
+                ok = self._send(self.layer, 2, "i", want[1])
+            if ok and want[2] != old[2]:
+                ok = self._send(self.layer, 3, "iiii", 0, 0, want[2], 0)
+            ok = ok and self._send(self.surface, 6)
         self.dirty = True
         self.host.dirty = True
 
     def hide(self) -> None:
         if self.visible and self.surface and not self.dead:
             wire = self.host.wire
-            with wire.lock:
-                wire._say(self.surface, 1, "uii", 0, 0, 0)
-                wire._say(self.surface, 6)
-            self.visible = False
-            self._props = (0, 0, 0)
+            if wire is not None and not wire.closed:
+                with wire.lock:
+                    if self._send(self.surface, 1, "uii", 0, 0, 0) and self._send(self.surface, 6):
+                        self.visible = False
+                        self._props = (0, 0, 0)
+            else:
+                self.visible = False
 
     def render(self) -> bool:
         seen = self.version  # any touch from here on, even by the protocol thread, asks for another frame
+        wire = self.host.wire
+        if wire is None or wire.closed:
+            self.dead = True
+            self.dirty = self.version != seen
+            return True
         if self.dead:
             self.dirty = self.version != seen
             return True
@@ -384,8 +483,10 @@ class Surface:
             self.dirty = self.version != seen
             return True
         if not self._ensure_buffers():
-            self.waiting = True
-            return False
+            if not self.dead:
+                self.waiting = True
+            self.dirty = self.version != seen
+            return self.dead
         free = next((one for one in self.buffers if not one["busy"]), None)
         if free is None:
             self.waiting = True
@@ -415,11 +516,12 @@ class Surface:
         else:
             memory[: len(data)] = data
         free["busy"] = True
-        wire = self.host.wire
         with wire.lock:
-            wire._say(self.surface, 1, "uii", free["id"], 0, 0)
-            wire._say(self.surface, 2, "iiii", 0, 0, self.logical_w, self.logical_h)
-            wire._say(self.surface, 6)
+            ok = self._send(self.surface, 1, "uii", free["id"], 0, 0) and self._send(self.surface, 2, "iiii", 0, 0, self.logical_w, self.logical_h) and self._send(self.surface, 6)
+            if not ok:
+                self.dead = True
+                self.dirty = self.version != seen
+                return True
         self.visible = True
         # A widget may ask for another frame while it is being painted; keep that request.
         self.dirty = self.version != seen
@@ -429,19 +531,218 @@ class Surface:
         if self.dead and not self.surface:
             return
         self.dead = True
-        wire = self.host.wire
         self.hide()
         self._retire_buffers()
+        if self.fractional:
+            self._drop(self.fractional, 0)
+        if self.viewport:
+            self._drop(self.viewport, 0)
+        if self.layer:
+            self._drop(self.layer, 7)  # layer surface before its wl_surface
+        if self.surface:
+            self._drop(self.surface, 0)
+        if self.surface:
+            self.host.by_surface.pop(self.surface, None)
+        self.fractional = self.viewport = self.layer = self.surface = 0
+
+
+class PopupSurface(Surface):
+    """A bar popup as an anchored Wayland layer surface of its own, above the bar and on its screen.
+
+    The Qt popup widget is never a window on screen (WA_DontShowOnScreen): it is painted into shared memory,
+    placed with layer-shell margins, and gets pointer and keyboard input through the host."""
+
+    kind = "popup"
+
+    def __init__(self, host: "Host", popup: Any, bar: Any):
+        super().__init__(host, bar)
+        self.popup = popup
+        self.widget = popup
+        self.want = (max(1, int(popup.width())), max(1, int(popup.height())))
+        self.margins = (0, 0, 0, 0)  # top, right, bottom, left
+        self._place: tuple[int, int, int, int] | None = None
+
+    def place_from_widget(self) -> None:
+        """Reads the widget's logical position on its screen and turns it into layer-shell margins."""
+        popup, bar = self.popup, self.bar
+        if popup is None or bar is None or sip.isdeleted(popup):
+            return
+        try:
+            screen = bar.on.geometry()
+            box = popup.geometry()
+            x, y, w, h = box.x(), box.y(), max(1, box.width()), max(1, box.height())
+        except RuntimeError:
+            return
+        left = max(0, int(x - screen.x()))
+        bottom = max(0, int(screen.y() + screen.height() - (y + h)))
+        want = (w, h, left, bottom)
+        if want == self._place:
+            return
+        self._place = want
+        self.want = (w, h)
+        self.margins = (0, 0, bottom, left)
+        if self.surface and self.layer:
+            if (w, h) != (self.logical_w, self.logical_h):
+                self.configured = False  # wait for the configure that matches the new size
+            if self.host.wire is not None and not self.host.wire.closed:
+                with self.host.wire.lock:
+                    self._send_geometry()
+
+    def _send_geometry(self) -> None:
+        self._send(self.layer, 0, "uu", self.want[0], self.want[1])
+        self._send(self.layer, 1, "u", ANCHOR_BOTTOM | ANCHOR_LEFT)
+        self._send(self.layer, 3, "iiii", 0, 0, self.margins[2], self.margins[3])
+        self._send(self.surface, 6)
+
+    def create(self) -> bool:
+        if self.surface:
+            return True
+        self.output = self.find_output()
+        if not self.output:
+            return False
+        wire = self.host.wire
+        if wire is None or wire.closed:
+            self.dead = True
+            return False
+        if not (wire.shell and wire.maker and wire.memory):
+            self.host.error("the compositor has no zwlr_layer_shell_v1")
+            self.dead = True
+            return False
+        try:
+            self.place_from_widget()
+            with wire.lock:
+                if wire.closed:
+                    self.dead = True
+                    return False
+                self.surface = wire._new(self._surface_event, "popup-surface")
+                self.layer = wire._new(self._layer_event, "popup-layer")
+                ok = self._send(wire.maker, 0, "u", self.surface) and self._send(
+                    wire.shell, 0, "uuuus", self.layer, self.surface, self.output, LAYER_OVERLAY, "nebula-taskbar-popup"
+                )
+                if ok and wire.viewporter:
+                    self.viewport = wire._new(lambda _op, _args: None, "popup-viewport")
+                    ok = self._send(wire.viewporter, 1, "uu", self.viewport, self.surface)
+                if ok and wire.fractional:
+                    self.fractional = wire._new(self._fractional_event, "popup-fractional")
+                    ok = self._send(wire.fractional, 1, "uu", self.fractional, self.surface)
+                if ok:
+                    ok = (
+                        self._send(self.layer, 0, "uu", self.want[0], self.want[1])  # set_size: the popup's own size
+                        and self._send(self.layer, 1, "u", ANCHOR_BOTTOM | ANCHOR_LEFT)
+                        and self._send(self.layer, 2, "i", 0)  # no exclusive zone
+                        and self._send(self.layer, 3, "iiii", 0, 0, self.margins[2], self.margins[3])
+                        and self._send(self.layer, 4, "u", KEYBOARD_EXCLUSIVE if getattr(self.popup, "wants_keyboard", True) else KEYBOARD_NONE)
+                        and self._send(self.surface, 8, "i", 1)
+                        and self._send(self.surface, 6)
+                    )
+                if not ok:
+                    self.dead = True
+                    if not wire.closed:
+                        self.host.error("the popup surface could not be made")
+                    return False
+            self.host.by_surface[self.surface] = self
+            return True
+        except (OSError, ValueError, KeyError) as error:
+            if wire.closed:
+                self.dead = True
+                return False
+            self.host.error(f"popup surface: {error}")
+            log.warning("No native popup surface", exc_info=True)
+            self.dead = True
+            return False
+
+    def _layer_event(self, op: int, args: Any) -> None:
+        if op == 0:  # configure(serial, width, height)
+            serial, wide, high = args.u(), args.u(), args.u()
+            if self.dead or not self.layer:
+                return
+            with self.host.wire.lock:
+                self._send(self.layer, 6, "u", serial)
+            wide = int(wide) if wide > 0 else self.want[0]
+            high = int(high) if high > 0 else self.want[1]
+            if (max(1, wide), max(1, high)) != (self.logical_w, self.logical_h):
+                self.logical_w, self.logical_h = max(1, wide), max(1, high)
+            self.configured = True
+            self.touch(wake=True)
+        elif op == 1:  # closed
+            self.dead = True
+            self.host.notify()
+
+    def sync_props(self) -> None:
+        """Popups have no exclusive zone or bar height; their geometry is updated in place_from_widget."""
+
+    def render(self) -> bool:
+        seen = self.version
+        wire = self.host.wire
+        if wire is None or wire.closed:
+            self.dead = True
+            self.dirty = self.version != seen
+            return True
+        if self.dead:
+            self.dirty = self.version != seen
+            return True
+        popup = self.popup
+        if popup is None or sip.isdeleted(popup):
+            self.dead = True
+            self.dirty = self.version != seen
+            return True
+        if not self.surface and not self.create():
+            self.dirty = self.version != seen
+            return True
+        if not self.configured or self.surface == 0:
+            self.dirty = self.version != seen
+            return True
+        try:
+            visible = not popup.isHidden() and not self.hidden and not getattr(popup, "leaving", False)
+        except RuntimeError:
+            self.dead = True
+            self.dirty = self.version != seen
+            return True
+        if not visible:
+            self.hide()
+            self.dirty = self.version != seen
+            return True
+        self.place_from_widget()
+        if not self.configured or self.logical_w <= 0 or self.logical_h <= 0:
+            self.dirty = self.version != seen
+            return True
+        if not self._ensure_buffers():
+            if not self.dead:
+                self.waiting = True
+            self.dirty = self.version != seen
+            return self.dead
+        free = next((one for one in self.buffers if not one["busy"]), None)
+        if free is None:
+            self.waiting = True
+            return False
+        img: QImage = free["img"]
+        img.fill(0)
+        painter = QPainter(img)
+        try:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+            painter.setRenderHint(QPainter.RenderHint.TextAntialiasing, True)
+            painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+            painter.scale(free["w"] / max(1, self.logical_w), free["h"] / max(1, self.logical_h))
+            popup.render(painter)
+        finally:
+            painter.end()
+        bits = img.constBits()
+        data = bits.asstring(img.sizeInBytes())
+        memory = free["mm"]
+        if len(data) == len(memory):
+            memory[:] = data
+        else:
+            memory[: len(data)] = data
+        free["busy"] = True
         with wire.lock:
-            if self.fractional:
-                wire._say(self.fractional, 0)
-            if self.viewport:
-                wire._say(self.viewport, 0)
-            if self.layer:
-                wire._say(self.layer, 7)
-            if self.surface:
-                wire._say(self.surface, 0)
-        self.layer = self.surface = 0
+            ok = self._send(self.surface, 1, "uii", free["id"], 0, 0) and self._send(self.surface, 2, "iiii", 0, 0, self.logical_w, self.logical_h) and self._send(self.surface, 6)
+            if not ok:
+                self.dead = True
+                self.dirty = self.version != seen
+                return True
+        self.visible = True
+        self.dirty = self.version != seen
+        return True
 
 
 class Host(QObject):
@@ -455,9 +756,14 @@ class Host(QObject):
         self.wire = desk.wire
         self.app = QApplication.instance()
         self.surfaces: dict[int, Surface] = {}
+        self.popups: dict[int, PopupSurface] = {}
         self.by_surface: dict[int, Surface] = {}
         self.events: queue.Queue[tuple[Any, ...]] = queue.Queue()
         self.pointer = 0
+        self.keyboard = 0
+        self.keyboard_surface = 0
+        self.keys: Any = None
+        self.key_mods = (0, 0, 0, 0)
         self.entered = 0
         self.pointer_x = 0.0
         self.pointer_y = 0.0
@@ -469,6 +775,7 @@ class Host(QObject):
         self.last_click: tuple[int, int, float, float] = (0, 0, 0.0, 0.0)
         self.dirty = True
         self.filters: dict[int, Any] = {}  # id -> widget, so ids are never reused while watched
+        self.roots: dict[int, int] = {}  # id(widget) -> id(bar or popup it belongs to)
         self.watcher = _Dirty(self)
         self._wake_lock = threading.Lock()
         self._woken = False
@@ -479,20 +786,33 @@ class Host(QObject):
         self.timer.setInterval(16)
         self.timer.timeout.connect(self._render)
         wire = self.wire
-        if "wp_viewporter" in wire.there and not getattr(wire, "viewporter", 0):
-            wire.viewporter = wire._bind("wp_viewporter", 1)
-        else:
-            wire.viewporter = getattr(wire, "viewporter", 0)
-        if "wp_fractional_scale_manager_v1" in wire.there and not getattr(wire, "fractional", 0):
-            wire.fractional = wire._bind("wp_fractional_scale_manager_v1", 1)
-        else:
-            wire.fractional = getattr(wire, "fractional", 0)
-        with wire.lock:
-            if wire.seat:
-                self.pointer = wire._new(self._pointer_event)
-                wire._say(wire.seat, 0, "u", self.pointer)  # wl_seat.get_pointer
-        STATE.update({"active": True, "renderer": "Wayland layer-shell (wl_shm) with Qt Widgets", "last_error": ""})
+        if wire is None or wire.closed:
+            raise OSError("the Wayland connection is closed")
+        try:
+            if "wp_viewporter" in wire.there and not getattr(wire, "viewporter", 0):
+                wire.viewporter = wire._bind("wp_viewporter", 1)
+            else:
+                wire.viewporter = getattr(wire, "viewporter", 0)
+            if "wp_fractional_scale_manager_v1" in wire.there and not getattr(wire, "fractional", 0):
+                wire.fractional = wire._bind("wp_fractional_scale_manager_v1", 1)
+            else:
+                wire.fractional = getattr(wire, "fractional", 0)
+            with wire.lock:
+                if not wire.closed and wire.seat:
+                    self.pointer = wire._new(self._pointer_event, "wl_pointer")
+                    self.keyboard = wire._new(self._keyboard_event, "wl_keyboard")
+                    wire._say(wire.seat, 0, "u", self.pointer)  # wl_seat.get_pointer
+                    wire._say(wire.seat, 1, "u", self.keyboard)  # wl_seat.get_keyboard
+        except (Closed, OSError) as error:
+            raise OSError(str(error)) from error
+        STATE.update({
+            "active": True, "renderer": "Wayland layer-shell (wl_shm) with Qt Widgets", "popup_renderer": "Wayland layer-shell (anchored, native)",
+            "popups": 0, "keyboard": "waiting for keymap", "last_error": "",
+        })  # fmt: skip
         log.info("Native Wayland bar host ready (layer shell, viewporter=%s, fractional=%s)", bool(wire.viewporter), bool(wire.fractional))
+
+    def _all_surfaces(self) -> list[Surface]:
+        return [*self.surfaces.values(), *self.popups.values()]
 
     def error(self, text: str) -> None:
         STATE["last_error"] = text
@@ -518,7 +838,7 @@ class Host(QObject):
         self._schedule()
 
     def _schedule(self) -> None:
-        if self.surfaces and any(s.dirty for s in self.surfaces.values() if s.bar is not None):
+        if (self.surfaces or self.popups) and any(s.dirty for s in self._all_surfaces()):
             if not self.timer.isActive():
                 self.timer.start()
 
@@ -533,7 +853,7 @@ class Host(QObject):
         STATE["surfaces"] = len(self.surfaces)
         surface.touch()
         self.dirty = True
-        self._watch(bar)
+        self._watch(bar, key)
         self._schedule()
         if not surface.create():
             # The output may not be known yet; try again when the protocol has said its name
@@ -547,6 +867,20 @@ class Host(QObject):
             QTimer.singleShot(400, lambda s=surface: self._retry(s))
 
     def remove(self, bar: Any) -> None:
+        for key, popup_surface in list(self.popups.items()):
+            if popup_surface.bar is not bar:
+                continue
+            popup = popup_surface.widget
+            self.remove_popup(popup)
+            if popup is not None and not sip.isdeleted(popup):
+                try:
+                    leave = getattr(popup, "leave", None)
+                    if callable(leave):
+                        leave()
+                    else:
+                        popup.hide()
+                except (RuntimeError, AttributeError):
+                    pass
         surface = self.surfaces.pop(id(bar), None)
         if surface is None:
             return
@@ -554,9 +888,10 @@ class Host(QObject):
         if surface.surface:
             self.by_surface.pop(surface.surface, None)
         surface.bar = None
+        surface.widget = None
         surface.close()
         STATE["surfaces"] = len(self.surfaces)
-        if not self.surfaces:
+        if not self.surfaces and not self.popups:
             self.timer.stop()
 
     def bar_changed(self, bar: Any) -> None:
@@ -564,22 +899,122 @@ class Host(QObject):
         if surface is not None:
             surface.sync_props()
             surface.touch()
-            self._schedule()
+        for popup_surface in list(self.popups.values()):
+            if popup_surface.bar is bar and popup_surface.widget is not None and not sip.isdeleted(popup_surface.widget):
+                try:
+                    popup_surface.widget.sit()
+                except RuntimeError:
+                    pass
+        self._schedule()
+
+    # ---- popups
+
+    def add_popup(self, popup: Any, bar: Any) -> None:
+        """Shows a Qt popup as an anchored Wayland layer surface instead of an Xwayland window."""
+        key = id(popup)
+        if key in self.popups:
+            return
+        if bar is None or self.wire is None or self.wire.closed:
+            return
+        surface = PopupSurface(self, popup, bar)
+        self.popups[key] = surface
+        surface.place_from_widget()
+        STATE["popups"] = len(self.popups)
+        surface.touch()
+        self.dirty = True
+        self._watch(popup, key)
+        try:
+            popup.destroyed.connect(lambda *_, k=key: self._popup_destroyed(k))
+        except (RuntimeError, TypeError):
+            pass
+        self._schedule()
+        if not surface.create() and not surface.dead:
+            QTimer.singleShot(200, lambda s=surface, k=key: self._retry_popup(k, s))
+
+    def _popup_destroyed(self, key: int) -> None:
+        """The Qt popup was deleted by someone else: let its layer surface and buffers go too."""
+        surface = self.popups.pop(key, None)
+        if surface is None:
+            return
+        self._unwatch_id(key)
+        if surface.surface:
+            self.by_surface.pop(surface.surface, None)
+        surface.widget = None
+        surface.popup = None
+        surface.close()
+        STATE["popups"] = len(self.popups)
+        if not self.surfaces and not self.popups:
+            self.timer.stop()
+
+    def _retry_popup(self, key: int, surface: PopupSurface) -> None:
+        if surface.dead or surface.surface or self.popups.get(key) is not surface:
+            return
+        if surface.widget is None or sip.isdeleted(surface.widget):
+            self.popups.pop(key, None)
+            surface.close()
+            STATE["popups"] = len(self.popups)
+            return
+        if not surface.create() and not surface.dead:
+            QTimer.singleShot(200, lambda s=surface, k=key: self._retry_popup(k, s))
+
+    def move_popup(self, popup: Any) -> None:
+        surface = self.popups.get(id(popup))
+        if surface is None or surface.widget is None or sip.isdeleted(popup):
+            return
+        surface.place_from_widget()
+        surface.touch()
+        self._schedule()
+
+    def remove_popup(self, popup: Any) -> None:
+        key = id(popup)
+        surface = self.popups.pop(key, None)
+        if surface is None:
+            return
+        self._unwatch(popup)
+        if surface.surface:
+            self.by_surface.pop(surface.surface, None)
+        surface.widget = None
+        surface.popup = None
+        surface.close()
+        STATE["popups"] = len(self.popups)
+        if not self.surfaces and not self.popups:
+            self.timer.stop()
 
     def stop(self) -> None:
         self.timer.stop()
+        for key in list(self.popups):
+            surface = self.popups.pop(key)
+            if surface.widget is not None:
+                self._unwatch(surface.widget)
+            surface.widget = None
+            surface.popup = None
+            surface.close()
+            if surface.retiring:
+                self.retired.extend(surface.retiring)
+                surface.retiring.clear()
         for key in list(self.surfaces):
             surface = self.surfaces.pop(key)
             if surface.bar is not None:
                 self._unwatch(surface.bar)
             surface.bar = None
+            surface.widget = None
             surface.close()
             if surface.retiring:
                 self.retired.extend(surface.retiring)
                 surface.retiring.clear()
         self.by_surface.clear()
+        self.keyboard_surface = 0
+        self.keyboard = self.pointer = 0
+        if self.keys is not None:
+            try:
+                self.keys.close()
+            except Exception:
+                pass
+            self.keys = None
         STATE["active"] = False
         STATE["surfaces"] = 0
+        STATE["popups"] = 0
+        STATE["keyboard"] = ""
 
     def release(self) -> None:
         """After the Wayland connection is closed nobody reads the old buffers: let their memory go."""
@@ -592,23 +1027,26 @@ class Host(QObject):
 
     # ---- painting
 
-    def _unwatch(self, bar: Any) -> None:
+    def _unwatch(self, root: Any) -> None:
+        self._unwatch_id(id(root))
+
+    def _unwatch_id(self, root_id: int) -> None:
         for key, widget in list(self.filters.items()):
-            try:
-                related = widget is bar or bar.isAncestorOf(widget)
-            except (RuntimeError, AttributeError):
-                related = True
-            if not related:
+            owner = self.roots.get(key, key)
+            if owner != root_id and key != root_id:
                 continue
             self.filters.pop(key, None)
+            self.roots.pop(key, None)
             try:
                 widget.removeEventFilter(self.watcher)
             except RuntimeError:
                 pass
 
-    def _watch(self, bar: Any) -> None:
+    def _watch(self, root: Any, owner: int | None = None) -> None:
+        if owner is None:
+            owner = id(root)
         try:
-            items = [bar, *bar.findChildren(QWidget)]
+            items = [root, *root.findChildren(QWidget)]
         except RuntimeError:
             return
         for widget in items:
@@ -616,11 +1054,13 @@ class Host(QObject):
             if key in self.filters:
                 continue
             self.filters[key] = widget
+            self.roots[key] = owner
             try:
                 widget.installEventFilter(self.watcher)
-                widget.destroyed.connect(lambda _=None, k=key: self.filters.pop(k, None))
+                widget.destroyed.connect(lambda _=None, k=key: (self.filters.pop(k, None), self.roots.pop(k, None)))
             except (RuntimeError, TypeError):
                 self.filters.pop(key, None)
+                self.roots.pop(key, None)
 
     def _render(self) -> None:
         self._drain()
@@ -633,7 +1073,37 @@ class Host(QObject):
             surface.waiting = False
             if not surface.render():
                 pending = True
-        self.dirty = pending or any(s.dirty for s in self.surfaces.values() if s.bar is not None)
+        for key, popup_surface in list(self.popups.items()):
+            if popup_surface.widget is None or id(popup_surface.widget) != key:
+                continue
+            if popup_surface.dead:
+                # The compositor closed the layer surface or the connection died: let the Qt popup go too.
+                widget = popup_surface.widget
+                if not sip.isdeleted(widget):
+                    try:
+                        leave = getattr(widget, "leave", None)
+                        if callable(leave):
+                            leave()
+                        else:
+                            widget.hide()
+                    except RuntimeError:
+                        pass
+                if self.popups.get(key) is popup_surface:
+                    self.popups.pop(key, None)
+                    self._unwatch_id(key)
+                    if popup_surface.surface:
+                        self.by_surface.pop(popup_surface.surface, None)
+                    popup_surface.widget = None
+                    popup_surface.popup = None
+                    popup_surface.close()
+                    STATE["popups"] = len(self.popups)
+                continue
+            if not popup_surface.dirty:
+                continue
+            popup_surface.waiting = False
+            if not popup_surface.render():
+                pending = True
+        self.dirty = pending or any(s.dirty for s in self._all_surfaces())
         if self.dirty and not self.timer.isActive():
             self.timer.start()
 
@@ -672,6 +1142,50 @@ class Host(QObject):
             value = _fixed(args.i())
             self._queue(("axis", self.entered, axis, value, self.pointer_x, self.pointer_y))
 
+    def _keyboard_event(self, op: int, args: Any) -> None:
+        if op == 0:  # keymap(format, fd, size)
+            args.u()
+            fd = args.h()
+            size = args.u()
+            data = b""
+            try:
+                if fd >= 0:
+                    while len(data) < size:
+                        part = os.read(fd, min(65536, size - len(data)))
+                        if not part:
+                            break
+                        data += part
+            except OSError:
+                pass
+            finally:
+                if fd >= 0:
+                    try:
+                        os.close(fd)
+                    except OSError:
+                        pass
+            self._queue(("keymap", data))
+        elif op == 1:  # enter(serial, surface, keys)
+            args.u()
+            surface = args.u()
+            args.a()
+            self.keyboard_surface = surface
+            self._queue(("kbfocus", surface, True))
+        elif op == 2:  # leave(serial, surface)
+            args.u()
+            surface = args.u()
+            if surface == self.keyboard_surface:
+                self.keyboard_surface = 0
+            self._queue(("kbfocus", surface, False))
+        elif op == 3:  # key(serial, time, key, state)
+            args.u(), args.u()
+            code, state = args.u(), args.u()
+            self._queue(("key", self.keyboard_surface, code, state))
+        elif op == 4:  # modifiers(serial, depressed, latched, locked, group)
+            args.u()
+            depressed, latched, locked, group = args.u(), args.u(), args.u(), args.u()
+            self.key_mods = (depressed, latched, locked, group)
+            self._queue(("mods", depressed, latched, locked, group))
+
     # ---- input in the Qt thread
 
     def _drain(self) -> None:
@@ -681,28 +1195,38 @@ class Host(QObject):
             except queue.Empty:
                 return
             try:
-                self._handle(item)
+                if item[0] in ("keymap", "mods", "kbfocus", "key"):
+                    self._handle_key(item)
+                else:
+                    self._handle(item)
             except RuntimeError:
                 continue
             except Exception:
-                log.warning("A pointer event could not be given to the bar", exc_info=True)
+                log.warning("An event could not be given to the bar", exc_info=True)
 
     def _surface_of(self, surface_id: int) -> Surface | None:
         surface = self.by_surface.get(surface_id)
-        if surface is None:
-            for one in self.surfaces.values():
+        if surface is None or surface.surface != surface_id:
+            surface = None
+            for one in self._all_surfaces():
                 if one.surface == surface_id:
+                    surface = one
                     self.by_surface[surface_id] = one
-                    return one
+                    break
         return surface
 
     def _handle(self, item: tuple[Any, ...]) -> None:
         kind = item[0]
         surface = self._surface_of(item[1])
-        if surface is None or surface.bar is None:
+        if surface is None or surface.widget is None or sip.isdeleted(surface.widget):
             return
-        bar = surface.bar
-        if surface.dead or bar.isHidden():
+        bar = surface.widget
+        if surface.dead:
+            return
+        try:
+            if bar.isHidden():
+                return
+        except RuntimeError:
             return
         if kind == "leave":
             if self._set_hover(None, bar):
@@ -727,7 +1251,7 @@ class Host(QObject):
         elif kind == "motion":
             self._move(bar, x, y)
         elif kind == "button":
-            self._button(bar, code, state, x, y)
+            self._button(bar, code, state, x, y, isinstance(surface, PopupSurface) and bool(getattr(surface.widget, "wants_keyboard", True)))
         elif kind == "axis":
             self._axis(bar, axis, value, x, y)
         # Moving over the same widget changes nothing on screen by itself: repaint only when the
@@ -736,6 +1260,122 @@ class Host(QObject):
         if self.hover is not before or kind in ("button", "axis"):
             surface.touch()
             self._schedule()
+
+    def hovered(self, root: Any) -> bool:
+        """Whether the forwarded pointer is over this widget (or one of its children)."""
+        hover = self.hover
+        if hover is None or root is None:
+            return False
+        try:
+            return hover is root or root.isAncestorOf(hover)
+        except RuntimeError:
+            return False
+
+    def _popup_of_surface(self, surface_id: int) -> PopupSurface | None:
+        surface = self.by_surface.get(surface_id)
+        if surface is None or surface.surface != surface_id:
+            surface = next((one for one in self.popups.values() if one.surface == surface_id), None)
+            if surface is not None:
+                self.by_surface[surface_id] = surface
+        return surface if isinstance(surface, PopupSurface) else None
+
+    def _qmods(self) -> Any:
+        depressed = self.key_mods[0] if self.key_mods else 0
+        mods = Qt.KeyboardModifier.NoModifier
+        if depressed & 0x01:
+            mods |= Qt.KeyboardModifier.ShiftModifier
+        if depressed & 0x04:
+            mods |= Qt.KeyboardModifier.ControlModifier
+        if depressed & 0x08:
+            mods |= Qt.KeyboardModifier.AltModifier
+        if depressed & 0x40:
+            mods |= Qt.KeyboardModifier.MetaModifier
+        return mods
+
+    def _handle_key(self, item: tuple[Any, ...]) -> None:
+        kind = item[0]
+        if kind == "keymap":
+            old, self.keys = self.keys, None
+            if old is not None:
+                try:
+                    old.close()
+                except Exception:
+                    pass
+            try:
+                self.keys = wkeys.Keys(item[1] or b"")
+            except Exception:
+                log.warning("The keyboard map could not be read", exc_info=True)
+                self.keys = wkeys.Keys(b"")
+            self.keys.set_mods(*self.key_mods)
+            STATE["keyboard"] = "xkbcommon" if getattr(self.keys, "xkb", False) else "basic keys"
+            log.info("Native popups keyboard ready (%s)", STATE["keyboard"])
+            return
+        if kind == "mods":
+            self.key_mods = (int(item[1]), int(item[2]), int(item[3]), int(item[4]))
+            if self.keys is not None:
+                self.keys.set_mods(*self.key_mods)
+            return
+        if kind == "kbfocus":
+            surface = self._popup_of_surface(int(item[1]))
+            if surface is None or surface.widget is None or sip.isdeleted(surface.widget):
+                return
+            popup = surface.widget
+            if item[2]:  # gained keyboard focus
+                self.grab = None
+                self.buttons = Qt.MouseButton.NoButton
+                return
+            leave = getattr(popup, "native_focus_lost", None)
+            if leave is not None:
+                try:
+                    leave()
+                except RuntimeError:
+                    pass
+            return
+        if kind == "key":
+            surface = self._popup_of_surface(int(item[1]))
+            if surface is None or surface.widget is None or sip.isdeleted(surface.widget):
+                return
+            popup = surface.widget
+            if self.keys is None:
+                self.keys = wkeys.Keys(b"")
+                STATE["keyboard"] = "basic keys"
+            if self.keys.mods != self.key_mods:
+                self.keys.set_mods(*self.key_mods)
+            key, text = self.keys.key(int(item[2]))
+            self._deliver_key(popup, key, text, self._qmods(), int(item[3]) == 1)
+
+    def _deliver_key(self, popup: Any, key: int, text: str, mods: Any, pressed: bool) -> None:
+        if not key and not text:
+            return
+        try:
+            target = popup.focusWidget()
+        except RuntimeError:
+            return
+        if target is None or sip.isdeleted(target):
+            target = popup
+        event_type = QEvent.Type.KeyPress if pressed else QEvent.Type.KeyRelease
+        widget = target
+        tab = key in (0x01000001, 0x01000002)
+        while widget is not None:
+            try:
+                event = QKeyEvent(event_type, int(key), mods, text if pressed else "", False, 1)
+                QApplication.sendEvent(widget, event)
+                if event.isAccepted() or widget is popup:
+                    break
+            except RuntimeError:
+                return
+            if pressed and tab:
+                try:
+                    if popup.focusNextPrevChild(key == 0x01000001):
+                        break
+                except RuntimeError:
+                    return
+            try:
+                widget = widget.parentWidget()
+            except RuntimeError:
+                return
+            if widget is not None and widget is not popup and not popup.isAncestorOf(widget):
+                return
 
     def _under(self, bar: Any, x: float, y: float) -> Any:
         try:
@@ -792,7 +1432,7 @@ class Host(QObject):
         event = QMouseEvent(QEvent.Type.MouseMove, local, glob, Qt.MouseButton.NoButton, self.buttons, Qt.KeyboardModifier.NoModifier)
         self._send_mouse(bar, target, event, x, y, self.buttons)
 
-    def _button(self, bar: Any, code: int, state: int, x: float, y: float) -> None:
+    def _button(self, bar: Any, code: int, state: int, x: float, y: float, popup: bool = False) -> None:
         mapping = {
             0x110: Qt.MouseButton.LeftButton,
             0x111: Qt.MouseButton.RightButton,
@@ -810,6 +1450,8 @@ class Host(QObject):
             self._set_hover(target, bar, x, y)
             self.grab = target
             self.buttons |= qbutton
+            if popup:
+                self._focus_from(target, bar)
             double = self.last_click[0] == id(target) and self.last_click[1] == int(qbutton.value) and now - self.last_click[2] < 0.4 and abs(x - self.last_click[3]) < 8
             if double:
                 kind = QEvent.Type.MouseButtonDblClick
@@ -828,6 +1470,18 @@ class Host(QObject):
         self._send_mouse(bar, target, event, x, y, self.buttons)
         if not pressed:
             self.grab = None
+
+    def _focus_from(self, target: Any, root: Any) -> None:
+        """A click into a native popup puts keyboard focus on the clicked control (its window is never active on screen)."""
+        widget = target
+        while widget is not None and widget is not root:
+            try:
+                if widget.focusPolicy() != Qt.FocusPolicy.NoFocus:
+                    widget.setFocus(Qt.FocusReason.MouseFocusReason)
+                    return
+                widget = widget.parentWidget()
+            except RuntimeError:
+                return
 
     def _send_mouse(self, bar: Any, target: Any, event: Any, x: float, y: float, buttons: Any) -> None:
         widget = target

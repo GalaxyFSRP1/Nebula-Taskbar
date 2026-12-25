@@ -16,7 +16,7 @@ from nebula_bar.desk import desk, later
 from nebula_bar.facts import amount, facts, speed
 from nebula_bar.notices import notices
 from nebula_bar.players import players
-from nebula_bar.popups import Graph, Popup, card, empty, line, quietly, scroll, short, slider, tool
+from nebula_bar.popups import Graph, Popup, card, empty, line, quietly, scroll, short, slider, tool, unhook
 from nebula_bar.sound import sound
 from nebula_bar.tray import tray
 
@@ -122,7 +122,7 @@ class Tray(Popup):
         self.fill()
 
     def gone(self) -> None:
-        tray().changed.disconnect(self.fill)
+        unhook(tray().changed, self.fill)
 
     def fill(self) -> None:
         empty(self.grid)
@@ -173,7 +173,7 @@ class _Number(Popup):
         open_app("tasks")
 
     def gone(self) -> None:
-        facts().fresh.disconnect(self.look)
+        unhook(facts().fresh, self.look)
 
     def look(self) -> None:
         self.graph.update()
@@ -304,7 +304,7 @@ class Traffic(Popup):
         self.look()
 
     def gone(self) -> None:
-        facts().fresh.disconnect(self.look)
+        unhook(facts().fresh, self.look)
 
     def look(self) -> None:
         self.now.setText(f"\ue74b {speed(facts().down)}     \ue74a {speed(facts().up)}")
@@ -431,9 +431,9 @@ class Media(Popup):
         quietly(self.level, sound().level)
 
     def gone(self) -> None:
-        players().changed.disconnect(self._still)
+        unhook(players().changed, self._still)
         if sound().there:
-            sound().changed.disconnect(self.look)
+            unhook(sound().changed, self.look)
 
 
 def app_name(app: dict[str, Any]) -> str:
@@ -470,7 +470,7 @@ class Volume(Popup):
         open_app("settings sound")
 
     def gone(self) -> None:
-        sound().changed.disconnect(self.look)
+        unhook(sound().changed, self.look)
 
     def look(self) -> None:
         now = sound()
@@ -543,7 +543,7 @@ class Microphone(Popup):
         self.look()
 
     def gone(self) -> None:
-        sound().changed.disconnect(self.look)
+        unhook(sound().changed, self.look)
 
     def look(self) -> None:
         now = sound()
@@ -775,7 +775,7 @@ class Bell(Popup):
         bar.each(lambda one: one.parts["notifications"].ask() if "notifications" in one.parts else None)  # type: ignore[attr-defined]
 
     def gone(self) -> None:
-        notices().changed.disconnect(self.fill)
+        unhook(notices().changed, self.fill)
 
     def fill(self) -> None:
         empty(self.list)

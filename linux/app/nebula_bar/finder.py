@@ -15,7 +15,7 @@ from nebula_apps import win
 from nebula_apps.look import SOFT, TEXT, art, button, glyph_icon, label, look, mark, paint_back, read_json, style, write_json
 from nebula_bar import programs
 from nebula_bar.desk import desk
-from nebula_bar.popups import Popup, line, scroll
+from nebula_bar.popups import Popup, line, scroll, unhook
 
 log = logging.getLogger("nebula")
 
@@ -352,7 +352,15 @@ class Search(Popup):
             under.activate()
             self.setFixedHeight(under.sizeHint().height())
         room = bar.on.geometry()
-        self.move(room.center().x() - self.width() // 2, room.y() + max(40, round(room.height() * 0.2)))
+        x = room.center().x() - self.width() // 2
+        y = room.y() + max(40, round(room.height() * 0.2))
+        if self._native:
+            self.setGeometry(x, y, self.width(), self.height())
+            host = self._native_host or getattr(desk(), "host", None)
+            if host is not None and hasattr(host, "move_popup"):
+                host.move_popup(self)
+        else:
+            self.move(x, y)
 
     def _enter(self) -> None:
         if self.wait.isActive():
@@ -664,7 +672,7 @@ class TaskView(Popup):
         self.text.setFocus()
 
     def gone(self) -> None:
-        desk().changed.disconnect(self.fill)
+        unhook(desk().changed, self.fill)
 
     def come(self, bar: Any, part: Any) -> None:
         room = bar.on.geometry()
@@ -734,12 +742,24 @@ def empty_line(layout: Any) -> None:
 
 
 class Preview(QWidget):
+    wants_keyboard = False  # a hover preview must never steal keyboard focus from a text field or app
+
     def __init__(self, bar: Any):
         super().__init__(None, Qt.WindowType.ToolTip | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.bar = bar
         self.app: Any = None
+        self._native = False
+        self._native_host: Any = None
+        try:
+            here = desk()
+            host = getattr(here, "host", None) if getattr(here, "native_bar", False) else None
+            self._native = host is not None and hasattr(host, "add_popup")
+        except Exception:
+            self._native = False
+        if self._native:
+            self.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
         self.setStyleSheet(style())
         self.column = QVBoxLayout(self)
         self.column.setContentsMargins(10, 10, 10, 10)
@@ -774,6 +794,28 @@ class Preview(QWidget):
         self.adjustSize()
         spot, room = self.bar.spot(app), self.bar.on.geometry()
         x = max(room.x() + 8, min(spot.center().x() - self.width() // 2, room.right() - self.width() - 8))
+        if self._native:
+            host = None
+            try:
+                here = desk()
+                host = getattr(here, "host", None) if getattr(here, "native_bar", False) else None
+            except Exception:
+                host = None
+            if host is not None and hasattr(host, "add_popup"):
+                if self._native_host is not None and self._native_host is not host:
+                    try:
+                        self._native_host.remove_popup(self)
+                    except Exception:
+                        pass
+                self._native_host = host
+                self.setGeometry(x, self.bar.y() - self.height() - 6, self.width(), self.height())
+                self.show()
+                host.add_popup(self, self.bar)
+                host.move_popup(self)
+                self.live.start()
+                return
+            self._native = False
+            self.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, False)
         self.move(x, self.bar.y() - self.height() - 6)
         self.show()
         self.raise_()
@@ -804,6 +846,15 @@ class Preview(QWidget):
         self.wait.start()
 
     def _maybe(self) -> None:
+        if self._native:
+            host = self._native_host
+            try:
+                if host is not None and (host.hovered(self) or (self.app is not None and host.hovered(self.app))):
+                    return
+            except Exception:
+                pass
+            self.hide()
+            return
         try:
             if self.underMouse() or self.app is not None and self.app.underMouse():
                 return
@@ -813,6 +864,12 @@ class Preview(QWidget):
 
     def hideEvent(self, a0: Any) -> None:
         self.live.stop()
+        if self._native and self._native_host is not None:
+            host, self._native_host = self._native_host, None
+            try:
+                host.remove_popup(self)
+            except Exception:
+                pass
 
     def paintEvent(self, a0: Any) -> None:
         paint_back(self, max(look.popups, 0.05), 12, "panel-small.png")
