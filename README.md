@@ -36,7 +36,7 @@ It is the same bar with the same apps, and only for your own account. You need P
 | labwc, river, Wayfire, COSMIC | The bar, windows, apps and popups. For the shortcuts, `nebula keys` shows lines for the settings of your desktop |
 | niri | Everything. The full bar and its popups are native Wayland layer-shell surfaces: anchored above the bar, with pointer and keyboard input, native hover previews, automatic Wayland reconnect and fullscreen hiding. Waybar is optional and never changed by the installer |
 
-Version 13.8 fixes popup placement after content height changes and adds the Pods widget, popup and app for AirPods through librepods (install the daemon separately; NebulaMapper reads its status file and calls `librepods-ctl`). The Pods widget is in the default Linux bar and the Pods app works on both systems. [Try the Pods panel](https://nebulataskbar.onyqos.com/pods).
+Version 13.9 fixes the Windows configuration error in the Pods widget options, and adds Number lab and Palette lab on both systems plus two new Playground demos. Version 13.8 fixed popup placement after content height changes and added the Pods widget, popup and app for AirPods through librepods (install the daemon separately; NebulaMapper reads its status file and calls `librepods-ctl`). The Pods widget is in the default Linux bar and the Pods app works on both systems. [Try the Pods panel](https://nebulataskbar.onyqos.com/pods).
 
 Since version 13.2 the niri bar popups are no longer XWayland application windows: they are anchored layer-shell surfaces painted from the same Qt widgets, with text input, Tab focus and Escape, plus deleted-popup and broken-Wayland-connection fixes. Other Wayland desktops still need your reports, please [say so](https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues) if something is wrong. See the [Linux & niri page](https://nebulataskbar.onyqos.com/linux).
 
@@ -103,6 +103,8 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Morse lab: turn text into Morse code and Morse code back into text, with letters, numbers and punctuation, and see how long a message takes to send at 15 words a minute; open or drop a text file, copy the result, and it remembers what you typed
 - Cipher lab: encode or decode Caesar shifts, ROT13, Atbash and Vigenere with your own key, see how many letters changed, copy the result, and it remembers the cipher, shift, key, direction and text
 - Pods: AirPods battery for each earbud, the case or a headset, listening modes, adaptive noise, conversational awareness, one-bud ANC, ear detection and lid state through librepods (the daemon behind the Omarchy Omapods plugin). Linux adds a live bar widget and popup; Windows and Linux share the Pods app. [Try the live panel and read the setup notes](https://nebulataskbar.onyqos.com/pods)
+- Number lab: bases, 32-bit bitwise maths and character codes in one window, with saved input and copy buttons
+- Palette lab: color harmonies, tints, shades, contrast checks and CSS variables from one hex color, with a color wheel and saved scheme
 - Backup: copies of your folders on another drive, by themselves, with what you changed or deleted kept for a while
 - Plans: boards with lists of cards you drag along, with days, colors and steps
 - Diary: a page for every day and how it was, saved as text files in your Documents
