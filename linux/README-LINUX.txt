@@ -112,6 +112,20 @@ WHAT IS DIFFERENT FROM WINDOWS
     that is behind it.
   - No themes for OBS, VS Code and browsers yet.
 
+PODS AND AIRPODS
+  The Pods widget on the bar shows AirPods or AirPods Max battery and listening controls
+  through librepods, the daemon behind the Omarchy Omapods plugin. Install and run
+  librepods separately; NebulaMapper reads its status file and calls librepods-ctl.
+  Status file: $XDG_STATE_HOME/librepods/status.json, or
+  ~/.local/state/librepods/status.json. Control tool: librepods-ctl on PATH, in
+  ~/.local/bin, or set ctl_path in the pods widget options (for example wsl librepods-ctl
+  on Windows). The Pods widget is in the default tray island. Left-click opens the popup,
+  right-click cycles listening modes, the wheel steps the mode or adaptive level while
+  Adaptive is on, middle-click refreshes, and the widget hides while librepods is not
+  running unless hide_when_disconnected is false. Run nebula bar pods to open it from a
+  terminal. The Pods app is in the Tools group and the search (type pods or airpods) on
+  Windows and Linux. Full notes: https://nebulataskbar.onyqos.com/pods
+
 IN A TERMINAL
   nebula             starts the bar
   nebula settings    opens an app: files, notepad, calculator, clock, phone, tasks...

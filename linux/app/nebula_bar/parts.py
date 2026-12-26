@@ -1061,6 +1061,99 @@ class Bluetooth(Part):
         self.want(on is not None)
 
 
+class Pods(Part):
+    names = "pods-widget"
+
+    def build(self) -> None:
+        from nebula_bar.pods import pods
+
+        self.state = pods()
+        ctl = self.options.get("ctl_path", self.options.get("ctlPath", ""))
+        if ctl:
+            self.state.ctl = str(ctl)
+        self.sign = self.icon("\ue7f6")
+        self.number = self.label("")
+        self.state.changed.connect(self.look)
+        self.look()
+
+    def _hide_disconnected(self) -> bool:
+        for key in ("hide_when_disconnected", "hideWhenDisconnected"):
+            if key in self.options:
+                value = self.options[key]
+                if isinstance(value, str):
+                    return value.strip().lower() not in ("false", "0", "no", "off")
+                return bool(value)
+        return True
+
+    def look(self) -> None:
+        from nebula_apps import pods as model
+
+        now = self.state
+        self.sign.setText("\ue95b" if now.is_headset else "\ue7f6")
+        again(self.sign, "icon " + ("pods-connected" if now.has_airpods else "pods-off"))
+        level = now.bar_level() if now.has_airpods else None
+        self.number.setText(f"{level}%" if level is not None else "")
+        self.number.setVisible(level is not None)
+        self.want((not self._hide_disconnected()) or now.has_airpods or now.has_battery)
+        lines: list[str] = []
+        if now.has_airpods:
+            lines.append(now.model_name or now.device_name or "AirPods")
+            mode = model.noise_mode_name(now.noise_mode)
+            if mode != "Unknown":
+                lines.append(f"Mode: {mode}")
+            if now.is_headset:
+                head = now.headset
+                note = " · charging" if head.get("charging") else ""
+                lines.append(f"Headphones: {model.level_text(int(head.get('level', model.LEVEL_UNKNOWN)))}{note}")
+            else:
+                for name, pod in (("Left", now.left), ("Right", now.right), ("Case", now.case_battery)):
+                    if int(pod.get("level", model.LEVEL_UNKNOWN)) == model.LEVEL_UNKNOWN:
+                        continue
+                    note = " · charging" if pod.get("charging") else ""
+                    if name != "Case" and pod.get("in_ear"):
+                        note += " · in ear"
+                    if name == "Case":
+                        lid = model.lid_text(now.lid_state)
+                        if lid:
+                            note += f" · lid {lid.lower()}"
+                    lines.append(f"{name}: {model.level_text(int(pod.get('level', model.LEVEL_UNKNOWN)))}{note}")
+            lines.append("Click for controls · Right-click to cycle listening mode")
+        elif now.daemon_reachable:
+            if now.schema_unsupported:
+                lines.append(now.last_error or "Unsupported librepods status schema")
+            else:
+                lines.append("AirPods are not connected")
+                lines.append("Open the case or connect them to see battery")
+        else:
+            lines.append("librepods is not running")
+            lines.append("Start the Omarchy AirPods daemon to see battery and controls")
+        self.setToolTip("\n".join(lines))
+
+    def close_part(self) -> None:
+        from nebula_bar.popups import unhook
+
+        unhook(self.state.changed, self.look)
+
+    def on_left(self) -> None:
+        self.open("pods")
+
+    def on_right(self) -> None:
+        self.state.cycle_noise_mode()
+
+    def on_middle(self) -> None:
+        self.state.refresh(force=True)
+
+    def on_wheel(self, steps: int) -> None:
+        from nebula_apps import pods as model
+
+        if not self.state.has_airpods:
+            return
+        if self.state.supports_adaptive and self.state.noise_mode == model.NOISE_ADAPTIVE:
+            self.state.set_adaptive(self.state.adaptive_noise_level + 5 * steps)
+        else:
+            self.state.step_noise_mode(steps)
+
+
 class Battery(Part):
     names = "battery-widget"
 
@@ -1184,7 +1277,7 @@ KINDS: dict[str, type[Part]] = {
     "weather": Weather, "cpu": Cpu, "gpu": Gpu, "memory": Memory, "drives": Drives, "traffic": Traffic, "apps": Apps,
     "visualizer": Visualizer, "media": Media, "updates": Updates, "todo": Tool, "notes": Tool, "focus": Focus, "snip": Tool,
     "wallpapers": Tool, "bin": Bin, "systray": Tray, "microphone": Microphone, "wifi": Wifi, "bluetooth": Bluetooth,
-    "volume": Volume, "battery": Battery, "notifications": Bell, "clock": Clock, "control_center": Center,
+    "pods": Pods, "volume": Volume, "battery": Battery, "notifications": Bell, "clock": Clock, "control_center": Center,
 }  # fmt: skip
 
 

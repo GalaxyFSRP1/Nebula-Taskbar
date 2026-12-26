@@ -69,7 +69,7 @@ PLACES = {
     "bluetooth": "small.Bluetooth", "notifications": "small.Bell", "bin": "small.Bin", "updates": "small.Updates", "todo": "panels.Todo",
     "notes": "panels.Notes", "focus": "panels.Focus", "wallpapers": "panels.Wallpapers", "weather": "panels.Weather", "clock": "panels.Calendar",
     "control_center": "panels.Center", "status": "panels.Status", "shortcuts": "panels.Shortcuts", "history": "panels.History",
-    "drawer": "finder.Drawer", "search": "finder.Search", "windows": "finder.TaskView",
+    "pods": "pods.PodsPanel", "drawer": "finder.Drawer", "search": "finder.Search", "windows": "finder.TaskView",
 }  # fmt: skip
 
 
@@ -168,6 +168,8 @@ class Popup(QWidget):
         self.page.setContentsMargins(16, 14, 16, 16)
         self.page.setSpacing(10)
         self._anchor: tuple[Any, Any] = (None, None)
+        self._placing = False
+        self._fresh_wait = False
         self._since = time.monotonic()
         self._watch = QTimer(self)
         self._watch.setInterval(120)
@@ -192,8 +194,12 @@ class Popup(QWidget):
     def come(self, bar: Any, part: Any) -> None:
         self._anchor = (bar, part)
         self.setScreen(bar.on)
-        if self.tall:
-            self.setFixedHeight(min(self.tall, bar.on.geometry().height() - bar.tall - 30))
+        self._placing = True
+        try:
+            if self.tall:
+                self.setFixedHeight(min(self.tall, bar.on.geometry().height() - bar.tall - 30))
+        finally:
+            self._placing = False
         self.sit()
         if self._native:
             host = None
@@ -205,12 +211,17 @@ class Popup(QWidget):
             if host is not None and hasattr(host, "add_popup"):
                 self._native_host = host
                 self.show()
+                # Showing polishes the layout: measure and place again with the real height, then let
+                # the native surface read that geometry. Late layout changes re-sit through resizeEvent.
+                self.sit()
                 try:
                     host.add_popup(self, bar)
                 except Exception:
                     log.exception("The native popup could not be shown")
                     self._native_host = None
                     self.leave()
+                    return
+                self.fresh()
                 return
             # No native host after all: show as an ordinary tool window as before.
             self._native = False
@@ -219,6 +230,7 @@ class Popup(QWidget):
         self.setWindowOpacity(0.0)
         self.move(end + QPoint(0, 14))
         self.show()
+        self.fresh()
         self.raise_()
         self.activateWindow()
         win.to_front(int(self.winId()))
@@ -238,41 +250,58 @@ class Popup(QWidget):
 
     def sit(self) -> None:
         """Above its button, but never outside the screen."""
-        bar, part = self._anchor
-        if bar is None:
+        if self._placing:
             return
-        if not self.tall:
-            if line := self.layout():
-                line.activate()
-            self.adjustSize()
-            most = bar.on.geometry().height() - bar.tall - 30
-            if self.height() > most:
-                self.resize(self.width(), most)
-        room, spot = bar.on.geometry(), bar.spot(part)
-        x = room.center().x() - self.width() // 2 if self.middle else spot.center().x() - self.width() // 2
-        x = max(room.x() + 10, min(x, room.right() - self.width() - 9))
-        from nebula_bar import bar as bars, waybar
+        bar, part = self._anchor
+        if bar is None or not alive(self):
+            return
+        self._placing = True
+        try:
+            if not self.tall:
+                if line := self.layout():
+                    line.activate()
+                self.adjustSize()
+                room_now = bar.on.geometry()
+                most = min(room_now.height() - bar.tall - 30, max(80, bar.y() - room_now.y() - 16))
+                if self.height() > most:
+                    self.resize(self.width(), most)
+            room, spot = bar.on.geometry(), bar.spot(part)
+            x = room.center().x() - self.width() // 2 if self.middle else spot.center().x() - self.width() // 2
+            x = max(room.x() + 10, min(x, room.right() - self.width() - 9))
+            from nebula_bar import bar as bars, waybar
 
-        if bars.away():  # next to Waybar, wherever that is
-            top, tall = waybar.place()
-            y = room.y() + tall + 8 if top else room.bottom() + 1 - tall - self.height() - 8
-        else:
-            y = bar.y() - self.height() - 8
-        if self._native:
-            self.setGeometry(x, y, self.width(), self.height())
-            host = self._native_host or getattr(desk(), "host", None)
-            if host is not None and hasattr(host, "move_popup"):
-                host.move_popup(self)
-        else:
-            self.move(x, y)
+            if bars.away():  # next to Waybar, wherever that is
+                top, tall = waybar.place()
+                y = room.y() + tall + 8 if top else room.bottom() + 1 - tall - self.height() - 8
+            else:
+                y = bar.y() - self.height() - 8
+            y = max(room.y() + 8, y)
+            target = (x, y, self.width(), self.height())
+            changed = (self.x(), self.y(), self.width(), self.height()) != target
+            if self._native:
+                if changed:
+                    self.setGeometry(*target)
+                host = self._native_host or getattr(desk(), "host", None)
+                if host is not None and hasattr(host, "move_popup") and (changed or self._native_host is not None):
+                    host.move_popup(self)
+            elif changed:
+                self.move(x, y)
+        except RuntimeError:
+            pass
+        finally:
+            self._placing = False
 
     def fresh(self) -> None:
-        """After something in it became bigger or smaller."""
+        """After something in it became bigger or smaller: place it again once the layout has settled."""
+        if self._fresh_wait or self.leaving:
+            return
+        self._fresh_wait = True
         QTimer.singleShot(0, self._fresh)
 
     def _fresh(self) -> None:
+        self._fresh_wait = False
         try:
-            if not self.leaving and alive(self):
+            if not self.leaving and alive(self) and self._anchor[0] is not None:
                 self.sit()
         except RuntimeError:
             pass
@@ -397,6 +426,10 @@ class Popup(QWidget):
             path = QPainterPath()
             path.addRoundedRect(QRectF(self.rect()), 13, 13)
             self.setMask(QRegion(path.toFillPolygon().toPolygon()))
+        # A popup whose content changed height after it appeared must stay glued to the bar instead
+        # of keeping the old y (which left a bar-sized gap under it on Wayland layer surfaces).
+        if not self._placing and self._anchor[0] is not None and not self.leaving:
+            self.fresh()
 
     def paintEvent(self, a0: Any) -> None:
         paint_back(self, max(look.popups, 0.05), 13, self.sky)

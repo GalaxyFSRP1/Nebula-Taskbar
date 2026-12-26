@@ -296,6 +296,7 @@
 .wifi-widget .widget-container,
 .battery-widget .widget-container,
 .bluetooth-widget .widget-container,
+.pods-widget .widget-container,
 .volume-widget .widget-container,
 .notification-widget .widget-container,
 .control-center-widget .widget-container,
@@ -317,6 +318,7 @@
 .wifi-widget .widget-container:hover,
 .battery-widget .widget-container:hover,
 .bluetooth-widget .widget-container:hover,
+.pods-widget .widget-container:hover,
 .volume-widget .widget-container:hover,
 .notification-widget .widget-container:hover,
 .control-center-widget .widget-container:hover,
@@ -342,6 +344,9 @@
 .bluetooth-widget .icon { color: var(--text-soft); }
 .bluetooth-widget .icon.bt-connected { color: var(--blue); }
 .bluetooth-widget .icon.bt-off { color: rgba(180, 192, 216, 0.45); }
+.pods-widget .icon { color: var(--blue-bright); margin-right: 4px; }
+.pods-widget .icon.pods-off { color: rgba(180, 192, 216, 0.45); }
+.pods-widget .label { font-size: 13px; font-weight: 700; color: #ffffff; }
 .microphone-widget .icon.muted { color: var(--red-bright); }
 .microphone-widget .icon.no-device { color: rgba(180, 192, 216, 0.45); }
 .notification-widget .icon.new-notification { color: var(--red); }

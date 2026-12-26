@@ -55,6 +55,11 @@ WHAT'S ON THE BAR, LEFT TO RIGHT
   Microphone       Click for the level and the device, right-click to mute. Red
                    means muted
   Wi-Fi, Bluetooth, volume, battery (laptops only), notifications, clock
+  Pods             Linux: AirPods battery and listening modes through librepods.
+                   Left-click opens the Pods popup, right-click cycles the mode,
+                   the wheel steps the mode or adaptive level, middle-click
+                   refreshes. Hides itself while librepods is not running. On
+                   Windows the Pods button opens the Pods app
   Sliders          Control center: do not disturb, mute, screenshot, dark mode,
                    calculator, night light, second screen, brightness, volume,
                    microphone, power mode
@@ -218,6 +223,13 @@ THE APPS (star menu, Start menu, or the shortcut)
                    changed, copies the result, and remembers the cipher, shift,
                    key, direction and text. Type cipher lab or cipher in the
                    search of the bar
+  Pods             AirPods battery for each earbud, the case or a headset, with
+                   listening modes, adaptive noise, conversational awareness,
+                   one-bud ANC, ear detection and the lid state, through the
+                   librepods status file and librepods-ctl. Choose a status file,
+                   set the control command, and it remembers both. On Linux the
+                   bar also has a live Pods widget and popup. Type pods or
+                   airpods in the search of the bar
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below
@@ -416,6 +428,40 @@ SEARCH
   Clipboard history has to be on in Windows (Settings > System > Clipboard).
   Want the Start menu back on the Windows key? Open a terminal in this folder:
     .\Install.bat -WindowsKey start       (-WindowsKey search turns it on again)
+
+PODS AND AIRPODS
+  Pods shows your AirPods or AirPods Max battery and controls on the taskbar. It reads
+  the status file and control tool of librepods, the daemon behind the Omarchy Omapods
+  plugin (https://plugins.omarchy.org/plugin.html?id=io.github.thisisgm.omapods).
+  NebulaMapper has its own Python implementation; install and run librepods separately.
+  The status file is $XDG_STATE_HOME/librepods/status.json, or
+  ~/.local/state/librepods/status.json when XDG_STATE_HOME is not set. The control tool
+  is librepods-ctl on PATH or in ~/.local/bin. NebulaMapper never bundles the daemon.
+  Linux bar: the Pods widget shows an earbuds or headphones glyph and the battery
+  percentage. Left-click opens the popup, right-click cycles Off, Transparency, Adaptive
+  and ANC (only the modes the device supports), the wheel steps the mode or changes the
+  adaptive level while Adaptive is on, and middle-click refreshes the status file. The
+  widget hides while librepods is not running; set hide_when_disconnected: false in its
+  widget options to keep it visible. Run nebula bar pods to open the popup from a
+  terminal. In the popup, O, T, A and N choose a listening mode, C toggles conversational
+  awareness, B toggles one-bud ANC, E cycles ear detection, R refreshes, Left and Right
+  change the adaptive level and Escape closes it.
+  Pods app (Windows and Linux): open Pods from the star menu, All our apps, the search
+  or the Pods button on the Windows bar. Choose a status file with the file picker or
+  drop a status.json on the window, and type a control command if librepods-ctl is
+  somewhere else (for example wsl librepods-ctl). The app can also read NEBULA_PODS_STATUS
+  and NEBULA_PODS_CTL from the environment and saves the paths you pick. A missing file
+  means librepods is not running; an unknown or newer schema, empty file or invalid JSON
+  shows a clear message instead of guessing.
+  Reading the status: left, right, case and headset each report level, charging and
+  in-ear state; the case shows the lid state when librepods provides it. Older daemons
+  that leave out capability keys fall back to the model (Pro series gets Adaptive,
+  conversational awareness and one-bud ANC; other models get Off). Controls apply at once
+  and fall back to the daemon's report with an error message if the command fails.
+  Windows needs a status source of its own (for example librepods under WSL, with
+  NEBULA_PODS_STATUS pointing at its status.json). The live bar widget and popup are
+  Linux features; on Windows the Pods button opens the Pods app. The website has an
+  interactive Pods panel and setup notes at https://nebulataskbar.onyqos.com/pods.
 
 STATUS PANEL
   Status       Processor, graphics card, memory, disks, internet and ping, the

@@ -62,6 +62,7 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Contrast lab", "WCAG contrast ratio for text and background colors", "\ue790", "contrast wcag accessibility color ratio aa aaa text background dark light", "contrast"),
     ("Morse lab", "Text to Morse code and Morse back to text, with timing", "\ue8d2", "morse code dots dashes telegraph translate timing signal", "morse"),
     ("Cipher lab", "Caesar, ROT13, Atbash and Vigenere ciphers both ways", "\ue72e", "cipher caesar rot13 atbash vigenere encrypt decrypt secret code shift key", "cipher"),
+    ("Pods", "AirPods battery, listening modes and ear detection through librepods", "\ue7f6", "pods airpods battery earbuds noise cancellation anc transparency adaptive librepods listening mode ear detection", "pods"),
     ("Weather", "Now, hour by hour, ten days, sun and air", "\ue706", "forecast rain temperature sun wind snow uv air quality", "weather"),
     ("News", "From the websites you pick", "\ue8a5", "rss headlines feed read articles", "news"),
     ("Window layouts", "Puts all windows next to each other", "\ue8a9", "snap tile split arrange side by side fancyzones grid", "layouts"),

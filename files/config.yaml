@@ -430,7 +430,7 @@ widgets:
     type: "yasb.grouper.GrouperWidget"
     options:
       class_name: "tray-island"
-      widgets: ["systray", "microphone", "wifi", "bluetooth", "volume", "battery", "notifications", "clock", "control_center"]
+      widgets: ["systray", "microphone", "wifi", "bluetooth", "pods", "volume", "battery", "notifications", "clock", "control_center"]
 
   systray:
     type: "yasb.systray.SystrayWidget"
@@ -641,6 +641,22 @@ widgets:
             medium: "\uE855"
             high: "\uE858"
             full: "\uE83F"
+
+  pods:                      # AirPods battery and listening modes, through the Omarchy librepods daemon
+    type: "yasb.custom.CustomWidget"  # on Windows this button opens the Pods app; on Linux it is the live widget
+    options:
+      class_name: "pods-widget"
+      label: "<span>\uE7F6</span>"
+      label_alt: "<span>\uE7F6</span>"
+      exec_options: { run_once: true }
+      tooltip: true
+      tooltip_label: "AirPods battery and listening modes (librepods)"
+      hide_when_disconnected: true     # only shows on the bar while AirPods are connected (or battery is known)
+      ctl_path: ""                     # optional path or command for librepods-ctl, e.g. "wsl librepods-ctl"
+      callbacks:
+        on_left: "exec explorer.exe nebula:pods"
+        on_middle: "exec explorer.exe nebula:pods"
+        on_right: "exec explorer.exe nebula:pods"
 
   volume:
     type: "yasb.volume.VolumeWidget"

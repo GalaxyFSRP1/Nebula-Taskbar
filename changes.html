@@ -23,12 +23,12 @@
 <meta name="twitter:description" content="Every version, the newest first.">
 <meta name="twitter:image" content="https://nebulataskbar.onyqos.com/preview-desktop.jpg">
 <meta name="twitter:image:alt" content="NebulaMapper Taskbar with the taskbar, desktop cards and apps">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nebulataskbar.onyqos.com/#website","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","description":"NebulaMapper Taskbar - a fast, private taskbar and 86 apps and tools for Windows and Linux.","inLanguage":"en"},{"@type":"SoftwareApplication","@id":"https://nebulataskbar.onyqos.com/#app","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","image":"https://nebulataskbar.onyqos.com/preview-desktop.jpg","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, Linux","description":"A fast, private taskbar and 86 useful apps and tools for Windows 10, 11 and Linux.","softwareVersion":"13.7","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nebulataskbar.onyqos.com/#website","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","description":"NebulaMapper Taskbar - a fast, private taskbar and 87 apps and tools for Windows and Linux.","inLanguage":"en"},{"@type":"SoftwareApplication","@id":"https://nebulataskbar.onyqos.com/#app","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","image":"https://nebulataskbar.onyqos.com/preview-desktop.jpg","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, Linux","description":"A fast, private taskbar and 87 useful apps and tools for Windows 10, 11 and Linux.","softwareVersion":"13.8","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 <!-- /nebula:head -->
 <link rel="icon" href="site/icon.png">
 <link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="site/ui.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site/style.css?v=d74c8edc2b">
+<link rel="stylesheet" href="site/style.css?v=47c6fd1262">
 </head>
 <body>
 <a class="skip" href="#main">Go to the text</a>
@@ -43,6 +43,7 @@
 <a href="download.html">Download</a>
 <a href="guide.html">Guide</a>
 <a href="linux.html">Linux</a>
+<a href="pods.html">Pods</a>
 <a aria-current="page" href="changes.html">What's new</a>
 <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar">GitHub</a>
 </nav>
@@ -52,10 +53,11 @@
 <h1>What's new</h1>
 <p>Every version, the newest first.</p>
 
-<div class="changes-hero rise"><div><p class="eyebrow">Release notes</p><h2>Version 13.7, the newest</h2><p>Every release, newest first, with plain notes on what changed in the bar, the apps and this website. 11 changes in the newest version, 436 in 46 releases.</p><div class="go"><a class="main" href="download.html">Download the newest version</a><a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases">Releases on GitHub</a></div></div></div>
+<div class="changes-hero rise"><div><p class="eyebrow">Release notes</p><h2>Version 13.8, the newest</h2><p>Every release, newest first, with plain notes on what changed in the bar, the apps and this website. 11 changes in the newest version, 447 in 47 releases.</p><div class="go"><a class="main" href="download.html">Download the newest version</a><a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases">Releases on GitHub</a></div></div></div>
 <div class="guide versions"><nav aria-label="Versions">
 <p class="nav-title">Versions</p>
 <p class="seek" hidden><input type="search" placeholder="Find a change" aria-label="Find a change"><span role="status"></span></p>
+<a href="#v13.8">13.8</a>
 <a href="#v13.7">13.7</a>
 <a href="#v13.6">13.6</a>
 <a href="#v13.5">13.5</a>
@@ -103,7 +105,34 @@
 <a href="#v2.0">2.0</a>
 <a href="#v1.0">1.0</a>
 </nav><div class="versions-list">
-<details class="part change" id="v13.7" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.7</h2><span class="ver-badge">Newest</span><span class="ver-meta">11 changes</span></summary>
+<details class="part change" id="v13.8" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.8</h2><span class="ver-badge">Newest</span><span class="ver-meta">11 changes</span></summary>
+<div class="change-body">
+<p class="ver-lead">Popup placement fixes plus Pods: AirPods battery, listening modes, adaptive noise, ear detection and lid state on the Linux bar and in the Pods app on Windows and Linux.</p>
+<h3>Popups</h3>
+<ul>
+<li><strong>Linux / niri popups</strong>: fixed popups sitting too high after their content changed height. A popup now computes its geometry only after the native surface exists and the layout has settled, re-anchors itself when its size changes, and clamps its top edge inside the screen above the bar. Opening and closing the Graphics card, Status panel, Microphone and Pods popups repeatedly keeps the 8 px gap above the bar.</li>
+<li><strong>Popup placement safety</strong>: the placement pass ignores its own geometry updates, so moving a popup never starts a feedback loop, and it leaves a popup alone once it is closing or its bar is gone.</li>
+</ul>
+<h3>Pods and AirPods</h3>
+<ul>
+<li><strong>Pods bar widget (Linux)</strong>: shows an earbuds or headphones glyph and the battery percentage from librepods. Left-click opens the Pods popup, right-click cycles listening modes, middle-click refreshes the status file, the wheel steps the mode or the adaptive level while Adaptive is on, and the widget hides itself when librepods is not running unless <code>hide_when_disconnected</code> is false.</li>
+<li><strong>Pods popup (Linux)</strong>: battery rows for left, right, the case and a headset with charging and in-ear notes and the lid state; mode buttons for Off, Transparency, Adaptive and ANC; an adaptive level slider from 0 to 100 in steps of 5; conversational awareness and one-bud ANC switches; and an ear-detection control. Keyboard shortcuts: <code>O</code>, <code>T</code>, <code>A</code>, <code>N</code> for modes, <code>C</code> and <code>B</code> for the switches, <code>E</code> for ear detection, <code>R</code> to refresh, Left/Right for adaptive and Escape to close.</li>
+<li><strong>Pods app (Windows and Linux)</strong>: a new app in the Tools group, All our apps, the search and the start menu. It reads <code>$XDG_STATE_HOME/librepods/status.json</code> or <code>~/.local/state/librepods/status.json</code> (or a file you choose), watches it for changes, calls <code>librepods-ctl</code> for controls, remembers the status file and control command, accepts a dropped status file, and explains a missing daemon, an empty file, invalid JSON or a newer schema instead of guessing.</li>
+<li><strong>Capability fallbacks</strong>: older librepods daemons that omit capability keys fall back to the model's features (Pro series gets Adaptive, conversational awareness and one-bud ANC; every model before it gets Off). Controls are optimistically shown while the command runs, then fall back to the daemon's report and show the error if it fails.</li>
+<li><strong>Windows bar and icons</strong>: the default bar gains a Pods button that opens <code>nebula:pods</code>, with a matching Pods app icon, style entry and patch bundle file. The shared Pods app has no Linux-only imports, so both systems use the same implementation.</li>
+</ul>
+<h3>Website</h3>
+<ul>
+<li><strong>New Pods and AirPods page</strong>: a live interactive panel that models the popup. Pick AirPods Pro, AirPods Max, AirPods 4, an older daemon, no connection or a stopped daemon, paste your own <code>status.json</code>, and click modes, the adaptive slider, awareness, one-bud ANC and ear detection to see the exact <code>librepods-ctl</code> verb each sends. The page also covers setup on Linux and Windows, keyboard shortcuts and questions.</li>
+<li><strong>Navigation and homepage</strong>: a new Pods tab in the header and footer of every page, a Pods card in the Explore grid and a homepage section with a static panel preview and links to the live panel and setup.</li>
+<li><strong>More copy and listings</strong>: homepage, Apps, Features, Linux and niri, Download, site search, sitemap and the guide now cover <strong>87 apps and tools</strong> and Pods; the Linux page gains a 13.8 section about the popup fixes and Pods, and the guide gains a Pods and AirPods chapter. The site finder also lists the Pods page.</li>
+</ul>
+<h3>Under the hood</h3>
+<ul>
+<li>The Pods model keeps pure parsing and capability helpers, watches the status file and directory with a filesystem watcher plus a 1400 ms poll, holds optimistic controls for 4 seconds, queues one pending command, and cuts long errors to 140 characters. The offscreen test suite now includes <code>.scratch/test_pods.py</code> (parsing, live state, view, popup geometry and app window) alongside the 20 existing app checks.</li>
+</ul>
+</div></details>
+<details class="part change" id="v13.7" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.7</h2><span class="ver-meta">11 changes</span></summary>
 <div class="change-body">
 <p class="ver-lead">A bigger, more useful release: two new apps, a redesigned guide and release notes, 17 browser demos, 41 text tools, richer link previews and Discord updates for every commit and new star.</p>
 <h3>New apps</h3>
@@ -119,7 +148,7 @@
 <li><strong>Release notes</strong>: the What's new page now has a release overview with version and change counts, a newest badge, change counts per version, bold and code formatting in notes, and the same search and open-all toggle.</li>
 <li><strong>Link embeds</strong>: every page now has rich link metadata - <code>og:type</code>, <code>og:site_name</code>, <code>og:description</code>, <code>og:image</code> size and alt text, full Twitter card fields, and schema.org WebSite and SoftwareApplication structured data with the current version.</li>
 <li><strong>Discord notifications</strong>: every push to <code>main</code> sends a rich Discord embed with the commit message, branch, author, commit count, files changed, additions and deletions, a link to the commit, the preview screenshot as the large image and the author avatar as the thumbnail. New stars send their own embed with the starrer, star count, repository name, preview image and avatar. The webhook is kept in the encrypted <code>DISCORD_WEBHOOK</code> GitHub Actions secret, never in the public files.</li>
-<li><strong>More copy and listings</strong>: Morse lab and Cipher lab are in the app cards, highlights, All our apps, site search, guide, Windows icons and patch bundle; the website now covers <strong>86 apps and tools</strong>, 17 Playground demos and 41 text tools.</li>
+<li><strong>More copy and listings</strong>: Morse lab and Cipher lab are in the app cards, highlights, All our apps, site search, guide, Windows icons and patch bundle; the website now covers <strong>87 apps and tools</strong>, 17 Playground demos and 41 text tools.</li>
 </ul>
 <h3>Under the hood</h3>
 <ul>
@@ -138,7 +167,7 @@
 <li>Under the hood: Readability lab compiles its patterns once and waits 180 ms after typing before recalculating, Contrast lab checks colors with plain Python and no extra packages, and the offscreen test suite now checks both new apps, their pure logic and the app registry (16 checks).</li>
 </ul>
 </div></details>
-<details class="part change" id="v13.5" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.5</h2><span class="ver-meta">5 changes</span></summary>
+<details class="part change" id="v13.5"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.5</h2><span class="ver-meta">5 changes</span></summary>
 <div class="change-body">
 <ul>
 <li>New app: Cron lab. Type a five-field cron schedule and read it in plain words, with steps, ranges, lists, month and weekday names, shortcuts like @daily, the day-of-month or day-of-week rule, and the next five run times. Copy the expression or the times, drop a schedule text file, and it remembers your last schedule. Type cron lab or cron in the search. Available on both Windows and Linux.</li>
@@ -1088,12 +1117,13 @@
 <a href="download.html">Download</a>
 <a href="guide.html">Guide</a>
 <a href="linux.html">Linux</a>
+<a href="pods.html">Pods</a>
 <a href="changes.html">What's new</a>
 </nav>
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
 <dialog class="viewer" aria-label="Picture"><img alt=""><div><button type="button" data-step="-1">Back</button><p aria-live="polite"></p><button type="button" data-step="1">Next</button><button type="button" data-step="0">Close</button></div></dialog>
-<script src="site/maintenance.js?v=d74c8edc2b"></script>
-<script src="site/site.js?v=d74c8edc2b"></script>
+<script src="site/maintenance.js?v=47c6fd1262"></script>
+<script src="site/site.js?v=47c6fd1262"></script>
 </body>
 </html>

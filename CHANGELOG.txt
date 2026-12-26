@@ -1,6 +1,23 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+13.8
+> Popup placement fixes plus Pods: AirPods battery, listening modes, adaptive noise, ear detection and lid state on the Linux bar and in the Pods app on Windows and Linux.
+Popups
+- **Linux / niri popups**: fixed popups sitting too high after their content changed height. A popup now computes its geometry only after the native surface exists and the layout has settled, re-anchors itself when its size changes, and clamps its top edge inside the screen above the bar. Opening and closing the Graphics card, Status panel, Microphone and Pods popups repeatedly keeps the 8 px gap above the bar.
+- **Popup placement safety**: the placement pass ignores its own geometry updates, so moving a popup never starts a feedback loop, and it leaves a popup alone once it is closing or its bar is gone.
+Pods and AirPods
+- **Pods bar widget (Linux)**: shows an earbuds or headphones glyph and the battery percentage from librepods. Left-click opens the Pods popup, right-click cycles listening modes, middle-click refreshes the status file, the wheel steps the mode or the adaptive level while Adaptive is on, and the widget hides itself when librepods is not running unless `hide_when_disconnected` is false.
+- **Pods popup (Linux)**: battery rows for left, right, the case and a headset with charging and in-ear notes and the lid state; mode buttons for Off, Transparency, Adaptive and ANC; an adaptive level slider from 0 to 100 in steps of 5; conversational awareness and one-bud ANC switches; and an ear-detection control. Keyboard shortcuts: `O`, `T`, `A`, `N` for modes, `C` and `B` for the switches, `E` for ear detection, `R` to refresh, Left/Right for adaptive and Escape to close.
+- **Pods app (Windows and Linux)**: a new app in the Tools group, All our apps, the search and the start menu. It reads `$XDG_STATE_HOME/librepods/status.json` or `~/.local/state/librepods/status.json` (or a file you choose), watches it for changes, calls `librepods-ctl` for controls, remembers the status file and control command, accepts a dropped status file, and explains a missing daemon, an empty file, invalid JSON or a newer schema instead of guessing.
+- **Capability fallbacks**: older librepods daemons that omit capability keys fall back to the model's features (Pro series gets Adaptive, conversational awareness and one-bud ANC; every model before it gets Off). Controls are optimistically shown while the command runs, then fall back to the daemon's report and show the error if it fails.
+- **Windows bar and icons**: the default bar gains a Pods button that opens `nebula:pods`, with a matching Pods app icon, style entry and patch bundle file. The shared Pods app has no Linux-only imports, so both systems use the same implementation.
+Website
+- **New Pods and AirPods page**: a live interactive panel that models the popup. Pick AirPods Pro, AirPods Max, AirPods 4, an older daemon, no connection or a stopped daemon, paste your own `status.json`, and click modes, the adaptive slider, awareness, one-bud ANC and ear detection to see the exact `librepods-ctl` verb each sends. The page also covers setup on Linux and Windows, keyboard shortcuts and questions.
+- **Navigation and homepage**: a new Pods tab in the header and footer of every page, a Pods card in the Explore grid and a homepage section with a static panel preview and links to the live panel and setup.
+- **More copy and listings**: homepage, Apps, Features, Linux and niri, Download, site search, sitemap and the guide now cover **87 apps and tools** and Pods; the Linux page gains a 13.8 section about the popup fixes and Pods, and the guide gains a Pods and AirPods chapter. The site finder also lists the Pods page.
+Under the hood
+- The Pods model keeps pure parsing and capability helpers, watches the status file and directory with a filesystem watcher plus a 1400 ms poll, holds optimistic controls for 4 seconds, queues one pending command, and cuts long errors to 140 characters. The offscreen test suite now includes `.scratch/test_pods.py` (parsing, live state, view, popup geometry and app window) alongside the 20 existing app checks.
 13.7
 > A bigger, more useful release: two new apps, a redesigned guide and release notes, 17 browser demos, 41 text tools, richer link previews and Discord updates for every commit and new star.
 New apps
@@ -13,7 +30,7 @@ Website
 - **Release notes**: the What's new page now has a release overview with version and change counts, a newest badge, change counts per version, bold and code formatting in notes, and the same search and open-all toggle.
 - **Link embeds**: every page now has rich link metadata - `og:type`, `og:site_name`, `og:description`, `og:image` size and alt text, full Twitter card fields, and schema.org WebSite and SoftwareApplication structured data with the current version.
 - **Discord notifications**: every push to `main` sends a rich Discord embed with the commit message, branch, author, commit count, files changed, additions and deletions, a link to the commit, the preview screenshot as the large image and the author avatar as the thumbnail. New stars send their own embed with the starrer, star count, repository name, preview image and avatar. The webhook is kept in the encrypted `DISCORD_WEBHOOK` GitHub Actions secret, never in the public files.
-- **More copy and listings**: Morse lab and Cipher lab are in the app cards, highlights, All our apps, site search, guide, Windows icons and patch bundle; the website now covers **86 apps and tools**, 17 Playground demos and 41 text tools.
+- **More copy and listings**: Morse lab and Cipher lab are in the app cards, highlights, All our apps, site search, guide, Windows icons and patch bundle; the website now covers **87 apps and tools**, 17 Playground demos and 41 text tools.
 Under the hood
 - Morse lab keeps pure `encode`, `decode`, `units_of` and `duration_seconds` helpers; both new apps wait 120 ms after typing before recalculating. The offscreen test suite now runs 20 checks, covering both new apps, their windows, the registry and the patch mirrors.
 - GitHub Actions workflows and the publish keep-list now carry the Discord commit and star notifications, so releases, website updates and stars all post automatically.
