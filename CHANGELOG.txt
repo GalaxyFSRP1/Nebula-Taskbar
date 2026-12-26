@@ -1,4 +1,4 @@
-﻿13.10
+13.10
 > Date lab and Gradient lab arrive on Windows and Linux, the website gets its own docs hub and brand logo, and six themes, nine text tools and two browser demos join the collection.
 
 New apps
