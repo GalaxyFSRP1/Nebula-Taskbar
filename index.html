@@ -47,7 +47,7 @@
 <!-- nebula:support --><!-- /nebula:support -->
 </div>
 <!-- nebula:version -->
-<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 13.2</p>
+<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 13.3</p>
 <!-- /nebula:version -->
 <a class="shot" href="preview-desktop.jpg"><img src="site/small-desktop.webp" srcset="site/phone-desktop.webp 900w, site/small-desktop.webp 1800w" sizes="(max-width: 1220px) 96vw, 1180px" width="1800" height="1012" fetchpriority="high" decoding="async" alt="A desktop with the taskbar, cards for the clock, weather and music, the settings and the task manager"></a>
 </div></section>
@@ -104,13 +104,13 @@
 
 <section class="news"><div class="wide">
 <!-- nebula:news -->
-<h2 id="v13.2">New in 13.2</h2>
+<h2 id="v13.3">New in 13.3</h2>
 <ul>
-<li>Linux / niri: fixed deleted Qt popup references. Every popup access checks sip.isdeleted first, closing clears the global reference only through its own token, the QObject destroyed signal cleans up safely, and the native popup surface is released too. Repeatedly opening and closing tray, volume and other popups, deleting a popup while it is open, and `nebula bar volume right` no longer raise &quot;wrapped C/C++ object of type Tray has been deleted&quot;.</li>
-<li>Linux / niri: fixed BrokenPipeError on the Wayland connection and the causes behind it. All wire writes are serialized, every request checks for a closed socket and for objects already destroyed, buffer and layer-surface destruction happens once and never after a dead socket, strip layers and buffers are cleaned up on output removal and resize, and wl_display.error is recorded with the object and message that caused it. If the compositor still closes the connection, the bar reconnects with backoff and restores its bars, popups and room.</li>
-<li>Linux / niri: bar popups are now anchored native Wayland layer-shell overlay surfaces instead of XWayland application windows. They are painted into shared memory, placed with layer-shell margins above the bar on the right monitor, follow the popup's geometry, forward pointer clicks, hover and scrolling to the Qt widgets, and get keyboard input (typing, Tab, Escape, modifiers) from the compositor keymap through libxkbcommon with a US fallback. Window hover previews use the same native path without taking keyboard focus. Clicking another window closes a native popup safely.</li>
-<li>Linux: `nebula doctor` and Settings &gt; About now show the popup renderer, native popup count, keyboard status, Wayland connection state and reason, last protocol refusal, last request, reconnect count and protocol errors. The anchor maths of the native popup placement can be tried live on the new Linux &amp; niri website page.</li>
-<li>Website: new Linux &amp; niri page with the 13.2 fixes explained, an interactive layer-shell popup anchor calculator, a sample doctor report and troubleshooting answers; new Text tools: sort words A to Z, count each word, keep only links and keep only emails (28 one-click clean-ups now); Linux links in the navigation and footer, updated download/features/index copy and site search, sitemap and Linux docs.</li>
+<li>New app: Regex lab. Type a regular expression and every match is highlighted in your own text as you go. See each match with its position and groups, switch on ignore case, multiline, dot-matches-newline and verbose flags, pick pattern ideas for emails, web links, dates, times, hex colours, IPv4 addresses and words with digits, then Replace all using `\1` or `\g&lt;name&gt;` with groups. Drop a text file on it, copy the pattern or every match, and it keeps your last pattern, replacement, flags and text. Type regex lab or pattern in the search. Available on both Windows and Linux.</li>
+<li>New app: Data lab. Tidy JSON so it is easy to read or squeeze it onto one line, turn a list of JSON objects into a CSV table and turn CSV back into JSON with automatic delimiter detection and safe column names, encode and decode Base64 and links, and read the header and payload of a JWT without checking its signature. Copy or save the result, drop a text file on it, or send the result back in as the next input. Type data lab or json in the search. Available on both Windows and Linux.</li>
+<li>Website: Text tools gains four more one-click tools - count each letter, keep only numbers, remove punctuation and ROT13 - for 32 tools in all, with updated counts and descriptions.</li>
+<li>Website: Playground gains an interactive Regex lab with live highlighted matches, pattern ideas, flags, a match list with groups and positions, Replace all using `$1` or `$&lt;name&gt;` groups, Copy matches and Clear, for 7 browser demos in all.</li>
+<li>Website: new app cards, highlights, guide sections, All our apps tiles, site search entries, sitemap and Windows icons for Regex lab and Data lab; the homepage, Features, Apps, Playground, Download and site generator copy now cover 78 apps and tools, 32 text tools and 7 Playground demos.</li>
 </ul>
 <!-- /nebula:news -->
 <p><a href="changes.html">Every version so far</a></p>

@@ -31,6 +31,7 @@ GROUPS: tuple[tuple[str, tuple[tuple[str, str, str, str], ...]], ...] = (
         ("draw", "Draw on the screen", "Circle something", "\ue70e"), ("qr", "QR code", "Of the link you copied", "\ue8ea"), ("wheel", "The wheel", "Eight things at the mouse", "\ue739"),
         ("pick", "Pick one", "Choose fairly from a list", "\ue8a9"), ("checksums", "Checksums", "MD5 and SHA of a file, and check one", "\ue9d5"), ("split", "Split files", "Big files into parts, and back", "\ue8a9"), ("units", "Units", "Length, weight, temperature and more", "\ue70f"), ("rename", "Rename files", "Many names at once, with preview and undo", "\ue8ac"),
         ("focus", "Focus timer", "Focus sessions with breaks, and today's count", "\ue916"), ("shred", "Shred files", "Overwrite files before deleting them", "\ue74d"), ("reader", "Speed reader", "One word at a time, at your pace", "\ue736"),
+        ("regex", "Regex lab", "Test patterns, see every match, replace with groups", "\ue7bc"), ("data", "Data lab", "JSON, CSV, Base64, links and tokens", "\ue943"),
     )),
 )  # fmt: skip
 

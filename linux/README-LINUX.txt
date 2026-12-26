@@ -83,8 +83,9 @@ WHAT IS DIFFERENT FROM WINDOWS
     (cut a big file into parts and join them back), Units (length, weight, temperature,
     data, time, area, volume and speed), Rename files (many names at once, with a
     preview and undo), Focus timer (work in stretches with breaks), Shred files
-    (overwrite files before deleting them) and Speed reader (one word at a time at
-    your pace).
+    (overwrite files before deleting them), Speed reader (one word at a time at
+    your pace), Regex lab (live regex matches, groups and replacements) and
+    Data lab (JSON, CSV, Base64, links and JWT decoding).
   - The panel of your desktop at the bottom hides while our bar runs, and comes back when it
     stops. Switch that off in Settings > The bar.
   - Most desktops use Alt+Space for something else. The search then gets Super+Space,

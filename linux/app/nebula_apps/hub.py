@@ -54,6 +54,8 @@ WINDOWS = {
     "focus": ("focus", "FocusTimer"),
     "shred": ("shred", "Shred"),
     "reader": ("reader", "SpeedReader"),
+    "regex": ("regex", "RegexLab"),
+    "data": ("data", "DataLab"),
     "music": ("music", "Music"),
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),

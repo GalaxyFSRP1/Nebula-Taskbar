@@ -113,6 +113,22 @@
       if (!found.length) throw new Error("there are no email addresses in the text");
       return found.join("\n");
     }],
+    "letter-frequency": ["Counted every letter, most used first.", (text) => {
+      const counts = new Map();
+      (text.toLowerCase().match(/\p{L}/gu) || []).forEach((letter) => counts.set(letter, (counts.get(letter) || 0) + 1));
+      if (!counts.size) throw new Error("there are no letters to count");
+      return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([letter, count]) => `${letter}  ${count}`).join("\n");
+    }],
+    "extract-numbers": ["Kept only the numbers.", (text) => {
+      const found = text.match(/-?\d+(?:[.,]\d+)?/g) || [];
+      if (!found.length) throw new Error("there are no numbers in the text");
+      return found.join("\n");
+    }],
+    "strip-punctuation": ["Removed punctuation.", (text) => text.replace(/\p{P}/gu, "")],
+    rot13: ["Turned every letter 13 places around.", (text) => text.replace(/[A-Za-z]/g, (letter) => {
+      const base = letter <= "Z" ? 65 : 97;
+      return String.fromCharCode(((letter.charCodeAt(0) - base + 13) % 26) + base);
+    })],
     "base64-encode": ["Encoded as Base64.", base64Encode],
     "base64-decode": ["Decoded from Base64.", base64Decode],
     "url-encode": ["Made safe for a link.", (text) => encodeURIComponent(text)],

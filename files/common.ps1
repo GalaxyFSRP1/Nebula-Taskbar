@@ -108,6 +108,7 @@ $AppsList  = [ordered]@{
     'Nebula Learn' = 'learn'; 'Nebula Passwords' = 'passwords'; 'Nebula Pick One' = 'pick'
     'Nebula Checksums' = 'checksums'; 'Nebula Split Files' = 'split'; 'Nebula Units' = 'units'; 'Nebula Rename Files' = 'rename'
     'Nebula Focus Timer' = 'focus'; 'Nebula Shred Files' = 'shred'; 'Nebula Speed Reader' = 'reader'
+    'Nebula Regex Lab' = 'regex'; 'Nebula Data Lab' = 'data'
     'Nebula To-do' = 'todo'; 'Nebula Weather' = 'weather'; 'Nebula News' = 'news'
 }
 

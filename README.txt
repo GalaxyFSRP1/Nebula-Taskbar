@@ -162,6 +162,17 @@ THE APPS (star menu, Start menu, or the shortcut)
                    have to move, and colors the letter to catch first. Set the words
                    a minute, paste text or drop a text file, then Start. Back goes one
                    word back. Type speed reader or rsvp in the search of the bar
+  Regex lab        Tries a regular expression on your own text and highlights every
+                   match as you type. See each match with its position and groups,
+                   pick a pattern idea for emails, links, dates, times, colours or
+                   addresses, turn on flags, then Replace all with \1 or \g<name>.
+                   Drop a text file on it, copy the pattern or the matches, and your
+                   last pattern is kept. Type regex lab or pattern in the search
+  Data lab         Tidy JSON, make it one line, turn a list of objects into CSV and
+                   CSV back into JSON, encode or decode Base64 and links, and read
+                   the header and payload of a JWT without checking its signature.
+                   Copy the result, save it to a file, drop a text file on it, or
+                   use the result as the next input. Type data lab or json in the search
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below

@@ -362,4 +362,128 @@
       if (said) said.textContent = (await copy(url)) ? "Copied a link to these colors on the Themes page." : url;
     });
   }
+  // ---- Regex lab
+  const rxPattern = one("#rx-pattern");
+  if (rxPattern) {
+    const rxText = one("#rx-text"), rxView = one("#rx-view"), rxList = one("#rx-list"), rxSaid = one("#rx-said");
+    const rxGo = one("#rx-go"), rxCopy = one("#rx-copy"), rxClear = one("#rx-clear"), rxReplace = one("#rx-replace");
+    let rxMatches = [];
+    const rxFlags = () => (one("#rx-i") && one("#rx-i").checked ? "i" : "")
+      + (one("#rx-m") && one("#rx-m").checked ? "m" : "")
+      + (one("#rx-s") && one("#rx-s").checked ? "s" : "") + "g";
+    const rxSay = (text, bad = false) => {
+      if (!rxSaid) return;
+      rxSaid.textContent = text;
+      rxSaid.classList.toggle("bad", bad);
+    };
+    const rxQuote = (value) => {
+      const clean = String(value ?? "").replace(/\r?\n/g, "\\n").replace(/\t/g, "\\t");
+      const cut = clean.length > 70 ? `${clean.slice(0, 69)}…` : clean;
+      return JSON.stringify(cut);
+    };
+    const rxDraw = () => {
+      const pattern = rxPattern.value, text = rxText.value;
+      rxMatches = [];
+      rxView.replaceChildren();
+      rxList.textContent = "";
+      if (!pattern) {
+        rxView.textContent = text;
+        rxSay("Type a pattern above, or pick a pattern idea. Your text stays in this tab.");
+        return;
+      }
+      let re;
+      try {
+        re = new RegExp(pattern, rxFlags());
+      } catch (error) {
+        rxView.textContent = text;
+        rxSay(`Pattern error: ${error.message}`, true);
+        return;
+      }
+      let last = 0;
+      try {
+        for (const match of text.matchAll(re)) {
+          if (rxMatches.length >= 300) break;
+          rxMatches.push(match);
+          if (match.index > last) rxView.append(text.slice(last, match.index));
+          if (match[0].length) {
+            const mark = document.createElement("mark");
+            mark.textContent = match[0];
+            mark.title = `Match ${rxMatches.length}`;
+            rxView.append(mark);
+            last = match.index + match[0].length;
+          } else {
+            last = Math.max(last, match.index);
+          }
+        }
+        if (last < text.length) rxView.append(text.slice(last));
+      } catch (error) {
+        rxSay(`Pattern error: ${error.message}`, true);
+        return;
+      }
+      if (rxMatches.length) {
+        const lines = rxMatches.slice(0, 120).map((match, i) => {
+          const start = match.index, end = start + match[0].length;
+          let line = `${i + 1}. ${rxQuote(match[0])}   at ${start} to ${end}`;
+          const groups = match.slice(1).map((value, j) => `group ${j + 1} = ${rxQuote(value)}`);
+          if (match.groups) Object.entries(match.groups).forEach(([name, value]) => groups.push(`${name} = ${rxQuote(value)}`));
+          if (groups.length) line += `\n    ${groups.join("   ")}`;
+          return line;
+        });
+        if (rxMatches.length > 120) lines.push(`… and ${rxMatches.length - 120} more. Copy matches copies all of them.`);
+        rxList.textContent = lines.join("\n");
+      }
+      if (!text) rxSay("The pattern is ready. Paste some text above to see matches.");
+      else if (!rxMatches.length) rxSay("No matches in this text.");
+      else rxSay(`${rxMatches.length} ${rxMatches.length === 1 ? "match" : "matches"}${rxMatches.length >= 300 ? " (first 300 shown)" : ""}`);
+    };
+    rxPattern.addEventListener("input", rxDraw);
+    rxText.addEventListener("input", rxDraw);
+    every("#play-regex input[type=checkbox]").forEach((box) => box.addEventListener("change", rxDraw));
+    every("#rx-presets button").forEach((button) => button.addEventListener("click", () => {
+      rxPattern.value = button.dataset.rx || "";
+      rxDraw();
+      rxPattern.focus();
+    }));
+    if (rxGo) rxGo.addEventListener("click", () => {
+      const pattern = rxPattern.value;
+      if (!pattern) {
+        rxSay("Type a pattern first.", true);
+        rxPattern.focus();
+        return;
+      }
+      const before = rxText.value;
+      let count = 0, after;
+      try {
+        const flags = rxFlags();
+        for (const _ of before.matchAll(new RegExp(pattern, flags))) count += 1;
+        if (!count) {
+          rxSay("Nothing matched, so nothing changed.");
+          return;
+        }
+        after = before.replace(new RegExp(pattern, flags), rxReplace ? rxReplace.value : "");
+      } catch (error) {
+        rxSay(`Cannot replace: ${error.message}`, true);
+        return;
+      }
+      rxText.value = after;
+      rxDraw();
+      rxSay(`Replaced ${count} ${count === 1 ? "match" : "matches"}.`);
+    });
+    if (rxCopy) rxCopy.addEventListener("click", async () => {
+      if (!rxMatches.length) {
+        rxSay("There are no matches to copy yet.");
+        return;
+      }
+      const copied = await copy(rxMatches.map((match) => match[0]).join("\n"));
+      rxSay(copied ? `Copied ${rxMatches.length} ${rxMatches.length === 1 ? "match" : "matches"}.` : "Could not copy the matches.");
+    });
+    if (rxClear) rxClear.addEventListener("click", () => {
+      rxPattern.value = "";
+      rxText.value = "";
+      if (rxReplace) rxReplace.value = "";
+      rxDraw();
+      rxPattern.focus();
+    });
+    rxDraw();
+  }
 })();
