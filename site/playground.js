@@ -2334,4 +2334,126 @@
     });
     draw();
   }
+
+  // ---- Lorem lab
+  const lrKind = one("#lr-kind");
+  if (lrKind) {
+    const lrCount = one("#lr-count"), lrStart = one("#lr-start"), lrHtml = one("#lr-html"), lrOut = one("#lr-out"), lrSaid = one("#lr-said");
+    const lrUuidCount = one("#lr-uuid-count"), lrUpper = one("#lr-upper"), lrBraces = one("#lr-braces"), lrUuids = one("#lr-uuids");
+    const LR_WORDS = "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt in culpa qui officia deserunt mollit anim id est laborum".split(/\s+/);
+    const LR_LIMITS = { "Paragraphs": 20, "Sentences": 50, "Words": 300, "Bullet list": 50, "Numbered list": 50 };
+    const lrEscape = (text) => String(text).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    const lrFresh = (count, start) => {
+      const made = [];
+      for (let i = 0; i < Math.max(0, count); i += 1) {
+        let word = LR_WORDS[Math.floor(Math.random() * LR_WORDS.length)];
+        if (made.length && word === made[made.length - 1]) word = LR_WORDS[(LR_WORDS.indexOf(word) + 1) % LR_WORDS.length];
+        made.push(word);
+      }
+      if (start && made.length >= 2) { made[0] = "lorem"; made[1] = "ipsum"; }
+      return made;
+    };
+    const lrSentence = (start) => {
+      const total = 7 + Math.floor(Math.random() * 8);
+      let words;
+      if (start) words = ["Lorem", "ipsum", "dolor", "sit", "amet", ...lrFresh(Math.max(0, total - 5), false)];
+      else { words = lrFresh(total, false); words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1); }
+      return `${words.join(" ")}.`;
+    };
+    const lrParagraph = (start) => {
+      const parts = [];
+      const many = 3 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < many; i += 1) parts.push(lrSentence(start && i === 0));
+      return parts.join(" ");
+    };
+    const lrMake = (kind, count, start) => {
+      if (kind === "Paragraphs") return Array.from({ length: count }, (_, i) => lrParagraph(start && i === 0)).join("\n\n");
+      if (kind === "Sentences") return Array.from({ length: count }, (_, i) => lrSentence(start && i === 0)).join(" ");
+      if (kind === "Words") return lrFresh(count, start).join(" ");
+      if (kind === "Bullet list") return Array.from({ length: count }, (_, i) => `- ${lrFresh(3 + Math.floor(Math.random() * 5), start && i === 0).join(" ")}`).join("\n");
+      return Array.from({ length: count }, (_, i) => `${i + 1}. ${lrFresh(3 + Math.floor(Math.random() * 5), start && i === 0).join(" ")}`).join("\n");
+    };
+    const lrHtmlOf = (text, kind) => {
+      const raw = String(text || "").trim();
+      if (!raw) return "";
+      if (kind === "Bullet list") return `<ul>\n${raw.split(/\r?\n/).filter((line) => line.trim()).map((line) => `  <li>${lrEscape(line.replace(/^[-*]\s+/, ""))}</li>`).join("\n")}\n</ul>`;
+      if (kind === "Numbered list") return `<ol>\n${raw.split(/\r?\n/).filter((line) => line.trim()).map((line) => `  <li>${lrEscape(line.replace(/^\d+[.)]\s+/, ""))}</li>`).join("\n")}\n</ol>`;
+      const chunks = raw.split(/\n\s*\n/).map((chunk) => chunk.trim()).filter(Boolean);
+      return chunks.map((chunk) => `<p>${lrEscape(chunk)}</p>`).join("\n");
+    };
+    let lrPlain = "", lrKindNow = "Paragraphs";
+    const lrDraw = () => {
+      const kind = lrKind.value, limit = LR_LIMITS[kind] || 50;
+      const count = Number(lrCount.value);
+      lrSaid.classList.remove("bad");
+      try {
+        if (!Number.isInteger(count) || count < 1) throw new Error("Type a whole number, like 3.");
+        if (count > limit) throw new Error(`Use up to ${limit} ${kind.toLowerCase()} at a time.`);
+        lrPlain = lrMake(kind, count, lrStart.checked);
+        lrKindNow = kind;
+        lrOut.textContent = lrHtml.checked ? lrHtmlOf(lrPlain, kind) : lrPlain;
+        const wordCount = (lrPlain.match(/[A-Za-z]+/g) || []).length;
+        lrSaid.textContent = `${count} ${kind.toLowerCase()} - ${wordCount} words. Nothing leaves this tab.`;
+      } catch (error) {
+        lrPlain = "";
+        lrOut.textContent = "";
+        lrSaid.classList.add("bad");
+        lrSaid.textContent = error.message;
+      }
+    };
+    const lrUuidOne = () => {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+      const bytes = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+      else for (let i = 0; i < 16; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    };
+    const lrDrawUuids = () => {
+      const count = Number(lrUuidCount.value);
+      if (!Number.isInteger(count) || count < 1 || count > 50) { lrUuids.textContent = "Use 1 to 50 UUIDs."; return; }
+      lrUuids.textContent = Array.from({ length: count }, () => {
+        let value = lrUuidOne();
+        if (lrUpper.checked) value = value.toUpperCase();
+        if (lrBraces.checked) value = `{${value}}`;
+        return value;
+      }).join("\n");
+    };
+    lrKind.addEventListener("change", () => {
+      const limit = LR_LIMITS[lrKind.value] || 50;
+      lrCount.max = String(limit);
+      if (Number(lrCount.value) > limit) lrCount.value = String(limit);
+      lrDraw();
+    });
+    lrCount.addEventListener("input", lrDraw);
+    lrStart.addEventListener("change", lrDraw);
+    lrHtml.addEventListener("change", lrDraw);
+    one("#lr-new").addEventListener("click", () => { lrDraw(); if (lrPlain) lrSaid.textContent = "New placeholder text. Nothing leaves this tab."; });
+    one("#lr-copy").addEventListener("click", async () => {
+      if (!lrPlain) { lrSaid.classList.add("bad"); lrSaid.textContent = "Fix the placeholder first."; return; }
+      const ok = await copy(lrPlain);
+      lrSaid.classList.toggle("bad", !ok);
+      lrSaid.textContent = ok ? "Copied the placeholder text." : "Could not copy. Select the text and copy it by hand.";
+    });
+    one("#lr-copy-html").addEventListener("click", async () => {
+      if (!lrPlain) { lrSaid.classList.add("bad"); lrSaid.textContent = "Fix the placeholder first."; return; }
+      const ok = await copy(lrHtmlOf(lrPlain, lrKindNow));
+      lrSaid.classList.toggle("bad", !ok);
+      lrSaid.textContent = ok ? "Copied the HTML." : "Could not copy. Select the HTML and copy it by hand.";
+    });
+    lrUuidCount.addEventListener("input", lrDrawUuids);
+    lrUpper.addEventListener("change", lrDrawUuids);
+    lrBraces.addEventListener("change", lrDrawUuids);
+    one("#lr-uuid-new").addEventListener("click", lrDrawUuids);
+    one("#lr-uuid-copy").addEventListener("click", async () => {
+      if (!lrUuids.textContent.trim()) { lrSaid.classList.add("bad"); lrSaid.textContent = "Make some UUIDs first."; return; }
+      const ok = await copy(lrUuids.textContent);
+      lrSaid.classList.toggle("bad", !ok);
+      lrSaid.textContent = ok ? `Copied ${lrUuids.textContent.split("\n").length} UUIDs.` : "Could not copy. Select the UUIDs and copy them by hand.";
+    });
+    lrDraw();
+    lrDrawUuids();
+  }
 })();

@@ -82,6 +82,12 @@ THEMES = (
     ("Cyber Lime", "#c8ff4a", "#3affb0", "#2a8aff"),
     ("Velvet", "#ff8ad8", "#a05aff", "#4a3ad8"),
     ("Horizon", "#ffb86a", "#ff6a8a", "#6a5aff"),
+    ("Citrus", "#ffe45a", "#ff9a3a", "#3ac86a"),
+    ("Neon Reef", "#3affd8", "#ff4fa3", "#6a5cff"),
+    ("Blue Hour", "#8ab8ff", "#5a6ae0", "#2a2a7a"),
+    ("Rose Quartz", "#ffd0e0", "#ff7ab0", "#9a5ad8"),
+    ("Solar Flare", "#fff29a", "#ff8a2e", "#ff3a6a"),
+    ("Deep Space", "#3a5cff", "#8a3ae0", "#ff3a9a"),
 )
 # How big the bar is. The files are made for the second one.
 SIZES = (("Small", 0.89), ("Normal", 1.0), ("Big", 1.13), ("Huge", 1.27))

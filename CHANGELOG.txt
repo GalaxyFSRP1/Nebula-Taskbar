@@ -1,3 +1,24 @@
+13.11
+> Lorem lab arrives with placeholder text and UUIDs, docs, guide and download get their own subdomains, and the website gains reading marks, quick search and more tools and themes.
+
+New apps
+- **Lorem lab** (`lorem`): make placeholder text as paragraphs, sentences, words, bullet lists or numbered lists, with an optional opening of "Lorem ipsum dolor sit amet". Copy the plain text or HTML, and use the UUIDs section to make up to 50 random v4 identifiers with uppercase and brace options. Remembers your kind, count, options and UUID settings; registered in All our apps, bar search, the `nebula:` app links, Start menu shortcuts, Windows patch mirrors and a new gradient-tile icon.
+
+Website and subdomains
+- **Dedicated subdomains**: `docs.nebulataskbar.onyqos.com`, `guide.nebulataskbar.onyqos.com` and `download.nebulataskbar.onyqos.com` now open their own pages at `/` instead of the home page. `_worker.js` and `wrangler.toml` route those hostnames, redirect their matching `/docs`, `/guide` and `/download` paths back to the root, and pass everything else through to the static assets. The same Worker still serves the main site.
+- **Docs**: expanded to eleven searchable sections with new Website and subdomains and Privacy and offline sections, a docs subdomains card, `Ctrl+Shift+F` quick search, Escape to clear, Enter to jump to the first match and Copy link buttons on every section heading.
+- **Guide**: chapters can be marked read and remembered in this browser, with a progress bar, a Clear marks button and a Print or save PDF button; the chapter list shows a tick for read chapters.
+- **Playground**: a new Lorem lab demo makes placeholder text, lists, HTML and UUIDs in the browser, bringing the Playground to 22 demos.
+- **Text tools**: ten new one-click tools - Reverse word order, Remove accents, PascalCase, Sort and remove duplicates, Remove line numbers, Keep only URLs, Keep only Markdown headings, Strip Markdown, CSV to JSON and JSON to CSV - for 60 tools in all.
+- **Themes**: six new color themes - Citrus, Neon Reef, Blue Hour, Rose Quartz, Solar Flare and Deep Space - for 72 in total.
+- **Download, Linux and Pods pages**: refreshed for 13.11 with a what's new section on Download, new Linux notes and current version labels.
+
+Under the hood
+- `lorem.py` keeps pure Python helpers (word and sentence generation, paragraph and list builders, HTML output, UUID v4 generation and count validation) alongside its window.
+- Patch bundle mirrors for `nebula_apps.lorem.py`, `nebula_apps.themes.py`, `nebula_apps.allapps.py`, `nebula_apps.hub.py` and `nebula_search.py` (both copies) stay byte-identical to the Linux sources.
+- Offscreen test suite extended with Lorem lab pure-function and window checks, saved-state checks, copy buttons and the 92-app registry.
+- Added `_worker.js` to the publish keep-list and `.assetsignore`, so the Worker deploys with the site but is not uploaded as a public asset.
+
 13.10
 > Date lab and Gradient lab arrive on Windows and Linux, the website gets its own docs hub and brand logo, and six themes, nine text tools and two browser demos join the collection.
 

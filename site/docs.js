@@ -49,10 +49,58 @@
     requestAnimationFrame(spy);
   };
 
-  if (q) q.addEventListener("input", filter);
+  if (q) {
+    q.addEventListener("input", filter);
+    q.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        q.value = "";
+        filter();
+        q.blur();
+      } else if (event.key === "Enter") {
+        const first = parts.find((part) => !part.hidden);
+        if (first) {
+          event.preventDefault();
+          history.replaceState(null, "", `#${first.id}`);
+          first.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    });
+  }
+  document.addEventListener("keydown", (event) => {
+    if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "f" && q) {
+      event.preventDefault();
+      q.focus();
+      q.select();
+    }
+  });
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
   window.addEventListener("hashchange", () => window.setTimeout(() => { spy(); }, 30));
+
+  // Copy a direct link to every section heading
+  parts.forEach((part) => {
+    const heading = part.querySelector("h2");
+    if (!heading) return;
+    const link = document.createElement("button");
+    link.type = "button";
+    link.className = "doc-link";
+    link.textContent = "Copy link";
+    link.setAttribute("aria-label", `Copy a link to ${heading.textContent}`);
+    link.addEventListener("click", async () => {
+      const address = `${location.origin}${location.pathname}#${part.id}`;
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(address);
+        ok = true;
+      } catch {
+        ok = false;
+      }
+      link.textContent = ok ? "Copied" : "Copy failed";
+      window.setTimeout(() => { link.textContent = "Copy link"; }, 1600);
+    });
+    heading.append(" ", link);
+  });
 
   document.querySelectorAll(".doc-code").forEach((block) => {
     block.setAttribute("role", "button");

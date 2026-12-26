@@ -15,6 +15,7 @@ node_modules/
 README.txt
 CHANGELOG.txt
 wrangler.toml
+_worker.js
 package.json
 package-lock.json
 site-url.txt

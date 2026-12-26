@@ -256,6 +256,12 @@ THE APPS (star menu, Start menu, or the shortcut)
                    colors, picks each stop from a color dialog, copies the CSS,
                    stops or colors, and remembers your last gradient. Type
                    gradient lab or gradient in the search
+  Lorem lab        Makes placeholder text as paragraphs, sentences, words,
+                   bullet lists or numbered lists, with an optional opening of
+                   Lorem ipsum dolor sit amet. Copies the plain text or HTML,
+                   and the UUID section makes up to 50 random v4 identifiers
+                   with uppercase and brace options. Remembers every setting.
+                   Type lorem lab, lorem or uuid in the search
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below
@@ -490,6 +496,18 @@ DATE AND GRADIENT LABS
   dialog. Copy the CSS rule, the list of stops or just the colors; it remembers your
   gradient, style and angle. Both labs work on Windows and Linux, and the website has
   browser versions in the Playground.
+
+LOREM LAB
+  Lorem lab makes placeholder text in the shape you need: paragraphs, sentences,
+  words, a bullet list or a numbered list. Type how many, switch Start with Lorem
+  ipsum on or off, and turn HTML output on when you want markup instead of plain
+  text. Generate makes a fresh set, Copy text copies the plain version and Copy
+  HTML copies the markup even while the preview shows plain text. It remembers
+  your kind, count and toggles. The UUID section makes 1 to 50 random version 4
+  identifiers at a time, with Uppercase and Braces switches, New UUIDs and Copy
+  UUIDs. Nothing leaves your PC. Type lorem lab, lorem or uuid in the search.
+  Lorem lab works on Windows and Linux, and the website has a browser version in
+  the Playground.
 
 PODS AND AIRPODS
   Pods shows your AirPods or AirPods Max battery and controls on the taskbar. It reads

@@ -268,6 +268,143 @@
       if (!text.trim()) throw new Error("there is no text to unwrap");
       return text.split(/\r\n|\r|\n\s*\r?\n/).map(joinOne).filter(Boolean).join("\n\n");
     }],
+    "reverse-words": ["Turned every line's words around.", (text) => lines(text).map((line) => line.trim() ? line.trim().split(/\s+/).reverse().join(" ") : line).join("\n")],
+    "strip-accents": ["Removed the accents and diacritics.", (text) => {
+      const extra = { "ß": "ss", "æ": "ae", "Æ": "AE", "œ": "oe", "Œ": "OE", "ø": "o", "Ø": "O", "ł": "l", "Ł": "L", "đ": "d", "Đ": "D", "ð": "d", "Ð": "D", "þ": "th", "Þ": "Th" };
+      return text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[ßæÆœŒøØłŁđĐðÐþÞ]/g, (ch) => extra[ch]);
+    }],
+    pascal: ["Changed to PascalCase.", (text) => {
+      const parts = words(text).map((part) => part.toLowerCase());
+      if (!parts.length) throw new Error("there are no words to change");
+      return parts.map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("");
+    }],
+    "sort-unique": ["Sorted the lines and removed duplicates.", (text) => {
+      const seen = new Set(), kept = [];
+      for (const line of lines(text)) {
+        if (!line.trim() || seen.has(line)) continue;
+        seen.add(line);
+        kept.push(line);
+      }
+      if (!kept.length) throw new Error("there are no lines to sort");
+      return kept.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" })).join("\n");
+    }],
+    "remove-line-numbers": ["Removed the line numbers.", (text) => {
+      let changed = false;
+      const out = lines(text).map((line) => {
+        const next = line.replace(/^\s*(?:\[\d+\]|\(\d+\)|\d+[.)])\s+/, "");
+        if (next !== line) changed = true;
+        return next;
+      });
+      if (!changed) throw new Error("there are no numbered lines like 1. or 2) in the text");
+      return out.join("\n");
+    }],
+    "extract-urls": ["Kept only the URLs.", (text) => {
+      const seen = new Map();
+      for (const raw of text.match(/\b(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>"'`]+/gi) || []) {
+        const url = raw.replace(/[.,;:!?)\]}]+$/, "");
+        const key = url.toLowerCase();
+        if (url && !seen.has(key)) seen.set(key, url);
+      }
+      if (!seen.size) throw new Error("there are no URLs like https://example.com or www.example.com in the text");
+      return [...seen.values()].join("\n");
+    }],
+    "extract-md-headings": ["Kept only the Markdown headings.", (text) => {
+      const found = lines(text).map((line) => line.trim()).filter((line) => /^#{1,6}\s+\S/.test(line));
+      if (!found.length) throw new Error("there are no Markdown headings like ## Title in the text");
+      return found.join("\n");
+    }],
+    "strip-markdown": ["Stripped the Markdown to plain text.", (text) => {
+      let out = text
+        .replace(/```[^\n]*\n?/g, "")
+        .replace(/~~~[^\n]*\n?/g, "")
+        .replace(/`([^`\n]+)`/g, "$1")
+        .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1 ($2)")
+        .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+        .replace(/^\s{0,3}>\s?/gm, "")
+        .replace(/^\s*[-*+]\s+\[[ xX]\]\s+/gm, "")
+        .replace(/^\s*[-*+]\s+/gm, "")
+        .replace(/^\s*\d+[.)]\s+/gm, "")
+        .replace(/^\s*([-*_]\s*){3,}$/gm, "")
+        .replace(/<\/?[A-Za-z][^>]*>/g, "");
+      out = out
+        .replace(/(\*\*|__)([^\n]*?)\1/g, "$2")
+        .replace(/(?<![\w*])([*_])([^\n*_]+?)\1(?![\w*])/g, "$2")
+        .replace(/~~([^\n~]+?)~~/g, "$1");
+      out = out.split(/\r?\n/).map((line) => {
+        if (/^\s*\|.*\|\s*$/.test(line)) {
+          if (/^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(line)) return "";
+          return line.trim().replace(/^\||\|$/g, "").split("|").map((cell) => cell.trim()).join("  ");
+        }
+        return line;
+      }).join("\n");
+      return out.replace(/\n{3,}/g, "\n\n").trim();
+    }],
+    "csv-json": ["Turned the CSV into JSON.", (text) => {
+      const raw = text.trim();
+      if (!raw) throw new Error("paste some CSV with a header row first");
+      const firstLine = raw.split(/\r?\n/)[0];
+      const delimiter = firstLine.includes("\t") ? "\t" : firstLine.includes(";") && !firstLine.includes(",") ? ";" : ",";
+      const rows = [];
+      let row = [], field = "", quoted = false;
+      for (let i = 0; i < raw.length; i += 1) {
+        const ch = raw[i];
+        if (quoted) {
+          if (ch === '"') {
+            if (raw[i + 1] === '"') { field += '"'; i += 1; } else quoted = false;
+          } else field += ch;
+        } else if (ch === '"' && field === "") quoted = true;
+        else if (ch === delimiter) { row.push(field); field = ""; }
+        else if (ch === "\n" || ch === "\r") {
+          if (ch === "\r" && raw[i + 1] === "\n") i += 1;
+          row.push(field); field = "";
+          if (row.some((value) => value !== "")) rows.push(row);
+          row = [];
+        } else field += ch;
+      }
+      if (quoted) throw new Error("there is an unclosed quote in the CSV");
+      if (field !== "" || row.length) { row.push(field); if (row.some((value) => value !== "")) rows.push(row); }
+      if (!rows.length) throw new Error("there is no CSV to turn into JSON");
+      const headers = [];
+      rows[0].forEach((value, i) => {
+        const base = String(value || "").trim() || `column${i + 1}`;
+        let name = base, n = 2;
+        while (headers.some((header) => header.toLowerCase() === name.toLowerCase())) { name = `${base}_${n}`; n += 1; }
+        headers.push(name);
+      });
+      const records = rows.slice(1).map((values) => {
+        const record = {};
+        headers.forEach((header, i) => { record[header] = values[i] !== undefined ? values[i] : ""; });
+        return record;
+      });
+      return JSON.stringify(records, null, 2);
+    }],
+    "json-csv": ["Turned the JSON into CSV.", (text) => {
+      let data;
+      try { data = JSON.parse(text); } catch (error) { throw new Error(`that is not valid JSON (${error.message})`); }
+      const cell = (value) => {
+        if (value === null || value === undefined) return "";
+        const out = typeof value === "object" ? JSON.stringify(value) : String(value);
+        return /[",\r\n]/.test(out) ? `"${out.replace(/"/g, '""')}"` : out;
+      };
+      let header, rows;
+      if (Array.isArray(data)) {
+        if (!data.length) throw new Error("there is no JSON data to turn into CSV");
+        if (Array.isArray(data[0])) {
+          header = data[0].map((value) => String(value));
+          rows = data.slice(1).map((values) => header.map((_, i) => values[i]));
+        } else if (data.every((item) => item && typeof item === "object" && !Array.isArray(item))) {
+          const columns = [], seen = new Set();
+          data.forEach((item) => Object.keys(item).forEach((key) => { if (!seen.has(key)) { seen.add(key); columns.push(key); } }));
+          header = columns;
+          rows = data.map((item) => columns.map((key) => item[key]));
+        } else throw new Error("use a JSON array of objects or an array of rows");
+      } else if (data && typeof data === "object") {
+        header = Object.keys(data);
+        rows = [header.map((key) => data[key])];
+      } else throw new Error("use a JSON array of objects or an array of rows");
+      return [header.map(cell).join(","), ...rows.map((values) => values.map(cell).join(","))].join("\n");
+    }],
   };
 
   box.addEventListener("input", stats);

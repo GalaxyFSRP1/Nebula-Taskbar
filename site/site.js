@@ -488,6 +488,47 @@
     });
   });
 
+  // ---- mark guide chapters as read, remember it on this PC, and print
+  const readButtons = every(".chapter-read");
+  if (readButtons.length) {
+    const key = "nebula-guide-read";
+    let marked = new Set();
+    try {
+      const raw = JSON.parse(localStorage.getItem(key) || "[]");
+      if (Array.isArray(raw)) marked = new Set(raw.filter((item) => typeof item === "string"));
+    } catch { marked = new Set(); }
+    const fill = one("#guide-read-fill"), said = one("#guide-progress"), reset = one("#guide-reset");
+    const links = new Map(every(".guide nav a[href^='#']").map((link) => [link.hash.slice(1), link]));
+    const save = () => { try { localStorage.setItem(key, JSON.stringify([...marked])); } catch { /* private mode */ } };
+    const sync = () => {
+      readButtons.forEach((button) => {
+        const id = button.dataset.target || "";
+        const on = marked.has(id);
+        button.setAttribute("aria-pressed", String(on));
+        button.textContent = on ? "Read" : "Mark read";
+        const chapter = button.closest(".part");
+        if (chapter) chapter.classList.toggle("is-read", on);
+        const link = links.get(id);
+        if (link) link.classList.toggle("is-read", on);
+      });
+      const total = readButtons.length;
+      const done = readButtons.filter((button) => marked.has(button.dataset.target || "")).length;
+      if (fill) fill.style.width = `${total ? Math.round(done * 100 / total) : 0}%`;
+      if (said) said.textContent = `${done} of ${total} chapters read`;
+      if (reset) reset.hidden = !done;
+    };
+    readButtons.forEach((button) => button.addEventListener("click", () => {
+      const id = button.dataset.target || "";
+      if (marked.has(id)) marked.delete(id); else marked.add(id);
+      save();
+      sync();
+    }));
+    if (reset) reset.addEventListener("click", () => { marked.clear(); save(); sync(); });
+    const print = one("#guide-print");
+    if (print) print.addEventListener("click", () => window.print());
+    sync();
+  }
+
   // ---- open or close every version on the changes page
   const versions = one(".versions");
   if (versions) {

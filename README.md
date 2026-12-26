@@ -2,7 +2,7 @@
 
 A custom taskbar for **Windows 10, Windows 11 and Linux** in deep blue, violet and crimson, with its own settings, files, notepad, calculator, picture viewer, clock, task manager, search, app drawer and Alt+Tab menu. It updates itself.
 
-**[Website, with every app, a theme maker and wallpapers](https://nebulataskbar.onyqos.com/)** - [Docs](https://nebulataskbar.onyqos.com/docs) - [Playground](https://nebulataskbar.onyqos.com/playground) - [What's new](https://nebulataskbar.onyqos.com/changes)
+**[Website, with every app, a theme maker and wallpapers](https://nebulataskbar.onyqos.com/)** - [Docs](https://docs.nebulataskbar.onyqos.com/) - [Guide](https://guide.nebulataskbar.onyqos.com/) - [Download](https://download.nebulataskbar.onyqos.com/) - [Playground](https://nebulataskbar.onyqos.com/playground) - [What's new](https://nebulataskbar.onyqos.com/changes)
 
 ![The desktop with the taskbar, cards, status panel, routines and task manager](preview-desktop.jpg)
 
@@ -36,7 +36,7 @@ It is the same bar with the same apps, and only for your own account. You need P
 | labwc, river, Wayfire, COSMIC | The bar, windows, apps and popups. For the shortcuts, `nebula keys` shows lines for the settings of your desktop |
 | niri | Everything. The full bar and its popups are native Wayland layer-shell surfaces: anchored above the bar, with pointer and keyboard input, native hover previews, automatic Wayland reconnect and fullscreen hiding. Waybar is optional and never changed by the installer |
 
-Version 13.10 adds Date lab and Gradient lab to Windows and Linux, brings both to the Playground (21 browser demos), grows the text toolbox to 50 tools and the theme set to 66, and adds a searchable docs hub with a new brand logo and logo-branded Discord commit and star embeds. Version 13.9 fixed the Windows configuration error in the Pods widget options and added Number lab and Palette lab on both systems. Version 13.8 fixed popup placement after content height changes and added the Pods widget, popup and app for AirPods through librepods (install the daemon separately; NebulaMapper reads its status file and calls `librepods-ctl`). The Pods widget is in the default Linux bar and the Pods app works on both systems. [Try the Pods panel](https://nebulataskbar.onyqos.com/pods). Full documentation lives at [nebulataskbar.onyqos.com/docs](https://nebulataskbar.onyqos.com/docs).
+Version 13.11 adds Lorem lab to Windows and Linux and the Playground, gives the docs, guide and download pages their own subdomains (docs., guide. and download.nebulataskbar.onyqos.com), and grows the website to 22 browser demos, 60 text tools and 72 themes. The guide now remembers read chapters with a progress bar and prints cleanly, and the docs gain quick search, section links and new subdomain and privacy pages. Version 13.10 added Date lab and Gradient lab, a searchable docs hub, a new brand logo and logo-branded Discord embeds. Version 13.9 fixed the Windows configuration error in the Pods widget options and added Number lab and Palette lab. Version 13.8 fixed popup placement after content height changes and added the Pods widget, popup and app for AirPods through librepods (install the daemon separately; NebulaMapper reads its status file and calls `librepods-ctl`). The Pods widget is in the default Linux bar and the Pods app works on both systems. [Try the Pods panel](https://nebulataskbar.onyqos.com/pods). Full documentation lives at [docs.nebulataskbar.onyqos.com](https://docs.nebulataskbar.onyqos.com/).
 
 Since version 13.2 the niri bar popups are no longer XWayland application windows: they are anchored layer-shell surfaces painted from the same Qt widgets, with text input, Tab focus and Escape, plus deleted-popup and broken-Wayland-connection fixes. Other Wayland desktops still need your reports, please [say so](https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues) if something is wrong. See the [Linux & niri page](https://nebulataskbar.onyqos.com/linux).
 
@@ -61,7 +61,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 ## What you get
 
 - A bar with desktops 1 to 5, weather, live CPU, GPU, memory and disk rings, internet speed, music controls, to-do list, notes, focus timer and more
-- A brighter bar: glowing glass islands, gradient desktop and app buttons, and 66 colour themes (6 new: Starfall, Aurora Ice, Ember Sky, Cyber Lime, Velvet and Horizon)
+- A brighter bar: glowing glass islands, gradient desktop and app buttons, and 72 colour themes (6 new: Citrus, Neon Reef, Blue Hour, Rose Quartz, Solar Flare and Deep Space)
 - Tap the Windows key to search apps, files, every setting and the web, or type `remind 10 min pizza` or `remind every day at 8 pills`
 - Game mode: quiet, fast and awake, with one click or by itself
 - Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown, pictures, quick switches, internet speed, battery, drives, clocks of the world, screen time, last screenshots, time that is over, speed test, habits, the moon, the year in dots, news, rain and air, diary, calm sounds, plans, backup, birthdays and quick texts
@@ -107,6 +107,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Palette lab: color harmonies, tints, shades, contrast checks and CSS variables from one hex color, with a color wheel and saved scheme
 - Date lab: days, weeks, weekdays and business days between dates, calendar gap, moving a date by days, weeks, months or business days, ISO weeks, quarters, leap years and Unix timestamps, with saved dates and copy buttons
 - Gradient lab: two to six stop linear, radial and conic gradients with ten presets, angle control, live preview, random colors, add and remove stops, copy-ready CSS and saved colors
+- Lorem lab: lorem ipsum paragraphs, sentences, words, bullet and numbered lists, plain text or HTML output, up to 50 random v4 UUIDs with uppercase and brace options, saved settings and copy buttons
 - Backup: copies of your folders on another drive, by themselves, with what you changed or deleted kept for a while
 - Plans: boards with lists of cards you drag along, with days, colors and steps
 - Diary: a page for every day and how it was, saved as text files in your Documents
@@ -145,7 +146,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Alt+Tab with live pictures of every window, on all desktops
 - Switch any part of the bar on or off, and save whole setups to go back to
 - Rests while a game fills the screen
-- A theme maker with 66 ready themes. Pick three colors yourself, or take them from your wallpaper
+- A theme maker with 72 ready themes. Pick three colors yourself, or take them from your wallpaper
 - Matching themes for Terminal, VS Code, OBS and browsers
 
 ![Ideas, PDF, Recipes and Tidy](preview-ideas.jpg)
@@ -172,7 +173,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 
 ![All the popups](preview-popups.jpg)
 
-[README.txt](README.txt) explains every button, all the shortcuts, and exactly what it changes on your PC. [CHANGELOG.txt](CHANGELOG.txt) lists what is new. The website has a [Docs hub](https://nebulataskbar.onyqos.com/docs), a [21-demo Playground](https://nebulataskbar.onyqos.com/playground), [50 text tools](https://nebulataskbar.onyqos.com/tools) and [66 themes](https://nebulataskbar.onyqos.com/themes).
+[README.txt](README.txt) explains every button, all the shortcuts, and exactly what it changes on your PC. [CHANGELOG.txt](CHANGELOG.txt) lists what is new. The website has a [Docs hub](https://docs.nebulataskbar.onyqos.com/), a [Guide](https://guide.nebulataskbar.onyqos.com/), a [Download page](https://download.nebulataskbar.onyqos.com/), a [22-demo Playground](https://nebulataskbar.onyqos.com/playground), [60 text tools](https://nebulataskbar.onyqos.com/tools) and [72 themes](https://nebulataskbar.onyqos.com/themes).
 
 ## Credits
 

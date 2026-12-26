@@ -69,6 +69,7 @@ WINDOWS = {
     "palette": ("palette", "PaletteLab"),
     "datelab": ("datelab", "DateLab"),
     "gradient": ("gradient", "GradientLab"),
+    "lorem": ("lorem", "LoremLab"),
     "music": ("music", "Music"),
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),

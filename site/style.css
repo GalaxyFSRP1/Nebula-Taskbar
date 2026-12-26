@@ -309,6 +309,23 @@ kbd { font: 700 14px "Nebula UI", "Segoe UI", sans-serif; color: var(--text); ba
 .chapter-count { font: 700 10px/1 "Nebula UI", "Segoe UI", sans-serif; letter-spacing: .07em; text-transform: uppercase; color: var(--soft); white-space: nowrap; padding: 6px 9px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--b) 30%, var(--line)); background: color-mix(in srgb, var(--b) 8%, transparent); }
 .chapter-copy { font: 700 12px/1 "Nebula UI", "Segoe UI", sans-serif; color: var(--soft); background: none; border: 1px solid transparent; border-radius: 999px; padding: 6px 9px; cursor: pointer; transition: color .2s ease, border-color .2s ease, background .2s ease; }
 .chapter-copy:hover, .chapter-copy:focus-visible { color: var(--text); border-color: color-mix(in srgb, var(--a) 55%, var(--line)); background: color-mix(in srgb, var(--a) 10%, transparent); outline: none; }
+/* 13.11: guide reading progress, read marks and print */
+.guide-read { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed color-mix(in srgb, var(--b) 26%, var(--line)); font-size: 13px; color: var(--soft); }
+.guide-read-bar { flex: 1 1 120px; height: 6px; min-width: 80px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--b) 16%, #0a1024); border: 1px solid color-mix(in srgb, var(--b) 26%, var(--line)); }
+.guide-read-bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--a), var(--b)); transition: width .3s ease; }
+.guide-read button { font: 700 12px/1 "Nebula UI", "Segoe UI", sans-serif; color: var(--soft); background: none; border: 1px solid color-mix(in srgb, var(--b) 28%, var(--line)); border-radius: 999px; padding: 7px 10px; cursor: pointer; transition: color .2s ease, border-color .2s ease, background .2s ease; }
+.guide-read button:hover, .guide-read button:focus-visible { color: var(--text); border-color: color-mix(in srgb, var(--a) 55%, var(--line)); background: color-mix(in srgb, var(--a) 10%, transparent); outline: none; }
+.chapter-read { font: 700 12px/1 "Nebula UI", "Segoe UI", sans-serif; color: var(--soft); background: none; border: 1px solid transparent; border-radius: 999px; padding: 6px 9px; cursor: pointer; transition: color .2s ease, border-color .2s ease, background .2s ease; }
+.chapter-read:hover, .chapter-read:focus-visible { color: var(--text); border-color: color-mix(in srgb, var(--a) 55%, var(--line)); background: color-mix(in srgb, var(--a) 10%, transparent); outline: none; }
+.chapter-read[aria-pressed="true"] { color: #fff; border-color: color-mix(in srgb, var(--a) 60%, var(--line)); background: color-mix(in srgb, var(--a) 26%, transparent); }
+.guide nav a.is-read::after { content: "✓"; margin-left: 7px; color: color-mix(in srgb, var(--a) 72%, #fff); font-weight: 700; }
+.guide .part.is-read > .chapter-top { border-bottom-color: color-mix(in srgb, var(--a) 46%, var(--line)); }
+@media print {
+  header, footer, .guide nav, .seek, .chapter-foot, .chapter-copy, .chapter-read, .guide-read, .guide-hero-shot { display: none !important; }
+  .guide { display: block !important; }
+  .guide-chapters { padding-left: 0 !important; }
+  .guide div.part { break-inside: avoid; }
+}
 .chapter-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 28px; padding-top: 14px; border-top: 1px dashed color-mix(in srgb, var(--b) 26%, var(--line)); font-size: 14px; }
 .chapter-foot a { color: var(--soft); text-decoration: none; border: 1px solid color-mix(in srgb, var(--b) 28%, var(--line)); background: rgb(10 16 36 / .72); border-radius: 999px; padding: 8px 12px; transition: color .2s ease, border-color .2s ease, transform .2s ease; }
 .chapter-foot a:hover { color: var(--text); border-color: color-mix(in srgb, var(--a) 62%, var(--line)); transform: translateY(-1px); }
@@ -765,6 +782,7 @@ header .name:hover::before { transform: rotate(-6deg) scale(1.06); box-shadow: 0
 .play-tabs button[data-play="palette"]::before { content: "\e790"; }
 .play-tabs button[data-play="datelab"]::before { content: "\e787"; }
 .play-tabs button[data-play="gradient"]::before { content: "\e8b9"; }
+.play-tabs button[data-play="lorem"]::before { content: "\e8e9"; }
 .play-tabs button[data-play="theme"]::before { content: "\e790"; }
 .play-tabs button:hover { color: var(--text); background: color-mix(in srgb, var(--b) 16%, transparent); transform: none; box-shadow: none; border-color: transparent; }
 .play-tabs button[aria-selected="true"] { color: #fff; background: linear-gradient(100deg, color-mix(in srgb, var(--a) 30%, #0d1530), color-mix(in srgb, var(--b) 34%, #0d1530)); border-color: color-mix(in srgb, var(--a) 55%, var(--line)); box-shadow: 0 10px 26px -18px color-mix(in srgb, var(--b) 95%, transparent), inset 0 1px 0 rgb(255 255 255 / .08); }
@@ -981,6 +999,10 @@ footer p { margin-top: 0; }
   .try-date .unit-row > input[type="date"] { flex: 1 1 130px; }
   .try-gradient .unit-row > input[type="text"] { flex: 1 1 160px; }
 }
+/* 13.11: Lorem lab demo */
+.try-lorem .unit-row > input[type="number"] { flex: 0 0 96px; }
+.try-lorem .rx-list { max-height: 220px; white-space: pre-wrap; overflow: auto; }
+.try-lorem .rx-list.lr-uuid { max-height: 130px; white-space: pre; overflow: auto; }
 
 /* 13.10: the docs hub */
 .docs-search { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 26px 0 0; }
@@ -1004,6 +1026,8 @@ footer p { margin-top: 0; }
 .doc-part { padding: 26px 28px; border-radius: 18px; border: 1px solid transparent; background: linear-gradient(165deg, rgb(17 25 54 / .9), rgb(7 11 26 / .92)) padding-box, linear-gradient(135deg, color-mix(in srgb, var(--a) 46%, var(--line)), var(--line) 44%, color-mix(in srgb, var(--c) 38%, var(--line))) border-box; box-shadow: 0 20px 44px -34px rgb(0 0 0 / .9); scroll-margin-top: 86px; }
 .doc-part > .eyebrow { margin: 0 0 8px; font: 700 11px/1 "Nebula UI", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--a) 70%, var(--soft)); }
 .doc-part h2 { font-size: clamp(24px, 2.7vw, 33px); margin: 0 0 10px; }
+.doc-link { font: 700 11px/1 "Nebula UI", "Segoe UI", sans-serif; color: var(--soft); background: none; border: 1px solid color-mix(in srgb, var(--b) 28%, var(--line)); border-radius: 999px; padding: 5px 8px; margin-left: 8px; vertical-align: middle; cursor: pointer; transition: color .2s ease, border-color .2s ease, background .2s ease; }
+.doc-link:hover, .doc-link:focus-visible { color: var(--text); border-color: color-mix(in srgb, var(--a) 55%, var(--line)); background: color-mix(in srgb, var(--a) 10%, transparent); outline: none; }
 .doc-part h3 { margin: 22px 0 10px; color: var(--text); font-size: 17px; }
 .doc-part p { max-width: none; }
 .doc-part p:last-child, .doc-part ul:last-child { margin-bottom: 0; }

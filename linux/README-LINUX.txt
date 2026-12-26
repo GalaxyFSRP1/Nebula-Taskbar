@@ -127,10 +127,12 @@ PODS AND AIRPODS
   so YASB on Windows accepts the file). Run nebula bar pods to open it from a terminal.
   The Pods app is in the Tools group and the search (type pods or airpods) on Windows and
   Linux. Full notes: https://nebulataskbar.onyqos.com/pods
-  Number lab, Palette lab, Date lab and Gradient lab (added in 13.9 and 13.10) work the
-  same on Linux and Windows and are in the Tools group and the search; the website
-  Playground has browser versions. The full manual is at
-  https://nebulataskbar.onyqos.com/docs
+  Number lab, Palette lab, Date lab, Gradient lab and Lorem lab (added in 13.9, 13.10
+  and 13.11) work the same on Linux and Windows and are in the Tools group and the
+  search; the website Playground has browser versions. The full manual is at
+  https://docs.nebulataskbar.onyqos.com/ (or https://nebulataskbar.onyqos.com/docs),
+  the step-by-step guide at https://guide.nebulataskbar.onyqos.com/ and downloads at
+  https://download.nebulataskbar.onyqos.com/
 
 IN A TERMINAL
   nebula             starts the bar
