@@ -23,13 +23,13 @@
 <meta name="twitter:description" content="Every version, the newest first.">
 <meta name="twitter:image" content="https://nebulataskbar.onyqos.com/preview-desktop.jpg">
 <meta name="twitter:image:alt" content="NebulaMapper Taskbar with the taskbar, desktop cards and apps">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nebulataskbar.onyqos.com/#website","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","description":"NebulaMapper Taskbar - a fast, private taskbar and 92 apps and tools for Windows and Linux.","inLanguage":"en","logo":"https://nebulataskbar.onyqos.com/site/logo.png"},{"@type":"SoftwareApplication","@id":"https://nebulataskbar.onyqos.com/#app","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","image":"https://nebulataskbar.onyqos.com/preview-desktop.jpg","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, Linux","description":"A fast, private taskbar and 92 useful apps and tools for Windows 10, 11 and Linux.","softwareVersion":"13.12","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nebulataskbar.onyqos.com/#website","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","description":"NebulaMapper Taskbar - a fast, private taskbar and 93 apps and tools for Windows and Linux.","inLanguage":"en","logo":"https://nebulataskbar.onyqos.com/site/logo.png"},{"@type":"SoftwareApplication","@id":"https://nebulataskbar.onyqos.com/#app","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","image":"https://nebulataskbar.onyqos.com/preview-desktop.jpg","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, Linux","description":"A fast, private taskbar and 93 useful apps and tools for Windows 10, 11 and Linux.","softwareVersion":"13.13","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 <!-- /nebula:head -->
 <link rel="icon" href="site/icon.png">
 <link rel="apple-touch-icon" href="site/apple-touch-icon.png">
 <link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="site/ui.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site/style.css?v=b87f070fbb">
+<link rel="stylesheet" href="site/style.css?v=18594f73f3">
 </head>
 <body>
 <a class="skip" href="#main">Go to the text</a>
@@ -55,10 +55,11 @@
 <h1>What's new</h1>
 <p>Every version, the newest first.</p>
 
-<div class="changes-hero rise"><div><p class="eyebrow">Release notes</p><h2>Version 13.12, the newest</h2><p>Every release, newest first, with plain notes on what changed in the bar, the apps and this website. 7 changes in the newest version, 487 in 52 releases.</p><div class="go"><a class="main" href="download.html">Download the newest version</a><a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases">Releases on GitHub</a></div></div></div>
+<div class="changes-hero rise"><div><p class="eyebrow">Release notes</p><h2>Version 13.13, the newest</h2><p>Every release, newest first, with plain notes on what changed in the bar, the apps and this website. 16 changes in the newest version, 503 in 53 releases.</p><div class="go"><a class="main" href="download.html">Download the newest version</a><a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases">Releases on GitHub</a></div></div></div>
 <div class="guide versions"><nav aria-label="Versions">
 <p class="nav-title">Versions</p>
 <p class="seek" hidden><input type="search" placeholder="Find a change" aria-label="Find a change"><span role="status"></span></p>
+<a href="#v13.13">13.13</a>
 <a href="#v13.12">13.12</a>
 <a href="#v13.11">13.11</a>
 <a href="#v13.10">13.10</a>
@@ -112,7 +113,42 @@
 <a href="#v2.0">2.0</a>
 <a href="#v1.0">1.0</a>
 </nav><div class="versions-list">
-<details class="part change" id="v13.12" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.12</h2><span class="ver-badge">Newest</span><span class="ver-meta">7 changes</span></summary>
+<details class="part change" id="v13.13" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.13</h2><span class="ver-badge">Newest</span><span class="ver-meta">16 changes</span></summary>
+<div class="change-body">
+<p class="ver-lead">The taskbar now hides itself in full-screen apps on Windows so every click reaches the app, Chance lab arrives as a real app on Windows and Linux, and the website gains Data lab, twelve more text tools, six themes and a refreshed look at 13.13.</p>
+<h3>Windows and full screen</h3>
+<ul>
+<li><strong>Full-screen fix</strong>: the Windows bar now checks visible top-level windows four times a second. When a window covers a whole monitor (an F11 page, a borderless game, a browser full-screen video or a shell-hosted app), the bar on that monitor hides itself, so it no longer sits over the app or swallows clicks near the bottom edge. As soon as that window closes, minimises or stops covering the screen, the bar comes back on its own. The check uses DWM extended frame bounds, ignores cloaked, minimised and own-process windows, and runs in the patched bar manager.</li>
+<li><strong>Works without notification</strong>: the old AppBar full-screen notification misses F11, borderless games and some browser full-screen apps, so the new check polls actual window bounds instead of relying on Windows telling it about a full-screen app.</li>
+<li><strong>Hide the bar in full-screen apps switch</strong>: Settings &gt; The bar &gt; Full screen on Windows now toggles <code>hide_on_fullscreen</code> in <code>config.yaml</code> directly, defaulting to on, with a clear description of how it stops the bar blocking clicks.</li>
+<li><strong>Config</strong>: <code>hide_on_fullscreen: true</code> stays in the default <code>window_flags</code> block and the toggle edits it in place.</li>
+</ul>
+<h3>New apps</h3>
+<ul>
+<li><strong>Chance lab</strong> (<code>chance</code>): a new desktop app on Windows and Linux. Roll 1 to 20 dice with 4, 6, 8, 10, 12, 20 or 100 sides plus a modifier from -50 to 50 and see every die, the modifier and the total. Flip 1 to 20 coins with a heads and tails count, draw a whole number in a range with both ends included, pick one line from a list, shuffle lines without dropping any, or make a random hex color with its rgb parts and a live swatch. Copy the newest result or the whole history, clear it, and it remembers your settings and the last 40 results. Registered in All our apps, bar search, <code>nebula:chance</code>, the Ctrl+Alt+Shift+6 shortcut, Windows hub kinds, Start menu shortcuts, the Linux help and the patch mirrors, with a new gradient-tile icon.</li>
+</ul>
+<h3>Website and Playground</h3>
+<ul>
+<li><strong>Data lab demo</strong>: a new Playground tab tidies or shrinks JSON, encodes and decodes Base64 and link text, and reads the header and payload of a JWT token. All of it runs in the browser tab, so the Playground now has 24 demos.</li>
+<li><strong>Text tools</strong>: twelve new one-click tools - alternating case, split camelCase and PascalCase into words, duplicate every line, make a bullet list, remove web links, remove email addresses, sort words by length, add up the numbers, remove trailing spaces, remove invisible characters, text to hex bytes and hex bytes to text - for 72 tools in total.</li>
+<li><strong>Themes</strong>: six new colour themes - Paper Lantern, Sea Glass, Purple Rain, Mango, Midnight Mint and Cinder - for 78 themes in total.</li>
+<li><strong>Home page and docs</strong>: refreshed for 13.13 with new highlights for the full-screen fix and Chance lab app, a new What 13.13 added section, updated counts (93 apps, 24 demos, 72 tools, 78 themes), a 32-chapter guide and a version and changelog refresh across Download, Linux and Pods.</li>
+</ul>
+<h3>Guide</h3>
+<ul>
+<li>Added a CHANCE LAB chapter and an entry in THE APPS, plus a FULL SCREEN AND THE BAR chapter explaining how the bar gets out of the way of full-screen apps, the new Settings switch and the <code>hide_on_fullscreen</code> option.</li>
+<li>Updated the bar chapter and Settings notes to mention full-screen hiding.</li>
+</ul>
+<h3>Under the hood</h3>
+<ul>
+<li>New <code>core.utils.nebula_fullscreen</code> Windows module exposes <code>EXCLUDED_CLASSES</code>, <code>monitor_of_window</code>, <code>is_window_covering_monitor</code> and <code>fullscreen_monitors</code>, setting ctypes argument types for every Win32 and DWM call and returning an empty set on other systems.</li>
+<li><code>files/patch/source/core.bar_manager.py</code> and its compiled <code>core.bar_manager.pyc</code> add a 200 ms QTimer that hides and restores bars by monitor, cleans up on reload and stop, and falls back to the bar's own window when no monitor handle is available.</li>
+<li><code>nebula_apps.chance.py</code>, <code>nebula_apps.allapps.py</code>, <code>nebula_apps.hub.py</code>, <code>nebula_apps.pages.py</code>, <code>nebula_apps.choices.py</code>, <code>nebula_apps.themes.py</code> and <code>core.utils.nebula_search.py</code> keep byte-identical mirrors in the Windows patch bundle.</li>
+<li>Offscreen test suite extended with Chance lab pure-function and window checks, saved-state checks, copy buttons, the new Settings helpers and the 93-app registry.</li>
+<li>Added a new gradient-tile <code>app-chance.ico</code> icon and updated the app list, examples and shortcut hints.</li>
+</ul>
+</div></details>
+<details class="part change" id="v13.12" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.12</h2><span class="ver-meta">7 changes</span></summary>
 <div class="change-body">
 <p class="ver-lead">The docs, guide and download subdomains become true single-page sites with one Home button, Chance lab joins the Playground, and the guide gains Mark all read.</p>
 <h3>Website and subdomains</h3>
@@ -154,7 +190,7 @@
 <li>Added <code>_worker.js</code> to the publish keep-list and <code>.assetsignore</code>, so the Worker deploys with the site but is not uploaded as a public asset.</li>
 </ul>
 </div></details>
-<details class="part change" id="v13.10" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.10</h2><span class="ver-meta">13 changes</span></summary>
+<details class="part change" id="v13.10"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.10</h2><span class="ver-meta">13 changes</span></summary>
 <div class="change-body">
 <p class="ver-lead">Date lab and Gradient lab arrive on Windows and Linux, the website gets its own docs hub and brand logo, and six themes, nine text tools and two browser demos join the collection.</p>
 <h3>New apps</h3>
@@ -1228,8 +1264,8 @@
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
 <dialog class="viewer" aria-label="Picture"><img alt=""><div><button type="button" data-step="-1">Back</button><p aria-live="polite"></p><button type="button" data-step="1">Next</button><button type="button" data-step="0">Close</button></div></dialog>
-<script src="site/maintenance.js?v=b87f070fbb"></script>
-<script src="site/site.js?v=b87f070fbb"></script>
+<script src="site/maintenance.js?v=18594f73f3"></script>
+<script src="site/site.js?v=18594f73f3"></script>
 </body>
 </html>
 
