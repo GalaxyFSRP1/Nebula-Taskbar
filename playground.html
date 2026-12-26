@@ -16,7 +16,7 @@
 <link rel="icon" href="site/icon.png">
 <link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="site/ui.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site/style.css?v=6ff213204d">
+<link rel="stylesheet" href="site/style.css?v=6fb0359a16">
 </head>
 <body>
 <a class="skip" href="#main">Go to the text</a>
@@ -40,12 +40,12 @@
 <section class="pagehead"><div class="wide">
 <p class="eyebrow">Playground</p>
 <h1>Try it right here</h1>
-<p class="lead">Small browser versions of the apps, so you can play before you install anything. Try Regex lab, Markdown lab, a typing test, Pick one, Units, Rename files, Checksums, Speed reader and the theme lab. Everything on this page runs on your own PC: nothing you type, pick or drop leaves it, and nothing is saved after you close the tab.</p>
+<p class="lead">Small browser versions of the apps, so you can play before you install anything. Try Regex lab, Markdown lab, a typing test, Cron lab, Subnet lab, Pick one, Units, Rename files, Checksums, Speed reader and the theme lab. Everything on this page runs on your own PC: nothing you type, pick or drop leaves it, and nothing is saved after you close the tab.</p>
 <!-- nebula:version -->
-<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 13.4</p>
+<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 13.5</p>
 <!-- /nebula:version -->
 <ul class="stats rise">
-<li><b>9</b><span>demos to try without installing</span></li>
+<li><b>11</b><span>demos to try without installing</span></li>
 <li><b>0</b><span>uploads. Everything stays in this tab</span></li>
 <li><b>1</b><span>click on any tab to switch</span></li>
 <li><b>0</b><span>cost, accounts or ads</span></li>
@@ -62,6 +62,8 @@
 <button type="button" role="tab" id="tab-regex" aria-controls="play-regex" aria-selected="false" data-play="regex">Regex lab</button>
 <button type="button" role="tab" id="tab-markdown" aria-controls="play-markdown" aria-selected="false" data-play="markdown">Markdown lab</button>
 <button type="button" role="tab" id="tab-typing" aria-controls="play-typing" aria-selected="false" data-play="typing">Typing test</button>
+<button type="button" role="tab" id="tab-cron" aria-controls="play-cron" aria-selected="false" data-play="cron">Cron lab</button>
+<button type="button" role="tab" id="tab-subnet" aria-controls="play-subnet" aria-selected="false" data-play="subnet">Subnet lab</button>
 <button type="button" role="tab" id="tab-theme" aria-controls="play-theme" aria-selected="false" data-play="theme">Theme lab</button>
 </div>
 
@@ -276,6 +278,62 @@ console.log("Hello from Markdown lab");
 </div>
 </div>
 
+<div class="play-panel" id="play-cron" role="tabpanel" aria-labelledby="tab-cron" hidden>
+<h2>Cron lab</h2>
+<div class="two">
+<div><h3>When does this schedule run?</h3><p>Type a five-field cron schedule and read it in plain words, with the next run times below. It understands steps, ranges, lists, month and weekday names, shortcuts like <code>@daily</code>, and the usual rule that a day of month and a day of week mean either one. The Cron lab app also keeps your last schedule and copies the times.</p></div>
+<div class="try-units try-cron">
+<div class="unit-row">
+<input type="text" id="cr-input" value="*/15 9-17 * * 1-5" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Cron schedule">
+<select id="cr-preset" aria-label="Cron example">
+<option value="">Examples</option>
+<option value="*/5 * * * *">Every 5 minutes</option>
+<option value="0 * * * *">Every hour, on the hour</option>
+<option value="0 9 * * 1-5">Weekdays at 09:00</option>
+<option value="30 8 * * 1">Monday at 08:30</option>
+<option value="0 0 1 * *">First day of every month</option>
+<option value="*/15 9-17 * * 1-5">Every 15 minutes, 9 to 5</option>
+<option value="0 12 * * 0">Every Sunday at noon</option>
+<option value="0 0 1 1 *">New Year's Day</option>
+</select>
+</div>
+<p class="pick-out" id="cr-desc" role="status" aria-live="polite">Every 15 minutes, from 09:00 to 17:00 on weekdays</p>
+<pre class="rx-list" id="cr-next" aria-label="Next run times"></pre>
+<div class="row"><button type="button" id="cr-copy">Copy next runs</button></div>
+<p class="small" id="cr-said" role="status" aria-live="polite">The next five runs are listed above. Nothing leaves this tab.</p>
+</div>
+</div>
+</div>
+
+<div class="play-panel" id="play-subnet" role="tabpanel" aria-labelledby="tab-subnet" hidden>
+<h2>Subnet lab</h2>
+<div class="two">
+<div><h3>Masks, hosts and smaller networks</h3><p>Type an IPv4 address with a prefix or a netmask, and see the network, broadcast address, host range and usable hosts. Pick a smaller prefix to split it into equal subnets. The Subnet lab app does the same on your desktop and copies the facts or the subnet list.</p></div>
+<div class="try-units try-subnet">
+<div class="unit-row">
+<input type="text" id="sn-input" value="192.168.1.10/24" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="IPv4 address with prefix or netmask">
+<select id="sn-preset" aria-label="Network example">
+<option value="">Examples</option>
+<option value="192.168.1.10/24">Home network 192.168.1.10/24</option>
+<option value="10.0.0.0/8">Office 10.0.0.0/8</option>
+<option value="172.16.5.0/28">Small office 172.16.5.0/28</option>
+<option value="10.0.0.0/30">Point to point 10.0.0.0/30</option>
+<option value="8.8.8.8/32">One PC 8.8.8.8/32</option>
+<option value="93.184.216.34/24">Public web server 93.184.216.34/24</option>
+</select>
+</div>
+<div class="unit-row">
+<select id="sn-prefix" aria-label="Split into prefix size"><option value="/26" selected>/26</option></select>
+<button type="button" id="sn-copy">Copy details</button>
+</div>
+<p class="pick-out" id="sn-head" role="status" aria-live="polite">192.168.1.0/24 - 254 usable hosts</p>
+<pre class="rx-list" id="sn-details" aria-label="Network details"></pre>
+<pre class="rx-list" id="sn-parts" aria-label="Smaller subnets"></pre>
+<p class="small" id="sn-said" role="status" aria-live="polite">Nothing leaves this tab.</p>
+</div>
+</div>
+</div>
+
 <div class="play-panel" id="play-theme" role="tabpanel" aria-labelledby="tab-theme" hidden>
 <h2>Theme lab</h2>
 <div class="two">
@@ -300,8 +358,8 @@ console.log("Hello from Markdown lab");
 <section><div class="wide">
 <div class="banner rise">
 <h2>Need words counted, sorted or hashed?</h2>
-<p>The Text tools page has live counts, letter case, sorting, duplicates, find and replace, Base64, links, JSON, letter frequencies and SHA hashes. Everything runs in your tab.</p>
-<div class="go"><a class="main" href="tools.html">Open Text tools</a><a href="apps.html">See all 80 apps</a></div>
+<p>The Text tools page has live counts, letter case, sorting, duplicates, find and replace, Base64, links, JSON, IPv4 and CIDR extraction, letter frequencies and SHA hashes. Everything runs in your tab.</p>
+<div class="go"><a class="main" href="tools.html">Open Text tools</a><a href="apps.html">See all 82 apps</a></div>
 </div>
 </div></section>
 </main>
@@ -320,9 +378,9 @@ console.log("Hello from Markdown lab");
 </nav>
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
-<script src="site/maintenance.js?v=6ff213204d"></script>
-<script src="site/markdown.js?v=6ff213204d"></script>
-<script src="site/site.js?v=6ff213204d"></script>
-<script src="site/playground.js?v=6ff213204d"></script>
+<script src="site/maintenance.js?v=6fb0359a16"></script>
+<script src="site/markdown.js?v=6fb0359a16"></script>
+<script src="site/site.js?v=6fb0359a16"></script>
+<script src="site/playground.js?v=6fb0359a16"></script>
 </body>
 </html>

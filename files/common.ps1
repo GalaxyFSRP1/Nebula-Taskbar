@@ -110,6 +110,7 @@ $AppsList  = [ordered]@{
     'Nebula Focus Timer' = 'focus'; 'Nebula Shred Files' = 'shred'; 'Nebula Speed Reader' = 'reader'
     'Nebula Regex Lab' = 'regex'; 'Nebula Data Lab' = 'data'
     'Nebula Markdown Lab' = 'markdown'; 'Nebula Typing Test' = 'typing'
+    'Nebula Cron Lab' = 'cron'; 'Nebula Subnet Lab' = 'subnet'
     'Nebula To-do' = 'todo'; 'Nebula Weather' = 'weather'; 'Nebula News' = 'news'
 }
 

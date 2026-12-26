@@ -124,6 +124,23 @@
       if (!found.length) throw new Error("there are no numbers in the text");
       return found.join("\n");
     }],
+    "sort-numbers": ["Sorted the numbers from smallest to largest.", (text) => {
+      const found = (text.match(/-?\d+(?:[.,]\d+)?/g) || []).map((raw) => ({ raw, value: Number(raw.replace(",", ".")) }));
+      if (!found.length) throw new Error("there are no numbers to sort");
+      return found.sort((a, b) => a.value - b.value).map((one) => one.raw).join("\n");
+    }],
+    "extract-ips": ["Kept only the IPv4 addresses.", (text) => {
+      const ok = (address) => address.split(".").every((part) => Number(part) <= 255);
+      const found = [...new Set((text.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g) || []).filter(ok))];
+      if (!found.length) throw new Error("there are no IPv4 addresses in the text");
+      return found.join("\n");
+    }],
+    "extract-cidrs": ["Kept only the CIDR ranges.", (text) => {
+      const ok = (cidr) => cidr.split("/")[0].split(".").every((part) => Number(part) <= 255);
+      const found = [...new Set((text.match(/\b(?:\d{1,3}\.){3}\d{1,3}\/(?:[0-9]|[12][0-9]|3[0-2])\b/g) || []).filter(ok))];
+      if (!found.length) throw new Error("there are no CIDR ranges like 192.168.1.0/24 in the text");
+      return found.join("\n");
+    }],
     "strip-punctuation": ["Removed punctuation.", (text) => text.replace(/\p{P}/gu, "")],
     rot13: ["Turned every letter 13 places around.", (text) => text.replace(/[A-Za-z]/g, (letter) => {
       const base = letter <= "Z" ? 65 : 97;

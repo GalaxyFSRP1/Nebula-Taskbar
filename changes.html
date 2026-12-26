@@ -16,7 +16,7 @@
 <link rel="icon" href="site/icon.png">
 <link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="site/ui.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site/style.css?v=6ff213204d">
+<link rel="stylesheet" href="site/style.css?v=6fb0359a16">
 </head>
 <body>
 <a class="skip" href="#main">Go to the text</a>
@@ -42,6 +42,7 @@
 
 <div class="guide versions"><nav aria-label="Versions">
 <p class="seek" hidden><input type="search" placeholder="Find a change" aria-label="Find a change"><span role="status"></span></p>
+<a href="#v13.5">13.5</a>
 <a href="#v13.4">13.4</a>
 <a href="#v13.3">13.3</a>
 <a href="#v13.2">13.2</a>
@@ -86,6 +87,15 @@
 <a href="#v2.0">2.0</a>
 <a href="#v1.0">1.0</a>
 </nav><div>
+<details class="part" id="v13.5" open><summary><h2>Version 13.5</h2></summary>
+<ul>
+<li>New app: Cron lab. Type a five-field cron schedule and read it in plain words, with steps, ranges, lists, month and weekday names, shortcuts like @daily, the day-of-month or day-of-week rule, and the next five run times. Copy the expression or the times, drop a schedule text file, and it remembers your last schedule. Type cron lab or cron in the search. Available on both Windows and Linux.</li>
+<li>New app: Subnet lab. Type an IPv4 address with a prefix or a netmask and see the network, netmask, wildcard, broadcast, first and last host, usable hosts, class and type. Pick a smaller prefix to split it into equal subnets, copy the network, the facts or the subnet list, drop an address text file, and it remembers what you typed. Type subnet lab or subnet in the search. Available on both Windows and Linux.</li>
+<li>Website: Playground gains two more browser demos - Cron lab with plain-English descriptions and the next five runs, and Subnet lab with network facts and subnet splitting - for 11 demos in all.</li>
+<li>Website: Text tools gains three more one-click tools - sort numbers, keep only IPv4 addresses and keep only CIDR ranges - for 36 tools in all, with updated counts and descriptions.</li>
+<li>Website: new app cards, highlights, guide sections, All our apps tiles, site search entries, sitemap and Windows icons for Cron lab and Subnet lab; the homepage, Features, Apps, Playground, Tools, Download and site generator copy now cover 82 apps and tools, 11 Playground demos and 36 text tools.</li>
+</ul>
+</details>
 <details class="part" id="v13.4" open><summary><h2>Version 13.4</h2></summary>
 <ul>
 <li>New app: Markdown lab. Write Markdown on the left and see the page on the right as you type, with headings, bold and italic, lists, task lists, quotes, tables, code blocks and links. Raw HTML always stays as text and only safe http, https, mailto, anchor and relative links become clickable. Open or save .md files, copy the rendered HTML or the preview as plain text, drop a text file on the window, and it remembers what you wrote. Type markdown lab or markdown in the search. Available on both Windows and Linux.</li>
@@ -107,7 +117,7 @@
 <li>Website: new app cards, highlights, guide sections, All our apps tiles, site search entries, sitemap and Windows icons for Regex lab and Data lab; the homepage, Features, Apps, Playground, Download and site generator copy now cover 78 apps and tools, 32 text tools and 7 Playground demos.</li>
 </ul>
 </details>
-<details class="part" id="v13.2" open><summary><h2>Version 13.2</h2></summary>
+<details class="part" id="v13.2"><summary><h2>Version 13.2</h2></summary>
 <ul>
 <li>Linux / niri: fixed deleted Qt popup references. Every popup access checks sip.isdeleted first, closing clears the global reference only through its own token, the QObject destroyed signal cleans up safely, and the native popup surface is released too. Repeatedly opening and closing tray, volume and other popups, deleting a popup while it is open, and `nebula bar volume right` no longer raise &quot;wrapped C/C++ object of type Tray has been deleted&quot;.</li>
 <li>Linux / niri: fixed BrokenPipeError on the Wayland connection and the causes behind it. All wire writes are serialized, every request checks for a closed socket and for objects already destroyed, buffer and layer-surface destruction happens once and never after a dead socket, strip layers and buffers are cleaned up on output removal and resize, and wl_display.error is recorded with the object and message that caused it. If the compositor still closes the connection, the bar reconnects with backoff and restores its bars, popups and room.</li>
@@ -988,7 +998,7 @@
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
 <dialog class="viewer" aria-label="Picture"><img alt=""><div><button type="button" data-step="-1">Back</button><p aria-live="polite"></p><button type="button" data-step="1">Next</button><button type="button" data-step="0">Close</button></div></dialog>
-<script src="site/maintenance.js?v=6ff213204d"></script>
-<script src="site/site.js?v=6ff213204d"></script>
+<script src="site/maintenance.js?v=6fb0359a16"></script>
+<script src="site/site.js?v=6fb0359a16"></script>
 </body>
 </html>

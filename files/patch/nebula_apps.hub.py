@@ -58,6 +58,8 @@ WINDOWS = {
     "data": ("data", "DataLab"),
     "markdown": ("markdown", "MarkdownLab"),
     "typing": ("typing", "TypingTest"),
+    "cron": ("cron", "CronLab"),
+    "subnet": ("subnet", "SubnetLab"),
     "music": ("music", "Music"),
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),

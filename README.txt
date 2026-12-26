@@ -183,6 +183,18 @@ THE APPS (star menu, Start menu, or the shortcut)
                    marked as you go, words per minute and accuracy update live, and
                    your best score for each length is kept. Type typing test or
                    typing in the search of the bar
+  Cron lab         Reads a five-field cron schedule and explains it in plain words,
+                   with steps, ranges, lists, month and weekday names, shortcuts
+                   like @daily, the day-of-month or day-of-week rule and the next
+                   five runs. Copy the expression or the times, drop a schedule
+                   text file, and your last schedule is kept. Type cron lab or
+                   cron in the search of the bar
+  Subnet lab       Works out an IPv4 network from an address with a prefix or a
+                   netmask: the network, netmask, wildcard, broadcast, first and
+                   last host, usable hosts, class and type. Pick a smaller prefix
+                   to split it into equal subnets, then copy the network, the
+                   facts or the subnet list. Drop an address text file. Type
+                   subnet lab or subnet in the search of the bar
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below

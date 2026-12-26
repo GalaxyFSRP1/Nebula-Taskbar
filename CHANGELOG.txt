@@ -1,6 +1,12 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+13.5
+- New app: Cron lab. Type a five-field cron schedule and read it in plain words, with steps, ranges, lists, month and weekday names, shortcuts like @daily, the day-of-month or day-of-week rule, and the next five run times. Copy the expression or the times, drop a schedule text file, and it remembers your last schedule. Type cron lab or cron in the search. Available on both Windows and Linux.
+- New app: Subnet lab. Type an IPv4 address with a prefix or a netmask and see the network, netmask, wildcard, broadcast, first and last host, usable hosts, class and type. Pick a smaller prefix to split it into equal subnets, copy the network, the facts or the subnet list, drop an address text file, and it remembers what you typed. Type subnet lab or subnet in the search. Available on both Windows and Linux.
+- Website: Playground gains two more browser demos - Cron lab with plain-English descriptions and the next five runs, and Subnet lab with network facts and subnet splitting - for 11 demos in all.
+- Website: Text tools gains three more one-click tools - sort numbers, keep only IPv4 addresses and keep only CIDR ranges - for 36 tools in all, with updated counts and descriptions.
+- Website: new app cards, highlights, guide sections, All our apps tiles, site search entries, sitemap and Windows icons for Cron lab and Subnet lab; the homepage, Features, Apps, Playground, Tools, Download and site generator copy now cover 82 apps and tools, 11 Playground demos and 36 text tools.
 13.4
 - New app: Markdown lab. Write Markdown on the left and see the page on the right as you type, with headings, bold and italic, lists, task lists, quotes, tables, code blocks and links. Raw HTML always stays as text and only safe http, https, mailto, anchor and relative links become clickable. Open or save .md files, copy the rendered HTML or the preview as plain text, drop a text file on the window, and it remembers what you wrote. Type markdown lab or markdown in the search. Available on both Windows and Linux.
 - New app: Typing test. Type the words on screen for 15, 30 or 60 seconds with mistakes marked as you go, live words per minute and accuracy, and your best score for each length saved. Type typing test or typing in the search. Available on both Windows and Linux.

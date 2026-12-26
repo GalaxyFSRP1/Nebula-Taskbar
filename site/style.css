@@ -693,6 +693,8 @@ header .name:hover::before { transform: rotate(-6deg) scale(1.06); box-shadow: 0
 .play-tabs button[data-play="regex"]::before { content: "\e8ab"; }
 .play-tabs button[data-play="markdown"]::before { content: "\e8a5"; }
 .play-tabs button[data-play="typing"]::before { content: "\e765"; }
+.play-tabs button[data-play="cron"]::before { content: "\e823"; }
+.play-tabs button[data-play="subnet"]::before { content: "\e774"; }
 .play-tabs button[data-play="theme"]::before { content: "\e790"; }
 .play-tabs button:hover { color: var(--text); background: color-mix(in srgb, var(--b) 16%, transparent); transform: none; box-shadow: none; border-color: transparent; }
 .play-tabs button[aria-selected="true"] { color: #fff; background: linear-gradient(100deg, color-mix(in srgb, var(--a) 30%, #0d1530), color-mix(in srgb, var(--b) 34%, #0d1530)); border-color: color-mix(in srgb, var(--a) 55%, var(--line)); box-shadow: 0 10px 26px -18px color-mix(in srgb, var(--b) 95%, transparent), inset 0 1px 0 rgb(255 255 255 / .08); }
@@ -730,6 +732,12 @@ header .name:hover::before { transform: rotate(-6deg) scale(1.06); box-shadow: 0
 .md-view th { background: color-mix(in srgb, var(--b) 12%, var(--card)); color: var(--text); }
 .md-view hr { border: 0; height: 1px; background: var(--line); margin: 16px 0; }
 .md-view input[type="checkbox"] { accent-color: var(--a); margin-right: 5px; }
+
+/* Cron lab and Subnet lab demos */
+.try-units .pick-out { margin: 0; }
+.try-units .rx-list { margin-top: 0; max-height: 150px; }
+.try-units .bad, .try-units .rx-list.bad { color: #ff8da1; }
+.try-units .unit-row > select#sn-prefix { flex: 0 0 104px; }
 
 /* Typing test demo */
 .try-typing { display: flex; flex-direction: column; gap: 10px; }

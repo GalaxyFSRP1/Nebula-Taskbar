@@ -611,4 +611,440 @@
     if (tyRestart) tyRestart.addEventListener("click", () => { reset(); tyInput.focus(); });
     reset();
   }
+
+  // ---- Cron lab
+  const crInput = one("#cr-input");
+  if (crInput) {
+    const crDesc = one("#cr-desc"), crNext = one("#cr-next"), crSaid = one("#cr-said"), crPreset = one("#cr-preset"), crCopy = one("#cr-copy");
+    const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const SHORT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const FIELDS = ["minute", "hour", "day of month", "month", "day of week"];
+    const RANGES = [[0, 59], [0, 23], [1, 31], [1, 12], [0, 7]];
+    const ALIASES = {
+      "@yearly": "0 0 1 1 *", "@annually": "0 0 1 1 *", "@monthly": "0 0 1 * *", "@weekly": "0 0 * * 0",
+      "@daily": "0 0 * * *", "@midnight": "0 0 * * *", "@hourly": "0 * * * *",
+    };
+    const pad2 = (value) => String(value).padStart(2, "0");
+    const join = (parts) => parts.length <= 1 ? (parts[0] || "") : parts.length === 2 ? `${parts[0]} and ${parts[1]}` : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+    const head = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+    const ordinal = (value) => {
+      const rest = value % 100;
+      if (rest >= 10 && rest <= 20) return `${value}th`;
+      return `${value}${({ 1: "st", 2: "nd", 3: "rd" })[value % 10] || "th"}`;
+    };
+    const runs = (values) => {
+      const out = [];
+      [...values].sort((a, b) => a - b).forEach((value) => {
+        if (out.length && value === out[out.length - 1][1] + 1) out[out.length - 1][1] = value;
+        else out.push([value, value]);
+      });
+      return out;
+    };
+    const atom = (token, index) => {
+      const low = RANGES[index][0], high = RANGES[index][1];
+      const clean = token.trim().toLowerCase();
+      if (index === 3) {
+        const month = MONTH_NAMES.findIndex((name) => name.toLowerCase() === clean || name.toLowerCase().slice(0, 3) === clean);
+        if (month >= 0) return month + 1;
+      }
+      if (index === 4) {
+        const day = WEEKDAYS.findIndex((name) => name.toLowerCase() === clean || name.toLowerCase().slice(0, 3) === clean);
+        if (day >= 0) return day;
+      }
+      if (!/^\d+$/.test(clean)) throw new Error(`"${token}" is not a number for ${FIELDS[index]}.`);
+      const value = Number(clean);
+      if (value < low || value > high) throw new Error(`${value} is outside ${low} to ${high} for ${FIELDS[index]}.`);
+      return value;
+    };
+    const field = (raw, index) => {
+      const low = RANGES[index][0], high = RANGES[index][1];
+      const norm = (values) => {
+        const out = new Set(values);
+        if (index === 4 && out.has(7)) { out.delete(7); out.add(0); }
+        return out;
+      };
+      if (raw === "*" || raw === "?") {
+        if (raw === "?" && index !== 2 && index !== 4) throw new Error("? is only for day of month and day of week.");
+        const values = [];
+        for (let value = low; value <= high; value += 1) values.push(value);
+        return [norm(values), true];
+      }
+      const values = [];
+      raw.split(",").forEach((part) => {
+        const piece = part.trim();
+        if (!piece) throw new Error(`The ${FIELDS[index]} field has an empty part.`);
+        let base = piece, step = 1, hadStep = false;
+        if (piece.includes("/")) {
+          const at = piece.indexOf("/");
+          base = piece.slice(0, at).trim();
+          const stepText = piece.slice(at + 1);
+          if (!/^\d+$/.test(stepText) || Number(stepText) <= 0) throw new Error(`The step in "${piece}" must be a number above 0.`);
+          step = Number(stepText);
+          hadStep = true;
+          if (!base) throw new Error(`The step in "${piece}" needs a value before the slash.`);
+        }
+        let start, end;
+        if (base === "*") { start = low; end = high; }
+        else if (base.includes("-")) {
+          const bits = base.split("-");
+          if (bits.length > 2) throw new Error(`"${base}" has too many dashes.`);
+          start = atom(bits[0], index); end = atom(bits[1], index);
+        } else {
+          start = atom(base, index); end = hadStep ? high : start;
+        }
+        if (start > end) throw new Error(`The range ${start}-${end} in ${FIELDS[index]} goes backwards.`);
+        for (let value = start; value <= end; value += step) values.push(value);
+      });
+      return [norm(values), false];
+    };
+    const parseCron = (text0) => {
+      let text = (text0 || "").trim();
+      if (!text) throw new Error("Type a cron expression, like */5 * * * *.");
+      const lower = text.toLowerCase();
+      if (ALIASES[lower]) text = ALIASES[lower];
+      else if (lower === "@reboot") throw new Error("@reboot runs when the computer starts, not at a time.");
+      else if (lower.startsWith("@")) throw new Error(`Unknown shortcut ${text}. Try @hourly, @daily, @weekly, @monthly or @yearly.`);
+      const parts = text.split(/\s+/);
+      if (parts.length !== 5) throw new Error(`A cron schedule has 5 fields (minute, hour, day of month, month, day of week); this one has ${parts.length}.`);
+      const keys = ["minute", "hour", "dom", "month", "dow"];
+      const parsed = { expression: text };
+      parts.forEach((part, index) => {
+        try {
+          const [values, star] = field(part, index);
+          parsed[keys[index]] = values;
+          parsed[keys[index] + "Star"] = star;
+        } catch (error) {
+          throw new Error(`${head(FIELDS[index])}: ${error.message}`);
+        }
+      });
+      return parsed;
+    };
+    const named = (values, names, offset) => {
+      const pieces = [];
+      runs(values).forEach(([start, end]) => {
+        if (end - start >= 2) pieces.push(`${names[start - offset]} to ${names[end - offset]}`);
+        else for (let value = start; value <= end; value += 1) pieces.push(names[value - offset]);
+      });
+      return join(pieces);
+    };
+    const describeMonths = (values) => named(values, MONTH_NAMES, 1);
+    const describeWeekdays = (values) => {
+      const key = [...values].sort((a, b) => a - b).join(",");
+      if (key === "1,2,3,4,5") return "weekdays";
+      if (key === "0,6") return "weekends";
+      return named(values, WEEKDAYS, 0);
+    };
+    const describeDays = (values) => {
+      const pieces = [];
+      runs(values).forEach(([start, end]) => {
+        if (end - start >= 3) pieces.push(`${ordinal(start)} to ${ordinal(end)}`);
+        else for (let value = start; value <= end; value += 1) pieces.push(ordinal(value));
+      });
+      return join(pieces);
+    };
+    const hoursText = (hours) => {
+      const pieces = [];
+      runs(new Set(hours)).forEach(([start, end]) => {
+        if (end - start >= 2) pieces.push(`${pad2(start)}:00 to ${pad2(end)}:00`);
+        else for (let value = start; value <= end; value += 1) pieces.push(`${pad2(value)}:00`);
+      });
+      return pieces.length > 6 ? `${hours.length} hours` : join(pieces);
+    };
+    const hoursWhen = (hours) => {
+      const list = runs(new Set(hours));
+      if (list.length === 1 && list[0][1] - list[0][0] >= 1) return `from ${pad2(list[0][0])}:00 to ${pad2(list[0][1])}:00`;
+      return "during " + hoursText(hours);
+    };
+    const stepOf = (minutes) => {
+      if (minutes.length < 2) return 0;
+      const step = minutes[1] - minutes[0];
+      if (step <= 0 || 60 % step !== 0) return 0;
+      for (let i = 0; i < minutes.length; i += 1) if (minutes[i] !== i * step) return 0;
+      return step;
+    };
+    const describe = (expression) => {
+      const parsed = parseCron(expression);
+      const minutes = [...parsed.minute].sort((a, b) => a - b);
+      const hours = [...parsed.hour].sort((a, b) => a - b);
+      const allMinutes = minutes.length === 60, allHours = hours.length === 24;
+      let timeText;
+      if (allMinutes) {
+        timeText = allHours ? "Every minute" : "Every minute during " + hoursText(hours);
+      } else if (minutes.length === 1) {
+        const minute = minutes[0];
+        if (allHours) timeText = minute === 0 ? "Every hour, on the hour" : `Every hour at minute ${minute}`;
+        else if (hours.length === 1) timeText = `At ${pad2(hours[0])}:${pad2(minute)}`;
+        else if (minute === 0 && hours.length >= 2 && runs(new Set(hours)).length === 1) timeText = `Every hour from ${pad2(hours[0])}:00 to ${pad2(hours[hours.length - 1])}:00`;
+        else if (hours.length <= 8) timeText = "At " + join(hours.map((hour) => `${pad2(hour)}:${pad2(minute)}`));
+        else timeText = `At minute ${minute} past ${hoursText(hours)}`;
+      } else {
+        const step = stepOf(minutes);
+        if (step) timeText = allHours ? `Every ${step} minutes` : `Every ${step} minutes, ${hoursWhen(hours)}`;
+        else if (minutes.length * hours.length <= 8) {
+          const times = [];
+          hours.forEach((hour) => minutes.forEach((minute) => times.push(`${pad2(hour)}:${pad2(minute)}`)));
+          timeText = "At " + join(times);
+        } else if (allHours) timeText = "At minutes " + join(minutes.map(String)) + " past every hour";
+        else timeText = "At minutes " + join(minutes.map(String)) + " past " + hoursText(hours);
+      }
+      let dateText;
+      if (!parsed.domStar && !parsed.dowStar) dateText = `on the ${describeDays(parsed.dom)} of the month or on ${describeWeekdays(parsed.dow)}`;
+      else if (!parsed.domStar) dateText = `on the ${describeDays(parsed.dom)} of the month`;
+      else if (!parsed.dowStar) dateText = "on " + describeWeekdays(parsed.dow);
+      else dateText = "";
+      const monthText = parsed.monthStar ? "" : "in " + describeMonths(parsed.month);
+      return [timeText, dateText, monthText].filter(Boolean).join(" ");
+    };
+    const dayMatches = (parsed, day) => {
+      const dom = parsed.dom.has(day.getDate());
+      const dow = parsed.dow.has(day.getDay());
+      if (parsed.domStar && parsed.dowStar) return true;
+      if (!parsed.domStar && !parsed.dowStar) return dom || dow;
+      return !parsed.domStar ? dom : dow;
+    };
+    const nextRuns = (expression, from, count) => {
+      const parsed = parseCron(expression);
+      const start = new Date(from.getTime());
+      start.setSeconds(0, 0);
+      start.setMinutes(start.getMinutes() + 1);
+      const hours = [...parsed.hour].sort((a, b) => a - b);
+      const minutes = [...parsed.minute].sort((a, b) => a - b);
+      const found = [];
+      const day = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      const limit = new Date(day.getTime());
+      limit.setDate(limit.getDate() + 366 * 12);
+      while (day <= limit && found.length < count) {
+        if (parsed.month.has(day.getMonth() + 1) && dayMatches(parsed, day)) {
+          for (const hour of hours) {
+            for (const minute of minutes) {
+              const moment = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, minute);
+              if (moment < start) continue;
+              found.push(moment);
+              if (found.length >= count) break;
+            }
+            if (found.length >= count) break;
+          }
+        }
+        day.setDate(day.getDate() + 1);
+      }
+      return found;
+    };
+    const whenText = (moment, now) => {
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const day = new Date(moment.getFullYear(), moment.getMonth(), moment.getDate());
+      const days = Math.round((day - today) / 86400000);
+      const clock = `${pad2(moment.getHours())}:${pad2(moment.getMinutes())}`;
+      if (days === 0) return `Today, ${clock}`;
+      if (days === 1) return `Tomorrow, ${clock}`;
+      if (days > 1 && days < 7) return `${WEEKDAYS[moment.getDay()]}, ${clock}`;
+      return `${SHORT_DAYS[moment.getDay()]} ${pad2(moment.getDate())} ${SHORT_MONTHS[moment.getMonth()]} ${moment.getFullYear()}, ${clock}`;
+    };
+    const draw = () => {
+      const expression = crInput.value;
+      try {
+        const now = new Date();
+        const text = describe(expression);
+        const list = nextRuns(expression, now, 5);
+        crDesc.textContent = text;
+        crDesc.classList.remove("bad");
+        crNext.textContent = list.length ? list.map((moment) => whenText(moment, now)).join("\n") : "No run in the next 12 years.";
+        crNext.classList.remove("bad");
+        crSaid.classList.remove("bad");
+        crSaid.textContent = list.length ? "The next five runs are listed above. Nothing leaves this tab." : "This schedule never runs on a real calendar date.";
+      } catch (error) {
+        crDesc.textContent = "Check the schedule";
+        crNext.textContent = "";
+        crSaid.classList.add("bad");
+        crSaid.textContent = error.message;
+      }
+    };
+    crInput.addEventListener("input", draw);
+    if (crPreset) crPreset.addEventListener("change", () => {
+      if (!crPreset.value) return;
+      crInput.value = crPreset.value;
+      crPreset.value = "";
+      draw();
+    });
+    if (crCopy) crCopy.addEventListener("click", async () => {
+      if (!crNext.textContent || crNext.classList.contains("bad")) { crSaid.textContent = "There are no runs to copy yet."; return; }
+      crSaid.textContent = (await copy(crNext.textContent)) ? "Copied the next run times." : "Could not copy. Select the times and copy them by hand.";
+    });
+    draw();
+  }
+
+  // ---- Subnet lab
+  const snInput = one("#sn-input");
+  if (snInput) {
+    const snPreset = one("#sn-preset"), snPrefix = one("#sn-prefix"), snHead = one("#sn-head"), snDetails = one("#sn-details"), snParts = one("#sn-parts"), snSaid = one("#sn-said"), snCopy = one("#sn-copy");
+    const toInt = (parts) => ((parts[0] * 256 + parts[1]) * 256 + parts[2]) * 256 + parts[3];
+    const toIp = (value) => `${Math.floor(value / 16777216) % 256}.${Math.floor(value / 65536) % 256}.${Math.floor(value / 256) % 256}.${value % 256}`;
+    const parseIp = (text) => {
+      const parts = text.split(".");
+      if (parts.length !== 4 || parts.some((part) => !/^\d{1,3}$/.test(part) || Number(part) > 255)) throw new Error(`"${text}" is not an IPv4 address.`);
+      return parts.map(Number);
+    };
+    const parseNetwork = (text0) => {
+      let raw = (text0 || "").trim().replace(/\s+/g, " ");
+      if (!raw) throw new Error("Type an IPv4 address like 192.168.1.10/24.");
+      if (raw.includes(" ")) {
+        const pieces = raw.split(" ");
+        if (pieces.length !== 2) throw new Error("Use one address with /prefix, like 192.168.1.10/24, or an address and a netmask.");
+        const mask = pieces[1];
+        let prefix;
+        if (/^\d{1,2}$/.test(mask)) prefix = Number(mask);
+        else {
+          const bits = parseIp(mask);
+          const value = toInt(bits);
+          let seenZero = false, count = 0;
+          for (let bit = 31; bit >= 0; bit -= 1) {
+            const on = Math.floor(value / (2 ** bit)) % 2 === 1;
+            if (on) {
+              if (seenZero) throw new Error(`"${mask}" is not a subnet mask (try 255.255.255.0 or /24).`);
+              count += 1;
+            } else seenZero = true;
+          }
+          prefix = count;
+        }
+        raw = `${pieces[0]}/${prefix}`;
+      }
+      if (!raw.includes("/")) raw += "/32";
+      const slash = raw.indexOf("/");
+      if (slash !== raw.lastIndexOf("/")) throw new Error(`"${raw}" is not an IPv4 address with a prefix (try 192.168.1.10/24).`);
+      const ipText = raw.slice(0, slash), prefixText = raw.slice(slash + 1);
+      const octets = parseIp(ipText);
+      if (!/^\d+$/.test(prefixText) || Number(prefixText) > 32) throw new Error(`"${raw}" has a prefix that is not between /0 and /32.`);
+      const prefix = Number(prefixText);
+      const ipInt = toInt(octets);
+      const size = 2 ** (32 - prefix);
+      const network = Math.floor(ipInt / size) * size;
+      const broadcast = network + size - 1;
+      let first, last, usable;
+      if (prefix === 32) { first = network; last = network; usable = 1; }
+      else if (prefix === 31) { first = network; last = broadcast; usable = 2; }
+      else { first = network + 1; last = broadcast - 1; usable = Math.max(0, size - 2); }
+      const firstOctet = octets[0];
+      let kind;
+      if (firstOctet === 127) kind = "Loopback";
+      else if (firstOctet === 169 && octets[1] === 254) kind = "Link-local";
+      else if (firstOctet >= 224 && firstOctet < 240) kind = "Multicast";
+      else if (firstOctet === 0 || firstOctet >= 240) kind = "Reserved";
+      else if (firstOctet === 10 || (firstOctet === 172 && octets[1] >= 16 && octets[1] <= 31) || (firstOctet === 192 && octets[1] === 168)) kind = "Private";
+      else kind = "Public";
+      const cls = firstOctet < 128 ? "A" : firstOctet < 192 ? "B" : firstOctet < 224 ? "C" : firstOctet < 240 ? "D (multicast)" : "E (reserved)";
+      return {
+        ip: toIp(ipInt), cidr: `${toIp(network)}/${prefix}`, prefix, size, networkInt: network,
+        broadcast: toIp(broadcast), first: toIp(first), last: toIp(last), usable, class: cls, kind,
+        ipInt, hex: ipInt.toString(16).toUpperCase().padStart(8, "0"),
+      };
+    };
+    const splitNetwork = (info, wanted, limit) => {
+      if (wanted < info.prefix || wanted > 32) throw new Error(`Choose a prefix between /${info.prefix} and /32 for splitting ${info.cidr}.`);
+      const total = 2 ** (wanted - info.prefix);
+      const count = Math.min(total, limit);
+      const subSize = 2 ** (32 - wanted);
+      const list = [];
+      for (let index = 0; index < count; index += 1) {
+        const start = info.networkInt + index * subSize;
+        const end = start + subSize - 1;
+        const usable = wanted === 32 ? 1 : wanted === 31 ? 2 : Math.max(0, subSize - 2);
+        const first = wanted === 32 || wanted === 31 ? start : start + 1;
+        const last = wanted === 32 ? start : wanted === 31 ? end : end - 1;
+        list.push({ cidr: `${toIp(start)}/${wanted}`, first: toIp(first), last: toIp(last), usable, prefix: wanted });
+      }
+      return { total, newPrefix: wanted, truncated: total > count, subnets: list };
+    };
+    const subnetsText = (result, most) => {
+      const lines = result.subnets.slice(0, most).map((part) => {
+        const hosts = part.prefix === 32 ? "one address" : part.prefix === 31 ? "2 point-to-point addresses" : `${part.usable.toLocaleString("en-US")} hosts`;
+        return `${part.cidr.padEnd(19)} ${part.first} - ${part.last}   ${hosts}`;
+      });
+      const shown = Math.min(most, result.subnets.length);
+      if (result.total > shown) lines.push(`... and ${(result.total - shown).toLocaleString("en-US")} more subnets in all.`);
+      return lines.join("\n");
+    };
+    let desiredPrefix = 26;
+    let current = null;
+    const drawSplit = () => {
+      if (!current) { snParts.textContent = ""; return; }
+      const wanted = Number(snPrefix.value.replace("/", ""));
+      if (!Number.isFinite(wanted)) return;
+      try {
+        const result = splitNetwork(current, wanted, 64);
+        snParts.classList.remove("bad");
+        snSaid.classList.remove("bad");
+        snParts.textContent = subnetsText(result, 24);
+        snSaid.textContent = `${result.total.toLocaleString("en-US")} subnet${result.total === 1 ? "" : "s"} of /${wanted}${result.truncated ? " (first 64 shown)" : ""}. Nothing leaves this tab.`;
+      } catch (error) {
+        current = null;
+        snParts.textContent = "";
+        snSaid.classList.add("bad");
+        snSaid.textContent = error.message;
+      }
+    };
+    const draw = () => {
+      try {
+        const info = parseNetwork(snInput.value);
+        current = info;
+        snSaid.classList.remove("bad");
+        snHead.classList.remove("bad");
+        snHead.textContent = `${info.cidr} - ${info.usable.toLocaleString("en-US")} usable host${info.usable === 1 ? "" : "s"}`;
+        const netmask = toIp(4294967296 - info.size), wildcard = toIp(info.size - 1);
+        const rows = [
+          ["Address", info.ip], ["Network", info.cidr], ["Netmask", netmask], ["Wildcard", wildcard],
+          ["Broadcast", info.broadcast], ["First host", info.first], ["Last host", info.last],
+          ["Usable hosts", info.usable.toLocaleString("en-US")], ["All addresses", info.size.toLocaleString("en-US")],
+          ["Class", info.class], ["Type", info.kind], ["As a number", info.ipInt.toLocaleString("en-US")], ["As hex", info.hex],
+        ];
+        snDetails.textContent = rows.map(([name, value]) => name.padEnd(15) + value).join("\n");
+        const choices = [];
+        for (let prefix = info.prefix + 1; prefix <= 32; prefix += 1) choices.push(`/${prefix}`);
+        snPrefix.innerHTML = "";
+        if (!choices.length) {
+          const option = document.createElement("option");
+          option.textContent = "/32";
+          snPrefix.appendChild(option);
+          snPrefix.disabled = true;
+          snParts.textContent = "";
+          snSaid.textContent = "A /32 is one address, so it cannot be split into smaller networks.";
+          snSaid.classList.remove("bad");
+          return;
+        }
+        snPrefix.disabled = false;
+        choices.forEach((label) => {
+          const option = document.createElement("option");
+          option.textContent = label;
+          snPrefix.appendChild(option);
+        });
+        const wanted = choices.includes(`/${desiredPrefix}`) ? `/${desiredPrefix}` : choices.includes("/26") ? "/26" : choices[0];
+        snPrefix.value = wanted;
+        desiredPrefix = Number(wanted.slice(1));
+        drawSplit();
+      } catch (error) {
+        current = null;
+        snHead.textContent = "Check the address";
+        snDetails.textContent = "";
+        snParts.textContent = "";
+        snSaid.classList.add("bad");
+        snSaid.textContent = error.message;
+      }
+    };
+    snInput.addEventListener("input", draw);
+    snPrefix.addEventListener("change", () => {
+      desiredPrefix = Number(snPrefix.value.replace("/", "")) || desiredPrefix;
+      drawSplit();
+    });
+    if (snPreset) snPreset.addEventListener("change", () => {
+      if (!snPreset.value) return;
+      snInput.value = snPreset.value;
+      snPreset.value = "";
+      draw();
+    });
+    if (snCopy) snCopy.addEventListener("click", async () => {
+      if (!snDetails.textContent) { snSaid.textContent = "There is no network to copy yet."; return; }
+      snSaid.textContent = (await copy(snDetails.textContent)) ? "Copied the network details." : "Could not copy. Select the details and copy them by hand.";
+    });
+    draw();
+  }
 })();

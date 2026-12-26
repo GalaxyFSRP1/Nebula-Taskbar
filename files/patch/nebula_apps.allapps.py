@@ -33,6 +33,7 @@ GROUPS: tuple[tuple[str, tuple[tuple[str, str, str, str], ...]], ...] = (
         ("focus", "Focus timer", "Focus sessions with breaks, and today's count", "\ue916"), ("shred", "Shred files", "Overwrite files before deleting them", "\ue74d"), ("reader", "Speed reader", "One word at a time, at your pace", "\ue736"),
         ("regex", "Regex lab", "Test patterns, see every match, replace with groups", "\ue7bc"), ("data", "Data lab", "JSON, CSV, Base64, links and tokens", "\ue943"),
         ("markdown", "Markdown lab", "Write Markdown, see the page, copy HTML", "\ue8a5"), ("typing", "Typing test", "Words per minute and accuracy, with best scores", "\ue765"),
+        ("cron", "Cron lab", "Read cron schedules and see the next runs", "\ue823"), ("subnet", "Subnet lab", "IPv4 networks, hosts and smaller subnets", "\ue774"),
     )),
 )  # fmt: skip
 
