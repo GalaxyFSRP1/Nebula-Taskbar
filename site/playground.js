@@ -1,4 +1,4 @@
-// Playground: tabs for the browser demos, plus Rename files, Checksums, Speed reader and the theme lab.
+// Playground: tabs for the 17 browser demos, including Compare texts, Passwords, Morse lab and Cipher lab.
 (() => {
   const one = (name) => document.querySelector(name);
   const every = (name) => [...document.querySelectorAll(name)];
@@ -1309,6 +1309,449 @@
         ctDraw();
       });
       ctDraw();
+    }
+  }
+
+  // ---- Compare texts
+  {
+    const dfLeft = one("#df-left");
+    if (dfLeft) {
+      const dfRight = one("#df-right"), dfOut = one("#df-out"), dfSummary = one("#df-summary"), dfSaid = one("#df-said"), dfSwap = one("#df-swap"), dfCopy = one("#df-copy"), dfSample = one("#df-sample");
+      const DF_LEFT = "Small tools should be quick and private.\nEverything stays on your PC.\nThis line will be replaced.\nA line that goes away.\nThe last line stays the same.";
+      const DF_RIGHT = "Small tools should be quick, private and easy to understand.\nEverything stays on your PC.\nThis line has been changed.\nA new line takes its place.\nThe last line stays the same.";
+      const dfSplit = (text) => {
+        if (!text) return [];
+        const parts = String(text).replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+        if (parts.length && parts[parts.length - 1] === "") parts.pop();
+        return parts;
+      };
+      const dfCompare = (leftText, rightText) => {
+        const a = dfSplit(leftText), b = dfSplit(rightText);
+        const m = a.length, n = b.length;
+        const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+        for (let i = 1; i <= m; i += 1) {
+          for (let j = 1; j <= n; j += 1) {
+            dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+          }
+        }
+        const ops = [];
+        let i = m, j = n;
+        while (i > 0 || j > 0) {
+          if (i > 0 && j > 0 && a[i - 1] === b[j - 1]) { ops.unshift({ kind: "same", text: a[i - 1] }); i -= 1; j -= 1; }
+          else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) { ops.unshift({ kind: "add", text: b[j - 1] }); j -= 1; }
+          else { ops.unshift({ kind: "del", text: a[i - 1] }); i -= 1; }
+        }
+        let added = 0, removed = 0, same = 0, blocks = 0, inBlock = false;
+        for (const op of ops) {
+          if (op.kind === "same") { same += 1; inBlock = false; }
+          else {
+            if (op.kind === "add") added += 1; else removed += 1;
+            if (!inBlock) { blocks += 1; inBlock = true; }
+          }
+        }
+        const identical = added === 0 && removed === 0;
+        return { a: a.length, b: b.length, ops, added, removed, same, blocks, identical };
+      };
+      const dfText = (info) => info.ops.map((op) => (op.kind === "same" ? "  " : op.kind === "add" ? "+ " : "- ") + op.text).join("\n");
+      const dfSummaryText = (info) => {
+        if (!info.a && !info.b) return "Both sides are empty.";
+        if (info.identical) return `No differences - both sides have ${info.a} line${info.a === 1 ? "" : "s"}.`;
+        const bits = [];
+        if (info.added) bits.push(`${info.added} added`);
+        if (info.removed) bits.push(`${info.removed} removed`);
+        return `${bits.join(", ")} - ${info.blocks} changed block${info.blocks === 1 ? "" : "s"}, ${info.same} unchanged line${info.same === 1 ? "" : "s"}.`;
+      };
+      let dfCurrent = null;
+      const dfDraw = () => {
+        const info = dfCompare(dfLeft.value, dfRight.value);
+        dfCurrent = info;
+        dfSummary.textContent = dfSummaryText(info);
+        dfSummary.style.color = "";
+        dfOut.classList.remove("bad");
+        if (info.identical) {
+          dfSummary.style.color = "#8fe3b0";
+          dfOut.textContent = info.a ? "The two sides are the same." : "Paste text on both sides to see what changed.";
+        } else {
+          dfOut.textContent = dfText(info);
+        }
+        dfSaid.classList.remove("bad");
+        dfSaid.textContent = `${info.a} line${info.a === 1 ? "" : "s"} on the left, ${info.b} on the right - nothing leaves this tab.`;
+      };
+      dfLeft.addEventListener("input", dfDraw);
+      dfRight.addEventListener("input", dfDraw);
+      if (dfSwap) dfSwap.addEventListener("click", () => {
+        const left = dfLeft.value;
+        dfLeft.value = dfRight.value;
+        dfRight.value = left;
+        dfDraw();
+      });
+      if (dfSample) dfSample.addEventListener("click", () => {
+        dfLeft.value = DF_LEFT;
+        dfRight.value = DF_RIGHT;
+        dfDraw();
+        dfSaid.textContent = "Loaded the sample pair - nothing leaves this tab.";
+      });
+      if (dfCopy) dfCopy.addEventListener("click", async () => {
+        if (!dfCurrent || dfCurrent.identical || (!dfCurrent.a && !dfCurrent.b)) {
+          dfSaid.textContent = "There is no difference to copy.";
+          dfSaid.classList.add("bad");
+          return;
+        }
+        const ok = await copy(dfText(dfCurrent));
+        dfSaid.textContent = ok ? "Copied the diff." : "Could not copy. Select the diff and copy it by hand.";
+        dfSaid.classList.toggle("bad", !ok);
+      });
+      dfDraw();
+    }
+  }
+
+  // ---- Passwords
+  {
+    const pwKind = one("#pw-kind");
+    if (pwKind) {
+      const pwSize = one("#pw-size"), pwOut = one("#pw-out"), pwBits = one("#pw-bits"), pwSaid = one("#pw-said"), pwMake = one("#pw-make"), pwCopy = one("#pw-copy");
+      const pwChars = one(".pw-chars"), pwWords = one(".pw-words");
+      const boxes = { upper: one("#pw-upper"), lower: one("#pw-lower"), digits: one("#pw-digits"), symbols: one("#pw-symbols"), caps: one("#pw-caps"), number: one("#pw-number") };
+      const PW_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const PW_LOWER = "abcdefghijklmnopqrstuvwxyz";
+      const PW_DIGITS = "0123456789";
+      const PW_SYMBOLS = "!@#$%^&*-_=+?.,:;()[]{}";
+      const PW_WORDS = ["amber", "anchor", "apple", "apricot", "arrow", "atlas", "badge", "bamboo", "beacon", "berry", "bison", "blanket", "breeze", "bridge", "cactus", "camera", "candle", "canvas", "cedar", "cinder", "clover", "cobalt", "comet", "coral", "cosmos", "crane", "crater", "daisy", "delta", "desert", "dolphin", "eagle", "ember", "engine", "falcon", "fern", "fjord", "flame", "flute", "forest", "fossil", "fox", "galaxy", "garden", "geyser", "ginger", "glacier", "granite", "harbor", "hazel", "island", "ivory", "jasper", "jungle", "kettle", "lantern", "laser", "lemon", "lily", "lunar", "maple", "marble", "meadow", "meteor", "mint", "mirror", "monsoon", "moss", "nebula", "nectar", "oasis", "ocean", "olive", "onyx", "orbit", "otter", "panda", "pebble", "pepper", "pine", "planet", "plume", "pony", "prism", "puffin", "quartz", "quill", "rain", "raven", "reef", "ridge", "river", "robin", "rocket", "saffron", "sage", "sails", "salmon", "satin", "shadow", "shell", "silver", "sky", "slate", "snow", "solar", "sparrow", "spruce", "star", "stone", "storm", "summit", "sunset", "swift", "tiger", "timber", "topaz", "trail", "tulip", "tundra", "turtle", "valley", "velvet", "violet", "walnut", "water", "whale", "willow", "window", "winter", "wolf", "zephyr"];
+      const PW_LENGTHS = [12, 16, 20, 24, 32, 48];
+      const PW_COUNTS = [4, 5, 6, 7, 8];
+      const pwRand = (n) => {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const limit = Math.floor(4294967296 / n) * n;
+          const buf = new Uint32Array(1);
+          let value = 0;
+          do { window.crypto.getRandomValues(buf); value = buf[0]; } while (value >= limit);
+          return value % n;
+        }
+        return Math.floor(Math.random() * n);
+      };
+      const pwShuffle = (list) => {
+        for (let i = list.length - 1; i > 0; i -= 1) {
+          const j = pwRand(i + 1);
+          const temp = list[i]; list[i] = list[j]; list[j] = temp;
+        }
+        return list;
+      };
+      const pwStrength = (bits) => (bits < 35 ? "Weak" : bits < 50 ? "Fair" : bits < 65 ? "Good" : bits < 85 ? "Strong" : "Excellent");
+      const pwFill = () => {
+        const passphrase = pwKind.value === "passphrase";
+        const choices = passphrase ? PW_COUNTS : PW_LENGTHS;
+        pwSize.innerHTML = "";
+        for (const value of choices) {
+          const option = document.createElement("option");
+          option.value = String(value);
+          option.textContent = `${value} ${passphrase ? "words" : "characters"}`;
+          pwSize.append(option);
+        }
+        pwSize.value = String(passphrase ? 5 : 20);
+        if (pwChars) pwChars.hidden = passphrase;
+        if (pwWords) pwWords.hidden = !passphrase;
+      };
+      let pwCurrent = "";
+      const pwShow = (bits, detail) => {
+        pwOut.textContent = pwCurrent;
+        const strength = pwStrength(bits);
+        pwBits.textContent = `${bits.toFixed(1)} bits - ${strength}`;
+        pwBits.style.color = (strength === "Excellent" || strength === "Strong") ? "#8fe3b0" : strength === "Good" ? "#ffb020" : "#ff8da1";
+        pwOut.classList.remove("bad");
+        pwBits.classList.remove("bad");
+        pwSaid.classList.remove("bad");
+        pwSaid.textContent = `${detail}. Made in this tab and never saved. Nothing leaves this page.`;
+      };
+      const pwMakeOne = () => {
+        const passphrase = pwKind.value === "passphrase";
+        pwOut.classList.remove("bad");
+        pwBits.classList.remove("bad");
+        pwSaid.classList.remove("bad");
+        if (passphrase) {
+          const count = Number(pwSize.value) || 5;
+          const picked = [];
+          for (let i = 0; i < count; i += 1) {
+            let word = PW_WORDS[pwRand(PW_WORDS.length)];
+            if (boxes.caps && boxes.caps.checked) word = word.charAt(0).toUpperCase() + word.slice(1);
+            picked.push(word);
+          }
+          const withNumber = Boolean(boxes.number && boxes.number.checked);
+          if (withNumber) picked.push(String(10 + pwRand(90)));
+          pwCurrent = picked.join("-");
+          const bits = Math.round((count * Math.log2(PW_WORDS.length) + (withNumber ? Math.log2(90) : 0)) * 10) / 10;
+          pwShow(bits, `${count} words${withNumber ? " and a number" : ""}`);
+        } else {
+          const groups = [];
+          if (boxes.upper && boxes.upper.checked) groups.push(PW_UPPER);
+          if (boxes.lower && boxes.lower.checked) groups.push(PW_LOWER);
+          if (boxes.digits && boxes.digits.checked) groups.push(PW_DIGITS);
+          if (boxes.symbols && boxes.symbols.checked) groups.push(PW_SYMBOLS);
+          if (!groups.length) {
+            pwCurrent = "";
+            pwOut.textContent = "Pick at least one character set.";
+            pwOut.classList.add("bad");
+            pwBits.textContent = "0 bits";
+            pwBits.classList.add("bad");
+            pwSaid.textContent = "Pick at least one character set.";
+            pwSaid.classList.add("bad");
+            return;
+          }
+          const pool = groups.join("");
+          const length = Number(pwSize.value) || 20;
+          const chars = [];
+          for (const group of groups) { if (chars.length < length) chars.push(group[pwRand(group.length)]); }
+          while (chars.length < length) chars.push(pool[pwRand(pool.length)]);
+          pwShuffle(chars);
+          pwCurrent = chars.join("");
+          const bits = Math.round(length * Math.log2(pool.length) * 10) / 10;
+          pwShow(bits, `${length} characters from ${pool.length} possible`);
+        }
+      };
+      pwKind.addEventListener("change", () => { pwFill(); pwMakeOne(); });
+      pwSize.addEventListener("change", pwMakeOne);
+      Object.values(boxes).forEach((box) => { if (box) box.addEventListener("change", pwMakeOne); });
+      if (pwMake) pwMake.addEventListener("click", () => {
+        pwMakeOne();
+        if (pwCurrent) {
+          pwSaid.classList.remove("bad");
+          pwSaid.textContent = "Made a new password. Made in this tab and never saved.";
+        }
+      });
+      if (pwCopy) pwCopy.addEventListener("click", async () => {
+        if (!pwCurrent) {
+          pwSaid.textContent = "Make a password first.";
+          pwSaid.classList.add("bad");
+          return;
+        }
+        const ok = await copy(pwCurrent);
+        pwSaid.textContent = ok ? "Copied the password. It is not saved." : "Could not copy. Select it and copy it by hand.";
+        pwSaid.classList.toggle("bad", !ok);
+      });
+      pwFill();
+      pwMakeOne();
+    }
+  }
+
+  // ---- Morse lab
+  {
+    const moIn = one("#mo-in");
+    if (moIn) {
+      const moMode = one("#mo-mode"), moOut = one("#mo-out"), moNote = one("#mo-note"), moSaid = one("#mo-said"), moCopy = one("#mo-copy"), moSample = one("#mo-sample");
+      const moInLabel = one("#mo-in-label"), moOutLabel = one("#mo-out-label");
+      const MO_MORSE = { A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..", J: ".---", K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.", Q: "--.-", R: ".-.", S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-", Y: "-.--", Z: "--..", "0": "-----", "1": ".----", "2": "..---", "3": "...--", "4": "....-", "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----.", ".": ".-.-.-", ",": "--..--", "?": "..--..", "!": "-.-.--", "'": ".----.", '"': ".-..-.", ":": "---...", ";": "-.-.-.", "/": "-..-.", "(": "-.--.", ")": "-.--.-", "&": ".-...", "-": "-....-", "+": ".-.-.", "=": "-...-", "@": ".--.-." };
+      const MO_REVERSE = {};
+      Object.entries(MO_MORSE).forEach(([letter, code]) => { MO_REVERSE[code] = letter; });
+      const MO_SAMPLE = "Hello world. This is Morse code at 15 words a minute.";
+      const moEncode = (text) => {
+        const words = [];
+        for (const word of String(text).toUpperCase().split(/\s+/)) {
+          if (!word) continue;
+          const letters = [];
+          for (const ch of word) {
+            if (MO_MORSE[ch]) letters.push(MO_MORSE[ch]);
+            else if (ch === "\n") continue;
+            else letters.push("?");
+          }
+          if (letters.length) words.push(letters.join(" "));
+        }
+        return words.join(" / ");
+      };
+      const moDecode = (morse) => {
+        const clean = String(morse).replace(/[•·]/g, ".").replace(/[–—−_]/g, "-").replace(/\|/g, "/");
+        const words = [];
+        for (const part of clean.split("/")) {
+          const letters = [];
+          for (const token of part.trim().split(/\s+/)) {
+            if (!token) continue;
+            letters.push(MO_REVERSE[token] || "?");
+          }
+          if (letters.length) words.push(letters.join(""));
+        }
+        return words.join(" ");
+      };
+      const moUnits = (morse) => {
+        const words = String(morse).split("/").map((part) => part.trim());
+        let total = 0;
+        for (let wi = 0; wi < words.length; wi += 1) {
+          const letters = words[wi].split(/\s+/).filter(Boolean);
+          if (!letters.length) continue;
+          if (wi > 0 && total) total += 7;
+          letters.forEach((code, li) => {
+            if (li > 0) total += 3;
+            [...code].forEach((mark, si) => {
+              if (si > 0) total += 1;
+              total += mark === "." ? 1 : 3;
+            });
+          });
+        }
+        return total;
+      };
+      const moSeconds = (morse, wpm = 15) => (wpm <= 0 ? 0 : Math.round(moUnits(morse) * (1.2 / wpm) * 10) / 10);
+      let moCurrent = "";
+      const moSetLabels = () => {
+        const encoding = moMode.value === "encode";
+        if (moInLabel) moInLabel.textContent = encoding ? "Your text" : "Morse code";
+        if (moOutLabel) moOutLabel.textContent = encoding ? "Morse code" : "Plain text";
+      };
+      const moDraw = () => {
+        const encoding = moMode.value === "encode";
+        const input = moIn.value;
+        moNote.classList.remove("bad");
+        moOut.classList.remove("bad");
+        if (!input.trim()) {
+          moCurrent = "";
+          moOut.textContent = "";
+          moNote.textContent = encoding ? "Type something to turn it into Morse code." : "Paste dots and dashes to read them.";
+          moSaid.textContent = "Nothing leaves this tab.";
+          return;
+        }
+        const result = encoding ? moEncode(input) : moDecode(input);
+        moCurrent = result;
+        moOut.textContent = result;
+        if (!result) {
+          moNote.textContent = encoding ? "No letters, numbers or punctuation to encode." : "No Morse code letters found.";
+          moNote.classList.add("bad");
+        } else if (encoding) {
+          const marks = result.split(/\s+/).filter((token) => token && token !== "/").length;
+          moNote.textContent = `${marks} mark${marks === 1 ? "" : "s"} - about ${moSeconds(result).toFixed(1)} seconds at 15 words a minute.`;
+        } else {
+          const words = result.split(/\s+/).filter(Boolean).length;
+          moNote.textContent = `${words} word${words === 1 ? "" : "s"} decoded from ${moUnits(result)} units.`;
+        }
+        moSaid.classList.remove("bad");
+        moSaid.textContent = "Nothing leaves this tab. The desktop app opens and drops files too.";
+      };
+      moIn.addEventListener("input", moDraw);
+      moMode.addEventListener("change", () => {
+        const encoding = moMode.value === "encode";
+        const oldSample = encoding ? moEncode(MO_SAMPLE) : MO_SAMPLE;
+        const newSample = encoding ? MO_SAMPLE : moEncode(MO_SAMPLE);
+        if (!moIn.value.trim() || moIn.value === oldSample) moIn.value = newSample;
+        moSetLabels();
+        moDraw();
+      });
+      if (moSample) moSample.addEventListener("click", () => {
+        moIn.value = moMode.value === "encode" ? MO_SAMPLE : moEncode(MO_SAMPLE);
+        moSetLabels();
+        moDraw();
+        moSaid.textContent = "Loaded the sample message.";
+      });
+      if (moCopy) moCopy.addEventListener("click", async () => {
+        if (!moCurrent) { moSaid.textContent = "There is no result to copy yet."; moSaid.classList.add("bad"); return; }
+        const ok = await copy(moCurrent);
+        moSaid.textContent = ok ? "Copied the result." : "Could not copy. Select the result and copy it by hand.";
+        moSaid.classList.toggle("bad", !ok);
+      });
+      moSetLabels();
+      moDraw();
+    }
+  }
+
+  // ---- Cipher lab
+  {
+    const ciIn = one("#ci-in");
+    if (ciIn) {
+      const ciMode = one("#ci-mode"), ciDirection = one("#ci-direction"), ciShift = one("#ci-shift"), ciKey = one("#ci-key"), ciOut = one("#ci-out"), ciNote = one("#ci-note"), ciSaid = one("#ci-said"), ciCopy = one("#ci-copy"), ciSample = one("#ci-sample");
+      const CI_SAMPLE = "Meet me by the old bridge at seven. Bring the map and a warm coat.";
+      const ciShiftLetter = (code, shift) => {
+        if (code >= 65 && code <= 90) return String.fromCharCode(((code - 65 + shift) % 26 + 26) % 26 + 65);
+        if (code >= 97 && code <= 122) return String.fromCharCode(((code - 97 + shift) % 26 + 26) % 26 + 97);
+        return String.fromCharCode(code);
+      };
+      const ciCaesar = (text, shift, decode) => {
+        const amount = (decode ? -shift : shift) % 26;
+        return [...String(text)].map((ch) => ciShiftLetter(ch.charCodeAt(0), amount)).join("");
+      };
+      const ciAtbash = (text) => [...String(text)].map((ch) => {
+        const code = ch.charCodeAt(0);
+        if (code >= 65 && code <= 90) return String.fromCharCode(90 - (code - 65));
+        if (code >= 97 && code <= 122) return String.fromCharCode(122 - (code - 97));
+        return ch;
+      }).join("");
+      const ciVigenere = (text, key, decode) => {
+        const values = [];
+        for (const ch of String(key).toUpperCase()) {
+          const code = ch.charCodeAt(0);
+          if (code >= 65 && code <= 90) values.push(code - 65);
+        }
+        if (!values.length) throw new Error("Type a key with letters for Vigenere, like LEMON.");
+        let index = 0;
+        return [...String(text)].map((ch) => {
+          const code = ch.charCodeAt(0);
+          if ((code >= 65 && code <= 90) || (code >= 97 && code <= 122)) {
+            const shift = values[index % values.length];
+            index += 1;
+            return ciShiftLetter(code, decode ? -shift : shift);
+          }
+          return ch;
+        }).join("");
+      };
+      const ciConvert = (text, mode, shift, key, decode) => {
+        let result;
+        if (mode === "caesar") result = ciCaesar(text, Number(shift) || 3, decode);
+        else if (mode === "rot13") result = ciCaesar(text, 13, false);
+        else if (mode === "atbash") result = ciAtbash(text);
+        else if (mode === "vigenere") result = ciVigenere(text, key, decode);
+        else throw new Error("Pick Caesar, ROT13, Atbash or Vigenere.");
+        const changed = [...result].filter((ch) => /[A-Za-z]/.test(ch)).length;
+        return { result, changed };
+      };
+      const ciShowFields = () => {
+        const mode = ciMode.value;
+        const caesar = mode === "caesar";
+        const vigenere = mode === "vigenere";
+        ciShift.hidden = !caesar;
+        ciKey.hidden = !vigenere;
+        ciDirection.disabled = !(caesar || vigenere);
+      };
+      let ciCurrent = "";
+      const ciDraw = () => {
+        ciShowFields();
+        ciNote.classList.remove("bad");
+        ciOut.classList.remove("bad");
+        const text = ciIn.value;
+        if (!text.trim()) {
+          ciCurrent = "";
+          ciOut.textContent = "";
+          ciNote.textContent = "Type something to encode or decode.";
+          ciSaid.textContent = "Nothing leaves this tab.";
+          return;
+        }
+        const mode = ciMode.value;
+        const decode = ciDirection.value === "decode";
+        const labels = { caesar: "Caesar", rot13: "ROT13", atbash: "Atbash", vigenere: "Vigenere" };
+        const action = (mode === "rot13" || mode === "atbash") ? mode.toUpperCase() : `${labels[mode]} ${decode ? "decode" : "encode"}`;
+        try {
+          const info = ciConvert(text, mode, Number(ciShift.value) || 3, ciKey.value, decode);
+          ciCurrent = info.result;
+          ciOut.textContent = info.result;
+          ciNote.textContent = `${action} - ${info.changed} letter${info.changed === 1 ? "" : "s"} in the result.`;
+          ciSaid.classList.remove("bad");
+          ciSaid.textContent = "Nothing leaves this tab. The desktop app remembers your cipher, shift, key and text.";
+        } catch (error) {
+          ciCurrent = "";
+          ciOut.textContent = "";
+          ciNote.textContent = error.message;
+          ciNote.classList.add("bad");
+        }
+      };
+      ciIn.addEventListener("input", ciDraw);
+      ciMode.addEventListener("change", ciDraw);
+      ciDirection.addEventListener("change", ciDraw);
+      ciShift.addEventListener("change", ciDraw);
+      ciKey.addEventListener("input", ciDraw);
+      if (ciSample) ciSample.addEventListener("click", () => {
+        ciIn.value = CI_SAMPLE;
+        ciDraw();
+        ciSaid.textContent = "Loaded the sample message.";
+      });
+      if (ciCopy) ciCopy.addEventListener("click", async () => {
+        if (!ciCurrent) { ciSaid.textContent = "Fix any message above first."; ciSaid.classList.add("bad"); return; }
+        const ok = await copy(ciCurrent);
+        ciSaid.textContent = ok ? "Copied the result." : "Could not copy. Select the result and copy it by hand.";
+        ciSaid.classList.toggle("bad", !ok);
+      });
+      ciDraw();
     }
   }
 })();

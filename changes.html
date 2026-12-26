@@ -8,15 +8,27 @@
 <meta name="theme-color" content="#04060f">
 <!-- nebula:head -->
 <link rel="canonical" href="https://nebulataskbar.onyqos.com/changes">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NebulaMapper Taskbar">
+<meta property="og:locale" content="en_US">
 <meta property="og:title" content="What's new">
+<meta property="og:description" content="Every version, the newest first.">
 <meta property="og:url" content="https://nebulataskbar.onyqos.com/changes">
 <meta property="og:image" content="https://nebulataskbar.onyqos.com/preview-desktop.jpg">
+<meta property="og:image:width" content="2560">
+<meta property="og:image:height" content="1440">
+<meta property="og:image:alt" content="NebulaMapper Taskbar with the taskbar, desktop cards and apps">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What's new">
+<meta name="twitter:description" content="Every version, the newest first.">
+<meta name="twitter:image" content="https://nebulataskbar.onyqos.com/preview-desktop.jpg">
+<meta name="twitter:image:alt" content="NebulaMapper Taskbar with the taskbar, desktop cards and apps">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nebulataskbar.onyqos.com/#website","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","description":"NebulaMapper Taskbar - a fast, private taskbar and 86 apps and tools for Windows and Linux.","inLanguage":"en"},{"@type":"SoftwareApplication","@id":"https://nebulataskbar.onyqos.com/#app","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","image":"https://nebulataskbar.onyqos.com/preview-desktop.jpg","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, Linux","description":"A fast, private taskbar and 86 useful apps and tools for Windows 10, 11 and Linux.","softwareVersion":"13.7","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 <!-- /nebula:head -->
 <link rel="icon" href="site/icon.png">
 <link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="site/ui.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site/style.css?v=2313caf259">
+<link rel="stylesheet" href="site/style.css?v=d74c8edc2b">
 </head>
 <body>
 <a class="skip" href="#main">Go to the text</a>
@@ -40,8 +52,11 @@
 <h1>What's new</h1>
 <p>Every version, the newest first.</p>
 
+<div class="changes-hero rise"><div><p class="eyebrow">Release notes</p><h2>Version 13.7, the newest</h2><p>Every release, newest first, with plain notes on what changed in the bar, the apps and this website. 11 changes in the newest version, 436 in 46 releases.</p><div class="go"><a class="main" href="download.html">Download the newest version</a><a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases">Releases on GitHub</a></div></div></div>
 <div class="guide versions"><nav aria-label="Versions">
+<p class="nav-title">Versions</p>
 <p class="seek" hidden><input type="search" placeholder="Find a change" aria-label="Find a change"><span role="status"></span></p>
+<a href="#v13.7">13.7</a>
 <a href="#v13.6">13.6</a>
 <a href="#v13.5">13.5</a>
 <a href="#v13.4">13.4</a>
@@ -87,8 +102,33 @@
 <a href="#v3.0">3.0</a>
 <a href="#v2.0">2.0</a>
 <a href="#v1.0">1.0</a>
-</nav><div>
-<details class="part" id="v13.6" open><summary><h2>Version 13.6</h2></summary>
+</nav><div class="versions-list">
+<details class="part change" id="v13.7" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.7</h2><span class="ver-badge">Newest</span><span class="ver-meta">11 changes</span></summary>
+<div class="change-body">
+<p class="ver-lead">A bigger, more useful release: two new apps, a redesigned guide and release notes, 17 browser demos, 41 text tools, richer link previews and Discord updates for every commit and new star.</p>
+<h3>New apps</h3>
+<ul>
+<li><strong>Morse lab</strong>: turn text into Morse code and Morse code back into text, with letters, numbers and punctuation, and see how long a message takes to send at 15 words a minute. Open or drop a text file, copy the result, and it remembers what you typed. Type <code>morse lab</code> or <code>morse</code> in the search. Available on both Windows and Linux.</li>
+<li><strong>Cipher lab</strong>: encode or decode Caesar shifts, ROT13, Atbash and Vigenere with your own key. Pick a shift from 1 to 25, type a key for Vigenere, switch between Encode and Decode, see how many letters changed, copy the result, open or drop a text file, and it remembers the cipher, shift, key, direction and text. Type <code>cipher lab</code> or <code>cipher</code> in the search. Available on both Windows and Linux.</li>
+</ul>
+<h3>Website</h3>
+<ul>
+<li><strong>Playground</strong>: four new browser demos join the Playground - Compare texts with a line-by-line diff and Copy diff, Passwords with random passwords, passphrases, strength in bits and Copy, Morse lab with timing at 15 words a minute, and Cipher lab with Caesar, ROT13, Atbash and Vigenere - for <strong>17 demos</strong> in all.</li>
+<li><strong>Text tools</strong>: two new one-click tools - Expand tabs to spaces and Keep only dates with automatic YYYY-MM-DD cleanup - for <strong>41 tools</strong> in all, with updated counts and descriptions.</li>
+<li><strong>Guide</strong>: a redesigned guide with a hero screenshot you can open full size, chapter numbers, item counts, a quick-jump bar, search, Copy link buttons, previous and next chapter buttons, an embedded screenshot gallery in Screenshots, and try-it panels in The apps, Themes and Updates.</li>
+<li><strong>Release notes</strong>: the What's new page now has a release overview with version and change counts, a newest badge, change counts per version, bold and code formatting in notes, and the same search and open-all toggle.</li>
+<li><strong>Link embeds</strong>: every page now has rich link metadata - <code>og:type</code>, <code>og:site_name</code>, <code>og:description</code>, <code>og:image</code> size and alt text, full Twitter card fields, and schema.org WebSite and SoftwareApplication structured data with the current version.</li>
+<li><strong>Discord notifications</strong>: every push to <code>main</code> sends a rich Discord embed with the commit message, branch, author, commit count, files changed, additions and deletions, a link to the commit, the preview screenshot as the large image and the author avatar as the thumbnail. New stars send their own embed with the starrer, star count, repository name, preview image and avatar. The webhook is kept in the encrypted <code>DISCORD_WEBHOOK</code> GitHub Actions secret, never in the public files.</li>
+<li><strong>More copy and listings</strong>: Morse lab and Cipher lab are in the app cards, highlights, All our apps, site search, guide, Windows icons and patch bundle; the website now covers <strong>86 apps and tools</strong>, 17 Playground demos and 41 text tools.</li>
+</ul>
+<h3>Under the hood</h3>
+<ul>
+<li>Morse lab keeps pure <code>encode</code>, <code>decode</code>, <code>units_of</code> and <code>duration_seconds</code> helpers; both new apps wait 120 ms after typing before recalculating. The offscreen test suite now runs 20 checks, covering both new apps, their windows, the registry and the patch mirrors.</li>
+<li>GitHub Actions workflows and the publish keep-list now carry the Discord commit and star notifications, so releases, website updates and stars all post automatically.</li>
+</ul>
+</div></details>
+<details class="part change" id="v13.6" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.6</h2><span class="ver-meta">6 changes</span></summary>
+<div class="change-body">
 <ul>
 <li>New app: Readability lab. Paste, open or drop any text and see words, characters, sentences, paragraphs, reading and speaking time, six readability scores (Flesch reading ease, Flesch-Kincaid grade, Gunning fog, SMOG, Coleman-Liau and Automated Readability), your most used words and your longest words. Copy the whole report, and it remembers what you wrote. Type readability lab or readability in the search. Available on both Windows and Linux.</li>
 <li>New app: Contrast lab. Compare a text color and a background color with the WCAG contrast ratio, AA and AAA pass marks for normal and large text, and a live preview. Fix text color finds the closest passing shade without changing the background, swap colors flips them, pick from built-in examples, copy the CSS, and it remembers your colors. Type contrast lab or contrast in the search. Available on both Windows and Linux.</li>
@@ -97,8 +137,9 @@
 <li>Website: new app cards, highlights, guide sections, All our apps tiles, site search entries, sitemap and Windows icons for Readability lab and Contrast lab; the homepage, Features, Apps, Playground, Tools, Download and site generator copy now cover 84 apps and tools, 13 Playground demos and 39 text tools.</li>
 <li>Under the hood: Readability lab compiles its patterns once and waits 180 ms after typing before recalculating, Contrast lab checks colors with plain Python and no extra packages, and the offscreen test suite now checks both new apps, their pure logic and the app registry (16 checks).</li>
 </ul>
-</details>
-<details class="part" id="v13.5" open><summary><h2>Version 13.5</h2></summary>
+</div></details>
+<details class="part change" id="v13.5" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.5</h2><span class="ver-meta">5 changes</span></summary>
+<div class="change-body">
 <ul>
 <li>New app: Cron lab. Type a five-field cron schedule and read it in plain words, with steps, ranges, lists, month and weekday names, shortcuts like @daily, the day-of-month or day-of-week rule, and the next five run times. Copy the expression or the times, drop a schedule text file, and it remembers your last schedule. Type cron lab or cron in the search. Available on both Windows and Linux.</li>
 <li>New app: Subnet lab. Type an IPv4 address with a prefix or a netmask and see the network, netmask, wildcard, broadcast, first and last host, usable hosts, class and type. Pick a smaller prefix to split it into equal subnets, copy the network, the facts or the subnet list, drop an address text file, and it remembers what you typed. Type subnet lab or subnet in the search. Available on both Windows and Linux.</li>
@@ -106,8 +147,9 @@
 <li>Website: Text tools gains three more one-click tools - sort numbers, keep only IPv4 addresses and keep only CIDR ranges - for 36 tools in all, with updated counts and descriptions.</li>
 <li>Website: new app cards, highlights, guide sections, All our apps tiles, site search entries, sitemap and Windows icons for Cron lab and Subnet lab; the homepage, Features, Apps, Playground, Tools, Download and site generator copy now cover 82 apps and tools, 11 Playground demos and 36 text tools.</li>
 </ul>
-</details>
-<details class="part" id="v13.4" open><summary><h2>Version 13.4</h2></summary>
+</div></details>
+<details class="part change" id="v13.4"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.4</h2><span class="ver-meta">8 changes</span></summary>
+<div class="change-body">
 <ul>
 <li>New app: Markdown lab. Write Markdown on the left and see the page on the right as you type, with headings, bold and italic, lists, task lists, quotes, tables, code blocks and links. Raw HTML always stays as text and only safe http, https, mailto, anchor and relative links become clickable. Open or save .md files, copy the rendered HTML or the preview as plain text, drop a text file on the window, and it remembers what you wrote. Type markdown lab or markdown in the search. Available on both Windows and Linux.</li>
 <li>New app: Typing test. Type the words on screen for 15, 30 or 60 seconds with mistakes marked as you go, live words per minute and accuracy, and your best score for each length saved. Type typing test or typing in the search. Available on both Windows and Linux.</li>
@@ -118,26 +160,29 @@
 <li>Website: new app cards, highlights, guide sections, All our apps tiles, site search entries, sitemap and Windows icons for Markdown lab and Typing test; the homepage, Features, Apps, Playground, Tools, Download and site generator copy now cover 80 apps and tools, 9 Playground demos and 33 text tools.</li>
 <li>Website: the site now lives at https://nebulataskbar.onyqos.com/ on Cloudflare. Canonical links, the sitemap, robots.txt and README use that address, and every stylesheet and script loads with a content fingerprint in its URL, so Cloudflare and browsers show the new header straight away instead of an old cached copy. The phone menu is now a grid of icon tiles and the 404 page matches the rest of the site.</li>
 </ul>
-</details>
-<details class="part" id="v13.3"><summary><h2>Version 13.3</h2></summary>
+</div></details>
+<details class="part change" id="v13.3"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.3</h2><span class="ver-meta">5 changes</span></summary>
+<div class="change-body">
 <ul>
-<li>New app: Regex lab. Type a regular expression and every match is highlighted in your own text as you go. See each match with its position and groups, switch on ignore case, multiline, dot-matches-newline and verbose flags, pick pattern ideas for emails, web links, dates, times, hex colours, IPv4 addresses and words with digits, then Replace all using `\1` or `\g&lt;name&gt;` with groups. Drop a text file on it, copy the pattern or every match, and it keeps your last pattern, replacement, flags and text. Type regex lab or pattern in the search. Available on both Windows and Linux.</li>
+<li>New app: Regex lab. Type a regular expression and every match is highlighted in your own text as you go. See each match with its position and groups, switch on ignore case, multiline, dot-matches-newline and verbose flags, pick pattern ideas for emails, web links, dates, times, hex colours, IPv4 addresses and words with digits, then Replace all using <code>\1</code> or <code>\g&lt;name&gt;</code> with groups. Drop a text file on it, copy the pattern or every match, and it keeps your last pattern, replacement, flags and text. Type regex lab or pattern in the search. Available on both Windows and Linux.</li>
 <li>New app: Data lab. Tidy JSON so it is easy to read or squeeze it onto one line, turn a list of JSON objects into a CSV table and turn CSV back into JSON with automatic delimiter detection and safe column names, encode and decode Base64 and links, and read the header and payload of a JWT without checking its signature. Copy or save the result, drop a text file on it, or send the result back in as the next input. Type data lab or json in the search. Available on both Windows and Linux.</li>
 <li>Website: Text tools gains four more one-click tools - count each letter, keep only numbers, remove punctuation and ROT13 - for 32 tools in all, with updated counts and descriptions.</li>
-<li>Website: Playground gains an interactive Regex lab with live highlighted matches, pattern ideas, flags, a match list with groups and positions, Replace all using `$1` or `$&lt;name&gt;` groups, Copy matches and Clear, for 7 browser demos in all.</li>
+<li>Website: Playground gains an interactive Regex lab with live highlighted matches, pattern ideas, flags, a match list with groups and positions, Replace all using <code>$1</code> or <code>$&lt;name&gt;</code> groups, Copy matches and Clear, for 7 browser demos in all.</li>
 <li>Website: new app cards, highlights, guide sections, All our apps tiles, site search entries, sitemap and Windows icons for Regex lab and Data lab; the homepage, Features, Apps, Playground, Download and site generator copy now cover 78 apps and tools, 32 text tools and 7 Playground demos.</li>
 </ul>
-</details>
-<details class="part" id="v13.2"><summary><h2>Version 13.2</h2></summary>
+</div></details>
+<details class="part change" id="v13.2"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.2</h2><span class="ver-meta">5 changes</span></summary>
+<div class="change-body">
 <ul>
-<li>Linux / niri: fixed deleted Qt popup references. Every popup access checks sip.isdeleted first, closing clears the global reference only through its own token, the QObject destroyed signal cleans up safely, and the native popup surface is released too. Repeatedly opening and closing tray, volume and other popups, deleting a popup while it is open, and `nebula bar volume right` no longer raise &quot;wrapped C/C++ object of type Tray has been deleted&quot;.</li>
+<li>Linux / niri: fixed deleted Qt popup references. Every popup access checks sip.isdeleted first, closing clears the global reference only through its own token, the QObject destroyed signal cleans up safely, and the native popup surface is released too. Repeatedly opening and closing tray, volume and other popups, deleting a popup while it is open, and <code>nebula bar volume right</code> no longer raise &quot;wrapped C/C++ object of type Tray has been deleted&quot;.</li>
 <li>Linux / niri: fixed BrokenPipeError on the Wayland connection and the causes behind it. All wire writes are serialized, every request checks for a closed socket and for objects already destroyed, buffer and layer-surface destruction happens once and never after a dead socket, strip layers and buffers are cleaned up on output removal and resize, and wl_display.error is recorded with the object and message that caused it. If the compositor still closes the connection, the bar reconnects with backoff and restores its bars, popups and room.</li>
 <li>Linux / niri: bar popups are now anchored native Wayland layer-shell overlay surfaces instead of XWayland application windows. They are painted into shared memory, placed with layer-shell margins above the bar on the right monitor, follow the popup's geometry, forward pointer clicks, hover and scrolling to the Qt widgets, and get keyboard input (typing, Tab, Escape, modifiers) from the compositor keymap through libxkbcommon with a US fallback. Window hover previews use the same native path without taking keyboard focus. Clicking another window closes a native popup safely.</li>
-<li>Linux: `nebula doctor` and Settings &gt; About now show the popup renderer, native popup count, keyboard status, Wayland connection state and reason, last protocol refusal, last request, reconnect count and protocol errors. The anchor maths of the native popup placement can be tried live on the new Linux &amp; niri website page.</li>
+<li>Linux: <code>nebula doctor</code> and Settings &gt; About now show the popup renderer, native popup count, keyboard status, Wayland connection state and reason, last protocol refusal, last request, reconnect count and protocol errors. The anchor maths of the native popup placement can be tried live on the new Linux &amp; niri website page.</li>
 <li>Website: new Linux &amp; niri page with the 13.2 fixes explained, an interactive layer-shell popup anchor calculator, a sample doctor report and troubleshooting answers; new Text tools: sort words A to Z, count each word, keep only links and keep only emails (28 one-click clean-ups now); Linux links in the navigation and footer, updated download/features/index copy and site search, sitemap and Linux docs.</li>
 </ul>
-</details>
-<details class="part" id="v13.1"><summary><h2>Version 13.1</h2></summary>
+</div></details>
+<details class="part change" id="v13.1"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.1</h2><span class="ver-meta">5 changes</span></summary>
+<div class="change-body">
 <ul>
 <li>New app: Focus timer. Work in stretches with breaks between them: a ring fills as the time goes by, today's focus sessions are counted, and a card and a sound tell you when a stretch is over. Set the lengths, or let the next stretch start by itself. Type focus timer or pomodoro in the search.</li>
 <li>New app: Shred files. Overwrites the contents of files with random bytes, then removes them, so they cannot be read back. Choose 1, 3 or 7 passes, drop files or a folder, watch the progress and stop any time. Type shred files in the search.</li>
@@ -145,23 +190,26 @@
 <li>Website: new Text tools page that works offline in your browser - word, character, reading and speaking time counts, letter case, sorting, duplicates, find and replace, Base64, links, JSON, SHA hashes and download. A new Playground page brings Pick one, Units, Rename files, Checksums, Speed reader and a theme lab together. Find things with Ctrl+K and filter by kind, press ? for keyboard shortcuts, see contrast checks in the theme maker, copy CSS variables, follow a reading bar, and a menu for phones.</li>
 <li>Website copy and the guide now cover all 76 apps.</li>
 </ul>
-</details>
-<details class="part" id="v12.1"><summary><h2>Version 12.1</h2></summary>
+</div></details>
+<details class="part change" id="v12.1"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 12.1</h2><span class="ver-meta">3 changes</span></summary>
+<div class="change-body">
 <ul>
 <li>New app: Units. Convert length, weight, temperature, data, time, area, volume and speed as you type, swap the units, copy the result, and see the same amount in every other unit at once. Type units or convert in the search.</li>
 <li>New app: Rename files. Drop a folder or files, then replace text, add a prefix or suffix, change letter case or extension and add numbers. See a live preview, stay safe with checks for collisions and reserved names, and Undo puts the names back. Type rename files in the search.</li>
 <li>Website: filter the app list by group, try the Units converter right on the apps page, open a guide for a random app, and open or close every version at once on the What's new page. New copy and guide entries cover all 73 apps.</li>
 </ul>
-</details>
-<details class="part" id="v12.0"><summary><h2>Version 12.0</h2></summary>
+</div></details>
+<details class="part change" id="v12.0"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 12.0</h2><span class="ver-meta">4 changes</span></summary>
+<div class="change-body">
 <ul>
 <li>New app: Checksums. Drop a file on it or choose one for its MD5, SHA-1, SHA-256 and SHA-512 in one read, copy any line, or paste the checksum you were given to see at once whether it matches. Type checksums or hash in the search.</li>
 <li>New app: Split files. Cut a big file into parts that fit (1 MB up to 1 GB), with progress and a stop button that cleans up, and drop a .part001 (or any part) to join them back together. Type split files in the search.</li>
 <li>Website: find a theme by name on the themes page, pick a random ready-made theme, copy the app code for the theme maker, and try Pick one right on the page. Theme links from the site search now open the right colors.</li>
 <li>Website copy and the guide now cover all 71 apps.</li>
 </ul>
-</details>
-<details class="part" id="v11.9"><summary><h2>Version 11.9</h2></summary>
+</div></details>
+<details class="part change" id="v11.9"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 11.9</h2><span class="ver-meta">5 changes</span></summary>
+<div class="change-body">
 <ul>
 <li>Windows: fixed the taskbar so open apps can be clicked again. The soft dark layer behind bright windows was catching clicks; it now lets every click through to the taskbar buttons. Also, the mouse wheel over a grouped button walks through its windows, like on Linux.</li>
 <li>New app: Pick one. Put one thing on each line, press Pick one and it chooses fairly. Switch on &quot;Take it out after picking&quot; for choosing without repeats, and it remembers recent picks. Type pick one in the search.</li>
@@ -169,13 +217,15 @@
 <li>Website: search everything with Ctrl+K (or /) for apps, themes, guide chapters and versions, keep your favorite color mixes on the themes page, and use the back-to-top button on long pages.</li>
 <li>Website maintenance mode for the owner: maker/Maintenance.bat switches every page to a clean &quot;We are updating the site&quot; screen (with a Try again button) while you push website updates, then back again. It pushes only the website and keeps the version.</li>
 </ul>
-</details>
-<details class="part" id="v11.8"><summary><h2>Version 11.8</h2></summary>
+</div></details>
+<details class="part change" id="v11.8"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 11.8</h2><span class="ver-meta">1 change</span></summary>
+<div class="change-body">
 <ul>
 <li>Faster, lighter Linux bar and improved website.</li>
 </ul>
-</details>
-<details class="part" id="v11.7"><summary><h2>Version 11.7</h2></summary>
+</div></details>
+<details class="part change" id="v11.7"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 11.7</h2><span class="ver-meta">8 changes</span></summary>
+<div class="change-body">
 <h3>niri: the bar is really there now</h3>
 <ul>
 <li>The full Nebula taskbar now runs on niri as a native Wayland layer-shell surface of its own. It no longer needs Waybar to be installed or running, and stopping Waybar no longer leaves you without a bar.</li>
@@ -187,8 +237,9 @@
 <li>On Arch the installer now checks for qt6-wayland (and Xwayland when niri has no Xwayland yet) and asks before adding anything missing.</li>
 <li>New diagnostic mode: nebula doctor (also Settings &gt; The bar &gt; Check the bar, and Settings &gt; About this PC shows the compositor, renderer and layer-shell state). It reports the detected compositor, Qt platform and backend, layer-shell availability and surfaces, Wayland globals, niri outputs and protocol errors.</li>
 </ul>
-</details>
-<details class="part" id="v11.6"><summary><h2>Version 11.6</h2></summary>
+</div></details>
+<details class="part change" id="v11.6"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 11.6</h2><span class="ver-meta">8 changes</span></summary>
+<div class="change-body">
 <h3>New apps</h3>
 <ul>
 <li>Links: bookmarks and a reading list, with folders, notes and a search. It takes in the bookmarks of Chrome, Edge, Firefox, Brave and Safari (an .html file) or a .json file, opens a link, copies it, and saves a bookmarks file that your browser can take in again.</li>
@@ -209,8 +260,9 @@
 <li>New pages for every feature, every app in groups with search, the full theme gallery with the live theme maker and wallpapers, and a download page with the system requirements, step-by-step install and questions.</li>
 <li>More on every page: quick facts, cards, screenshots, bigger typography, animated borders and a table of contents in the guide.</li>
 </ul>
-</details>
-<details class="part" id="v11.5"><summary><h2>Version 11.5</h2></summary>
+</div></details>
+<details class="part change" id="v11.5"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 11.5</h2><span class="ver-meta">11 changes</span></summary>
+<div class="change-body">
 <h3>Windows 10</h3>
 <ul>
 <li>It now works on Windows 10 as well as Windows 11: Windows 10 version 2004 (build 19041) or newer is needed, and 22H2 is recommended. The installer reads the real Windows build, so it no longer turns Windows 10 away.</li>
@@ -237,8 +289,9 @@
 <ul>
 <li>A new look: an animated aurora background, glowing borders, cards that lift, and things that rise in as you scroll. The page is now for Windows 10, 11 and Linux, with the Windows 10 answer in the questions and the new apps and themes.</li>
 </ul>
-</details>
-<details class="part" id="v11.4"><summary><h2>Version 11.4</h2></summary>
+</div></details>
+<details class="part change" id="v11.4"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 11.4</h2><span class="ver-meta">14 changes</span></summary>
+<div class="change-body">
 <h3>PDF</h3>
 <ul>
 <li>PDF puts PDFs and pictures together, takes pages out, turns them, changes their order, and saves every page as its own file. It can also make a file smaller. Forms can still be filled in afterwards.</li>
@@ -271,8 +324,9 @@
 <li>Fixed: a name with &quot;&amp;&quot; in it, like Tom &amp; Kim, lost that sign on many buttons.</li>
 <li>Fixed: two short messages at the bottom of a window could lie on top of each other.</li>
 </ul>
-</details>
-<details class="part" id="v11.3"><summary><h2>Version 11.3</h2></summary>
+</div></details>
+<details class="part change" id="v11.3"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 11.3</h2><span class="ver-meta">15 changes</span></summary>
+<div class="change-body">
 <h3>Beats</h3>
 <ul>
 <li>Beats: make your own music. Click boxes for drums, melody and bass, and it plays them round and round. The notes always fit together, so nothing sounds wrong.</li>
@@ -306,8 +360,9 @@
 <li>Desktop cards for birthdays and quick texts.</li>
 <li>Fixed: at the end of most games, &quot;Press Enter to play again&quot; was missing.</li>
 </ul>
-</details>
-<details class="part" id="v11.2"><summary><h2>Version 11.2</h2></summary>
+</div></details>
+<details class="part change" id="v11.2"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 11.2</h2><span class="ver-meta">13 changes</span></summary>
+<div class="change-body">
 <h3>Backup</h3>
 <ul>
 <li>Backup copies your folders to a USB drive or another disk: every hour, day or week, or when you say so. If the drive isn't there, it copies as soon as you plug it in.</li>
@@ -333,8 +388,9 @@
 <li>Games: Rocks is new. Fly through space and shoot them into pieces. Now there are fourteen.</li>
 <li>Fixed on Linux: the evening message of the diary never came.</li>
 </ul>
-</details>
-<details class="part" id="v11.1"><summary><h2>Version 11.1</h2></summary>
+</div></details>
+<details class="part change" id="v11.1"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 11.1</h2><span class="ver-meta">10 changes</span></summary>
+<div class="change-body">
 <h3>Diary</h3>
 <ul>
 <li>Diary: a page for every day, and how it was. A calendar and the whole year show your moods in colors, the search looks through everything, and it shows what you wrote a year ago.</li>
@@ -357,8 +413,9 @@
 <li>Fixed: Night light, Game mode and Stay awake in the panel with the quick switches (Ctrl+Alt+C), and the QR code button in the Wi-Fi menu, did nothing.</li>
 <li>Fixed: Settings didn't show it when nothing is behind the standby clock.</li>
 </ul>
-</details>
-<details class="part" id="v11.0"><summary><h2>Version 11.0</h2></summary>
+</div></details>
+<details class="part change" id="v11.0"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 11.0</h2><span class="ver-meta">9 changes</span></summary>
+<div class="change-body">
 <h3>Wallpaper maker</h3>
 <ul>
 <li>Makes wallpapers in your colors, as big as your screen: nebulas, auroras, hills, planets, lines and soft light. No two are the same, and Left brings the one before back.</li>
@@ -380,8 +437,9 @@
 <li>Nine wallpapers to download, a search for the apps, and pictures that open on the page.</li>
 <li>It loads a lot faster, because the fonts and pictures are much smaller.</li>
 </ul>
-</details>
-<details class="part" id="v10.9"><summary><h2>Version 10.9</h2></summary>
+</div></details>
+<details class="part change" id="v10.9"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 10.9</h2><span class="ver-meta">11 changes</span></summary>
+<div class="change-body">
 <h3>Learn</h3>
 <ul>
 <li>Learn: cards for words, tests and names. Write &quot;hola = hello&quot; in each line, or paste a table. What you know comes back after 1, 3, 7, 16, 35 and 90 days, what you don't know comes back right away.</li>
@@ -408,8 +466,9 @@
 <ul>
 <li>The project has a website, with all apps, a guide and every version, and you can try all themes on it. It is always as new as the taskbar. The link is in Settings &gt; Home.</li>
 </ul>
-</details>
-<details class="part" id="v10.8"><summary><h2>Version 10.8</h2></summary>
+</div></details>
+<details class="part change" id="v10.8"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 10.8</h2><span class="ver-meta">14 changes</span></summary>
+<div class="change-body">
 <h3>Money</h3>
 <ul>
 <li>Money: type &quot;12.50 lunch&quot; or &quot;+800 salary&quot; and it knows what it is for. A budget for the month, what you pay every month and what that costs in a year, goals to save for, and the whole year as a chart. Reads the file from your bank (CSV).</li>
@@ -436,8 +495,9 @@
 <li>Works with YASB 2.1.0, and new PCs get that one. If you have 2.0.9, it keeps working and nothing asks you anything.</li>
 <li>When YASB updates itself, our apps and popups come back by themselves. Windows may ask for your permission once.</li>
 </ul>
-</details>
-<details class="part" id="v10.7"><summary><h2>Version 10.7</h2></summary>
+</div></details>
+<details class="part change" id="v10.7"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 10.7</h2><span class="ver-meta">16 changes</span></summary>
+<div class="change-body">
 <h3>Three new apps</h3>
 <ul>
 <li>Weather: now, hour by hour, ten days, rain, wind, UV, the sun and how clean the air is, for up to six cities. Point at the line to see any hour. A click on the weather card opens it.</li>
@@ -469,8 +529,9 @@
 <li>Six new themes: Orchid, Volcano, Reef, Matcha, Royal and Cherry. Now there are 32.</li>
 <li>The search, the wheel, routines, Win+R and the star menu know all of it.</li>
 </ul>
-</details>
-<details class="part" id="v10.6"><summary><h2>Version 10.6</h2></summary>
+</div></details>
+<details class="part change" id="v10.6"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 10.6</h2><span class="ver-meta">17 changes</span></summary>
+<div class="change-body">
 <h3>Screenshots on Linux: ours, or the program you like</h3>
 <ul>
 <li>Linux uses our own screenshot tool now, not the one of your desktop. Super+Shift+S, Ctrl+Alt+4 or the scissors on the bar.</li>
@@ -500,8 +561,9 @@
 <li>Routines can switch the theme and the living wallpaper, and do anything the wheel can do.</li>
 <li>The search, the wheel, the hot corners and the star menu know all of it.</li>
 </ul>
-</details>
-<details class="part" id="v10.5"><summary><h2>Version 10.5</h2></summary>
+</div></details>
+<details class="part change" id="v10.5"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 10.5</h2><span class="ver-meta">13 changes</span></summary>
+<div class="change-body">
 <h3>Screenshots: Win+Shift+S is the one of Windows again</h3>
 <ul>
 <li>Win+Shift+S now stays with Windows and its own Snipping Tool. The scissors on the bar, Ctrl+Alt+4, the star menu and the control center open the same one.</li>
@@ -530,8 +592,9 @@
 <li>A small sign when you switch Caps Lock or Num Lock (Windows).</li>
 <li>The search and the wheel know all of it.</li>
 </ul>
-</details>
-<details class="part" id="v10.4"><summary><h2>Version 10.4</h2></summary>
+</div></details>
+<details class="part change" id="v10.4"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 10.4</h2><span class="ver-meta">16 changes</span></summary>
+<div class="change-body">
 <h3>Settings of its own for everything</h3>
 <ul>
 <li>&quot;More Wi-Fi settings&quot; and every other button on the bar now open our Settings, on the right page, not the ones of Windows.</li>
@@ -560,8 +623,9 @@
 <li>Routines can start when you join or leave a Wi-Fi, and can change the night light, Wi-Fi, Bluetooth and calm sounds.</li>
 <li>The search and the wheel know Night light, Do not disturb and Wi-Fi code.</li>
 </ul>
-</details>
-<details class="part" id="v10.3"><summary><h2>Version 10.3</h2></summary>
+</div></details>
+<details class="part change" id="v10.3"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 10.3</h2><span class="ver-meta">18 changes</span></summary>
+<div class="change-body">
 <h3>The bar stays readable</h3>
 <ul>
 <li>When something white is behind the bar, like a browser, its parts get darker by themselves, and clear again when it is gone. Our own windows do the same.</li>
@@ -595,8 +659,9 @@
 <li>Files: &quot;What fills this folder&quot;, &quot;Change it in Paint&quot;, and songs open in our player.</li>
 <li>The wheel and the search know all the new things.</li>
 </ul>
-</details>
-<details class="part" id="v10.2"><summary><h2>Version 10.2</h2></summary>
+</div></details>
+<details class="part change" id="v10.2"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 10.2</h2><span class="ver-meta">15 changes</span></summary>
+<div class="change-body">
 <h3>Files: cmd in the folder you are in</h3>
 <ul>
 <li>The new button at the top right opens the Command Prompt in this folder (Shift+F4). Right-click it for PowerShell, Terminal, or as administrator. On Linux it opens your terminal.</li>
@@ -621,8 +686,9 @@
 <li>Zoom in (Ctrl+Alt+Shift+Z): the wheel makes the screen bigger around the mouse.</li>
 <li>Change copied text (Ctrl+Alt+Shift+X): capitals, sorting, no double lines, tidy JSON, links, Base64, then paste it.</li>
 </ul>
-</details>
-<details class="part" id="v10.1"><summary><h2>Version 10.1</h2></summary>
+</div></details>
+<details class="part change" id="v10.1"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 10.1</h2><span class="ver-meta">17 changes</span></summary>
+<div class="change-body">
 <h3>New on Windows and Linux</h3>
 <ul>
 <li>Emoji and signs (Ctrl+Alt+Shift+E): type heart, laugh, arrow or euro, press Enter, and it is where you were writing. With Shift you pick more than one.</li>
@@ -655,8 +721,9 @@
 <li>Linux: Settings &gt; The bar &gt; How high it sits, for a bar that floats.</li>
 <li>Linux: the updates list knows Void, Alpine, Solus and Silverblue too, and do not disturb works with mako and SwayNC.</li>
 </ul>
-</details>
-<details class="part" id="v10.0"><summary><h2>Version 10.0</h2></summary>
+</div></details>
+<details class="part change" id="v10.0"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 10.0</h2><span class="ver-meta">9 changes</span></summary>
+<div class="change-body">
 <h3>Now for Linux too</h3>
 <ul>
 <li>The same bar, apps, themes, routines, cards and shortcuts, on Ubuntu, Mint, Fedora, Debian, Arch and others. One line in a terminal installs it, see the page on GitHub.</li>
@@ -678,8 +745,9 @@
 <li>Calm sounds (Ctrl+Alt+Shift+C): rain, waves, space or a fan while you work or sleep. Pick one in Settings &gt; Extras.</li>
 <li>The phone, the ruler and the sounds can be on the wheel too, and the search finds them.</li>
 </ul>
-</details>
-<details class="part" id="v9.8"><summary><h2>Version 9.8</h2></summary>
+</div></details>
+<details class="part change" id="v9.8"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 9.8</h2><span class="ver-meta">13 changes</span></summary>
+<div class="change-body">
 <h3>Shortcuts that keep working</h3>
 <ul>
 <li>The shortcut of a part that is not on the bar works too. Before, it did nothing when you had switched that part off, or when your screen had no room for it.</li>
@@ -708,8 +776,9 @@
 <li>QR code (Ctrl+Alt+Shift+Q): copy a link, press it, scan it with your phone. Made on your PC.</li>
 <li>The clock, the shelf and the QR code can be on the wheel too, and the search finds them.</li>
 </ul>
-</details>
-<details class="part" id="v9.7"><summary><h2>Version 9.7</h2></summary>
+</div></details>
+<details class="part change" id="v9.7"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 9.7</h2><span class="ver-meta">9 changes</span></summary>
+<div class="change-body">
 <h3>Clipboard (Win+V or Ctrl+Alt+Shift+V)</h3>
 <ul>
 <li>Everything you copied, to paste it again: text, links, colors, pictures and files. Type to find something, press Enter, and it is pasted where you were. Shift+Enter pastes without fonts and colors.</li>
@@ -734,8 +803,9 @@
 <li>The search knows the new things: type &quot;clipboard&quot;, &quot;wheel&quot;, &quot;time&quot; or &quot;numbers&quot;. A routine can switch the numbers on and off.</li>
 <li>When you closed the settings right after you changed the size of the screen, the old size came back after 12 seconds with an error in the log. That error is gone.</li>
 </ul>
-</details>
-<details class="part" id="v9.6"><summary><h2>Version 9.6</h2></summary>
+</div></details>
+<details class="part change" id="v9.6"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 9.6</h2><span class="ver-meta">16 changes</span></summary>
+<div class="change-body">
 <h3>Desktop cards (Settings &gt; Desktop cards)</h3>
 <ul>
 <li>Cards on your desktop, over the wallpaper and under your windows: clock, weather, music that moves along, your PC in numbers, calendar, to-do list, notes, a countdown, and your pictures. They are off until you switch them on.</li>
@@ -764,8 +834,9 @@
 <li>A shortcut you took out of shortcuts.txt stays out after an update.</li>
 <li>Star menu: entries from before 9.5 get their icons too.</li>
 </ul>
-</details>
-<details class="part" id="v9.5"><summary><h2>Version 9.5</h2></summary>
+</div></details>
+<details class="part change" id="v9.5"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 9.5</h2><span class="ver-meta">19 changes</span></summary>
+<div class="change-body">
 <h3>In the search (tap the Windows key)</h3>
 <ul>
 <li>It knows everything of ours now: type &quot;mouse&quot;, &quot;game&quot; or &quot;clean&quot; and the setting is there, without looking for the page.</li>
@@ -800,8 +871,9 @@
 <li>Dates in notes, to-do and holidays read like dates. Drives say what is free.</li>
 <li>Shorter and plainer names in all the popups.</li>
 </ul>
-</details>
-<details class="part" id="v9.4"><summary><h2>Version 9.4</h2></summary>
+</div></details>
+<details class="part change" id="v9.4"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 9.4</h2><span class="ver-meta">16 changes</span></summary>
+<div class="change-body">
 <h3>Fixed</h3>
 <ul>
 <li>Beat Saber should be on the bar now, and other games too. The bar left out every window without a minimize button, and many games in full screen have none. If one is still missing, set it to Always in Settings &gt; Open windows.</li>
@@ -833,8 +905,9 @@
 <li>The bar rests while a game or video fills the screen: no moving music bars, and processor, graphics and memory are read three times less often. You can turn this off.</li>
 <li>The player and the search for new windows do much less work.</li>
 </ul>
-</details>
-<details class="part" id="v9.3"><summary><h2>Version 9.3</h2></summary>
+</div></details>
+<details class="part change" id="v9.3"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 9.3</h2><span class="ver-meta">13 changes</span></summary>
+<div class="change-body">
 <h3>Fixed</h3>
 <ul>
 <li>Beat Saber with the debug console, and other games that open one: a click on the bar goes to the game now, not to the debug window. The console is still there when you hover over the icon. In Alt+Tab the game comes first.</li>
@@ -860,15 +933,17 @@
 <li>&quot;New wallpaper, new colors&quot;: the theme changes along with your wallpaper.</li>
 <li>Keep your own themes, and four new ones: Saber, Mint, Candy and Ice.</li>
 </ul>
-</details>
-<details class="part" id="v9.2"><summary><h2>Version 9.2</h2></summary>
+</div></details>
+<details class="part change" id="v9.2"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 9.2</h2><span class="ver-meta">3 changes</span></summary>
+<div class="change-body">
 <ul>
 <li>New: an installer. Download NebulaMapper-Taskbar.msi from the releases page and open it. No zip to extract.</li>
 <li>The files on GitHub are only the taskbar itself now.</li>
 <li>Updates remove files that the new version no longer has.</li>
 </ul>
-</details>
-<details class="part" id="v9.1"><summary><h2>Version 9.1</h2></summary>
+</div></details>
+<details class="part change" id="v9.1"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 9.1</h2><span class="ver-meta">5 changes</span></summary>
+<div class="change-body">
 <h3>Updates by itself</h3>
 <ul>
 <li>The taskbar looks for new versions on GitHub and installs them. It does that right after you sign in, or when nobody has used the PC for 5 minutes. Never during a game or a full-screen video.</li>
@@ -880,8 +955,9 @@
 <ul>
 <li>It is listed in Settings &gt; Apps, so you can uninstall it there. You can delete the folder you extracted.</li>
 </ul>
-</details>
-<details class="part" id="v9.0"><summary><h2>Version 9.0</h2></summary>
+</div></details>
+<details class="part change" id="v9.0"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 9.0</h2><span class="ver-meta">14 changes</span></summary>
+<div class="change-body">
 <h3>New apps, all in the theme. Open them from the star menu, the Start menu or with a shortcut.</h3>
 <ul>
 <li>Settings: 15 pages with a search box. About 80 settings change right there, like screen, sound, dark mode, mouse, privacy and startup apps. The others open the right page of Windows.</li>
@@ -911,8 +987,9 @@
 <li>Right-click CPU, GPU or RAM on the bar for the new task manager.</li>
 <li>The star menu lists all the new apps, above the entries you added.</li>
 </ul>
-</details>
-<details class="part" id="v8.0"><summary><h2>Version 8.0</h2></summary>
+</div></details>
+<details class="part change" id="v8.0"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 8.0</h2><span class="ver-meta">17 changes</span></summary>
+<div class="change-body">
 <h3>Fixed</h3>
 <ul>
 <li>The purple shade over the whole screen is gone. The part that made it is removed, so it can't come back.</li>
@@ -942,8 +1019,9 @@
 <li>This list of changes.</li>
 <li>Updates add new shortcuts to your own shortcuts.txt without touching the ones you made.</li>
 </ul>
-</details>
-<details class="part" id="v7.0"><summary><h2>Version 7.0</h2></summary>
+</div></details>
+<details class="part change" id="v7.0"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 7.0</h2><span class="ver-meta">5 changes</span></summary>
+<div class="change-body">
 <ul>
 <li>Status panel with everything about your PC on one page, and a page with all shortcuts.</li>
 <li>Themes for Terminal, VS Code, OBS, Discord with Vencord, and browsers.</li>
@@ -951,45 +1029,51 @@
 <li>Glowing window borders, keep the PC awake, keep a window on top.</li>
 <li>Colors over every app. This caused the purple shade and is gone in 8.0.</li>
 </ul>
-</details>
-<details class="part" id="v6.0"><summary><h2>Version 6.0</h2></summary>
+</div></details>
+<details class="part change" id="v6.0"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 6.0</h2><span class="ver-meta">4 changes</span></summary>
+<div class="change-body">
 <ul>
 <li>Up arrow for apps that run in the background, in a small window above the bar.</li>
 <li>App drawer with all your apps in folders.</li>
 <li>Pictures of your open windows, a list of drives and a microphone popup.</li>
 <li>Smaller app icons that fit the bar.</li>
 </ul>
-</details>
-<details class="part" id="v5.0"><summary><h2>Version 5.0</h2></summary>
+</div></details>
+<details class="part change" id="v5.0"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 5.0</h2><span class="ver-meta">3 changes</span></summary>
+<div class="change-body">
 <ul>
 <li>New look for the whole bar.</li>
 <li>App icons in blue, violet and crimson, dark mode and violet title bars for Windows.</li>
 <li>Notes, focus timer and internet speed.</li>
 </ul>
-</details>
-<details class="part" id="v4.0"><summary><h2>Version 4.0</h2></summary>
+</div></details>
+<details class="part change" id="v4.0"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 4.0</h2><span class="ver-meta">3 changes</span></summary>
+<div class="change-body">
 <ul>
 <li>The Windows key opens the search.</li>
 <li>Windows of the same app are grouped under one icon.</li>
 <li>Update.bat, so you never have to uninstall for an update.</li>
 </ul>
-</details>
-<details class="part" id="v3.0"><summary><h2>Version 3.0</h2></summary>
+</div></details>
+<details class="part change" id="v3.0"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 3.0</h2><span class="ver-meta">2 changes</span></summary>
+<div class="change-body">
 <ul>
 <li>Icons fixed. They no longer show as empty boxes.</li>
 <li>More widgets on the bar.</li>
 </ul>
-</details>
-<details class="part" id="v2.0"><summary><h2>Version 2.0</h2></summary>
+</div></details>
+<details class="part change" id="v2.0"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 2.0</h2><span class="ver-meta">1 change</span></summary>
+<div class="change-body">
 <ul>
 <li>The NebulaMapper theme, with new popups.</li>
 </ul>
-</details>
-<details class="part" id="v1.0"><summary><h2>Version 1.0</h2></summary>
+</div></details>
+<details class="part change" id="v1.0"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 1.0</h2><span class="ver-meta">1 change</span></summary>
+<div class="change-body">
 <ul>
 <li>The first see-through taskbar.</li>
 </ul>
-</details>
+</div></details>
 </div></div>
 </div></section>
 </main>
@@ -1009,7 +1093,7 @@
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
 <dialog class="viewer" aria-label="Picture"><img alt=""><div><button type="button" data-step="-1">Back</button><p aria-live="polite"></p><button type="button" data-step="1">Next</button><button type="button" data-step="0">Close</button></div></dialog>
-<script src="site/maintenance.js?v=2313caf259"></script>
-<script src="site/site.js?v=2313caf259"></script>
+<script src="site/maintenance.js?v=d74c8edc2b"></script>
+<script src="site/site.js?v=d74c8edc2b"></script>
 </body>
 </html>

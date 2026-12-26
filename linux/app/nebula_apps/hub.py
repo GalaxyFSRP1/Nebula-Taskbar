@@ -62,6 +62,8 @@ WINDOWS = {
     "subnet": ("subnet", "SubnetLab"),
     "readability": ("readability", "ReadabilityLab"),
     "contrast": ("contrast", "ContrastLab"),
+    "morse": ("morse", "MorseLab"),
+    "cipher": ("cipher", "CipherLab"),
     "music": ("music", "Music"),
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),

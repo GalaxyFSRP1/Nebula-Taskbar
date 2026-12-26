@@ -101,6 +101,7 @@
       return parts.join("\n");
     }],
     "sort-length": ["Sorted the lines from shortest to longest.", (text) => lines(text).map((line, i) => ({ line, i })).sort((a, b) => a.line.length - b.line.length || a.line.localeCompare(b.line, undefined, { sensitivity: "base" }) || a.i - b.i).map((one) => one.line).join("\n")],
+    "expand-tabs": ["Expanded tabs into four spaces.", (text) => text.replace(/\t/g, "    ")],
     trim: ["Trimmed the edges.", (text) => lines(text).map((line) => line.trim()).join("\n").replace(/^\n+|\n+$/g, "")],
     squash: ["Squashed extra spaces.", (text) => text.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim()],
     "join-lines": ["Joined the lines into one.", (text) => lines(text).map((line) => line.trim()).filter(Boolean).join(" ")],
@@ -153,6 +154,21 @@
     "extract-hex": ["Kept only the hex colours.", (text) => {
       const found = [...new Set((text.match(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g) || []).map((colour) => colour.toLowerCase()))];
       if (!found.length) throw new Error("there are no hex colours like #2eb4ff in the text");
+      return found.join("\n");
+    }],
+    "extract-dates": ["Kept only the dates, in YYYY-MM-DD form.", (text) => {
+      const normalize = (raw) => {
+        const parts = raw.split(/[\/.-]/);
+        let a = parts[0], b = parts[1], c = parts[2];
+        if (a.length === 4) return `${a}-${b.padStart(2, "0")}-${c.padStart(2, "0")}`;
+        if (c.length === 2) c = (Number(c) >= 70 ? "19" : "20") + c;
+        const aNum = Number(a), bNum = Number(b);
+        if (aNum > 12 && bNum <= 12) return `${c}-${b.padStart(2, "0")}-${a.padStart(2, "0")}`;
+        if (bNum > 12 && aNum <= 12) return `${c}-${a.padStart(2, "0")}-${b.padStart(2, "0")}`;
+        return `${c}-${b.padStart(2, "0")}-${a.padStart(2, "0")}`;
+      };
+      const found = [...new Set((text.match(/\b(?:\d{4}[\/.-]\d{1,2}[\/.-]\d{1,2}|\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})\b/g) || []).map(normalize))];
+      if (!found.length) throw new Error("there are no dates like 2025-04-21 or 21/04/2025 in the text");
       return found.join("\n");
     }],
     "strip-punctuation": ["Removed punctuation.", (text) => text.replace(/\p{P}/gu, "")],

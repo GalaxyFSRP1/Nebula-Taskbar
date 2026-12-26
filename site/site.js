@@ -475,6 +475,19 @@
     }
   }
 
+  // ---- copy a direct link to any guide chapter
+  every(".chapter-copy").forEach((button) => {
+    const label = button.textContent;
+    button.addEventListener("click", async () => {
+      const target = button.dataset.target || "";
+      const address = `${location.origin}${location.pathname}#${target}`;
+      let ok = false;
+      try { await navigator.clipboard.writeText(address); ok = true; } catch { ok = false; }
+      button.textContent = ok ? "Copied" : "Copy failed";
+      setTimeout(() => { button.textContent = label; }, 1600);
+    });
+  });
+
   // ---- open or close every version on the changes page
   const versions = one(".versions");
   if (versions) {

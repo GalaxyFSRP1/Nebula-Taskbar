@@ -1,6 +1,22 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+13.7
+> A bigger, more useful release: two new apps, a redesigned guide and release notes, 17 browser demos, 41 text tools, richer link previews and Discord updates for every commit and new star.
+New apps
+- **Morse lab**: turn text into Morse code and Morse code back into text, with letters, numbers and punctuation, and see how long a message takes to send at 15 words a minute. Open or drop a text file, copy the result, and it remembers what you typed. Type `morse lab` or `morse` in the search. Available on both Windows and Linux.
+- **Cipher lab**: encode or decode Caesar shifts, ROT13, Atbash and Vigenere with your own key. Pick a shift from 1 to 25, type a key for Vigenere, switch between Encode and Decode, see how many letters changed, copy the result, open or drop a text file, and it remembers the cipher, shift, key, direction and text. Type `cipher lab` or `cipher` in the search. Available on both Windows and Linux.
+Website
+- **Playground**: four new browser demos join the Playground - Compare texts with a line-by-line diff and Copy diff, Passwords with random passwords, passphrases, strength in bits and Copy, Morse lab with timing at 15 words a minute, and Cipher lab with Caesar, ROT13, Atbash and Vigenere - for **17 demos** in all.
+- **Text tools**: two new one-click tools - Expand tabs to spaces and Keep only dates with automatic YYYY-MM-DD cleanup - for **41 tools** in all, with updated counts and descriptions.
+- **Guide**: a redesigned guide with a hero screenshot you can open full size, chapter numbers, item counts, a quick-jump bar, search, Copy link buttons, previous and next chapter buttons, an embedded screenshot gallery in Screenshots, and try-it panels in The apps, Themes and Updates.
+- **Release notes**: the What's new page now has a release overview with version and change counts, a newest badge, change counts per version, bold and code formatting in notes, and the same search and open-all toggle.
+- **Link embeds**: every page now has rich link metadata - `og:type`, `og:site_name`, `og:description`, `og:image` size and alt text, full Twitter card fields, and schema.org WebSite and SoftwareApplication structured data with the current version.
+- **Discord notifications**: every push to `main` sends a rich Discord embed with the commit message, branch, author, commit count, files changed, additions and deletions, a link to the commit, the preview screenshot as the large image and the author avatar as the thumbnail. New stars send their own embed with the starrer, star count, repository name, preview image and avatar. The webhook is kept in the encrypted `DISCORD_WEBHOOK` GitHub Actions secret, never in the public files.
+- **More copy and listings**: Morse lab and Cipher lab are in the app cards, highlights, All our apps, site search, guide, Windows icons and patch bundle; the website now covers **86 apps and tools**, 17 Playground demos and 41 text tools.
+Under the hood
+- Morse lab keeps pure `encode`, `decode`, `units_of` and `duration_seconds` helpers; both new apps wait 120 ms after typing before recalculating. The offscreen test suite now runs 20 checks, covering both new apps, their windows, the registry and the patch mirrors.
+- GitHub Actions workflows and the publish keep-list now carry the Discord commit and star notifications, so releases, website updates and stars all post automatically.
 13.6
 - New app: Readability lab. Paste, open or drop any text and see words, characters, sentences, paragraphs, reading and speaking time, six readability scores (Flesch reading ease, Flesch-Kincaid grade, Gunning fog, SMOG, Coleman-Liau and Automated Readability), your most used words and your longest words. Copy the whole report, and it remembers what you wrote. Type readability lab or readability in the search. Available on both Windows and Linux.
 - New app: Contrast lab. Compare a text color and a background color with the WCAG contrast ratio, AA and AAA pass marks for normal and large text, and a live preview. Fix text color finds the closest passing shade without changing the background, swap colors flips them, pick from built-in examples, copy the CSS, and it remembers your colors. Type contrast lab or contrast in the search. Available on both Windows and Linux.

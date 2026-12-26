@@ -35,6 +35,7 @@ GROUPS: tuple[tuple[str, tuple[tuple[str, str, str, str], ...]], ...] = (
         ("markdown", "Markdown lab", "Write Markdown, see the page, copy HTML", "\ue8a5"), ("typing", "Typing test", "Words per minute and accuracy, with best scores", "\ue765"),
         ("cron", "Cron lab", "Read cron schedules and see the next runs", "\ue823"), ("subnet", "Subnet lab", "IPv4 networks, hosts and smaller subnets", "\ue774"),
         ("readability", "Readability lab", "Counts, reading time and readability scores", "\ue8c8"), ("contrast", "Contrast lab", "WCAG contrast checks for text and background colors", "\ue790"),
+        ("morse", "Morse lab", "Text to Morse code and back, with timing", "\ue8d2"), ("cipher", "Cipher lab", "Caesar, ROT13, Atbash and Vigenere ciphers", "\ue72e"),
     )),
 )  # fmt: skip
 

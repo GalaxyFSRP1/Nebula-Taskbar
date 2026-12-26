@@ -208,6 +208,16 @@ THE APPS (star menu, Start menu, or the shortcut)
                    passing shade, swap colors flips them, pick from examples,
                    copy the CSS, and your colors are kept. Type contrast lab or
                    contrast in the search of the bar
+  Morse lab        Turns text into Morse code and Morse code back into text,
+                   with dots, dashes, spaces and punctuation, and shows how
+                   long a message takes to send at 15 words a minute. Open or
+                   drop a text file, copy the result, and your text is kept.
+                   Type morse lab or morse in the search of the bar
+  Cipher lab       Encodes or decodes Caesar shifts, ROT13, Atbash and
+                   Vigenere with your own key. It shows how many letters
+                   changed, copies the result, and remembers the cipher, shift,
+                   key, direction and text. Type cipher lab or cipher in the
+                   search of the bar
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below

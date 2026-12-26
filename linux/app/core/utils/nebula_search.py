@@ -60,6 +60,8 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Subnet lab", "IPv4 subnet mask, hosts and smaller networks", "\ue774", "subnet ipv4 ip cidr netmask broadcast network calculator split hosts", "subnet"),
     ("Readability lab", "Counts, reading time and readability scores for any text", "\ue8c8", "readability flesch kincaid grade reading time syllables sentences words text stats", "readability"),
     ("Contrast lab", "WCAG contrast ratio for text and background colors", "\ue790", "contrast wcag accessibility color ratio aa aaa text background dark light", "contrast"),
+    ("Morse lab", "Text to Morse code and Morse back to text, with timing", "\ue8d2", "morse code dots dashes telegraph translate timing signal", "morse"),
+    ("Cipher lab", "Caesar, ROT13, Atbash and Vigenere ciphers both ways", "\ue72e", "cipher caesar rot13 atbash vigenere encrypt decrypt secret code shift key", "cipher"),
     ("Weather", "Now, hour by hour, ten days, sun and air", "\ue706", "forecast rain temperature sun wind snow uv air quality", "weather"),
     ("News", "From the websites you pick", "\ue8a5", "rss headlines feed read articles", "news"),
     ("Window layouts", "Puts all windows next to each other", "\ue8a9", "snap tile split arrange side by side fancyzones grid", "layouts"),
