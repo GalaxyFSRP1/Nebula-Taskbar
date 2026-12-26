@@ -1,3 +1,32 @@
+13.13
+> The taskbar now hides itself in full-screen apps on Windows so every click reaches the app, Chance lab arrives as a real app on Windows and Linux, and the website gains Data lab, twelve more text tools, six themes and a refreshed look at 13.13.
+
+Windows and full screen
+- **Full-screen fix**: the Windows bar now checks visible top-level windows four times a second. When a window covers a whole monitor (an F11 page, a borderless game, a browser full-screen video or a shell-hosted app), the bar on that monitor hides itself, so it no longer sits over the app or swallows clicks near the bottom edge. As soon as that window closes, minimises or stops covering the screen, the bar comes back on its own. The check uses DWM extended frame bounds, ignores cloaked, minimised and own-process windows, and runs in the patched bar manager.
+- **Works without notification**: the old AppBar full-screen notification misses F11, borderless games and some browser full-screen apps, so the new check polls actual window bounds instead of relying on Windows telling it about a full-screen app.
+- **Hide the bar in full-screen apps switch**: Settings > The bar > Full screen on Windows now toggles `hide_on_fullscreen` in `config.yaml` directly, defaulting to on, with a clear description of how it stops the bar blocking clicks.
+- **Config**: `hide_on_fullscreen: true` stays in the default `window_flags` block and the toggle edits it in place.
+
+New apps
+- **Chance lab** (`chance`): a new desktop app on Windows and Linux. Roll 1 to 20 dice with 4, 6, 8, 10, 12, 20 or 100 sides plus a modifier from -50 to 50 and see every die, the modifier and the total. Flip 1 to 20 coins with a heads and tails count, draw a whole number in a range with both ends included, pick one line from a list, shuffle lines without dropping any, or make a random hex color with its rgb parts and a live swatch. Copy the newest result or the whole history, clear it, and it remembers your settings and the last 40 results. Registered in All our apps, bar search, `nebula:chance`, the Ctrl+Alt+Shift+6 shortcut, Windows hub kinds, Start menu shortcuts, the Linux help and the patch mirrors, with a new gradient-tile icon.
+
+Website and Playground
+- **Data lab demo**: a new Playground tab tidies or shrinks JSON, encodes and decodes Base64 and link text, and reads the header and payload of a JWT token. All of it runs in the browser tab, so the Playground now has 24 demos.
+- **Text tools**: twelve new one-click tools - alternating case, split camelCase and PascalCase into words, duplicate every line, make a bullet list, remove web links, remove email addresses, sort words by length, add up the numbers, remove trailing spaces, remove invisible characters, text to hex bytes and hex bytes to text - for 72 tools in total.
+- **Themes**: six new colour themes - Paper Lantern, Sea Glass, Purple Rain, Mango, Midnight Mint and Cinder - for 78 themes in total.
+- **Home page and docs**: refreshed for 13.13 with new highlights for the full-screen fix and Chance lab app, a new What 13.13 added section, updated counts (93 apps, 24 demos, 72 tools, 78 themes), a 32-chapter guide and a version and changelog refresh across Download, Linux and Pods.
+
+Guide
+- Added a CHANCE LAB chapter and an entry in THE APPS, plus a FULL SCREEN AND THE BAR chapter explaining how the bar gets out of the way of full-screen apps, the new Settings switch and the `hide_on_fullscreen` option.
+- Updated the bar chapter and Settings notes to mention full-screen hiding.
+
+Under the hood
+- New `core.utils.nebula_fullscreen` Windows module exposes `EXCLUDED_CLASSES`, `monitor_of_window`, `is_window_covering_monitor` and `fullscreen_monitors`, setting ctypes argument types for every Win32 and DWM call and returning an empty set on other systems.
+- `files/patch/source/core.bar_manager.py` and its compiled `core.bar_manager.pyc` add a 200 ms QTimer that hides and restores bars by monitor, cleans up on reload and stop, and falls back to the bar's own window when no monitor handle is available.
+- `nebula_apps.chance.py`, `nebula_apps.allapps.py`, `nebula_apps.hub.py`, `nebula_apps.pages.py`, `nebula_apps.choices.py`, `nebula_apps.themes.py` and `core.utils.nebula_search.py` keep byte-identical mirrors in the Windows patch bundle.
+- Offscreen test suite extended with Chance lab pure-function and window checks, saved-state checks, copy buttons, the new Settings helpers and the 93-app registry.
+- Added a new gradient-tile `app-chance.ico` icon and updated the app list, examples and shortcut hints.
+
 13.12
 > The docs, guide and download subdomains become true single-page sites with one Home button, Chance lab joins the Playground, and the guide gains Mark all read.
 

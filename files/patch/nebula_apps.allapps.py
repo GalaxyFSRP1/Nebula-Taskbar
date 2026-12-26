@@ -42,6 +42,7 @@ GROUPS: tuple[tuple[str, tuple[tuple[str, str, str, str], ...]], ...] = (
         ("datelab", "Date lab", "Differences, date maths, weekdays and timestamps", "\ue787"),
         ("gradient", "Gradient lab", "Multi-stop gradients, presets and CSS", "\ue8b9"),
         ("lorem", "Lorem lab", "Placeholder text, lists and UUIDs", "\ue8e9"),
+        ("chance", "Chance lab", "Dice, coins, numbers, picks and shuffles", "\ue8ef"),
     )),
 )  # fmt: skip
 

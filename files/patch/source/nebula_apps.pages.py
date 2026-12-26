@@ -178,8 +178,15 @@ def _snap(on: bool) -> None:
     win.spi_param(0x83, int(on))
 
 
-def _own(name: str, title: str, hint: str, start: int = 1, words: str = "") -> Row:
-    return value(title, win.OWN_KEY, name, start=start, hint=hint, words=words)
+def _own(name: str, title: str, hint: str, start: int = 1, words: str = "", after: Callable[[], Any] | None = None) -> Row:
+    return value(title, win.OWN_KEY, name, start=start, hint=hint, words=words, after=after)
+
+
+def _glow_changed() -> None:
+    if win.LINUX:
+        from nebula_bar import actions
+
+        actions.overlays().look()
 
 
 SLIDES = [("Never", 0), ("Every 15 minutes", 15), ("Every hour", 60), ("Every 6 hours", 360), ("Every day", 1440)]
@@ -236,6 +243,18 @@ def _bar() -> list[Row]:
         rows += [part(*p) for p in parts if p[0] not in choices.FIXED]
         if island == "launcher_island":
             rows.append(part("desktops", "Desktop numbers", ""))
+    if not win.LINUX:
+        rows.append(head("Full screen"))
+        rows.append(
+            Row(
+                "Hide the bar in full-screen apps",
+                "The bar gets out of the way when a game, video or any window covers the whole screen, so clicks near the edge reach the app.",
+                "switch",
+                choices.hide_on_fullscreen,
+                choices.set_hide_on_fullscreen,
+                words="fullscreen full screen game video hide auto taskbar clicks",
+            )
+        )
     rows += [head("All of them"), Row("Everything back on the bar", "If the screen is too narrow, the bar still leaves out what does not fit.", "button", set=choices.back_to_all, more="Show all", words="reset")]
     return rows
 
@@ -360,7 +379,7 @@ def ours() -> list[Page]:
                     lambda on: win.reg_set(win.OWN_KEY, "WindowsKey", "search" if on else "start"),
                     words="start menu win key",
                 ),
-                _own("Glow", "Glowing window borders", "The window you are using gets a glowing edge.", words="border glow"),
+                _own("Glow", "Glowing window borders", "The window you are using gets a glowing edge.", words="border glow", after=lambda: _glow_changed()),
                 _own("Awake", "Keep the PC awake", "No sleep and no screen off while this is on.", 0, "caffeine sleep"),
             ],
         ),

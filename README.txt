@@ -64,6 +64,10 @@ WHAT'S ON THE BAR, LEFT TO RIGHT
                    calculator, night light, second screen, brightness, volume,
                    microphone, power mode
 
+  In a full-screen app the bar gets out of the way, so clicks reach the app even
+  near the bottom edge. It comes back as soon as the window stops covering the
+  whole screen. See FULL SCREEN AND THE BAR below.
+
 THE APPS (star menu, Start menu, or the shortcut)
   Settings         Ctrl+Alt+,   Wi-Fi, Bluetooth, screen, night light, sound, power, printers,
                    VPN, users, privacy, updates and more, all in one place. Only your PIN,
@@ -262,6 +266,13 @@ THE APPS (star menu, Start menu, or the shortcut)
                    and the UUID section makes up to 50 random v4 identifiers
                    with uppercase and brace options. Remembers every setting.
                    Type lorem lab, lorem or uuid in the search
+  Chance lab       Dice, coins, random numbers, list picks, shuffles and random
+                   colors. Roll one to twenty dice with 4 to 100 sides and a
+                   modifier, flip up to 20 coins, draw a whole number in a range,
+                   pick one line from a list, shuffle lines or make a hex color.
+                   Copy the newest result or all history, and it keeps your
+                   settings and last 40 results. Type chance lab, dice or coin
+                   in the search
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below
@@ -301,7 +312,8 @@ THE APPS (star menu, Start menu, or the shortcut)
   Windows' own apps are all still there.
 
 YOUR CHOICES (in Settings)
-  The bar          Switch parts of the bar off and on, 24-hour clock, date, Celsius. What
+  The bar          Switch parts of the bar off and on, 24-hour clock, date, Celsius,
+                   and on Windows hide the bar in full-screen apps. What
                    you switch off stays off, also after an update
   My setups        Save everything you chose under a name and go back to it later. One is
                    made by itself before each update. Can also change with day and night
@@ -508,6 +520,33 @@ LOREM LAB
   UUIDs. Nothing leaves your PC. Type lorem lab, lorem or uuid in the search.
   Lorem lab works on Windows and Linux, and the website has a browser version in
   the Playground.
+
+CHANCE LAB
+  Chance lab is a small, fair and offline roll of the dice for Windows and Linux.
+  Pick what to do at the top: Dice, Coins, Random number, Pick one, Shuffle lines
+  or Random color. For dice choose d4, d6, d8, d10, d12, d20 or d100, how many (1
+  to 20) and a modifier from -50 to 50; the result shows every die, the modifier
+  and the total. Coins flips 1 to 20 coins and counts heads and tails. Random
+  number draws a whole number between the two numbers you type, both ends
+  included. Pick one chooses a line from your list, and Shuffle lines returns your
+  lines in a new order without dropping any. Random color shows the hex value,
+  its rgb() parts and a swatch filled with the color. Press Roll or Enter to roll,
+  Copy result copies the newest roll and Copy history copies every roll. It keeps
+  your choices and the last 40 results, and nothing leaves your PC. Type chance
+  lab, dice, coin or shuffle in the search, or use Ctrl+Alt+Shift+6. The website
+  has a browser version in the Playground.
+
+FULL SCREEN AND THE BAR
+  While a game, video or any other window covers the whole screen, the bar hides
+  itself so it never sits over the app or swallows clicks near the bottom edge.
+  It checks the visible top-level windows a few times a second on Windows, so it
+  works for F11 full screen, borderless games and full-screen browser videos even
+  when Windows sends no full-screen notification. As soon as the covering window
+  is closed, minimised or resized, the bar comes back on its own. The option is
+  hide_on_fullscreen in the window_flags block of config.yaml and is on by
+  default. On Windows you can also switch it in Settings > The bar > Full screen
+  > Hide the bar in full-screen apps. On Linux the bar already hides on a
+  whole-screen window when the desktop uses loose or native mode.
 
 PODS AND AIRPODS
   Pods shows your AirPods or AirPods Max battery and controls on the taskbar. It reads

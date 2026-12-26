@@ -405,6 +405,55 @@
       } else throw new Error("use a JSON array of objects or an array of rows");
       return [header.map(cell).join(","), ...rows.map((values) => values.map(cell).join(","))].join("\n");
     }],
+    alternating: ["Changed to alternating case.", (text) => {
+      let letters = 0;
+      return Array.from(text).map((ch) => {
+        if (!/[A-Za-z]/.test(ch)) return ch;
+        const out = letters % 2 ? ch.toUpperCase() : ch.toLowerCase();
+        letters += 1;
+        return out;
+      }).join("");
+    }],
+    "split-camel": ["Split camelCase and PascalCase into words.", (text) => text
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+      .replace(/[_-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()],
+    "duplicate-lines": ["Duplicated every line.", (text) => lines(text).flatMap((line) => [line, line]).join("\n")],
+    "bullet-lines": ["Made a bullet list.", (text) => {
+      const out = lines(text).filter((line) => line.trim()).map((line) => `- ${line.trim()}`);
+      if (!out.length) throw new Error("there are no lines to turn into bullets");
+      return out.join("\n");
+    }],
+    "remove-urls": ["Removed web links.", (text) => {
+      const out = text.replace(/https?:\/\/[^\s<>"'`]+/gi, "").replace(/[ \t]{2,}/g, " ").replace(/[ \t]+$/gm, "").trim();
+      if (out === text.trim()) throw new Error("there are no http or https links in the text");
+      return out;
+    }],
+    "remove-emails": ["Removed email addresses.", (text) => {
+      const out = text.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "").replace(/[ \t]{2,}/g, " ").replace(/[ \t]+$/gm, "").trim();
+      if (out === text.trim()) throw new Error("there are no email addresses in the text");
+      return out;
+    }],
+    "sort-words-length": ["Sorted every word from shortest to longest.", (text) => words(text).sort((a, b) => a.length - b.length || a.localeCompare(b, undefined, { sensitivity: "base" })).join(" ")],
+    "sum-numbers": ["Added up every number.", (text) => {
+      const found = (text.match(/-?\d+(?:[.,]\d+)?/g) || []).map((raw) => Number(raw.replace(",", ".")));
+      if (!found.length) throw new Error("there are no numbers to add up");
+      const total = found.reduce((sum, value) => sum + value, 0);
+      return `${found.length} number${found.length === 1 ? "" : "s"}\nSum: ${Number.isInteger(total) ? total : Number(total.toFixed(6))}`;
+    }],
+    "trim-end": ["Removed trailing spaces from every line.", (text) => lines(text).map((line) => line.replace(/[ \t]+$/g, "")).join("\n")],
+    "strip-invisible": ["Removed invisible characters.", (text) => text.replace(/[\u200B-\u200D\u2060\uFEFF\u00AD\u00A0]/g, (ch) => ch === "\u00A0" ? " " : "")],
+    "text-hex": ["Turned the text into hex bytes.", (text) => Array.from(new TextEncoder().encode(text)).map((byte) => byte.toString(16).padStart(2, "0")).join(" ")],
+    "hex-text": ["Turned hex bytes back into text.", (text) => {
+      const clean = text.replace(/0x/gi, "").replace(/[\s,;:]+/g, "");
+      if (!clean || !/^[0-9a-f]+$/i.test(clean) || clean.length % 2) throw new Error("use an even number of hex digits, like 4e 65 62 75 6c 61");
+      const bytes = new Uint8Array(clean.length / 2);
+      for (let i = 0; i < bytes.length; i += 1) bytes[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+      try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+      catch { throw new Error("those bytes are not valid UTF-8 text"); }
+    }],
   };
 
   box.addEventListener("input", stats);

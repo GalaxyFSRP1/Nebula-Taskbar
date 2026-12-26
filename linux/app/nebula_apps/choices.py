@@ -275,6 +275,29 @@ def set_metric(on: bool) -> None:
     _change(lambda text: _to_metric(text, on))
 
 
+def hide_on_fullscreen() -> bool:
+    """Whether the bar gets out of the way of a window that covers the whole screen."""
+    found = re.search(r"(?m)^[ \t]+hide_on_fullscreen:[ \t]*(true|false)\b", _read(_config()))
+    return found is None or found[1] == "true"
+
+
+def _to_hide_fullscreen(text: str, on: bool) -> str:
+    value = "true" if on else "false"
+    line = re.compile(r"(?m)^([ \t]+hide_on_fullscreen:[ \t]*)(true|false)([^\r\n]*)$")
+    if line.search(text):
+        return line.sub(lambda m: m[1] + value + m[3], text, count=1)
+    block = re.search(r"(?m)^([ \t]+)window_flags:[ \t]*\r?\n", text)
+    if not block:
+        return text
+    newline = "\r\n" if "\r\n" in text else "\n"
+    insert = f"{block[1]}  hide_on_fullscreen: {value}{newline}"
+    return text[: block.end()] + insert + text[block.end() :]
+
+
+def set_hide_on_fullscreen(on: bool) -> None:
+    _change(lambda text: _to_hide_fullscreen(text, on))
+
+
 def music_style() -> str:
     found = re.search(r'(?m)^      style: "(bars|waves|dots)"', _read(_config()))
     return found[1] if found else "bars"

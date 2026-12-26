@@ -1092,3 +1092,10 @@ kbd { font: 700 12px/1 "Nebula UI", sans-serif; color: var(--text); background: 
 .try-chance .unit-row .tool-label { margin: 0; }
 .try-chance textarea { width: 100%; min-height: 96px; font: 15px/1.5 "Nebula UI", "Segoe UI", sans-serif; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; resize: vertical; }
 .try-chance textarea:focus { outline: 2px solid var(--a); outline-offset: 0; border-color: var(--a); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a) 20%, transparent); }
+
+/* 13.13: Data lab demo */
+.play-tabs button[data-play="datalab"]::before { content: "\e943"; }
+.try-datalab .unit-row > select { flex: 1 1 180px; }
+.try-datalab textarea { width: 100%; min-height: 120px; resize: vertical; font: 14px/1.55 Consolas, "Cascadia Mono", monospace; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.try-datalab textarea:focus { outline: 2px solid var(--a); outline-offset: 0; border-color: var(--a); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a) 20%, transparent); }
+.try-datalab .rx-list { max-height: 220px; white-space: pre; overflow: auto; }

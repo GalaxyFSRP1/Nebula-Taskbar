@@ -243,6 +243,18 @@ def _bar() -> list[Row]:
         rows += [part(*p) for p in parts if p[0] not in choices.FIXED]
         if island == "launcher_island":
             rows.append(part("desktops", "Desktop numbers", ""))
+    if not win.LINUX:
+        rows.append(head("Full screen"))
+        rows.append(
+            Row(
+                "Hide the bar in full-screen apps",
+                "The bar gets out of the way when a game, video or any window covers the whole screen, so clicks near the edge reach the app.",
+                "switch",
+                choices.hide_on_fullscreen,
+                choices.set_hide_on_fullscreen,
+                words="fullscreen full screen game video hide auto taskbar clicks",
+            )
+        )
     rows += [head("All of them"), Row("Everything back on the bar", "If the screen is too narrow, the bar still leaves out what does not fit.", "button", set=choices.back_to_all, more="Show all", words="reset")]
     return rows
 

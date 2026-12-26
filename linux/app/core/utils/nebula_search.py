@@ -68,6 +68,7 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Date lab", "Differences, date maths, weekdays and timestamps", "\ue787", "date lab calculator days between difference add subtract business days weekday week number iso timestamp unix leap year age calendar", "datelab"),
     ("Gradient lab", "Multi-stop gradients, presets and CSS", "\ue8b9", "gradient lab css linear radial conic colors stops presets angle background generator fade", "gradient"),
     ("Lorem lab", "Placeholder text, lists and UUIDs", "\ue8e9", "lorem lab ipsum placeholder filler dummy text paragraphs sentences words bullet numbered list uuid guid random id", "lorem"),
+    ("Chance lab", "Dice, coins, numbers, picks and shuffles", "\ue8ef", "chance lab dice roll d4 d6 d8 d10 d12 d20 d100 coin flip heads tails random number pick choose shuffle lines hex color", "chance"),
     ("Weather", "Now, hour by hour, ten days, sun and air", "\ue706", "forecast rain temperature sun wind snow uv air quality", "weather"),
     ("News", "From the websites you pick", "\ue8a5", "rss headlines feed read articles", "news"),
     ("Window layouts", "Puts all windows next to each other", "\ue8a9", "snap tile split arrange side by side fancyzones grid", "layouts"),

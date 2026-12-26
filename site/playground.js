@@ -2545,4 +2545,68 @@
     });
     chDraw();
   }
+  // ---- Data lab
+  const dlInput = one("#dl-input");
+  if (dlInput) {
+    const dlMode = one("#dl-mode"), dlOut = one("#dl-out"), dlSaid = one("#dl-said"), dlRun = one("#dl-run");
+    const dlB64Bytes = (bytes) => {
+      let binary = "";
+      bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+      return btoa(binary);
+    };
+    const dlB64Text = (text) => dlB64Bytes(new TextEncoder().encode(text));
+    const dlFromB64 = (text) => {
+      const clean = text.trim().replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+      if (!clean || !/^[A-Za-z0-9+/]*={0,2}$/.test(clean)) throw new Error("That does not look like Base64.");
+      let binary;
+      try { binary = atob(clean); } catch (e) { throw new Error("That Base64 is not complete."); }
+      const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
+      try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+      catch (e) { throw new Error("The decoded bytes are not valid UTF-8 text."); }
+    };
+    const dlJwt = (text) => {
+      const token = text.trim().replace(/^Bearer\s+/i, "");
+      const parts = token.split(".");
+      if (parts.length < 2) throw new Error("Paste a JWT token, like header.payload.signature.");
+      const readPart = (part, name) => {
+        try { return JSON.stringify(JSON.parse(dlFromB64(part)), null, 2); }
+        catch (e) { throw new Error(`The ${name} of that token could not be read as JSON.`); }
+      };
+      return `Header\n${readPart(parts[0], "header")}\n\nPayload\n${readPart(parts[1], "payload")}`;
+    };
+    const dlRunNow = () => {
+      dlSaid.classList.remove("bad");
+      try {
+        const text = dlInput.value, mode = dlMode.value;
+        let result = "", note = "Nothing leaves this tab.";
+        if (mode === "pretty") { result = JSON.stringify(JSON.parse(text), null, 2); note = "Tidied the JSON."; }
+        else if (mode === "min") { result = JSON.stringify(JSON.parse(text)); note = "Made the JSON as small as it goes."; }
+        else if (mode === "b64e") { result = dlB64Text(text); note = "Encoded the text as Base64."; }
+        else if (mode === "b64d") { result = dlFromB64(text); note = "Decoded the Base64."; }
+        else if (mode === "urle") { result = encodeURIComponent(text); note = "Encoded the text for a link."; }
+        else if (mode === "urld") { result = decodeURIComponent(text.trim()); note = "Decoded the link text."; }
+        else { result = dlJwt(text); note = "Read the token. Its signature is never trusted or checked here."; }
+        dlOut.textContent = result;
+        dlSaid.textContent = note;
+      } catch (error) {
+        dlOut.textContent = "";
+        dlSaid.classList.add("bad");
+        dlSaid.textContent = error.message;
+      }
+    };
+    dlMode.addEventListener("change", dlRunNow);
+    dlRun.addEventListener("click", dlRunNow);
+    dlInput.addEventListener("input", () => {
+      dlOut.textContent = "";
+      dlSaid.classList.remove("bad");
+      dlSaid.textContent = "Press Run to transform the text.";
+    });
+    one("#dl-copy").addEventListener("click", async () => {
+      if (!dlOut.textContent.trim()) { dlSaid.classList.add("bad"); dlSaid.textContent = "Press Run first."; return; }
+      const ok = await copy(dlOut.textContent);
+      dlSaid.classList.toggle("bad", !ok);
+      dlSaid.textContent = ok ? "Copied the result." : "Could not copy. Select the result and copy it by hand.";
+    });
+    dlRunNow();
+  }
 })();

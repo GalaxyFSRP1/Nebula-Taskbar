@@ -88,6 +88,12 @@ THEMES = (
     ("Rose Quartz", "#ffd0e0", "#ff7ab0", "#9a5ad8"),
     ("Solar Flare", "#fff29a", "#ff8a2e", "#ff3a6a"),
     ("Deep Space", "#3a5cff", "#8a3ae0", "#ff3a9a"),
+    ("Paper Lantern", "#ffcf6a", "#ff7a4a", "#b03a8a"),
+    ("Sea Glass", "#9affd0", "#4ad8e0", "#4a7aff"),
+    ("Purple Rain", "#c88aff", "#7a5cff", "#ff5ab0"),
+    ("Mango", "#ffe05a", "#ff9a2e", "#ff4a6a"),
+    ("Midnight Mint", "#7affd8", "#2aa8c8", "#2a3a8a"),
+    ("Cinder", "#ffb07a", "#ff4a4a", "#5a1a3a"),
 )
 # How big the bar is. The files are made for the second one.
 SIZES = (("Small", 0.89), ("Normal", 1.0), ("Big", 1.13), ("Huge", 1.27))

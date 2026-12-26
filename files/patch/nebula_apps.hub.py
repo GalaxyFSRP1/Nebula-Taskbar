@@ -70,6 +70,7 @@ WINDOWS = {
     "datelab": ("datelab", "DateLab"),
     "gradient": ("gradient", "GradientLab"),
     "lorem": ("lorem", "LoremLab"),
+    "chance": ("chance", "ChanceLab"),
     "music": ("music", "Music"),
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),

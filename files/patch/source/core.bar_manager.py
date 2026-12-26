@@ -2,7 +2,7 @@ import logging
 import uuid
 from contextlib import suppress
 
-from PyQt6.QtCore import QObject, QThread, pyqtSignal, pyqtSlot
+from PyQt6.QtCore import QObject, QThread, QTimer, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QScreen
 from PyQt6.QtWidgets import QApplication
 from qt_css_engine import TransitionEngine, extract_rules
@@ -22,7 +22,7 @@ from core.utils.win32.hotkeys import (
 )
 from core.validation.bar import BarConfig
 from core.validation.config import YasbConfig
-from core.utils import nebula_keys
+from core.utils import nebula_fullscreen, nebula_keys
 
 
 class BarManager(QObject):
@@ -59,8 +59,17 @@ class BarManager(QObject):
         self._app.aboutToQuit.connect(self.stop_listener_threads)
         self._app.screenAdded.connect(self.on_screens_update)
         self._app.screenRemoved.connect(self.on_screens_update)
+        # Windows misses some full-screen windows (borderless games, F11, shell apps).
+        # Poll the visible windows and hide every bar whose screen is completely covered,
+        # so clicks near the bottom edge reach the app instead of the taskbar.
+        self._nebula_fullscreen_timer = QTimer(self)
+        self._nebula_fullscreen_timer.setInterval(200)
+        self._nebula_fullscreen_timer.timeout.connect(self._check_fullscreen)
+        self._nebula_fullscreen_timer.start()
 
     def _disconnect_reload_signals(self):
+        if getattr(self, "_nebula_fullscreen_timer", None) is not None:
+            self._nebula_fullscreen_timer.stop()
         with suppress(TypeError):
             self._app.screenAdded.disconnect(self.on_screens_update)
             self._app.screenRemoved.disconnect(self.on_screens_update)
@@ -110,6 +119,9 @@ class BarManager(QObject):
             self._threads[listener] = thread
 
     def stop_listener_threads(self):
+        if getattr(self, "_nebula_fullscreen_timer", None) is not None:
+            self._nebula_fullscreen_timer.stop()
+            self._nebula_fullscreen_timer = None
         # Stop hotkey listener first
         if self._hotkey_listener is not None:
             logging.info("Stopping HotkeyListener...")
@@ -262,3 +274,37 @@ class BarManager(QObject):
                 init=init,
             )
         )
+
+    def _check_fullscreen(self) -> None:
+        """Hides the bar on a monitor while a full-screen window covers it, and brings it back after."""
+        try:
+            covered = nebula_fullscreen.fullscreen_monitors()
+        except Exception as e:
+            logging.debug("Fullscreen check failed: %s", e)
+            return
+        for bar in list(self.bars):
+            try:
+                flags = getattr(bar, "window_flags", None) or {}
+                enabled = bool(flags.get("hide_on_fullscreen", False))
+                monitor = getattr(bar, "monitor_hwnd", None)
+                if not monitor:
+                    monitor = nebula_fullscreen.monitor_of_window(int(bar.winId()))
+                hidden = bool(getattr(bar, "_nebula_fs_hidden", False))
+                if enabled and monitor in covered:
+                    if not hidden:
+                        bar._nebula_fs_restore = bool(bar.isVisible())
+                        bar._nebula_fs_hidden = True
+                        logging.info("Hiding the taskbar for a full-screen app on %s", getattr(bar, "bar_id", "?"))
+                    if bar.isVisible():
+                        bar.hide()
+                elif hidden:
+                    restore = bool(getattr(bar, "_nebula_fs_restore", False))
+                    bar._nebula_fs_hidden = False
+                    bar._nebula_fs_restore = False
+                    if restore and not bar.isVisible():
+                        bar.show()
+                    logging.info("Showing the taskbar again after full screen on %s", getattr(bar, "bar_id", "?"))
+            except RuntimeError:
+                continue
+            except Exception as e:
+                logging.debug("Fullscreen bar check failed: %s", e)
