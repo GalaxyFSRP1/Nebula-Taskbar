@@ -9,6 +9,7 @@
   Cache-Control: public, max-age=604800
 
 /site/maintenance.js
+  ! Cache-Control
   Cache-Control: no-cache
 
 /maintenance.json

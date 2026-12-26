@@ -634,6 +634,52 @@ header .name::before { content: "\e734"; font: 400 15px/1 "Nebula UI"; display: 
   .top-find { padding: 9px 11px; }
 }
 
+/* ---- 13.4: header polish - a more tactile logo, calmer pills and a menu of icon tiles */
+header .name::before { transition: transform .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s ease; }
+header .name:hover::before { transform: rotate(-6deg) scale(1.06); box-shadow: 0 10px 26px -8px color-mix(in srgb, var(--b) 95%, transparent), inset 0 1px 0 rgb(255 255 255 / .36); }
+@media (min-width: 1261px) {
+  header .top a { transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease; }
+  header .top a:hover { transform: translateY(-1px); }
+  header .top a:active { transform: translateY(0) scale(.98); }
+  header .top a[aria-current="page"]:not(.name) { box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 8px 22px -14px color-mix(in srgb, var(--a) 85%, transparent); }
+  header .top a[href*="github.com"] { gap: 6px; }
+  header .top a[href*="github.com"]::before { content: "\e774"; font: 400 13px/1 "Nebula UI"; opacity: .8; }
+}
+@media (max-width: 1260px) {
+  header.menu-ready .menu-toggle { padding: 9px 14px; border-radius: 999px; background: color-mix(in srgb, var(--b) 14%, rgb(9 14 32 / .82)); transition: color .2s ease, border-color .2s ease, background .2s ease; }
+  header.menu-ready .menu-toggle:hover { background: color-mix(in srgb, var(--a) 16%, rgb(9 14 32 / .82)); }
+  header.menu-ready.open .menu-toggle { color: #fff; border-color: color-mix(in srgb, var(--a) 55%, var(--line)); background: linear-gradient(100deg, color-mix(in srgb, var(--a) 26%, #0d1530), color-mix(in srgb, var(--b) 30%, #0d1530)); }
+  header.menu-ready.open .top { gap: 8px; padding: 10px; border-radius: 18px; animation: menu-in .24s cubic-bezier(.2, .7, .2, 1); }
+  header.menu-ready.open .top a, header.menu-ready.open .top .top-find { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--b) 22%, var(--line)); background: linear-gradient(160deg, rgb(20 28 60 / .78), rgb(9 14 32 / .78)); color: var(--soft); box-shadow: inset 0 1px 0 rgb(255 255 255 / .04); transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease; }
+  header.menu-ready.open .top a:hover, header.menu-ready.open .top .top-find:hover { color: var(--text); border-color: color-mix(in srgb, var(--a) 48%, var(--line)); background: color-mix(in srgb, var(--b) 18%, transparent); transform: translateY(-1px); }
+  header.menu-ready.open .top a::before { font: 400 16px/1 "Nebula UI"; color: color-mix(in srgb, var(--a) 62%, var(--text)); }
+  header.menu-ready.open .top a[href$="features.html"]::before { content: "\e734"; }
+  header.menu-ready.open .top a[href$="apps.html"]::before { content: "\e71d"; }
+  header.menu-ready.open .top a[href$="playground.html"]::before { content: "\e7fc"; }
+  header.menu-ready.open .top a[href$="tools.html"]::before { content: "\e8ab"; }
+  header.menu-ready.open .top a[href$="themes.html"]::before { content: "\e790"; }
+  header.menu-ready.open .top a[href$="download.html"]::before { content: "\e896"; }
+  header.menu-ready.open .top a[href$="guide.html"]::before { content: "\e70b"; }
+  header.menu-ready.open .top a[href$="linux.html"]::before { content: "\e756"; }
+  header.menu-ready.open .top a[href$="changes.html"]::before { content: "\e823"; }
+  header.menu-ready.open .top a[href*="github.com"]::before { content: "\e774"; }
+  header.menu-ready.open .top a[aria-current="page"]:not(.name) { color: #fff; background: linear-gradient(100deg, color-mix(in srgb, var(--a) 30%, #0d1530), color-mix(in srgb, var(--b) 34%, #0d1530)); border-color: color-mix(in srgb, var(--a) 58%, var(--line)); box-shadow: 0 10px 26px -18px color-mix(in srgb, var(--b) 95%, transparent), inset 0 1px 0 rgb(255 255 255 / .08); }
+  header.menu-ready.open .top a[aria-current="page"]:not(.name)::before { color: color-mix(in srgb, var(--a) 70%, #fff); }
+  header.menu-ready.open .top a[href*="github.com"] { color: var(--text); border-color: color-mix(in srgb, var(--b) 50%, var(--line)); background: linear-gradient(160deg, rgb(22 30 64 / .92), rgb(10 14 32 / .92)); }
+  header.menu-ready.open .top .top-find { color: var(--text); border-color: color-mix(in srgb, var(--a) 40%, var(--line)); background: color-mix(in srgb, var(--a) 12%, rgb(9 14 32 / .82)); }
+  header.menu-ready.open .top .top-find::after { display: none; }
+  .top-find, header.menu-ready .menu-toggle { font-family: "Nebula UI", "Segoe UI", sans-serif; }
+}
+@keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) {
+  header.menu-ready.open .top a[href*="github.com"] { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  header.menu-ready.open .top { animation: none; }
+  header.menu-ready.open .top a, header.menu-ready.open .top .top-find, header .name::before { transition: none; }
+  header .name:hover::before { transform: none; }
+}
+
 /* The Playground tab bar: one calm segmented strip that scrolls on small screens */
 .play-tabs { position: sticky; top: 80px; z-index: 4; display: flex; flex-wrap: nowrap; gap: 4px; margin: 0 0 26px; padding: 5px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--b) 30%, var(--line)); background: rgb(8 13 30 / .9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 20px 48px -32px rgb(0 0 0 / .95), inset 0 1px 0 rgb(255 255 255 / .04); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
 .play-tabs::-webkit-scrollbar { display: none; }

@@ -6,7 +6,7 @@ A custom taskbar for **Windows 10, Windows 11 and Linux** in deep blue, violet a
 
 ![The desktop with the taskbar, cards, status panel, routines and task manager](preview-desktop.jpg)
 
-<!-- support -->
+
 
 ## Install on Windows
 

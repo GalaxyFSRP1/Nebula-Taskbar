@@ -8,6 +8,7 @@
   const copy = async (text) => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
   const script = document.currentScript;
   const base = script && script.src ? script.src.replace(/site\/site\.js(?:\?.*)?$/, "") : "";
+  const stamp = script && script.src ? (new URL(script.src, location.href).searchParams.get("v") || "") : "";
 
   // ---- colors
   const themes = every(".themes button");
@@ -706,7 +707,7 @@
       if (window.NEBULA_FIND) return Promise.resolve(window.NEBULA_FIND);
       if (!loading) loading = new Promise((resolve, reject) => {
         const tag = document.createElement("script");
-        tag.src = `${base}site/find.js`;
+        tag.src = `${base}site/find.js${stamp ? `?v=${encodeURIComponent(stamp)}` : ""}`;
         tag.onload = () => resolve(window.NEBULA_FIND || []);
         tag.onerror = () => { loading = null; reject(new Error("no index")); };
         document.head.append(tag);
@@ -891,6 +892,8 @@
     menu.textContent = "Menu";
     menu.setAttribute("aria-expanded", "false");
     menu.setAttribute("aria-label", "Open menu");
+    if (!topNav.id) topNav.id = "site-menu";
+    menu.setAttribute("aria-controls", topNav.id);
     topNav.after(menu);
     header.classList.add("menu-ready");
     const closeMenu = () => {
