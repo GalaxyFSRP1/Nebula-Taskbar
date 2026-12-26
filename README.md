@@ -98,6 +98,8 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Subnet lab: type an IPv4 address with a prefix or netmask and see the network, mask, wildcard, broadcast, host range, usable hosts, class and type; split the network into equal smaller subnets, copy the facts, network or subnet list, drop an address text file, and it remembers what you typed
 - Readability lab: counts, reading and speaking time, six readability scores (Flesch reading ease, Flesch-Kincaid grade, Gunning fog, SMOG, Coleman-Liau and Automated Readability), most used words and longest words; open or drop a text file, copy the report, and it remembers your text
 - Contrast lab: check a text color and background color with the WCAG contrast ratio and AA or AAA pass marks for normal and large text, see a live preview, pick from examples, fix the text color to the closest passing shade, swap colors, copy the CSS, and it remembers your colors
+- Morse lab: turn text into Morse code and Morse code back into text, with letters, numbers and punctuation, and see how long a message takes to send at 15 words a minute; open or drop a text file, copy the result, and it remembers what you typed
+- Cipher lab: encode or decode Caesar shifts, ROT13, Atbash and Vigenere with your own key, see how many letters changed, copy the result, and it remembers the cipher, shift, key, direction and text
 - Backup: copies of your folders on another drive, by themselves, with what you changed or deleted kept for a while
 - Plans: boards with lists of cards you drag along, with days, colors and steps
 - Diary: a page for every day and how it was, saved as text files in your Documents

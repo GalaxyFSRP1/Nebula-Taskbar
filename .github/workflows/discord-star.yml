@@ -1,0 +1,91 @@
+name: Discord star notice
+
+on:
+  watch:
+    types: [started]
+  workflow_dispatch:
+    inputs:
+      user:
+        description: GitHub username to show in a test star notice (leave empty for the person who runs it)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send a rich star embed to Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          GH_TOKEN: ${{ github.token }}
+          INPUT_USER: ${{ inputs.user }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${DISCORD_WEBHOOK:-}" ]; then
+            echo "::warning::DISCORD_WEBHOOK is not set, so the star notice was skipped."
+            exit 0
+          fi
+
+          REPO="${GITHUB_REPOSITORY}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            USER="${INPUT_USER:-}"
+            if [ -z "$USER" ]; then USER="${GITHUB_ACTOR}"; fi
+          else
+            USER=$(jq -r '.sender.login // "someone"' "$GITHUB_EVENT_PATH")
+          fi
+
+          REPO_JSON=$(curl -sS -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${REPO}")
+          COUNT=$(printf '%s' "$REPO_JSON" | jq -r '.stargazers_count // 0')
+          BRANCH=$(printf '%s' "$REPO_JSON" | jq -r '.default_branch // "main"')
+          IMAGE="https://raw.githubusercontent.com/${REPO}/${BRANCH}/preview-desktop.jpg"
+          ICON="https://raw.githubusercontent.com/${REPO}/${BRANCH}/site/icon.png"
+          AVATAR="https://github.com/${USER}.png?size=160"
+          SITE="https://nebulataskbar.onyqos.com/"
+          URL="https://github.com/${REPO}"
+          STAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          DESC="**${USER}** starred the repository. Thank you for supporting NebulaMapper Taskbar!"
+
+          jq -n \
+            --arg title "New star for NebulaMapper Taskbar" \
+            --arg description "$DESC" \
+            --arg url "$URL" \
+            --arg user "$USER" \
+            --arg stars "$COUNT" \
+            --arg repo "$REPO" \
+            --arg image "$IMAGE" \
+            --arg icon "$ICON" \
+            --arg avatar "$AVATAR" \
+            --arg site "$SITE" \
+            --arg timestamp "$STAMP" \
+            '{embeds: [{
+              title: $title,
+              description: $description,
+              url: $url,
+              color: 3060991,
+              author: {name: "NebulaMapper Taskbar", url: $site, icon_url: $icon},
+              fields: [
+                {name: "Starred by", value: ("`" + $user + "`"), inline: true},
+                {name: "Stars", value: $stars, inline: true},
+                {name: "Repository", value: ("`" + $repo + "`"), inline: true}
+              ],
+              image: {url: $image},
+              thumbnail: {url: $avatar},
+              footer: {text: "Thank you for supporting NebulaMapper Taskbar"},
+              timestamp: $timestamp
+            }]}' > payload.json
+
+          HTTP=$(curl -sS -o /tmp/discord-reply.txt -w '%{http_code}' \
+            -H 'Content-Type: application/json' \
+            --data-binary @payload.json \
+            "$DISCORD_WEBHOOK")
+          rm -f payload.json
+          if [ "$HTTP" != "204" ] && [ "$HTTP" != "200" ]; then
+            echo "Discord answered HTTP $HTTP"
+            head -c 600 /tmp/discord-reply.txt || true
+            exit 1
+          fi
+          echo "Sent the star embed to Discord (HTTP $HTTP)."

@@ -1,0 +1,120 @@
+name: Discord commit notice
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discord-commit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Send a rich commit embed to Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${DISCORD_WEBHOOK:-}" ]; then
+            echo "::warning::DISCORD_WEBHOOK is not set, so the commit notice was skipped."
+            exit 0
+          fi
+
+          REPO="${GITHUB_REPOSITORY}"
+          SHA="${GITHUB_SHA}"
+          SHORT="${SHA:0:7}"
+          BRANCH="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            MESSAGE=$(git log -1 --pretty=%B)
+            BEFORE=$(git rev-parse HEAD^ 2>/dev/null || true)
+            COMMITS=1
+            AUTHOR="${GITHUB_ACTOR}"
+          else
+            EVENT="${GITHUB_EVENT_PATH}"
+            MESSAGE=$(jq -r '.head_commit.message // (.commits[-1].message // "")' "$EVENT")
+            BEFORE=$(jq -r '.before // ""' "$EVENT")
+            COMMITS=$(jq -r '(.commits | length) // 0' "$EVENT")
+            AUTHOR=$(jq -r '.pusher.name // .sender.login // "github-actions[bot]"' "$EVENT")
+            if [ -z "$COMMITS" ] || [ "$COMMITS" = "0" ]; then COMMITS=1; fi
+          fi
+          MESSAGE=$(printf '%s' "$MESSAGE" | sed -e 's/[[:space:]]*$//')
+          if [ -z "$MESSAGE" ]; then MESSAGE="A new commit was pushed to the repository."; fi
+          if [ "${#MESSAGE}" -gt 1800 ]; then MESSAGE="${MESSAGE:0:1797}..."; fi
+
+          if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            NUMSTAT=$(git diff --numstat "$BEFORE" "$SHA" || true)
+            NAMES=$(git diff --name-only "$BEFORE" "$SHA" || true)
+          else
+            NUMSTAT=$(git show --pretty="" --numstat "$SHA" || true)
+            NAMES=$(git show --pretty="" --name-only "$SHA" || true)
+          fi
+          ADD=$(printf '%s\n' "$NUMSTAT" | awk -F'\t' '$1 ~ /^[0-9]+$/ { add += $1 } END { print add+0 }')
+          DEL=$(printf '%s\n' "$NUMSTAT" | awk -F'\t' '$1 ~ /^[0-9]+$/ { del += $2 } END { print del+0 }')
+          FILES_N=$(printf '%s\n' "$NAMES" | sed '/^$/d' | wc -l | tr -d ' ')
+          FILES_SHOWN=$(printf '%s\n' "$NAMES" | sed '/^$/d' | head -8 | sed 's/.*/`&`/' | paste -sd ',' - | sed 's/,/, /g')
+          if [ -z "$FILES_SHOWN" ]; then FILES_SHOWN="No files changed"; fi
+          if [ "${#FILES_SHOWN}" -gt 1000 ]; then FILES_SHOWN="${FILES_SHOWN:0:997}..."; fi
+
+          URL="https://github.com/${REPO}/commit/${SHA}"
+          IMAGE="https://raw.githubusercontent.com/${REPO}/${SHA}/preview-desktop.jpg"
+          ICON="https://raw.githubusercontent.com/${REPO}/${SHA}/site/icon.png"
+          AVATAR="https://github.com/${AUTHOR}.png?size=160"
+          SITE="https://nebulataskbar.onyqos.com/"
+          STAMP=$(git show -s --format=%cI "$SHA" 2>/dev/null || date -u +%Y-%m-%dT%H:%M:%SZ)
+          CHANGES="${COMMITS} commit(s), ${FILES_N} file(s), +${ADD} -${DEL}"
+
+          jq -n \
+            --arg title "New commit on NebulaMapper Taskbar" \
+            --arg description "$MESSAGE" \
+            --arg url "$URL" \
+            --arg branch "$BRANCH" \
+            --arg author "$AUTHOR" \
+            --arg changes "$CHANGES" \
+            --arg files "$FILES_SHOWN" \
+            --arg image "$IMAGE" \
+            --arg icon "$ICON" \
+            --arg avatar "$AVATAR" \
+            --arg site "$SITE" \
+            --arg footer "NebulaMapper Taskbar - ${SHORT}" \
+            --arg timestamp "$STAMP" \
+            '{embeds: [{
+              title: $title,
+              description: $description,
+              url: $url,
+              color: 9067232,
+              author: {name: "NebulaMapper Taskbar", url: $site, icon_url: $icon},
+              fields: [
+                {name: "Branch", value: ("`" + $branch + "`"), inline: true},
+                {name: "Author", value: ("`" + $author + "`"), inline: true},
+                {name: "Changes", value: $changes, inline: true},
+                {name: "Files", value: $files, inline: false}
+              ],
+              image: {url: $image},
+              thumbnail: {url: $avatar},
+              footer: {text: $footer},
+              timestamp: $timestamp
+            }]}' > payload.json
+
+          HTTP=$(curl -sS -o /tmp/discord-reply.txt -w '%{http_code}' \
+            -H 'Content-Type: application/json' \
+            --data-binary @payload.json \
+            "$DISCORD_WEBHOOK")
+          rm -f payload.json
+          if [ "$HTTP" != "204" ] && [ "$HTTP" != "200" ]; then
+            echo "Discord answered HTTP $HTTP"
+            head -c 600 /tmp/discord-reply.txt || true
+            exit 1
+          fi
+          echo "Sent the commit embed to Discord (HTTP $HTTP)."
