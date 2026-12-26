@@ -2,7 +2,7 @@
 
 A custom taskbar for **Windows 10, Windows 11 and Linux** in deep blue, violet and crimson, with its own settings, files, notepad, calculator, picture viewer, clock, task manager, search, app drawer and Alt+Tab menu. It updates itself.
 
-**[Website, with every app, a theme maker and wallpapers](https://galaxyfsrp1.github.io/Nebula-Taskbar/)**
+**[Website, with every app, a theme maker and wallpapers](https://nebulataskbar.onyqos.com/)**
 
 ![The desktop with the taskbar, cards, status panel, routines and task manager](preview-desktop.jpg)
 
@@ -36,7 +36,7 @@ It is the same bar with the same apps, and only for your own account. You need P
 | labwc, river, Wayfire, COSMIC | The bar, windows, apps and popups. For the shortcuts, `nebula keys` shows lines for the settings of your desktop |
 | niri | Everything. The full bar and its popups are native Wayland layer-shell surfaces: anchored above the bar, with pointer and keyboard input, native hover previews, automatic Wayland reconnect and fullscreen hiding. Waybar is optional and never changed by the installer |
 
-Since version 13.2 the niri bar popups are no longer XWayland application windows: they are anchored layer-shell surfaces painted from the same Qt widgets, with text input, Tab focus and Escape, plus deleted-popup and broken-Wayland-connection fixes. Other Wayland desktops still need your reports, please [say so](https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues) if something is wrong. See the [Linux & niri page](https://galaxyfsrp1.github.io/Nebula-Taskbar/linux.html).
+Since version 13.2 the niri bar popups are no longer XWayland application windows: they are anchored layer-shell surfaces painted from the same Qt widgets, with text input, Tab focus and Escape, plus deleted-popup and broken-Wayland-connection fixes. Other Wayland desktops still need your reports, please [say so](https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues) if something is wrong. See the [Linux & niri page](https://nebulataskbar.onyqos.com/linux).
 
 **Waybar is optional:** our own bar runs beside it without lying over it, and on niri it is a native layer-shell bar that starts without Waybar at all. The installer never changes Waybar's settings. If you want our star menu, music, weather, focus timer and messages on Waybar, `nebula waybar add` puts them there after making a copy of your settings, and `nebula waybar remove` takes them away. In **Settings > The bar** you can also use only Waybar, with our apps and popups behind it, or run `nebula doctor` to see the compositor, renderer and layer-shell state.
 
