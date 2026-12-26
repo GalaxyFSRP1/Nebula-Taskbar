@@ -92,6 +92,15 @@
     "no-empty": ["Removed empty lines.", (text) => lines(text).filter((line) => line.trim()).join("\n")],
     "reverse-lines": ["Turned the lines around.", (text) => lines(text).reverse().join("\n")],
     "number-lines": ["Numbered the lines.", (text) => lines(text).map((line, i) => `${i + 1}. ${line}`).join("\n")],
+    "shuffle-lines": ["Shuffled the lines.", (text) => {
+      const parts = lines(text);
+      for (let i = parts.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [parts[i], parts[j]] = [parts[j], parts[i]];
+      }
+      return parts.join("\n");
+    }],
+    "sort-length": ["Sorted the lines from shortest to longest.", (text) => lines(text).map((line, i) => ({ line, i })).sort((a, b) => a.line.length - b.line.length || a.line.localeCompare(b.line, undefined, { sensitivity: "base" }) || a.i - b.i).map((one) => one.line).join("\n")],
     trim: ["Trimmed the edges.", (text) => lines(text).map((line) => line.trim()).join("\n").replace(/^\n+|\n+$/g, "")],
     squash: ["Squashed extra spaces.", (text) => text.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim()],
     "join-lines": ["Joined the lines into one.", (text) => lines(text).map((line) => line.trim()).filter(Boolean).join(" ")],
@@ -139,6 +148,11 @@
       const ok = (cidr) => cidr.split("/")[0].split(".").every((part) => Number(part) <= 255);
       const found = [...new Set((text.match(/\b(?:\d{1,3}\.){3}\d{1,3}\/(?:[0-9]|[12][0-9]|3[0-2])\b/g) || []).filter(ok))];
       if (!found.length) throw new Error("there are no CIDR ranges like 192.168.1.0/24 in the text");
+      return found.join("\n");
+    }],
+    "extract-hex": ["Kept only the hex colours.", (text) => {
+      const found = [...new Set((text.match(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g) || []).map((colour) => colour.toLowerCase()))];
+      if (!found.length) throw new Error("there are no hex colours like #2eb4ff in the text");
       return found.join("\n");
     }],
     "strip-punctuation": ["Removed punctuation.", (text) => text.replace(/\p{P}/gu, "")],

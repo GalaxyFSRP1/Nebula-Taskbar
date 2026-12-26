@@ -1047,4 +1047,268 @@
     });
     draw();
   }
+
+  // ---- Readability lab
+  {
+    const rdText = one("#rd-text");
+    if (rdText) {
+      const rdLevel = one("#rd-level"), rdReport = one("#rd-report"), rdCopy = one("#rd-copy"), rdSample = one("#rd-sample"), rdSaid = one("#rd-said");
+      const RD_WORD = /[\p{L}\p{N}]+(?:['\u2019-][\p{L}\p{N}]+)*/gu;
+      const RD_SAMPLE = "Small tools should be quick, private and easy to understand. When a sentence is short and the words are familiar, most people read it without stopping.\n\nLonger sentences with several clauses, unusual vocabulary and numbers can make a page harder to read, especially when someone is tired or in a hurry. A good editor cuts what is not needed and keeps the point clear.";
+      const rdFormatTime = (seconds) => {
+        if (seconds < 60) return `${seconds} sec`;
+        const minutes = Math.floor(seconds / 60), rest = seconds % 60;
+        return `${minutes} min ${String(rest).padStart(2, "0")} sec`;
+      };
+      const rdSyllables = (word) => {
+        let clean = String(word).toLowerCase().replace(/[^a-z]/g, "");
+        if (!clean) return 0;
+        if (clean.length <= 3) return 1;
+        clean = clean.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "");
+        const groups = clean.match(/[aeiouy]+/g) || [];
+        return Math.max(1, groups.length);
+      };
+      const rdLevelOf = (flesch) => {
+        if (flesch >= 90) return "Very easy";
+        if (flesch >= 80) return "Easy";
+        if (flesch >= 70) return "Fairly easy";
+        if (flesch >= 60) return "Plain English";
+        if (flesch >= 50) return "Fairly difficult";
+        if (flesch >= 30) return "Difficult";
+        return "Very difficult";
+      };
+      const rdParagraphs = (text) => String(text).trim().split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+      const rdSentences = (text) => String(text).split(/[.!?]+(?:\s+|$)/).map((part) => part.trim()).filter(Boolean);
+      let rdCurrent = null;
+      const rdAnalyze = (raw) => {
+        const text = String(raw || "");
+        const list = text.match(RD_WORD) || [];
+        const words = list.length;
+        const chars = text.length;
+        const charsNoSpaces = Array.from(text).filter((ch) => !/\s/.test(ch)).length;
+        if (!words) {
+          return { chars, charsNoSpaces, words: 0, unique: 0, sentences: 0, paragraphs: 0, syllables: 0, letters: 0, avgWordsSentence: 0, avgSyllablesWord: 0, avgWordLength: 0, readingSec: 0, speakingSec: 0, flesch: null, fkGrade: null, fog: null, smog: null, cli: null, ari: null, level: "", topWords: [], longest: [] };
+        }
+        const sentences = Math.max(1, rdSentences(text).length);
+        const paragraphs = Math.max(1, rdParagraphs(text).length);
+        let syllableTotal = 0, letters = 0, alnum = 0, complexWords = 0;
+        for (const word of list) {
+          const count = rdSyllables(word);
+          syllableTotal += count;
+          if (count >= 3) complexWords += 1;
+        }
+        for (const ch of text) {
+          if (/\p{L}/u.test(ch)) letters += 1;
+          if (/[\p{L}\p{N}]/u.test(ch)) alnum += 1;
+        }
+        const wps = words / sentences, spw = syllableTotal / words;
+        const flesch = Math.max(0, Math.min(100, 206.835 - 1.015 * wps - 84.6 * spw));
+        const fkGrade = Math.max(0, 0.39 * wps + 11.8 * spw - 15.59);
+        const fog = Math.max(0, 0.4 * (wps + 100 * complexWords / words));
+        const smog = Math.max(0, 1.043 * Math.sqrt(complexWords * (30 / sentences)) + 3.1291);
+        const cli = Math.max(0, 0.0588 * (letters / words * 100) - 0.296 * (sentences / words * 100) - 15.8);
+        const ari = Math.max(0, 4.71 * (alnum / words) + 0.5 * wps - 21.43);
+        const counts = new Map();
+        for (const word of list) {
+          const key = word.toLowerCase().replace(/^['-]+|['-]+$/g, "");
+          if (key) counts.set(key, (counts.get(key) || 0) + 1);
+        }
+        const topWords = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
+        const longest = [...new Set(list.filter((word) => word.length >= 4))].sort((a, b) => b.length - a.length || a.toLowerCase().localeCompare(b.toLowerCase())).slice(0, 8);
+        return {
+          chars, charsNoSpaces, words, unique: counts.size, sentences, paragraphs,
+          syllables: syllableTotal, letters,
+          avgWordsSentence: Math.round(wps * 10) / 10,
+          avgSyllablesWord: Math.round(spw * 100) / 100,
+          avgWordLength: Math.round((list.reduce((sum, word) => sum + word.length, 0) / words) * 10) / 10,
+          readingSec: Math.max(1, Math.round(words * 0.3)),
+          speakingSec: Math.max(1, Math.round(words * 60 / 130)),
+          flesch: Math.round(flesch * 10) / 10, fkGrade: Math.round(fkGrade * 10) / 10,
+          fog: Math.round(fog * 10) / 10, smog: Math.round(smog * 10) / 10,
+          cli: Math.round(cli * 10) / 10, ari: Math.round(ari * 10) / 10,
+          level: rdLevelOf(flesch), topWords, longest
+        };
+      };
+      const rdReportText = (info) => {
+        if (!info.words) return "Type or paste some text and the counts, readability scores and word lists appear here.";
+        const num = (value) => value.toLocaleString("en-US");
+        const lines = [
+          `Words          ${num(info.words)} (${num(info.unique)} different)`,
+          `Characters     ${num(info.chars)} (${num(info.charsNoSpaces)} without spaces)`,
+          `Sentences      ${num(info.sentences)}`,
+          `Paragraphs     ${num(info.paragraphs)}`,
+          `Reading time   ${rdFormatTime(info.readingSec)}`,
+          `Speaking time  ${rdFormatTime(info.speakingSec)}`,
+          "",
+          "Readability",
+          `Flesch reading ease   ${info.flesch.toFixed(1)}  (${info.level})`,
+          `Flesch-Kincaid grade  ${info.fkGrade.toFixed(1)}`,
+          `Gunning fog           ${info.fog.toFixed(1)}`,
+          `SMOG                  ${info.smog.toFixed(1)}`,
+          `Coleman-Liau          ${info.cli.toFixed(1)}`,
+          `Automated readability ${info.ari.toFixed(1)}`,
+          "",
+          `Average sentence  ${info.avgWordsSentence.toFixed(1)} words`,
+          `Average word      ${info.avgWordLength.toFixed(1)} characters, ${info.avgSyllablesWord.toFixed(2)} syllables`
+        ];
+        if (info.topWords.length) lines.push("", "Most used words", "  " + info.topWords.map(([word, count]) => `${word} (${count})`).join(", "));
+        if (info.longest.length) lines.push("", "Longest words", "  " + info.longest.join(", "));
+        return lines.join("\n");
+      };
+      const rdDraw = () => {
+        const info = rdAnalyze(rdText.value);
+        rdCurrent = info;
+        if (!info.words) {
+          rdLevel.textContent = "Type or paste some text to see how it reads.";
+          rdLevel.classList.remove("bad");
+          rdReport.textContent = rdReportText(info);
+          rdSaid.textContent = "Nothing leaves this tab.";
+          rdSaid.classList.remove("bad");
+          return;
+        }
+        rdLevel.classList.remove("bad");
+        rdLevel.textContent = `${info.level} - grade ${info.fkGrade.toFixed(1)}`;
+        rdReport.textContent = rdReportText(info);
+        rdSaid.classList.remove("bad");
+        rdSaid.textContent = `${info.words.toLocaleString("en-US")} words - about ${rdFormatTime(info.readingSec)} to read - nothing leaves this tab.`;
+      };
+      rdText.addEventListener("input", rdDraw);
+      if (rdCopy) rdCopy.addEventListener("click", async () => {
+        if (!rdCurrent || !rdCurrent.words) { rdSaid.textContent = "There is nothing to copy yet."; rdSaid.classList.add("bad"); return; }
+        const ok = await copy(rdReportText(rdCurrent));
+        rdSaid.textContent = ok ? "Copied the readability report." : "Could not copy. Select the report and copy it by hand.";
+        rdSaid.classList.toggle("bad", !ok);
+      });
+      if (rdSample) rdSample.addEventListener("click", () => {
+        rdText.value = RD_SAMPLE;
+        rdDraw();
+        rdSaid.textContent = "Filled the page with a sample text.";
+        rdText.focus();
+      });
+      rdDraw();
+    }
+  }
+
+  // ---- Contrast lab
+  {
+    const ctPreview = one("#ct-preview");
+    if (ctPreview) {
+      const ctFg = one("#ct-fg"), ctBg = one("#ct-bg"), ctFgHex = one("#ct-fg-hex"), ctBgHex = one("#ct-bg-hex");
+      const ctRatio = one("#ct-ratio"), ctSaid = one("#ct-said"), ctSwap = one("#ct-swap"), ctFix = one("#ct-fix"), ctCopy = one("#ct-copy"), ctPreset = one("#ct-preset");
+      const ctAa = one("#ct-aa"), ctAaa = one("#ct-aaa"), ctAaLarge = one("#ct-aa-large"), ctAaaLarge = one("#ct-aaa-large");
+      const ctNormalize = (text) => {
+        const raw = String(text || "").trim();
+        const match = raw.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+        if (!match) throw new Error(`"${raw}" is not a hex color. Try #2eb4ff.`);
+        let digits = match[1].toLowerCase();
+        if (digits.length === 3) digits = digits.split("").map((ch) => ch + ch).join("");
+        return "#" + digits;
+      };
+      const ctHexToRgb = (color) => {
+        const clean = ctNormalize(color);
+        return [parseInt(clean.slice(1, 3), 16), parseInt(clean.slice(3, 5), 16), parseInt(clean.slice(5, 7), 16)];
+      };
+      const ctRgbToHex = (rgb) => "#" + rgb.map((value) => Math.max(0, Math.min(255, Math.round(value)))).map((value) => value.toString(16).padStart(2, "0")).join("");
+      const ctChannel = (value) => {
+        const c = value / 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      };
+      const ctLuminance = (color) => {
+        const [r, g, b] = ctHexToRgb(color);
+        return 0.2126 * ctChannel(r) + 0.7152 * ctChannel(g) + 0.0722 * ctChannel(b);
+      };
+      const ctRatioOf = (fg, bg) => {
+        const first = ctLuminance(fg), second = ctLuminance(bg);
+        return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+      };
+      const ctLevelOf = (ratio) => ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "AA large" : "Fail";
+      const ctClosestPass = (foreground, background, target = 4.5) => {
+        const start = ctHexToRgb(foreground), bg = ctNormalize(background), fg = ctNormalize(foreground);
+        if (ctRatioOf(fg, bg) >= target) return fg;
+        let best = null;
+        for (const goal of [[255, 255, 255], [0, 0, 0]]) {
+          for (let step = 1; step <= 100; step += 1) {
+            const amount = step / 100;
+            const candidate = ctRgbToHex(start.map((value, index) => Math.round(value + (goal[index] - value) * amount)));
+            if (ctRatioOf(candidate, bg) >= target) {
+              if (best === null || step < best.step) best = { step, color: candidate };
+              break;
+            }
+          }
+        }
+        if (best) return best.color;
+        return ctRatioOf("#ffffff", bg) >= ctRatioOf("#000000", bg) ? "#ffffff" : "#000000";
+      };
+      let ctCurrent = null;
+      const ctDraw = () => {
+        let fg, bg;
+        try {
+          fg = ctNormalize(ctFgHex.value);
+          bg = ctNormalize(ctBgHex.value);
+        } catch (error) {
+          ctCurrent = null;
+          ctRatio.textContent = "Check the colors";
+          ctRatio.classList.add("bad");
+          ctPreview.style.background = "var(--card)";
+          ctPreview.style.color = "var(--soft)";
+          ctPreview.style.borderColor = "var(--line)";
+          for (const value of [ctAa, ctAaa, ctAaLarge, ctAaaLarge]) { value.textContent = "--"; value.className = ""; }
+          ctSaid.textContent = error.message;
+          ctSaid.classList.add("bad");
+          return;
+        }
+        ctFg.value = fg;
+        ctBg.value = bg;
+        const ratio = ctRatioOf(fg, bg);
+        const info = { fg, bg, ratio, aa: ratio >= 4.5, aaa: ratio >= 7, aa_large: ratio >= 3, aaa_large: ratio >= 4.5, level: ctLevelOf(ratio) };
+        ctCurrent = info;
+        ctRatio.classList.remove("bad");
+        ctRatio.textContent = `${ratio.toFixed(2)} : 1 - ${info.level}`;
+        ctPreview.style.background = info.bg;
+        ctPreview.style.color = info.fg;
+        ctPreview.style.borderColor = info.fg;
+        const setCheck = (element, ok) => { element.textContent = ok ? "Pass" : "Fail"; element.className = ok ? "ok" : "no"; };
+        setCheck(ctAa, info.aa);
+        setCheck(ctAaa, info.aaa);
+        setCheck(ctAaLarge, info.aa_large);
+        setCheck(ctAaaLarge, info.aaa_large);
+        ctSaid.classList.remove("bad");
+        ctSaid.textContent = `Text ${info.fg} on ${info.bg}. Aim for 4.5:1 for normal text and 3:1 for large text.`;
+      };
+      ctFg.addEventListener("input", () => { ctFgHex.value = ctFg.value; ctDraw(); });
+      ctBg.addEventListener("input", () => { ctBgHex.value = ctBg.value; ctDraw(); });
+      ctFgHex.addEventListener("input", ctDraw);
+      ctBgHex.addEventListener("input", ctDraw);
+      if (ctSwap) ctSwap.addEventListener("click", () => {
+        const fg = ctFgHex.value, bg = ctBgHex.value;
+        ctFgHex.value = bg;
+        ctBgHex.value = fg;
+        ctDraw();
+      });
+      if (ctFix) ctFix.addEventListener("click", () => {
+        if (!ctCurrent) { ctSaid.textContent = "Fix the colors first."; ctSaid.classList.add("bad"); return; }
+        if (ctCurrent.aa) { ctSaid.classList.remove("bad"); ctSaid.textContent = "This pair already passes AA for normal text."; return; }
+        const fixed = ctClosestPass(ctCurrent.fg, ctCurrent.bg, 4.5);
+        ctFgHex.value = fixed;
+        ctDraw();
+        ctSaid.textContent = `Adjusted the text color to ${fixed} so it passes AA.`;
+      });
+      if (ctCopy) ctCopy.addEventListener("click", async () => {
+        if (!ctCurrent) { ctSaid.textContent = "Fix the colors first."; ctSaid.classList.add("bad"); return; }
+        const css = `/* Contrast ${ctCurrent.ratio.toFixed(2)} : 1 (${ctCurrent.level}) */\ncolor: ${ctCurrent.fg};\nbackground-color: ${ctCurrent.bg};\n`;
+        const ok = await copy(css);
+        ctSaid.textContent = ok ? "Copied the CSS." : "Could not copy. Select the colors and copy them by hand.";
+        ctSaid.classList.toggle("bad", !ok);
+      });
+      if (ctPreset) ctPreset.addEventListener("change", () => {
+        if (!ctPreset.value) return;
+        const [fg, bg] = ctPreset.value.split("|");
+        ctFgHex.value = "#" + fg;
+        ctBgHex.value = "#" + bg;
+        ctPreset.value = "";
+        ctDraw();
+      });
+      ctDraw();
+    }
+  }
 })();

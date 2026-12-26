@@ -60,6 +60,8 @@ WINDOWS = {
     "typing": ("typing", "TypingTest"),
     "cron": ("cron", "CronLab"),
     "subnet": ("subnet", "SubnetLab"),
+    "readability": ("readability", "ReadabilityLab"),
+    "contrast": ("contrast", "ContrastLab"),
     "music": ("music", "Music"),
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),

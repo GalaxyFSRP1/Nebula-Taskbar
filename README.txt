@@ -195,6 +195,19 @@ THE APPS (star menu, Start menu, or the shortcut)
                    to split it into equal subnets, then copy the network, the
                    facts or the subnet list. Drop an address text file. Type
                    subnet lab or subnet in the search of the bar
+  Readability lab  Counts words, sentences, reading and speaking time, syllables
+                   and six readability scores: Flesch reading ease,
+                   Flesch-Kincaid grade, Gunning fog, SMOG, Coleman-Liau and
+                   Automated Readability. Also lists your most used words and
+                   longest words. Open or drop a text file, copy the report, and
+                   your text is kept. Type readability lab or readability in the
+                   search of the bar
+  Contrast lab     Checks a text color and a background color with the WCAG
+                   contrast ratio, AA and AAA pass marks for normal and large
+                   text, and a live preview. Fix text color finds the closest
+                   passing shade, swap colors flips them, pick from examples,
+                   copy the CSS, and your colors are kept. Type contrast lab or
+                   contrast in the search of the bar
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below

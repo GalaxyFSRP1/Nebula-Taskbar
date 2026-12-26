@@ -88,8 +88,10 @@ WHAT IS DIFFERENT FROM WINDOWS
     Data lab (JSON, CSV, Base64, links and JWT decoding), Markdown lab (write
     Markdown, live preview, copy HTML, open and save .md files), Typing test
     (words per minute and accuracy for 15, 30 or 60 seconds, with best scores),
-    Cron lab (plain-English cron schedules with the next runs) and Subnet lab
-    (IPv4 network facts and subnet splitting).
+    Cron lab (plain-English cron schedules with the next runs), Subnet lab
+    (IPv4 network facts and subnet splitting), Readability lab (counts, reading
+    time and six readability scores for any text) and Contrast lab (WCAG
+    contrast checks, a live preview and a closest passing text color).
   - The panel of your desktop at the bottom hides while our bar runs, and comes back when it
     stops. Switch that off in Settings > The bar.
   - Most desktops use Alt+Space for something else. The search then gets Super+Space,

@@ -16,7 +16,7 @@
 <link rel="icon" href="site/icon.png">
 <link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="site/ui.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site/style.css?v=6fb0359a16">
+<link rel="stylesheet" href="site/style.css?v=2313caf259">
 </head>
 <body>
 <a class="skip" href="#main">Go to the text</a>
@@ -42,6 +42,7 @@
 
 <div class="guide versions"><nav aria-label="Versions">
 <p class="seek" hidden><input type="search" placeholder="Find a change" aria-label="Find a change"><span role="status"></span></p>
+<a href="#v13.6">13.6</a>
 <a href="#v13.5">13.5</a>
 <a href="#v13.4">13.4</a>
 <a href="#v13.3">13.3</a>
@@ -87,6 +88,16 @@
 <a href="#v2.0">2.0</a>
 <a href="#v1.0">1.0</a>
 </nav><div>
+<details class="part" id="v13.6" open><summary><h2>Version 13.6</h2></summary>
+<ul>
+<li>New app: Readability lab. Paste, open or drop any text and see words, characters, sentences, paragraphs, reading and speaking time, six readability scores (Flesch reading ease, Flesch-Kincaid grade, Gunning fog, SMOG, Coleman-Liau and Automated Readability), your most used words and your longest words. Copy the whole report, and it remembers what you wrote. Type readability lab or readability in the search. Available on both Windows and Linux.</li>
+<li>New app: Contrast lab. Compare a text color and a background color with the WCAG contrast ratio, AA and AAA pass marks for normal and large text, and a live preview. Fix text color finds the closest passing shade without changing the background, swap colors flips them, pick from built-in examples, copy the CSS, and it remembers your colors. Type contrast lab or contrast in the search. Available on both Windows and Linux.</li>
+<li>Website: Playground gains two more browser demos - Readability lab with counts, reading time and six scores, and Contrast lab with a live WCAG preview, color pickers and Fix text color - for 13 demos in all.</li>
+<li>Website: Text tools gains three more one-click tools - shuffle lines, sort lines by length and keep only hex colours - for 39 tools in all, with updated counts and descriptions.</li>
+<li>Website: new app cards, highlights, guide sections, All our apps tiles, site search entries, sitemap and Windows icons for Readability lab and Contrast lab; the homepage, Features, Apps, Playground, Tools, Download and site generator copy now cover 84 apps and tools, 13 Playground demos and 39 text tools.</li>
+<li>Under the hood: Readability lab compiles its patterns once and waits 180 ms after typing before recalculating, Contrast lab checks colors with plain Python and no extra packages, and the offscreen test suite now checks both new apps, their pure logic and the app registry (16 checks).</li>
+</ul>
+</details>
 <details class="part" id="v13.5" open><summary><h2>Version 13.5</h2></summary>
 <ul>
 <li>New app: Cron lab. Type a five-field cron schedule and read it in plain words, with steps, ranges, lists, month and weekday names, shortcuts like @daily, the day-of-month or day-of-week rule, and the next five run times. Copy the expression or the times, drop a schedule text file, and it remembers your last schedule. Type cron lab or cron in the search. Available on both Windows and Linux.</li>
@@ -108,7 +119,7 @@
 <li>Website: the site now lives at https://nebulataskbar.onyqos.com/ on Cloudflare. Canonical links, the sitemap, robots.txt and README use that address, and every stylesheet and script loads with a content fingerprint in its URL, so Cloudflare and browsers show the new header straight away instead of an old cached copy. The phone menu is now a grid of icon tiles and the 404 page matches the rest of the site.</li>
 </ul>
 </details>
-<details class="part" id="v13.3" open><summary><h2>Version 13.3</h2></summary>
+<details class="part" id="v13.3"><summary><h2>Version 13.3</h2></summary>
 <ul>
 <li>New app: Regex lab. Type a regular expression and every match is highlighted in your own text as you go. See each match with its position and groups, switch on ignore case, multiline, dot-matches-newline and verbose flags, pick pattern ideas for emails, web links, dates, times, hex colours, IPv4 addresses and words with digits, then Replace all using `\1` or `\g&lt;name&gt;` with groups. Drop a text file on it, copy the pattern or every match, and it keeps your last pattern, replacement, flags and text. Type regex lab or pattern in the search. Available on both Windows and Linux.</li>
 <li>New app: Data lab. Tidy JSON so it is easy to read or squeeze it onto one line, turn a list of JSON objects into a CSV table and turn CSV back into JSON with automatic delimiter detection and safe column names, encode and decode Base64 and links, and read the header and payload of a JWT without checking its signature. Copy or save the result, drop a text file on it, or send the result back in as the next input. Type data lab or json in the search. Available on both Windows and Linux.</li>
@@ -998,7 +1009,7 @@
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
 <dialog class="viewer" aria-label="Picture"><img alt=""><div><button type="button" data-step="-1">Back</button><p aria-live="polite"></p><button type="button" data-step="1">Next</button><button type="button" data-step="0">Close</button></div></dialog>
-<script src="site/maintenance.js?v=6fb0359a16"></script>
-<script src="site/site.js?v=6fb0359a16"></script>
+<script src="site/maintenance.js?v=2313caf259"></script>
+<script src="site/site.js?v=2313caf259"></script>
 </body>
 </html>
