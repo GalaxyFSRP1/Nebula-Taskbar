@@ -135,6 +135,12 @@
     "url-decode": ["Decoded from a link.", (text) => decodeURIComponent(text)],
     "json-pretty": ["Tidied the JSON.", (text) => JSON.stringify(JSON.parse(text), null, 2)],
     "json-min": ["Made the JSON small.", (text) => JSON.stringify(JSON.parse(text))],
+    "markdown-html": ["Turned the Markdown into HTML.", (text) => {
+      if (!window.NebulaMarkdown) throw new Error("the Markdown helper did not load");
+      const out = window.NebulaMarkdown.render(text).trim();
+      if (!out) throw new Error("there is no Markdown to turn into HTML");
+      return out;
+    }],
   };
 
   box.addEventListener("input", stats);

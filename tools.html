@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Text tools - NebulaMapper Taskbar</title>
-<meta name="description" content="Free text tools that run in your browser: word, character and letter counts, word frequencies, sorting words and lines, extracting links, emails and numbers, letter case, ROT13, duplicates, find and replace, Base64, JSON and SHA hashes.">
+<meta name="description" content="Free text tools that run in your browser: word, character and letter counts, word frequencies, sorting words and lines, extracting links, emails and numbers, letter case, ROT13, duplicates, find and replace, Base64, JSON, Markdown to HTML and SHA hashes.">
 <meta name="theme-color" content="#04060f">
 <!-- nebula:head -->
 <link rel="canonical" href="https://galaxyfsrp1.github.io/Nebula-Taskbar/tools.html">
@@ -40,13 +40,13 @@
 <section class="pagehead"><div class="wide">
 <p class="eyebrow">Text tools</p>
 <h1>Words, sorted in one place</h1>
-<p class="lead">A free toolbox that runs right in your browser: live counts, letter case, sorting, duplicates, find and replace, Base64, links, JSON, word and letter frequencies, numbers, ROT13, SHA hashes and more. Nothing you paste leaves this page, and nothing is saved after you close it.</p>
+<p class="lead">A free toolbox that runs right in your browser: live counts, letter case, sorting, duplicates, find and replace, Base64, links, JSON, Markdown to HTML, word and letter frequencies, numbers, ROT13, SHA hashes and more. Nothing you paste leaves this page, and nothing is saved after you close it.</p>
 <!-- nebula:version -->
-<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 13.3</p>
+<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 13.4</p>
 <!-- /nebula:version -->
 <ul class="stats rise">
 <li><b>7</b><span>live counts as you type</span></li>
-<li><b>32</b><span>one-click clean-ups and conversions</span></li>
+<li><b>33</b><span>one-click clean-ups and conversions</span></li>
 <li><b>3</b><span>SHA hashes made on your own PC</span></li>
 <li><b>0</b><span>uploads, accounts or tracking</span></li>
 </ul>
@@ -154,6 +154,13 @@
 </div>
 </div>
 <div class="tool-group">
+<h3>Markdown</h3>
+<p class="small">Turns Markdown headings, lists, links, tables and code into safe HTML. Raw HTML stays as text.</p>
+<div class="row">
+<button type="button" data-tool="markdown-html">Markdown to HTML</button>
+</div>
+</div>
+<div class="tool-group">
 <h3>Hashes</h3>
 <p class="small">Made in your browser from the text above. On a secure https page this works offline too.</p>
 <div class="row">
@@ -193,6 +200,7 @@
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
 <script src="site/maintenance.js"></script>
+<script src="site/markdown.js"></script>
 <script src="site/site.js"></script>
 <script src="site/tools.js"></script>
 </body>

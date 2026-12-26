@@ -173,6 +173,16 @@ THE APPS (star menu, Start menu, or the shortcut)
                    the header and payload of a JWT without checking its signature.
                    Copy the result, save it to a file, drop a text file on it, or
                    use the result as the next input. Type data lab or json in the search
+  Markdown lab     Writes Markdown on the left and shows the page on the right as
+                   you type: headings, bold and italic, lists, task lists, quotes,
+                   tables, code blocks and links. Raw HTML stays as text and only
+                   safe links become clickable. Open or save .md files, copy the
+                   HTML or the plain text, drop a file on it, and it keeps what you
+                   wrote. Type markdown lab or markdown in the search of the bar
+  Typing test      Type the words on screen for 15, 30 or 60 seconds. Mistakes are
+                   marked as you go, words per minute and accuracy update live, and
+                   your best score for each length is kept. Type typing test or
+                   typing in the search of the bar
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below

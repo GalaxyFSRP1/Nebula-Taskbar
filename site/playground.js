@@ -8,20 +8,31 @@
   const tabs = every(".play-tabs [data-play]");
   const panels = every(".play-panel");
   if (tabs.length && panels.length) {
-    const pick = (key) => {
-      tabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.play === key)));
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pick = (key, bring = false) => {
+      tabs.forEach((tab) => {
+        const on = tab.dataset.play === key;
+        tab.setAttribute("aria-selected", String(on));
+        tab.tabIndex = on ? 0 : -1;
+        if (on && bring) tab.scrollIntoView({ block: "nearest", inline: "center", behavior: calm ? "auto" : "smooth" });
+      });
       panels.forEach((panel) => { panel.hidden = panel.id !== `play-${key}`; });
     };
-    tabs.forEach((tab) => tab.addEventListener("click", () => {
-      pick(tab.dataset.play);
+    const show = (tab) => {
+      pick(tab.dataset.play, true);
       history.replaceState(null, "", `#play-${tab.dataset.play}`);
-    }));
+    };
+    tabs.forEach((tab) => tab.addEventListener("click", () => show(tab)));
     tabs.forEach((tab, i) => tab.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      let next = -1;
+      if (event.key === "ArrowRight") next = (i + 1) % tabs.length;
+      else if (event.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      if (next < 0) return;
       event.preventDefault();
-      const next = (i + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
       tabs[next].focus();
-      tabs[next].click();
+      show(tabs[next]);
     }));
     const fromHash = location.hash.replace(/^#play-/, "");
     pick(tabs.some((tab) => tab.dataset.play === fromHash) ? fromHash : tabs[0].dataset.play);
@@ -485,5 +496,119 @@
       rxPattern.focus();
     });
     rxDraw();
+  }
+
+  // ---- Markdown lab
+  const mdSource = one("#md-source");
+  if (mdSource && window.NebulaMarkdown) {
+    const mdPreview = one("#md-preview"), mdSaid = one("#md-said"), mdCopy = one("#md-copy"), mdSample = one("#md-sample"), mdClear = one("#md-clear");
+    const SAMPLE = mdSource.defaultValue || mdSource.value;
+    const mdDraw = () => {
+      const text = mdSource.value;
+      const html = window.NebulaMarkdown.render(text);
+      mdPreview.innerHTML = html || '<p class="small">Nothing to preview yet. Start typing on the left.</p>';
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const heads = (text.match(/^\s{0,3}#{1,6}\s+/gm) || []).length;
+      if (mdSaid) mdSaid.textContent = text.trim() ? `${words} ${words === 1 ? "word" : "words"} · ${text.length} characters · ${heads} ${heads === 1 ? "heading" : "headings"}. Nothing leaves this tab.` : "The preview updates as you type. Nothing leaves this tab.";
+    };
+    mdSource.addEventListener("input", mdDraw);
+    if (mdCopy) mdCopy.addEventListener("click", async () => {
+      const ok = await copy(window.NebulaMarkdown.render(mdSource.value));
+      if (mdSaid) mdSaid.textContent = ok ? "Copied the HTML." : "Could not copy. Select the HTML and copy it by hand.";
+    });
+    if (mdSample) mdSample.addEventListener("click", () => { mdSource.value = SAMPLE; mdDraw(); mdSource.focus(); });
+    if (mdClear) mdClear.addEventListener("click", () => { mdSource.value = ""; mdDraw(); mdSource.focus(); });
+    mdDraw();
+  }
+
+  // ---- Typing test
+  const tyInput = one("#ty-input");
+  if (tyInput) {
+    const tyWords = one("#ty-words"), tySaid = one("#ty-said"), tyTime = one("#ty-time"), tyWpm = one("#ty-wpm"), tyAcc = one("#ty-acc"), tyLeft = one("#ty-left"), tyStart = one("#ty-start"), tyRestart = one("#ty-restart");
+    const WORDS = "about above across after again air along always answer around because before begin behind below better between blue book both bright bring build calm care carry change clean clear close cloud coffee cold common could course cover create dark deep different draw dream drive early earth easy else enough evening every family fast field find first follow forest found fresh friend future garden gentle given glass good great green group grow happy heard heavy hello help house human idea inside just keep kind know large later learn leave letter level light line listen little living long look made make many maybe meaning might mind minute money morning most mountain music name near need never night north note nothing number often only open other outside paper part people place plan plant point power present quiet quick rain read ready reason record remember right river road room round running same school sea second seem sentence shape share short should show side simple since sing small smile snow some sound space speak spend spring stand start still stone story strong study such summer sun sure table take talk teacher tell thank that their them then there these thing think this those thought three through time today together told tomorrow tree true under until very voice wait walk want warm watch water wave week well went were what when where which while white whole will wind winter with word work world would write year yellow young".split(/\s+/);
+    let target = "", startedAt = 0, running = false, done = false, timer = 0, duration = 30;
+    const makeText = (count) => Array.from({ length: count }, () => WORDS[Math.floor(Math.random() * WORDS.length)]).join(" ");
+    const state = (typed) => {
+      let correct = 0;
+      for (let i = 0; i < Math.min(typed.length, target.length); i += 1) if (typed[i] === target[i]) correct += 1;
+      return { correct, wrong: typed.length - correct };
+    };
+    const safeChar = (ch) => ch.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const drawWords = () => {
+      const typed = tyInput.value;
+      const html = [];
+      for (let i = 0; i < target.length; i += 1) {
+        const ch = safeChar(target[i]);
+        if (i < typed.length) {
+          if (typed[i] === target[i]) html.push(`<span class="ok">${ch}</span>`);
+          else html.push(`<span class="bad">${target[i] === " " ? "·" : ch}</span>`);
+        } else if (i === typed.length) html.push(`<span class="now">${ch}</span>`);
+        else html.push(`<span class="todo">${ch}</span>`);
+      }
+      for (let i = target.length; i < typed.length; i += 1) html.push(`<span class="bad">${safeChar(typed[i])}</span>`);
+      tyWords.innerHTML = html.join("");
+    };
+    const numbers = (elapsed) => {
+      const typed = tyInput.value;
+      const { correct } = state(typed);
+      const seconds = Math.max(0.001, elapsed);
+      const wpm = typed ? Math.round((correct / 5) / (seconds / 60)) : 0;
+      const acc = typed ? Math.round((100 * correct) / typed.length) : 100;
+      if (tyWpm) tyWpm.textContent = String(wpm);
+      if (tyAcc) tyAcc.textContent = `${acc}%`;
+      if (tyLeft) tyLeft.textContent = running ? `${Math.max(0, duration - elapsed).toFixed(1)}s` : `${duration}s`;
+      return { wpm, acc };
+    };
+    const finish = (elapsed) => {
+      if (done) return;
+      done = true;
+      running = false;
+      clearInterval(timer);
+      timer = 0;
+      const used = Math.min(Math.max(elapsed, 0.1), duration);
+      const { wpm, acc } = numbers(used);
+      if (tyLeft) tyLeft.textContent = "0.0s";
+      tyInput.readOnly = true;
+      tySaid.textContent = `Done in ${used.toFixed(1)} s: ${wpm} words per minute at ${acc}% accuracy. Press New words for another run.`;
+    };
+    const tick = () => {
+      if (!running) return;
+      const elapsed = (performance.now() - startedAt) / 1000;
+      numbers(elapsed);
+      if (elapsed >= duration) finish(elapsed);
+    };
+    const reset = () => {
+      clearInterval(timer);
+      timer = 0;
+      running = false;
+      done = false;
+      startedAt = 0;
+      duration = Number(tyTime ? tyTime.value : 30) || 30;
+      const count = duration === 15 ? 22 : duration === 60 ? 62 : 36;
+      target = makeText(count);
+      tyInput.readOnly = false;
+      tyInput.value = "";
+      drawWords();
+      numbers(0);
+      tySaid.textContent = "Press Start, then type the words above. Backspace fixes mistakes.";
+    };
+    tyInput.addEventListener("input", () => {
+      if (done) return;
+      const typed = tyInput.value;
+      if (!running && typed) {
+        running = true;
+        startedAt = performance.now();
+        timer = setInterval(tick, 100);
+      }
+      const elapsed = running ? (performance.now() - startedAt) / 1000 : 0;
+      drawWords();
+      numbers(elapsed);
+      if (typed.length >= target.length) finish(elapsed);
+    });
+    tyInput.addEventListener("paste", (event) => event.preventDefault());
+    if (tyTime) tyTime.addEventListener("change", () => { reset(); tyInput.focus(); });
+    if (tyStart) tyStart.addEventListener("click", () => tyInput.focus());
+    if (tyRestart) tyRestart.addEventListener("click", () => { reset(); tyInput.focus(); });
+    reset();
   }
 })();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Playground - NebulaMapper Taskbar</title>
-<meta name="description" content="Try NebulaMapper apps in your browser: Regex lab, Pick one, Units, Rename files, Checksums, Speed reader and a theme lab. Nothing leaves your PC.">
+<meta name="description" content="Try NebulaMapper apps in your browser: Regex lab, Markdown lab, a typing test, Pick one, Units, Rename files, Checksums, Speed reader and a theme lab. Nothing leaves your PC.">
 <meta name="theme-color" content="#04060f">
 <!-- nebula:head -->
 <link rel="canonical" href="https://galaxyfsrp1.github.io/Nebula-Taskbar/playground.html">
@@ -40,12 +40,12 @@
 <section class="pagehead"><div class="wide">
 <p class="eyebrow">Playground</p>
 <h1>Try it right here</h1>
-<p class="lead">Small browser versions of the apps, so you can play before you install anything. Everything on this page runs on your own PC: nothing you type, pick or drop leaves it, and nothing is saved after you close the tab.</p>
+<p class="lead">Small browser versions of the apps, so you can play before you install anything. Try Regex lab, Markdown lab, a typing test, Pick one, Units, Rename files, Checksums, Speed reader and the theme lab. Everything on this page runs on your own PC: nothing you type, pick or drop leaves it, and nothing is saved after you close the tab.</p>
 <!-- nebula:version -->
-<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 13.3</p>
+<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 13.4</p>
 <!-- /nebula:version -->
 <ul class="stats rise">
-<li><b>7</b><span>demos to try without installing</span></li>
+<li><b>9</b><span>demos to try without installing</span></li>
 <li><b>0</b><span>uploads. Everything stays in this tab</span></li>
 <li><b>1</b><span>click on any tab to switch</span></li>
 <li><b>0</b><span>cost, accounts or ads</span></li>
@@ -60,6 +60,8 @@
 <button type="button" role="tab" id="tab-checksums" aria-controls="play-checksums" aria-selected="false" data-play="checksums">Checksums</button>
 <button type="button" role="tab" id="tab-reader" aria-controls="play-reader" aria-selected="false" data-play="reader">Speed reader</button>
 <button type="button" role="tab" id="tab-regex" aria-controls="play-regex" aria-selected="false" data-play="regex">Regex lab</button>
+<button type="button" role="tab" id="tab-markdown" aria-controls="play-markdown" aria-selected="false" data-play="markdown">Markdown lab</button>
+<button type="button" role="tab" id="tab-typing" aria-controls="play-typing" aria-selected="false" data-play="typing">Typing test</button>
 <button type="button" role="tab" id="tab-theme" aria-controls="play-theme" aria-selected="false" data-play="theme">Theme lab</button>
 </div>
 
@@ -224,6 +226,56 @@ notes final.txt</textarea>
 </div>
 </div>
 
+<div class="play-panel" id="play-markdown" role="tabpanel" aria-labelledby="tab-markdown" hidden>
+<h2>Markdown lab</h2>
+<div class="two">
+<div><h3>Write Markdown, see the page</h3><p>Type on the left and the page appears on the right: headings, <strong>bold</strong>, <em>italic</em>, lists, task lists, quotes, tables, code blocks and links. Raw HTML stays visible as text and only safe links become clickable, so nothing here can run a script. The Markdown lab app also opens and saves <code>.md</code> files and copies the HTML.</p></div>
+<div class="try-md">
+<label class="tool-label" for="md-source">Markdown</label>
+<textarea id="md-source" rows="12" spellcheck="false"># Weekend plans
+
+A short **Markdown** note with *style* and a [link](https://example.com).
+
+## Things to do
+
+- [x] Buy coffee
+- [ ] Walk in the park
+- Write a `README`
+
+> Small steps every day add up.
+
+| Day | Plan |
+| --- | --- |
+| Saturday | Market |
+| Sunday | Rest
+
+```js
+console.log("Hello from Markdown lab");
+```</textarea>
+<div class="row"><button type="button" id="md-copy" class="main">Copy HTML</button><button type="button" id="md-sample">Sample</button><button type="button" id="md-clear">Clear</button></div>
+</div>
+</div>
+<div class="md-view" id="md-preview" aria-live="polite"></div>
+<p class="small" id="md-said" role="status" aria-live="polite">The preview updates as you type. Nothing leaves this tab.</p>
+</div>
+
+<div class="play-panel" id="play-typing" role="tabpanel" aria-labelledby="tab-typing" hidden>
+<h2>Typing test</h2>
+<div class="two">
+<div><h3>How fast do you type?</h3><p>Pick 15, 30 or 60 seconds and type the words you see. The timer starts with your first letter, mistakes are marked as you go, and your words per minute and accuracy appear live. The Typing test app remembers your best score for each length and has a few more words.</p></div>
+<div class="try-typing">
+<div class="typing-top">
+<div><label for="ty-time">Seconds</label><select id="ty-time"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option></select></div>
+<div class="ty-stats"><span><b id="ty-wpm">0</b>WPM</span><span><b id="ty-acc">100%</b>accuracy</span><span><b id="ty-left">30s</b>left</span></div>
+</div>
+<div class="ty-words" id="ty-words" aria-hidden="true"></div>
+<input type="text" id="ty-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Start typing here. The timer starts with your first letter." aria-label="Type the words shown above">
+<div class="row"><button type="button" id="ty-start" class="main">Start</button><button type="button" id="ty-restart">New words</button></div>
+<p class="small" id="ty-said" role="status" aria-live="polite">Press Start, then type the words above. Backspace fixes mistakes.</p>
+</div>
+</div>
+</div>
+
 <div class="play-panel" id="play-theme" role="tabpanel" aria-labelledby="tab-theme" hidden>
 <h2>Theme lab</h2>
 <div class="two">
@@ -249,7 +301,7 @@ notes final.txt</textarea>
 <div class="banner rise">
 <h2>Need words counted, sorted or hashed?</h2>
 <p>The Text tools page has live counts, letter case, sorting, duplicates, find and replace, Base64, links, JSON, letter frequencies and SHA hashes. Everything runs in your tab.</p>
-<div class="go"><a class="main" href="tools.html">Open Text tools</a><a href="apps.html">See all 78 apps</a></div>
+<div class="go"><a class="main" href="tools.html">Open Text tools</a><a href="apps.html">See all 80 apps</a></div>
 </div>
 </div></section>
 </main>
@@ -269,6 +321,7 @@ notes final.txt</textarea>
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
 <script src="site/maintenance.js"></script>
+<script src="site/markdown.js"></script>
 <script src="site/site.js"></script>
 <script src="site/playground.js"></script>
 </body>

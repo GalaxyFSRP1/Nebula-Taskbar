@@ -84,8 +84,10 @@ WHAT IS DIFFERENT FROM WINDOWS
     data, time, area, volume and speed), Rename files (many names at once, with a
     preview and undo), Focus timer (work in stretches with breaks), Shred files
     (overwrite files before deleting them), Speed reader (one word at a time at
-    your pace), Regex lab (live regex matches, groups and replacements) and
-    Data lab (JSON, CSV, Base64, links and JWT decoding).
+    your pace), Regex lab (live regex matches, groups and replacements),
+    Data lab (JSON, CSV, Base64, links and JWT decoding), Markdown lab (write
+    Markdown, live preview, copy HTML, open and save .md files) and Typing test
+    (words per minute and accuracy for 15, 30 or 60 seconds, with best scores).
   - The panel of your desktop at the bottom hides while our bar runs, and comes back when it
     stops. Switch that off in Settings > The bar.
   - Most desktops use Alt+Space for something else. The search then gets Super+Space,

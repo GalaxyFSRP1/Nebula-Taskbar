@@ -56,6 +56,8 @@ WINDOWS = {
     "reader": ("reader", "SpeedReader"),
     "regex": ("regex", "RegexLab"),
     "data": ("data", "DataLab"),
+    "markdown": ("markdown", "MarkdownLab"),
+    "typing": ("typing", "TypingTest"),
     "music": ("music", "Music"),
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),

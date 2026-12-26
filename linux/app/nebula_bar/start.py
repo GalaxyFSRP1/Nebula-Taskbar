@@ -11,7 +11,7 @@ log = logging.getLogger("nebula")
 HELP = """nebula             starts the bar
 nebula settings    opens something: files, notepad, calculator, clock, pictures, tasks, theme, shot, clips, wheel, shelf, qr, phone, ruler, emoji, draw, zoom, texts,
                    apps, calendar, music, recorder, notes, paint, terminal, space, fonts, runbox, gallery, speed, colors, games, habits, twins,
-                   todo, plans, birthdays, contacts, links, stash, quick, backup, connection, beats, pdf, tidy, ideas, recipes, diary, sounds, learn, walls, convert, passwords, money, work, prices, compare, weather, news, layouts, regex, data, calculator graph, calculator money
+                   todo, plans, birthdays, contacts, links, stash, quick, backup, connection, beats, pdf, tidy, ideas, recipes, diary, sounds, learn, walls, convert, passwords, money, work, prices, compare, weather, news, layouts, regex, data, markdown, typing, calculator graph, calculator money
 nebula shot        a screenshot: shot again, shot wait 5, shot screen, shot text, shot color, shot pin, shot gif
 nebula bar search  opens a part of the bar: drawer, search, status, weather, media, volume, wifi, clock, control_center...
 nebula do game     does something: game, wallpaper, colors, dark, cards, sky, overlay, awake, calm, mouse, standby, mic, bright up, layout 1, layout back, todo <words>, plan <words>, event <words>, birthday <name and day>, text <its short word>, idea <words>, recipe <name>, diary <words>, backup, spent <12.50 lunch>, earned <800 salary>, work, read, routine <name>

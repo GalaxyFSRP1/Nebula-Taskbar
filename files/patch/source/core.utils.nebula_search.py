@@ -54,6 +54,8 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Work clock on or off", "For the client you worked for last", "\ue768", "start stop timer track hours", "do work"),
     ("Prices", "Coins and currencies, and a message at your price", "\ue9d2", "crypto bitcoin ethereum btc eth exchange rate alert", "prices"),
     ("Compare texts", "What is different in two texts or files", "\ue8c8", "diff difference merge files", "compare"),
+    ("Markdown lab", "Write Markdown and see the page as you type", "\ue8a5", "markdown md preview html readme editor notes", "markdown"),
+    ("Typing test", "How fast and how accurate you type, with best scores", "\ue765", "typing wpm speed keyboard practice words challenge", "typing"),
     ("Weather", "Now, hour by hour, ten days, sun and air", "\ue706", "forecast rain temperature sun wind snow uv air quality", "weather"),
     ("News", "From the websites you pick", "\ue8a5", "rss headlines feed read articles", "news"),
     ("Window layouts", "Puts all windows next to each other", "\ue8a9", "snap tile split arrange side by side fancyzones grid", "layouts"),

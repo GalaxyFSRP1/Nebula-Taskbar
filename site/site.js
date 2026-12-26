@@ -897,14 +897,26 @@
       header.classList.remove("open");
       menu.setAttribute("aria-expanded", "false");
       menu.setAttribute("aria-label", "Open menu");
+      menu.textContent = "Menu";
+    };
+    const openMenu = () => {
+      header.classList.add("open");
+      menu.setAttribute("aria-expanded", "true");
+      menu.setAttribute("aria-label", "Close menu");
+      menu.textContent = "Close";
     };
     menu.addEventListener("click", () => {
-      const opened = header.classList.toggle("open");
-      menu.setAttribute("aria-expanded", String(opened));
-      menu.setAttribute("aria-label", opened ? "Close menu" : "Open menu");
+      if (header.classList.contains("open")) closeMenu(); else openMenu();
     });
     every("header .top a").forEach((link) => link.addEventListener("click", closeMenu));
-    addEventListener("keydown", (event) => { if (event.key === "Escape" && header.classList.contains("open")) closeMenu(); });
+    const findButton = one("header .top-find");
+    if (findButton) findButton.addEventListener("click", closeMenu);
+    addEventListener("keydown", (event) => { if (event.key === "Escape" && header.classList.contains("open")) { closeMenu(); menu.focus(); } });
+    addEventListener("pointerdown", (event) => { if (header.classList.contains("open") && !header.contains(event.target)) closeMenu(); });
+    addEventListener("resize", () => { if (innerWidth > 1260 && header.classList.contains("open")) closeMenu(); });
+    const drawHeader = () => header.classList.toggle("scrolled", scrollY > 8);
+    addEventListener("scroll", drawHeader, { passive: true });
+    drawHeader();
   }
 
   // ---- back to top for the long pages
