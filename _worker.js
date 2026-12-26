@@ -2,9 +2,9 @@
 // Serves the docs, guide and download pages directly on their own subdomains,
 // then falls back to the static assets for everything else.
 const PAGES = {
-  "docs.nebulataskbar.onyqos.com": { page: "/docs.html", path: "/docs" },
-  "guide.nebulataskbar.onyqos.com": { page: "/guide.html", path: "/guide" },
-  "download.nebulataskbar.onyqos.com": { page: "/download.html", path: "/download" }
+  "docs.nebulataskbar.onyqos.com": { page: "/docs", path: "/docs" },
+  "guide.nebulataskbar.onyqos.com": { page: "/guide", path: "/guide" },
+  "download.nebulataskbar.onyqos.com": { page: "/download", path: "/download" }
 };
 
 export default {
