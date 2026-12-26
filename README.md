@@ -90,6 +90,8 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Focus timer: focus sessions with breaks between them, a filling ring, today's count, adjustable lengths and an option to start the next stretch by itself
 - Shred files: overwrites files with random bytes before deleting them, with 1, 3 or 7 passes, progress, a stop button and an honest word about SSDs
 - Speed reader: shows one word at a time with the pivot letter in your theme colors, adjustable words per minute, paste or drop a text file, back and restart
+- Regex lab: test a regular expression on your own text with live highlighted matches, a match list with positions and groups, pattern ideas for emails, links, dates, times, hex colours and addresses, flags for case, lines and dot, replace all with groups, drop a text file, copy patterns or matches, and saved history
+- Data lab: tidy or compact JSON, convert JSON lists of objects to CSV and CSV back to JSON, encode and decode Base64 and links, decode a JWT header and payload without verifying it, copy or save the result, use it as the next input, and drop a text file
 - Backup: copies of your folders on another drive, by themselves, with what you changed or deleted kept for a while
 - Plans: boards with lists of cards you drag along, with days, colors and steps
 - Diary: a page for every day and how it was, saved as text files in your Documents
