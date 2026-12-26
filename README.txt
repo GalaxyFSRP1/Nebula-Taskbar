@@ -244,6 +244,18 @@ THE APPS (star menu, Start menu, or the shortcut)
                    copy the palette, pick from a color wheel, and it remembers
                    your color and scheme. Type palette lab or palette in the
                    search of the bar
+  Date lab         Picks a start and end date and counts the days, weeks,
+                   weekdays and weekend days between them, the calendar gap,
+                   and moves the start by days, weeks, months or business days.
+                   Shows weekday, ISO week, quarter, day of the year, leap year
+                   and Unix timestamps. Copies the report or just the dates and
+                   remembers your dates and extras. Type date lab in the search
+  Gradient lab     Makes a linear, radial or conic gradient from two to six
+                   hex colors, with ten presets, an angle, a live preview and
+                   ready CSS. Adds, removes and reverses stops, rolls random
+                   colors, picks each stop from a color dialog, copies the CSS,
+                   stops or colors, and remembers your last gradient. Type
+                   gradient lab or gradient in the search
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below
@@ -459,6 +471,25 @@ NUMBER AND PALETTE LABS
   copy its hex, copy the palette with contrast ratios or copy the CSS. It remembers your
   last color and scheme. Type palette lab or palette in the search. Both labs work on
   Windows and Linux, and the website has browser versions in the Playground.
+
+DATE AND GRADIENT LABS
+  Date lab compares any two dates, written as 2026-12-26, 26/12/2026, 26 Dec 2026,
+  or the words today, tomorrow and yesterday. It shows the difference in days, weeks
+  and remainder days, weekdays and weekend days, hours and minutes, plus the calendar
+  gap in years, months and days. Each date gets its own facts: weekday, ISO week and
+  year, quarter, day of the year, days left, leap year, days in the month and the
+  Unix timestamps for the start and end of that day in UTC. Move the start by days,
+  weeks, months or business days, and Use as end puts the answer in the end box.
+  Swap the dates, copy the whole report, the date pair or the moved date; it remembers
+  your dates, amount and unit. Type date lab in the search.
+  Gradient lab takes two to six hex colors, comma, space or semicolon separated, and
+  offers Linear, Radial and Conic styles with an angle. The preview and CSS update as
+  you type. Choose from ten presets (Nebula, Sunset, Aurora, Ocean, Ember, Candy, Mint,
+  Midnight, Tie-dye and Halo), reverse the stops, add a stop from a blend of the last
+  two or remove one, roll random colors, or click a swatch to pick it from a color
+  dialog. Copy the CSS rule, the list of stops or just the colors; it remembers your
+  gradient, style and angle. Both labs work on Windows and Linux, and the website has
+  browser versions in the Playground.
 
 PODS AND AIRPODS
   Pods shows your AirPods or AirPods Max battery and controls on the taskbar. It reads

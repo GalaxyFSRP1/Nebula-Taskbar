@@ -69,8 +69,7 @@ jobs:
 
           URL="https://github.com/${REPO}/commit/${SHA}"
           IMAGE="https://raw.githubusercontent.com/${REPO}/${SHA}/preview-desktop.jpg"
-          ICON="https://raw.githubusercontent.com/${REPO}/${SHA}/site/icon.png"
-          AVATAR="https://github.com/${AUTHOR}.png?size=160"
+          LOGO="https://raw.githubusercontent.com/${REPO}/${SHA}/site/logo.png"
           SITE="https://nebulataskbar.onyqos.com/"
           STAMP=$(git show -s --format=%cI "$SHA" 2>/dev/null || date -u +%Y-%m-%dT%H:%M:%SZ)
           CHANGES="${COMMITS} commit(s), ${FILES_N} file(s), +${ADD} -${DEL}"
@@ -84,17 +83,16 @@ jobs:
             --arg changes "$CHANGES" \
             --arg files "$FILES_SHOWN" \
             --arg image "$IMAGE" \
-            --arg icon "$ICON" \
-            --arg avatar "$AVATAR" \
+            --arg logo "$LOGO" \
             --arg site "$SITE" \
             --arg footer "NebulaMapper Taskbar - ${SHORT}" \
             --arg timestamp "$STAMP" \
-            '{embeds: [{
+            '{username: "NebulaMapper Taskbar", avatar_url: $logo, embeds: [{
               title: $title,
               description: $description,
               url: $url,
               color: 9067232,
-              author: {name: "NebulaMapper Taskbar", url: $site, icon_url: $icon},
+              author: {name: "NebulaMapper Taskbar", url: $site, icon_url: $logo},
               fields: [
                 {name: "Branch", value: ("`" + $branch + "`"), inline: true},
                 {name: "Author", value: ("`" + $author + "`"), inline: true},
@@ -102,8 +100,8 @@ jobs:
                 {name: "Files", value: $files, inline: false}
               ],
               image: {url: $image},
-              thumbnail: {url: $avatar},
-              footer: {text: $footer},
+              thumbnail: {url: $logo},
+              footer: {text: $footer, icon_url: $logo},
               timestamp: $timestamp
             }]}' > payload.json
 

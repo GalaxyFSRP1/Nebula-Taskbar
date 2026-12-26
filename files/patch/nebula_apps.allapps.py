@@ -39,6 +39,8 @@ GROUPS: tuple[tuple[str, tuple[tuple[str, str, str, str], ...]], ...] = (
         ("pods", "Pods", "AirPods battery and listening modes through librepods", "\ue7f6"),
         ("number", "Number lab", "Bases, 32-bit bits and character codes", "\ue8ef"),
         ("palette", "Palette lab", "Harmonies, tints, shades and CSS from one color", "\ue790"),
+        ("datelab", "Date lab", "Differences, date maths, weekdays and timestamps", "\ue787"),
+        ("gradient", "Gradient lab", "Multi-stop gradients, presets and CSS", "\ue8b9"),
     )),
 )  # fmt: skip
 

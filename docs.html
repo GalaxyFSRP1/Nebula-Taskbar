@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs - NebulaMapper Taskbar</title>
+<meta name="description" content="NebulaMapper Taskbar documentation: install on Windows or Linux, the bar, apps, settings files, terminal commands, Pods, website tools, troubleshooting and updates.">
+<meta name="theme-color" content="#04060f">
+<!-- nebula:head -->
+<link rel="canonical" href="https://nebulataskbar.onyqos.com/docs">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NebulaMapper Taskbar">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Docs">
+<meta property="og:description" content="NebulaMapper Taskbar documentation: install on Windows or Linux, the bar, apps, settings files, terminal commands, Pods, website tools, troubleshooting and updates.">
+<meta property="og:url" content="https://nebulataskbar.onyqos.com/docs">
+<meta property="og:image" content="https://nebulataskbar.onyqos.com/preview-desktop.jpg">
+<meta property="og:image:width" content="2560">
+<meta property="og:image:height" content="1440">
+<meta property="og:image:alt" content="NebulaMapper Taskbar with the taskbar, desktop cards and apps">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Docs">
+<meta name="twitter:description" content="NebulaMapper Taskbar documentation: install on Windows or Linux, the bar, apps, settings files, terminal commands, Pods, website tools, troubleshooting and updates.">
+<meta name="twitter:image" content="https://nebulataskbar.onyqos.com/preview-desktop.jpg">
+<meta name="twitter:image:alt" content="NebulaMapper Taskbar with the taskbar, desktop cards and apps">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nebulataskbar.onyqos.com/#website","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","description":"NebulaMapper Taskbar - a fast, private taskbar and 91 apps and tools for Windows and Linux.","inLanguage":"en","logo":"https://nebulataskbar.onyqos.com/site/logo.png"},{"@type":"SoftwareApplication","@id":"https://nebulataskbar.onyqos.com/#app","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","image":"https://nebulataskbar.onyqos.com/preview-desktop.jpg","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, Linux","description":"A fast, private taskbar and 91 useful apps and tools for Windows 10, 11 and Linux.","softwareVersion":"13.10","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+<!-- /nebula:head -->
+<link rel="icon" href="site/icon.png">
+<link rel="apple-touch-icon" href="site/apple-touch-icon.png">
+<link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="site/ui.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/style.css?v=6c47259eb1">
+</head>
+<body>
+<a class="skip" href="#main">Go to the docs</a>
+<header><div class="wide">
+<a class="name" href="index.html">Nebula<span>Mapper</span></a>
+<nav class="top" aria-label="Main">
+<a href="features.html">Features</a>
+<a href="apps.html">Apps</a>
+<a href="playground.html">Playground</a>
+<a href="tools.html">Tools</a>
+<a href="themes.html">Themes</a>
+<a href="download.html">Download</a>
+<a href="docs.html" aria-current="page">Docs</a>
+<a href="guide.html">Guide</a>
+<a href="linux.html">Linux</a>
+<a href="pods.html">Pods</a>
+<a href="changes.html">What's new</a>
+<a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar">GitHub</a>
+</nav>
+</div></header>
+<main id="main">
+
+<section class="pagehead docs-head"><div class="wide">
+<p class="eyebrow">Documentation</p>
+<h1>Everything, documented</h1>
+<p class="lead">The manual for NebulaMapper Taskbar: install it, learn the bar, find an app, change a setting, fix a problem and see what changed. Everything here matches the current release on Windows 10, 11 and Linux, and the whole website is yours to search too. Press <kbd>Ctrl</kbd> + <kbd>K</kbd> anywhere for the site finder.</p>
+<!-- nebula:version -->
+<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 13.10</p>
+<!-- /nebula:version -->
+<ul class="stats rise">
+<li><b>91</b><span>apps and tools</span></li>
+<li><b>21</b><span>Playground demos</span></li>
+<li><b>50</b><span>text tools</span></li>
+<li><b>66</b><span>color themes</span></li>
+</ul>
+<div class="docs-search rise">
+<label class="skip" for="docs-q">Search the docs</label>
+<input type="search" id="docs-q" placeholder="Search the docs: install, popups, pods, shortcuts..." autocomplete="off" spellcheck="false">
+<span class="docs-count" id="docs-count" role="status" aria-live="polite"></span>
+</div>
+<div class="go rise"><a class="main" href="download.html">Download 13.10</a><a href="guide.html">Open the full guide</a><a href="playground.html">Try it in the browser</a></div>
+</div></section>
+
+<section class="docs-section"><div class="wide docs-layout">
+<aside class="docs-side" aria-label="Documentation contents">
+<p class="nav-title">On this page</p>
+<nav id="docs-nav">
+<a href="#quickstart"><span>01</span>Quick start</a>
+<a href="#bar"><span>02</span>The bar and shortcuts</a>
+<a href="#apps"><span>03</span>Apps and tools</a>
+<a href="#config"><span>04</span>Settings files</a>
+<a href="#terminal"><span>05</span>Terminal commands</a>
+<a href="#pods"><span>06</span>Pods and AirPods</a>
+<a href="#tools"><span>07</span>Website tools</a>
+<a href="#troubleshoot"><span>08</span>Troubleshooting</a>
+<a href="#versions"><span>09</span>Versions and updates</a>
+</nav>
+<div class="docs-card">
+<p class="eyebrow">Shortcuts</p>
+<a href="download.html">Download page</a>
+<a href="guide.html">Full guide</a>
+<a href="changes.html">What's new</a>
+<a href="apps.html#catalog">App catalog</a>
+<a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Report a problem</a>
+</div>
+</aside>
+<article class="docs-body" id="docs-body">
+
+<div class="doc-part" id="quickstart">
+<p class="eyebrow">01 - Quick start</p>
+<h2>Up and running in two minutes</h2>
+<p>NebulaMapper Taskbar is one download for Windows and one command for Linux. It runs entirely on your own PC: no account, no telemetry and no cloud service in the middle. The bar, the apps and the website tools all keep your data local.</p>
+<div class="doc-grid">
+<div class="doc-tile">
+<h3>Windows 10 and 11</h3>
+<ol class="doc-steps">
+<li>Download <code>NebulaMapper-Taskbar.msi</code> from the <a href="download.html">Download page</a> or the latest <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest">GitHub release</a>.</li>
+<li>Run the installer and say Yes when Windows asks for permission once. It sets up YASB 2.1.0, our modified library, fonts, Start menu apps and the bar itself.</li>
+<li>Start <strong>NebulaMapper Taskbar</strong> from the Start menu if it is not already running. The Windows taskbar hides while our bar is visible and comes back if the bar closes.</li>
+</ol>
+</div>
+<div class="doc-tile">
+<h3>Linux and niri</h3>
+<p>You need Python 3.10 or newer. The installer checks for PyQt6 and shows the package command if something is missing, asking first.</p>
+<pre class="doc-code" title="Click to copy">curl -fL https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar-Linux.tar.gz | tar xz &amp;&amp; bash nebula-taskbar/linux/install.sh</pre>
+<p>On niri the full bar and its popups are native Wayland layer-shell surfaces. Waybar is optional and is never changed. After an update run <code>nebula --restart</code>, then <code>nebula doctor</code>.</p>
+</div>
+</div>
+<div class="doc-note"><strong>Updates are automatic.</strong> Both versions check GitHub every few hours for a new version number and install it when it is safe. The check sends nothing about you or your PC. You can also update by hand: run the latest installer on Windows, or <code>nebula --update</code> on Linux. Turn automatic updates off in Settings &gt; Updates and care.</div>
+</div>
+
+<div class="doc-part" id="bar">
+<p class="eyebrow">02 - The bar and shortcuts</p>
+<h2>One bar, everything within reach</h2>
+<p>The bar replaces the Windows taskbar and can sit at the top or bottom of any screen on Linux. Click a pinned icon to open it, click a running app to focus or minimize it, and right-click for the window menu. The star button opens the app drawer with search, and the status area opens the panels for volume, network, Bluetooth, battery, Pods, notifications, media and the control center.</p>
+<div class="doc-grid">
+<div class="doc-tile">
+<h3>Mouse</h3>
+<ul class="doc-list">
+<li><strong>Left click:</strong> open, focus or minimize.</li>
+<li><strong>Right click:</strong> the menu for that part, or the window list for an open app.</li>
+<li><strong>Middle click:</strong> close the app or open a new window, depending on the part.</li>
+<li><strong>Scroll:</strong> volume, brightness, workspaces or the media timeline.</li>
+<li><strong>Hover:</strong> previews of open windows and tooltips.</li>
+</ul>
+</div>
+<div class="doc-tile">
+<h3>Desktop cards and search</h3>
+<ul class="doc-list">
+<li>Search opens from the star menu or the Windows key. Type to find apps, files, settings, windows and the web.</li>
+<li>Desktop cards show the status, clock, weather, notes, photos and more around the screen without a window.</li>
+<li>Double-tap <kbd>Ctrl</kbd> or use the configured shortcut to hide every desktop card at once.</li>
+<li>The Settings window covers the bar, apps, colors, shortcuts, routines, updates and backups.</li>
+</ul>
+</div>
+</div>
+<h3>Ctrl + Alt shortcuts on Windows</h3>
+<p>Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>/</kbd> to see every shortcut on screen. Add your own in <code>shortcuts.txt</code> or Settings &gt; Shortcuts: they can open an app, file, folder or website, type text for you, or run one of the built-in actions such as <code>@center</code>, <code>@spotlight</code> or <code>@color</code>.</p>
+<div class="doc-keys">
+<span><kbd>Ctrl+Alt+H</kbd> Star menu</span>
+<span><kbd>Ctrl+Alt+Space</kbd> All apps</span>
+<span><kbd>Ctrl+Alt+S</kbd> Status panel</span>
+<span><kbd>Ctrl+Alt+T</kbd> History graphs</span>
+<span><kbd>Ctrl+Alt+O</kbd> Weather</span>
+<span><kbd>Ctrl+Alt+M</kbd> Now playing</span>
+<span><kbd>Ctrl+Alt+L</kbd> To-do list</span>
+<span><kbd>Ctrl+Alt+N</kbd> Notes</span>
+<span><kbd>Ctrl+Alt+F</kbd> Focus timer</span>
+<span><kbd>Ctrl+Alt+U</kbd> Wallpapers</span>
+<span><kbd>Ctrl+Alt+W</kbd> Wi-Fi</span>
+<span><kbd>Ctrl+Alt+B</kbd> Bluetooth</span>
+<span><kbd>Ctrl+Alt+V</kbd> Volume</span>
+<span><kbd>Ctrl+Alt+K</kbd> Mute microphone</span>
+<span><kbd>Ctrl+Alt+I</kbd> Notifications</span>
+<span><kbd>Ctrl+Alt+D</kbd> Calendar</span>
+<span><kbd>Ctrl+Alt+C</kbd> Control center</span>
+<span><kbd>Ctrl+Alt+X</kbd> Copy color under the mouse</span>
+<span><kbd>Ctrl+Alt+Z</kbd> Center the window</span>
+<span><kbd>Ctrl+Alt+1</kbd> <kbd>2</kbd> <kbd>3</kbd> Window to a third</span>
+<span><kbd>Ctrl+Alt+Y</kbd> See-through window</span>
+<span><kbd>Ctrl+Alt+P</kbd> Keep on top</span>
+<span><kbd>Ctrl+Alt+Q</kbd> Remember windows</span>
+<span><kbd>Ctrl+Alt+R</kbd> Restore windows</span>
+<span><kbd>Ctrl+Alt+G</kbd> Glowing borders</span>
+<span><kbd>Ctrl+Alt+A</kbd> Keep PC awake</span>
+<span><kbd>Ctrl+Alt+Enter</kbd> Terminal</span>
+<span><kbd>Ctrl+Alt+J</kbd> Downloads</span>
+<span><kbd>Ctrl+Alt+,</kbd> Settings</span>
+<span><kbd>Ctrl+Alt+.</kbd> Theme maker</span>
+<span><kbd>Ctrl+Alt+4</kbd> Screenshot</span>
+<span><kbd>Ctrl+Alt+7</kbd> Files</span>
+<span><kbd>Ctrl+Alt+8</kbd> Notepad</span>
+<span><kbd>Ctrl+Alt+9</kbd> Calculator</span>
+<span><kbd>Ctrl+Alt+0</kbd> Task manager</span>
+</div>
+<p class="small">Shift adds another set: clipboard, numbers, mini window, spotlight, clock, shelf, QR code, phone, ruler, calm sounds, emoji, drawing, zoom, text tools, notes, Paint, music, Terminal, calendar, mouse finder, layouts, to-do, microphone, desktop icons, maximize and minimize. The full list with every key is in the <a href="guide.html#shortcuts">Guide</a> and in <code>files/shortcuts.txt</code>.</p>
+</div>
+
+<div class="doc-part" id="apps">
+<p class="eyebrow">03 - Apps and tools</p>
+<h2>91 apps, one launch away</h2>
+<p>Every app opens in the colors of your theme. On Windows they are also in the Start menu as <strong>Nebula &lt;App&gt;</strong>, and both platforms accept the <code>nebula:&lt;app&gt;</code> link form. The app drawer groups them into <em>Every day</em>, <em>Links and things</em>, <em>Pictures and sound</em> and <em>Tools</em>.</p>
+<div class="doc-grid">
+<div class="doc-tile">
+<h3>New in 13.10</h3>
+<ul class="doc-list">
+<li><strong>Date lab</strong> (<code>datelab</code>) counts days, weeks, weekdays and business days between dates, moves a date by days, weeks or months, and shows ISO weeks, quarters, leap years and Unix timestamps.</li>
+<li><strong>Gradient lab</strong> (<code>gradient</code>) builds two to six stop gradients in linear, radial or conic style, with presets, a live preview, random colors and copy-ready CSS.</li>
+</ul>
+</div>
+<div class="doc-tile">
+<h3>Labs and helpers</h3>
+<ul class="doc-list">
+<li><strong>Number lab</strong> (<code>number</code>): bases, 32-bit bits, bitwise maths and character codes.</li>
+<li><strong>Palette lab</strong> (<code>palette</code>): harmonies, tints, shades, contrast and CSS variables.</li>
+<li><strong>Pods</strong> (<code>pods</code>): AirPods battery and listening modes through librepods.</li>
+<li><strong>Files, Notes, Compare, Passwords, Regex lab, Markdown lab, Cron lab, Subnet lab, Readability lab, Contrast lab, Morse lab, Cipher lab</strong> and dozens more in the <a href="apps.html#catalog">app catalog</a>.</li>
+</ul>
+</div>
+</div>
+<div class="doc-note"><strong>Open an app from a link or the terminal.</strong> On Windows use <code>nebula:datelab</code> or <code>nebula:gradient</code> in the Run dialog (Win+R) or a shortcut. On Linux run <code>nebula settings datelab</code> or <code>nebula settings gradient</code>. In the search palette type <code>date lab</code>, <code>gradient lab</code>, <code>number lab</code> or <code>palette lab</code>.</div>
+<h3>How the apps keep your data</h3>
+<p>Each app saves its own small JSON file under your user profile (Windows: <code>%USERPROFILE%\.config\yasb\nebula</code>; Linux: <code>~/.config/nebula-taskbar</code>). Nothing is uploaded. Apps that need the network, such as Weather or Updates, only contact the service they show and say so on their page.</p>
+</div>
+
+<div class="doc-part" id="config">
+<p class="eyebrow">04 - Settings files</p>
+<h2>Plain files you can read and keep</h2>
+<p>Everything the bar knows lives in a handful of text files. Updates replace the shipped copies but carry over your theme, shortcuts, star menu, hidden widgets and every value you changed in <code>config.yaml</code>. Your own <code>my-style.css</code> is never touched.</p>
+<div class="doc-table-wrap"><table class="doc-table">
+<thead><tr><th>File</th><th>What it does</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td><code>config.yaml</code></td><td>What is on the bar: widgets, positions, labels and options. The default stays valid for YASB on Windows.</td><td>Windows: <code>%USERPROFILE%\.config\yasb</code><br>Linux: <code>~/.config/nebula-taskbar</code></td></tr>
+<tr><td><code>styles.css</code></td><td>How the bar and popups look. The <code>--opacity</code> value near the top sets how see-through it is.</td><td>Same folder as <code>config.yaml</code></td></tr>
+<tr><td><code>my-style.css</code></td><td>Your own CSS. Safe from every update.</td><td>Same folder</td></tr>
+<tr><td><code>shortcuts.txt</code></td><td>Your shortcuts. Updates only add new built-in lines.</td><td>Same folder</td></tr>
+<tr><td><code>nebula/*.json</code></td><td>Per-app memory: last color, last gradient, dates, typing scores and so on.</td><td>Windows: <code>%APPDATA%\Nebula</code> or the app data folder<br>Linux: <code>~/.config/nebula-taskbar</code></td></tr>
+</tbody>
+</table></div>
+<div class="doc-grid">
+<div class="doc-tile">
+<h3>Themes</h3>
+<p>A theme is three hex colors: <code>a</code> (start), <code>b</code> (middle) and <code>c</code> (end). Pick one of the 66 ready themes, or move the three wells in the Theme maker and copy the app code. The theme colors every bar surface, popup, app window and the website preview. On Windows it also themes Terminal, VS Code, OBS and Vencord/Vesktop if installed.</p>
+</div>
+<div class="doc-tile">
+<h3>Pods options safely</h3>
+<p>The shared <code>config.yaml</code> only uses YASB CustomWidget keys, so Windows never shows a validation error. Linux-only Pods options are environment variables set in the service file or shell: <code>NEBULA_PODS_ALWAYS_SHOW=1</code>, <code>NEBULA_PODS_CTL</code> and <code>NEBULA_PODS_STATUS</code>. See <a href="pods.html">Pods &amp; AirPods</a>.</p>
+</div>
+</div>
+</div>
+
+<div class="doc-part" id="terminal">
+<p class="eyebrow">05 - Terminal commands</p>
+<h2>When you want the keyboard</h2>
+<p>On Linux the <code>nebula</code> command is installed to <code>~/.local/bin/nebula</code>. On Windows the bar runs under YASB and <code>nebula:</code> links and shortcut files cover the same jobs.</p>
+<div class="doc-table-wrap"><table class="doc-table">
+<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>nebula</code></td><td>Start the bar.</td></tr>
+<tr><td><code>nebula settings &lt;app&gt;</code></td><td>Open an app: <code>files</code>, <code>notepad</code>, <code>calculator</code>, <code>datelab</code>, <code>gradient</code> and so on.</td></tr>
+<tr><td><code>nebula bar &lt;part&gt;</code></td><td>Open part of the bar, for example <code>nebula bar pods</code>, <code>nebula bar search</code> or <code>nebula bar volume right</code>.</td></tr>
+<tr><td><code>nebula doctor</code></td><td>Report the compositor, rendering backend, native popup renderer, keyboard, layer-shell state, Wayland connection reason, last protocol refusal, reconnects and errors.</td></tr>
+<tr><td><code>nebula keys</code></td><td>Print shortcuts for your desktop settings. Add a desktop name such as <code>niri</code>, <code>river</code>, <code>labwc</code>, <code>wayfire</code>, <code>sxhkd</code>, <code>openbox</code> or <code>i3</code>.</td></tr>
+<tr><td><code>nebula press ctrl+alt+s</code></td><td>Do what that shortcut does.</td></tr>
+<tr><td><code>nebula --update</code> / <code>nebula --restart</code></td><td>Update now, or restart the running bar.</td></tr>
+<tr><td><code>nebula --uninstall</code></td><td>Remove the bar. Add <code>--all</code> to remove settings too.</td></tr>
+<tr><td><code>nebula --help</code></td><td>Everything the command knows.</td></tr>
+<tr><td><code>nebula waybar add</code> / <code>remove</code> / <code>show</code></td><td>Put our star menu, music, weather, focus timer and messages on Waybar, take them away, or print the lines to paste yourself.</td></tr>
+</tbody>
+</table></div>
+<div class="doc-note"><strong>Windows shortcuts with arguments.</strong> An app can take words after its name, such as <code>nebula:shot text</code> (copy text on the screen), <code>nebula:shot wait 5</code> or <code>nebula:do mouse</code>. Put them straight into <code>shortcuts.txt</code>, or add them in Settings &gt; Shortcuts.</div>
+</div>
+
+<div class="doc-part" id="pods">
+<p class="eyebrow">06 - Pods and AirPods</p>
+<h2>Battery and listening modes, both systems</h2>
+<p>The Pods widget shows the battery of each earbud, the case or a headset, the charging state and the listening mode. It talks to <a href="https://github.com/librepods-org/librepods">librepods</a> on Linux, and on Windows it can read a status file produced by librepods under WSL.</p>
+<div class="doc-grid">
+<div class="doc-tile">
+<h3>On Linux</h3>
+<p>Install and start librepods. The bar widget appears when pods connect and can stay visible with <code>NEBULA_PODS_ALWAYS_SHOW=1</code>. Set <code>NEBULA_PODS_CTL</code> to the control command and <code>NEBULA_PODS_STATUS</code> to a status file if your setup needs them. Click the widget to open the anchored popup, or run <code>nebula bar pods</code>. In the popup, <kbd>O</kbd>, <kbd>T</kbd>, <kbd>A</kbd> and <kbd>N</kbd> pick a listening mode, <kbd>C</kbd> toggles conversational awareness, <kbd>B</kbd> toggles one-bud ANC, <kbd>E</kbd> cycles ear detection, <kbd>R</kbd> refreshes, Left and Right change the adaptive level and <kbd>Esc</kbd> closes it.</p>
+</div>
+<div class="doc-tile">
+<h3>On Windows</h3>
+<p>Open the Pods app from the star menu, All our apps or the search. Drop a <code>status.json</code> on the window or pick one, and type a control command such as <code>librepods-ctl</code> if you have it. The app remembers both and shows clear errors if a command fails. The live bar widget and popup are Linux features.</p>
+</div>
+</div>
+<p><a href="pods.html">Try the live Pods panel on the website</a> or read the setup notes there. The panel accepts the same JSON shape as the app.</p>
+</div>
+
+<div class="doc-part" id="tools">
+<p class="eyebrow">07 - Website tools</p>
+<h2>Try before you install</h2>
+<p>The website has its own set of tools that run entirely in your browser tab. Nothing is uploaded, nothing is saved after you close the tab, and the pages work offline once loaded.</p>
+<div class="doc-grid">
+<div class="doc-tile">
+<h3><a href="playground.html">Playground</a> - 21 demos</h3>
+<p>Number lab, Palette lab, Date lab and Gradient lab are joined by Regex lab, Markdown lab, a typing test, Cron lab, Subnet lab, Readability lab, Contrast lab, Compare texts, Passwords, Morse lab, Cipher lab, Pick one, Units, Rename files, Checksums, Speed reader and a theme lab. Each tab is the browser cousin of the desktop app.</p>
+</div>
+<div class="doc-tile">
+<h3><a href="tools.html">Text tools</a> - 50 one-click actions</h3>
+<p>Seven live counts, letter case, line sorting and shuffling, duplicates, word and letter frequencies, link, email, IPv4, CIDR, date and hex extraction, Base64, URL encoding, JSON tidying, Markdown to HTML, HTML stripping and escaping, hashtags, mentions, Markdown links, wrapping and unwrapping, plus SHA-256, SHA-1 and SHA-512 hashes.</p>
+</div>
+<div class="doc-tile">
+<h3><a href="themes.html">Themes</a> - 66 ready looks</h3>
+<p>Pick a theme, see it on the whole page, move the three colors, check the contrast and copy the app code. Save your favorite mixes, grab a wallpaper and share a link back to your exact colors.</p>
+</div>
+<div class="doc-tile">
+<h3><a href="pods.html">Pods</a> and the <a href="guide.html">Guide</a></h3>
+<p>The Pods page has a live AirPods panel and setup notes for both systems. The Guide has 29 chapters covering every button, app, setting and shortcut, with search over every line.</p>
+</div>
+</div>
+<div class="doc-note"><strong>Keyboard on the website.</strong> <kbd>Ctrl</kbd> + <kbd>K</kbd> or <kbd>/</kbd> opens the finder for pages, apps, themes, guide chapters and versions. Press <kbd>?</kbd> for the shortcut list. The Playground tabs are real tabs: use the arrow keys once one has focus.</div>
+</div>
+
+<div class="doc-part" id="troubleshoot">
+<p class="eyebrow">08 - Troubleshooting and FAQ</p>
+<h2>When something looks wrong</h2>
+<div class="doc-faq">
+<details open>
+<summary>YASB says "Failed to validate widget(s) in config.yaml"</summary>
+<p>An option in the Pods block is not a standard YASB CustomWidget key. The shipped <code>config.yaml</code> in 13.10 is fixed: Pods only uses <code>class_name</code>, <code>label</code>, <code>label_alt</code>, <code>exec_options</code>, <code>tooltip</code>, <code>tooltip_label</code> and <code>callbacks</code>. Linux-only options are environment variables. If you edited the file, compare your Pods block with the default or reset it with <code>Install.bat -Reset</code>.</p>
+</details>
+<details>
+<summary>Linux popups look like ordinary windows</summary>
+<p>Run <code>nebula doctor</code> and check the line <code>Popups</code>. It should say <em>anchored, native</em>. If it says Qt windows on xcb, the bar did not get a layer-shell host; on niri make sure the bar is started by the niri config (<code>exec-once = ~/.local/bin/nebula --stay</code>) and that Waybar is not conflicting. Native popups are used on niri; other desktops may still use Qt windows.</p>
+</details>
+<details>
+<summary>Linux bar disconnected or a popup was deleted</summary>
+<p>13.2 fixed both root causes: popup references are checked with <code>sip.isdeleted()</code> and cleared through the <code>destroyed</code> signal, and Wayland requests are serialized, checked for a closed socket and never destroy objects twice. The bar reconnects automatically. Run <code>nebula doctor</code> to see the connection reason, reconnects, last protocol refusal and errors. To restart now, run <code>nebula --restart</code>. For a loud log, stop with <code>nebula --quit</code> and start with <code>NEBULA_LOUD=1 nebula</code>.</p>
+</details>
+<details>
+<summary>Pods do not appear or stay gray</summary>
+<p>Check that librepods is installed, running and allowed to see Bluetooth. On Linux the status source is the daemon; set <code>NEBULA_PODS_STATUS</code> or <code>NEBULA_PODS_CTL</code> if your setup needs a custom path or command. The widget hides when nothing is connected by default; set <code>NEBULA_PODS_ALWAYS_SHOW=1</code> to keep it visible. On Windows use the Pods app and drop a <code>status.json</code> on it.</p>
+</details>
+<details>
+<summary>My colors or shortcuts disappeared after an update</summary>
+<p>Updates carry over your theme, shortcuts, star menu and values changed in <code>config.yaml</code>. Your own <code>my-style.css</code> is never replaced. Widgets you added to <code>config.yaml</code> yourself and edits inside <code>styles.css</code> are not carried over. Previous files are kept in <code>%LOCALAPPDATA%\VioletTaskbar\previous</code> on Windows and <code>~/.local/share/nebula-taskbar</code> on Linux.</p>
+</details>
+<details>
+<summary>The website shows an older version or an old style</summary>
+<p>Hard refresh once (<kbd>Ctrl</kbd> + <kbd>F5</kbd>). Styles and scripts carry a content fingerprint, so a new release gets new addresses and browsers fetch them fresh. If the Cloudflare copy and the GitHub Pages mirror differ, Cloudflare is the primary site and updates first.</p>
+</details>
+</div>
+</div>
+
+<div class="doc-part" id="versions">
+<p class="eyebrow">09 - Versions and updates</p>
+<h2>Every change, on the record</h2>
+<p>The current version is <strong>13.10</strong>. The version number lives in <code>files/version.txt</code> and tells every installed copy that a new release exists. Downloads always point at the latest release, so the same links keep working.</p>
+<div class="doc-grid">
+<div class="doc-tile">
+<h3>Release assets</h3>
+<ul class="doc-list">
+<li><code>NebulaMapper-Taskbar.msi</code> - the Windows installer.</li>
+<li><code>NebulaMapper-Taskbar-Linux.tar.gz</code> - the Linux bundle with <code>linux/install.sh</code>.</li>
+<li>Source, website files and the full <a href="changes.html">changelog</a> on GitHub.</li>
+</ul>
+</div>
+<div class="doc-tile">
+<h3>What 13.10 added</h3>
+<ul class="doc-list">
+<li>Date lab and Gradient lab apps on Windows and Linux, with two new Playground demos.</li>
+<li>Six more themes (66 total) and nine more text tools (50 total).</li>
+<li>A dedicated docs hub, a new brand logo and tidier Discord commit and star embeds.</li>
+</ul>
+</div>
+</div>
+<div class="doc-note"><strong>This page is the docs home.</strong> It lives at <code>/docs</code> on the main site. A separate <code>docs.nebulataskbar.onyqos.com</code> address uses the same files: add a DNS record for the subdomain and attach it to the same Cloudflare Worker in the Cloudflare dashboard, or add a redirect rule to <code>/docs</code>. Nothing needs to be rebuilt for that.</div>
+<p class="small">Something still not answered? Ask on <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">GitHub Issues</a>, or search the <a href="guide.html">full guide</a> and <a href="changes.html">changelog</a>.</p>
+</div>
+
+</article>
+</div></section>
+</main>
+<footer><div class="wide">
+<nav class="foot" aria-label="Pages">
+<a href="index.html">Home</a>
+<a href="features.html">Features</a>
+<a href="apps.html">Apps</a>
+<a href="playground.html">Playground</a>
+<a href="tools.html">Tools</a>
+<a href="themes.html">Themes</a>
+<a href="download.html">Download</a>
+<a href="docs.html">Docs</a>
+<a href="guide.html">Guide</a>
+<a href="linux.html">Linux</a>
+<a href="pods.html">Pods</a>
+<a href="changes.html">What's new</a>
+</nav>
+<p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
+</div></footer>
+<script src="site/maintenance.js?v=6c47259eb1"></script>
+<script src="site/site.js?v=6c47259eb1"></script>
+<script src="site/docs.js?v=6c47259eb1"></script>
+</body>
+</html>

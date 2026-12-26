@@ -23,12 +23,13 @@
 <meta name="twitter:description" content="NebulaMapper Taskbar on Linux and niri: native Wayland layer-shell bar, anchored popups, keyboard input, hover previews, reconnect and diagnostics.">
 <meta name="twitter:image" content="https://nebulataskbar.onyqos.com/preview-desktop.jpg">
 <meta name="twitter:image:alt" content="NebulaMapper Taskbar with the taskbar, desktop cards and apps">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nebulataskbar.onyqos.com/#website","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","description":"NebulaMapper Taskbar - a fast, private taskbar and 89 apps and tools for Windows and Linux.","inLanguage":"en"},{"@type":"SoftwareApplication","@id":"https://nebulataskbar.onyqos.com/#app","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","image":"https://nebulataskbar.onyqos.com/preview-desktop.jpg","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, Linux","description":"A fast, private taskbar and 89 useful apps and tools for Windows 10, 11 and Linux.","softwareVersion":"13.9","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nebulataskbar.onyqos.com/#website","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","description":"NebulaMapper Taskbar - a fast, private taskbar and 91 apps and tools for Windows and Linux.","inLanguage":"en","logo":"https://nebulataskbar.onyqos.com/site/logo.png"},{"@type":"SoftwareApplication","@id":"https://nebulataskbar.onyqos.com/#app","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","image":"https://nebulataskbar.onyqos.com/preview-desktop.jpg","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, Linux","description":"A fast, private taskbar and 91 useful apps and tools for Windows 10, 11 and Linux.","softwareVersion":"13.10","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 <!-- /nebula:head -->
 <link rel="icon" href="site/icon.png">
+<link rel="apple-touch-icon" href="site/apple-touch-icon.png">
 <link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="site/ui.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site/style.css?v=533110d234">
+<link rel="stylesheet" href="site/style.css?v=6c47259eb1">
 </head>
 <body>
 <a class="skip" href="#main">Go to the text</a>
@@ -55,7 +56,7 @@
 <h1>A real bar for Wayland, not a window pretending</h1>
 <p class="lead">On niri the NebulaMapper bar is a native Wayland layer-shell surface. Since version 13.2 every bar popup is an anchored layer-shell popup too, with pointer and keyboard input, native hover previews and a Wayland connection that can heal itself and tells you why it broke.</p>
 <!-- nebula:version -->
-<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 13.9</p>
+<p class="small" data-repo="GalaxyFSRP1/Nebula-Taskbar">Version 13.10</p>
 <!-- /nebula:version -->
 <ul class="stats rise">
 <li><b>100%</b><span>native layer-shell bar and popups on niri</span></li>
@@ -65,15 +66,16 @@
 </ul>
 </div></section>
 
-<section id="new-13-9"><div class="wide">
-<h2 class="rise">What changed in 13.9: Number lab, Palette lab and a cleaner config</h2>
-<p class="rise">Version 13.9 adds two tools that work the same on Linux and Windows, and fixes the Windows <code>config.yaml</code> validation error by keeping the shared Pods widget options to ones YASB accepts. The Linux bar still supports the extra Pods options if you add them to your own Linux config, and reads <code>NEBULA_PODS_ALWAYS_SHOW=1</code> to keep the widget visible when librepods is not running.</p>
+<section id="new-13-10"><div class="wide">
+<h2 class="rise">What changed in 13.10: Date lab, Gradient lab, docs and 66 themes</h2>
+<p class="rise">Version 13.10 adds two new tools that work the same on Linux and Windows, both with browser demos in the Playground, plus a documentation hub and more themes and text tools. The 13.9 config fix stays: the shared Pods widget only uses YASB CustomWidget keys, and Linux reads <code>NEBULA_PODS_ALWAYS_SHOW=1</code> to keep the widget visible when librepods is not running.</p>
 <div class="linux-cards rise" style="margin-top:20px">
-<article><span class="tag">Config fix</span><h3>Valid on Windows and Linux</h3><p>The shared config no longer puts <code>hide_when_disconnected</code> or <code>ctl_path</code> under the Pods CustomWidget, so YASB stops reporting invalid options. Linux-only options stay out of the shared file and are replaced by environment variables.</p></article>
-<article><span class="tag">Number lab</span><h3>Bases, bits and codes</h3><p>Binary, octal, decimal and hex side by side, 32-bit signed and unsigned values, AND/OR/XOR and shifts, and text turned into Unicode, decimal, UTF-8 and HTML character codes. It remembers your number, base, operation and text and copies both tables.</p></article>
-<article><span class="tag">Palette lab</span><h3>Harmonies and CSS</h3><p>Six color schemes from any hex color, nine tints and shades, a live preview with readable text, WCAG contrast and ready CSS variables. It picks from a color wheel, copies swatches, the palette or the CSS, and remembers your color and scheme.</p></article>
+<article><span class="tag">Date lab</span><h3>Days between dates</h3><p>Count days, weeks, weekdays and weekend days between two dates, move a start date by days, weeks, months or business days, and see the weekday, ISO week, quarter, day of the year, leap year and Unix timestamps for each date. It remembers your dates and copies the report or just the dates.</p></article>
+<article><span class="tag">Gradient lab</span><h3>Gradients and CSS</h3><p>Two to six hex colors in linear, radial or conic style with a live preview, ten presets, angle control, random colors, add and remove stops, and copy-ready CSS. On the desktop app every stop can be picked from a color dialog and your last gradient is remembered.</p></article>
+<article><span class="tag">Docs hub</span><h3>Every step in one place</h3><p>The new <a href="docs.html">Docs</a> page covers quick start on Windows and Linux, the bar and shortcuts, apps, settings files, terminal commands, Pods, website tools, troubleshooting and versions, with search inside the page and click-to-copy code blocks.</p></article>
+<article><span class="tag">More of everything</span><h3>66 themes and 50 tools</h3><p>Six new color themes (Starfall, Aurora Ice, Ember Sky, Cyber Lime, Velvet and Horizon) and nine new browser text tools for HTML clean-up, hashtags, mentions, Markdown links, duplicate words, wrapping and unwrapping join the collection.</p></article>
 </div>
-<div class="go rise" style="margin-top:18px"><a class="main" href="playground.html#play-number">Try Number lab</a><a href="playground.html#play-palette">Try Palette lab</a><a href="pods.html#setup">Pods setup and switches</a></div>
+<div class="go rise" style="margin-top:18px"><a class="main" href="playground.html#play-datelab">Try Date lab</a><a href="playground.html#play-gradient">Try Gradient lab</a><a href="docs.html">Open the docs</a></div>
 </div></section>
 
 <section id="fixed"><div class="wide">
@@ -141,7 +143,7 @@
 <section id="doctor"><div class="wide">
 <h2 class="rise">Check what the bar sees</h2>
 <p class="rise">Run <code>nebula doctor</code> on the machine. It reads the live protocol state: compositor, renderer, popup renderer, keyboard, layer-shell surfaces, connection reason, protocol refusals and reconnects.</p>
-<div class="doctor-sample rise"><pre>NebulaMapper Taskbar 13.9 - doctor
+<div class="doctor-sample rise"><pre>NebulaMapper Taskbar 13.10 - doctor
 
 Session
   Desktop: niri
@@ -165,7 +167,7 @@ Bar
 
 <section id="install"><div class="wide">
 <h2 class="rise">Install or update on Linux</h2>
-<p class="rise">The installer only changes things for your account, detects apt, pacman, dnf and others, and never edits Waybar's settings. The latest Linux tarball is version 13.9.</p>
+<p class="rise">The installer only changes things for your account, detects apt, pacman, dnf and others, and never edits Waybar's settings. The latest Linux tarball is version 13.10.</p>
 <div class="code rise"><pre>curl -fL https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases/latest/download/NebulaMapper-Taskbar-Linux.tar.gz | tar xz &amp;&amp; bash nebula-taskbar/linux/install.sh</pre><button class="copy" type="button">Copy</button></div>
 <p class="small rise" style="margin-top:12px">After updating, run <code>nebula --restart</code>, then <code>nebula doctor</code>. Waybar stays optional and is never touched. <a href="download.html#linux">More install notes</a>.</p>
 </div></section>
@@ -203,8 +205,8 @@ Bar
 </nav>
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
-<script src="site/maintenance.js?v=533110d234"></script>
-<script src="site/site.js?v=533110d234"></script>
-<script src="site/linux.js?v=533110d234"></script>
+<script src="site/maintenance.js?v=6c47259eb1"></script>
+<script src="site/site.js?v=6c47259eb1"></script>
+<script src="site/linux.js?v=6c47259eb1"></script>
 </body>
 </html>

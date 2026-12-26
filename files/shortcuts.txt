@@ -78,6 +78,10 @@ ctrl+alt+shift+comma = nebula:contacts   # Contacts
 # Take the # away from one of these, or add your own
 # ctrl+alt+minus = nebula:shot gif   # Record a GIF
 # ctrl+alt+f = nebula:shot wait 5   # Screenshot in 5 seconds
+# ctrl+alt+shift+1 = nebula:datelab   # Date lab
+# ctrl+alt+shift+2 = nebula:gradient   # Gradient lab
+# ctrl+alt+shift+3 = nebula:number   # Number lab
+# ctrl+alt+shift+4 = nebula:palette   # Palette lab
 # ctrl+alt+c = nebula:colors   # Colors
 # ctrl+alt+shift+1 = nebula:do layout 1   # Windows: halves
 # ctrl+alt+shift+0 = nebula:do layout back   # Windows as before

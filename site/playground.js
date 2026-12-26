@@ -2035,4 +2035,303 @@
     });
     draw();
   }
+
+  // ---- Date lab
+  const dtStart = one("#dt-start");
+  if (dtStart) {
+    const dtEnd = one("#dt-end"), dtAmount = one("#dt-amount"), dtUnit = one("#dt-unit"), dtOut = one("#dt-out"), dtSaid = one("#dt-said");
+    const WDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const DAY = 86400000;
+    const utcDate = (y, m0, day) => { const d = new Date(0); d.setUTCHours(0, 0, 0, 0); d.setUTCFullYear(y, m0, day); return d; };
+    const parseIso = (text) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text || ""));
+      if (!m) throw new Error("Pick a start and an end date.");
+      const y = Number(m[1]), mo = Number(m[2]), da = Number(m[3]);
+      const d = utcDate(y, mo - 1, da);
+      if (d.getUTCFullYear() !== y || d.getUTCMonth() !== mo - 1 || d.getUTCDate() !== da) throw new Error("Pick a real date.");
+      return d;
+    };
+    const isoOf = (d) => `${String(d.getUTCFullYear()).padStart(4, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+    const longOf = (d) => `${WDAYS[(d.getUTCDay() + 6) % 7]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+    const monthDays = (y, m0) => utcDate(y, m0 + 1, 0).getUTCDate();
+    const addMonthsDate = (d, months) => {
+      const total = d.getUTCFullYear() * 12 + d.getUTCMonth() + months;
+      const y = Math.floor(total / 12), m0 = ((total % 12) + 12) % 12;
+      return utcDate(y, m0, Math.min(d.getUTCDate(), monthDays(y, m0)));
+    };
+    const addBusiness = (d, n) => {
+      let cur = d, left = Math.abs(n);
+      const dir = n < 0 ? -1 : 1;
+      while (left > 0) {
+        cur = new Date(cur.getTime() + dir * DAY);
+        const wd = (cur.getUTCDay() + 6) % 7;
+        if (wd < 5) left -= 1;
+      }
+      return cur;
+    };
+    const addUnit = (d, n, unit) => {
+      if (unit === "days") return new Date(d.getTime() + n * DAY);
+      if (unit === "weeks") return new Date(d.getTime() + n * 7 * DAY);
+      if (unit === "months") return addMonthsDate(d, n);
+      return addBusiness(d, n);
+    };
+    const weekdaysBetween = (a, b) => {
+      if (a.getTime() === b.getTime()) return 0;
+      const dir = b > a ? 1 : -1;
+      const s = dir > 0 ? a : b, e = dir > 0 ? b : a;
+      const total = Math.round((e - s) / DAY);
+      const weeks = Math.floor(total / 7), extra = total % 7;
+      let count = weeks * 5;
+      for (let i = 1; i <= extra; i += 1) {
+        const wd = new Date(s.getTime() + (weeks * 7 + i) * DAY).getUTCDay();
+        if (wd !== 0 && wd !== 6) count += 1;
+      }
+      return count * dir;
+    };
+    const isoWeek = (d) => {
+      const t = utcDate(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+      const day = t.getUTCDay() || 7;
+      t.setUTCDate(t.getUTCDate() + 4 - day);
+      const start = utcDate(t.getUTCFullYear(), 0, 1);
+      return { week: Math.ceil((Math.round((t - start) / DAY) + 1) / 7), year: t.getUTCFullYear() };
+    };
+    const facts = (d) => {
+      const y = d.getUTCFullYear();
+      const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+      const doy = Math.round((d - utcDate(y, 0, 1)) / DAY) + 1;
+      const iw = isoWeek(d);
+      const unix = Math.floor(d.getTime() / 1000);
+      return {
+        long: longOf(d), iso: isoOf(d), week: iw.week, weekYear: iw.year,
+        quarter: Math.floor(d.getUTCMonth() / 3) + 1,
+        doy, yearDays: leap ? 366 : 365, leap,
+        monthDays: monthDays(y, d.getUTCMonth()),
+        unixStart: unix, unixEnd: unix + 86399
+      };
+    };
+    const factsLines = (name, f) => [
+      `${name.padEnd(6)} ${f.long}  (${f.iso})`,
+      `  ISO week ${String(f.week).padStart(2, "0")} of ${f.weekYear}, quarter ${f.quarter}, day ${f.doy} of ${f.yearDays}`,
+      `  ${f.leap ? "Leap year" : "Common year"}, ${f.monthDays} days this month, ${f.yearDays - f.doy} days left in the year`,
+      `  Unix: ${f.unixStart} at 00:00 UTC to ${f.unixEnd} at 23:59:59 UTC`
+    ];
+    let dtMoved = null, dtReport = "";
+    const draw = () => {
+      dtSaid.classList.remove("bad");
+      let a, b;
+      try { a = parseIso(dtStart.value); b = parseIso(dtEnd.value); } catch (error) {
+        dtReport = ""; dtMoved = null; dtOut.textContent = `Check the dates: ${error.message}`;
+        dtSaid.classList.add("bad"); dtSaid.textContent = error.message; return;
+      }
+      const raw = String(dtAmount.value || "").trim();
+      const amount = Number(raw);
+      if (!raw || !Number.isInteger(amount) || Math.abs(amount) > 100000) {
+        dtReport = ""; dtMoved = null; dtOut.textContent = "Check the amount: type a whole number under 100,000, like 30 or -7.";
+        dtSaid.classList.add("bad"); dtSaid.textContent = "The amount must be a whole number under 100,000."; return;
+      }
+      const unit = dtUnit.value;
+      const moved = addUnit(a, amount, unit);
+      if (Math.abs(moved.getUTCFullYear()) > 9999) {
+        dtReport = ""; dtMoved = null; dtOut.textContent = "That date is out of range.";
+        dtSaid.classList.add("bad"); dtSaid.textContent = "That date is out of range."; return;
+      }
+      dtMoved = moved;
+      const early = a <= b ? a : b, late = a <= b ? b : a;
+      const days = Math.round((late - early) / DAY);
+      const signed = Math.round((b - a) / DAY);
+      let totalMonths = (late.getUTCFullYear() - early.getUTCFullYear()) * 12 + (late.getUTCMonth() - early.getUTCMonth());
+      if (late.getUTCDate() < early.getUTCDate()) totalMonths -= 1;
+      totalMonths = Math.max(0, totalMonths);
+      const anchor = addMonthsDate(early, totalMonths);
+      const leftover = Math.round((late - anchor) / DAY);
+      const years = Math.floor(totalMonths / 12), months = totalMonths % 12;
+      const weekdays = weekdaysBetween(early, late);
+      const fa = facts(a), fb = facts(b);
+      const sign = amount >= 0 ? "+" : "";
+      const unitName = unit === "business" ? "business days" : unit;
+      const lines = [
+        ...factsLines("START", fa), "",
+        ...factsLines("END", fb), "",
+        "BETWEEN",
+        `  ${days} day${days === 1 ? "" : "s"} (${Math.floor(days / 7)} weeks and ${days % 7} days), ${weekdays} weekdays and ${days - weekdays} weekend days`,
+        `  Calendar: ${years} year${years === 1 ? "" : "s"}, ${months} month${months === 1 ? "" : "s"}, ${leftover} day${leftover === 1 ? "" : "s"}`,
+        `  Hours: ${(days * 24).toLocaleString("en-US")}   Minutes: ${(days * 1440).toLocaleString("en-US")}`,
+        ...(a > b ? ["  (The end date is earlier than the start date.)"] : []),
+        "",
+        `START ${sign}${amount} ${unitName}`,
+        `  ${longOf(moved)}  (${isoOf(moved)})  -  ISO week ${String(isoWeek(moved).week).padStart(2, "0")}`
+      ];
+      dtReport = lines.join("\n");
+      dtOut.textContent = dtReport;
+      dtSaid.textContent = `${Math.abs(signed)} days apart. Nothing leaves this tab.`;
+    };
+    const setToday = () => {
+      const now = new Date();
+      const today = utcDate(now.getFullYear(), now.getMonth(), now.getDate());
+      dtStart.value = isoOf(today);
+      dtEnd.value = isoOf(new Date(today.getTime() + 30 * DAY));
+      draw();
+    };
+    dtStart.addEventListener("input", draw);
+    dtEnd.addEventListener("input", draw);
+    dtAmount.addEventListener("input", draw);
+    dtUnit.addEventListener("change", draw);
+    one("#dt-swap").addEventListener("click", () => { const was = dtStart.value; dtStart.value = dtEnd.value; dtEnd.value = was; draw(); });
+    one("#dt-use").addEventListener("click", () => {
+      draw();
+      if (!dtMoved) return;
+      dtEnd.value = isoOf(dtMoved);
+      draw();
+      dtSaid.textContent = `End date is now ${isoOf(dtMoved)}.`;
+    });
+    one("#dt-today").addEventListener("click", setToday);
+    one("#dt-copy").addEventListener("click", async () => {
+      if (!dtReport) { dtSaid.textContent = "Fix the dates first."; dtSaid.classList.add("bad"); return; }
+      const ok = await copy(dtReport);
+      dtSaid.classList.toggle("bad", !ok);
+      dtSaid.textContent = ok ? "Copied the date results." : "Could not copy. Select the results and copy them by hand.";
+    });
+    setToday();
+  }
+
+  // ---- Gradient lab
+  const grStops = one("#gr-stops");
+  if (grStops) {
+    const grKind = one("#gr-kind"), grAngle = one("#gr-angle"), grPreset = one("#gr-preset"), grPreview = one("#gr-preview"), grCss = one("#gr-css"), grSaid = one("#gr-said");
+    const HEX = /^[0-9a-f]+$/;
+    const GR_PRESETS = {
+      "Nebula": [["#2eb4ff", "#8a5ae0", "#ff2a55"], "Linear", 135],
+      "Sunset": [["#ffb347", "#ff5e62", "#7a1f6b"], "Linear", 120],
+      "Aurora": [["#9affd8", "#5ad0ff", "#7a6aff", "#ff5ad0"], "Linear", 45],
+      "Ocean": [["#0b3d91", "#1e88e5", "#7fe7ff"], "Radial", 0],
+      "Ember": [["#2a0a0a", "#ff5e3a", "#ffd27a"], "Radial", 0],
+      "Candy": [["#ff9de2", "#b388ff", "#7ad7ff"], "Linear", 160],
+      "Mint": [["#d9fff2", "#6ee7b7", "#0f766e"], "Linear", 90],
+      "Midnight": [["#050816", "#1b2a6b", "#6a3dcf"], "Linear", 200],
+      "Tie-dye": [["#36aef8", "#8a5ae0", "#f62f5b", "#ffd166", "#36aef8"], "Conic", 0],
+      "Halo": [["#e8f1ff", "#7d9cff", "#241a5c"], "Conic", 90]
+    };
+    const normHex = (text) => {
+      let raw = String(text || "").trim().toLowerCase();
+      if (raw.startsWith("#")) raw = raw.slice(1);
+      if (raw.length === 3 && HEX.test(raw)) raw = [...raw].map((c) => c + c).join("");
+      if (raw.length !== 6 || !HEX.test(raw)) throw new Error(`'${String(text).trim()}' is not a hex color. Try #2eb4ff or #2bf.`);
+      return `#${raw}`;
+    };
+    const parseStops = (text) => {
+      const parts = String(text || "").trim().split(/[\s,;]+/).filter(Boolean);
+      if (!parts.length) throw new Error("Type 2 to 6 hex colors like #2eb4ff, #8a5ae0, #ff2a55.");
+      if (parts.length < 2) throw new Error("A gradient needs at least two colors, like #2eb4ff, #ff2a55.");
+      if (parts.length > 6) throw new Error("Use up to six colors so the gradient stays readable.");
+      return parts.map(normHex);
+    };
+    const normAngle = (value) => {
+      const raw = String(value === undefined || value === null ? "" : value).trim().toLowerCase().replace("deg", "").trim();
+      const number = Number(raw);
+      if (raw === "" || !Number.isFinite(number)) throw new Error("Type an angle in degrees, like 135.");
+      return ((Math.round(number) % 360) + 360) % 360;
+    };
+    const stopsFor = (colors, kind) => {
+      const list = colors.slice();
+      if (kind === "Conic" && list[list.length - 1] !== list[0]) list.push(list[0]);
+      return list.map((color, index) => [color, Math.round(index * 10000 / (list.length - 1)) / 100]);
+    };
+    const cssFor = (colors, kind, angle) => {
+      const parts = stopsFor(colors, kind).map(([color, percent]) => `${color} ${Number(percent.toFixed(2))}%`);
+      if (kind === "Radial") return `radial-gradient(circle at 50% 50%, ${parts.join(", ")})`;
+      if (kind === "Conic") return `conic-gradient(from ${angle}deg at 50% 50%, ${parts.join(", ")})`;
+      return `linear-gradient(${angle}deg, ${parts.join(", ")})`;
+    };
+    const hexRgb = (color) => { const t = normHex(color); return [parseInt(t.slice(1, 3), 16), parseInt(t.slice(3, 5), 16), parseInt(t.slice(5, 7), 16)]; };
+    const rgbHex = (rgb) => `#${rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("")}`;
+    const mixColor = (a, b, amount) => { const x = hexRgb(a), y = hexRgb(b); return rgbHex(x.map((v, i) => v + (y[i] - v) * amount)); };
+    const hslHex = (h, s, l) => {
+      h = (((h % 360) + 360) % 360) / 360;
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+      const part = (t) => {
+        t = ((t % 1) + 1) % 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      return rgbHex([part(h + 1 / 3), part(h), part(h - 1 / 3)].map((v) => v * 255));
+    };
+    let grText = "", grColors = [], grKindNow = "Linear", grTurn = 135;
+    const syncPreset = (colors, kind, angle) => {
+      grPreset.value = "Custom";
+      for (const [name, [presetColors, presetKind, presetAngle]] of Object.entries(GR_PRESETS)) {
+        if (presetKind === kind && normAngle(presetAngle) === angle && presetColors.length === colors.length && presetColors.every((c, i) => c === colors[i])) {
+          grPreset.value = name; break;
+        }
+      }
+    };
+    const draw = () => {
+      grSaid.classList.remove("bad");
+      let colors;
+      try { colors = parseStops(grStops.value); } catch (error) {
+        grCss.textContent = ""; grText = ""; grColors = [];
+        grSaid.classList.add("bad"); grSaid.textContent = error.message; return;
+      }
+      let angle;
+      try { angle = normAngle(grAngle.value); } catch (error) {
+        grCss.textContent = ""; grText = ""; grColors = [];
+        grSaid.classList.add("bad"); grSaid.textContent = error.message; return;
+      }
+      const kind = grKind.value;
+      const value = cssFor(colors, kind, angle);
+      grColors = colors; grKindNow = kind; grTurn = angle;
+      grText = `/* Gradient lab - ${kind.toLowerCase()}, ${angle}deg */\n.gradient {\n  background: ${value};\n}`;
+      grPreview.style.background = value;
+      grCss.textContent = grText;
+      syncPreset(colors, kind, angle);
+      grSaid.textContent = `${kind} - ${colors.length} colors - ${angle} deg. Nothing leaves this tab.`;
+    };
+    grPreset.addEventListener("change", () => {
+      const picked = GR_PRESETS[grPreset.value];
+      if (!picked) return;
+      const [colors, kind, angle] = picked;
+      grStops.value = colors.join(", ");
+      grKind.value = kind;
+      grAngle.value = String(angle);
+      draw();
+    });
+    grStops.addEventListener("input", draw);
+    grKind.addEventListener("change", draw);
+    grAngle.addEventListener("input", draw);
+    one("#gr-reverse").addEventListener("click", () => {
+      try { grStops.value = parseStops(grStops.value).reverse().join(", "); draw(); } catch (error) { grSaid.classList.add("bad"); grSaid.textContent = error.message; }
+    });
+    one("#gr-add").addEventListener("click", () => {
+      draw();
+      if (!grColors.length) return;
+      if (grColors.length >= 6) { grSaid.classList.add("bad"); grSaid.textContent = "A gradient can have up to six colors."; return; }
+      const fresh = mixColor(grColors[grColors.length - 2], grColors[grColors.length - 1], 0.5);
+      grStops.value = [...grColors, fresh].join(", ");
+      draw();
+      grSaid.textContent = `Added ${fresh.toUpperCase()}.`;
+    });
+    one("#gr-remove").addEventListener("click", () => {
+      draw();
+      if (!grColors.length) return;
+      if (grColors.length <= 2) { grSaid.classList.add("bad"); grSaid.textContent = "A gradient needs at least two colors."; return; }
+      grStops.value = grColors.slice(0, -1).join(", ");
+      draw();
+    });
+    one("#gr-random").addEventListener("click", () => {
+      const start = Math.random() * 360, gap = 70 + Math.random() * 70;
+      const colors = [0, 1, 2].map((i) => hslHex(start + i * gap + (Math.random() * 28 - 14), 0.62 + Math.random() * 0.3, 0.42 + Math.random() * 0.26));
+      grStops.value = colors.join(", ");
+      draw();
+      grSaid.textContent = "New gradient colors.";
+    });
+    one("#gr-copy").addEventListener("click", async () => {
+      if (!grText) { grSaid.textContent = "Fix the colors first."; grSaid.classList.add("bad"); return; }
+      const ok = await copy(grText);
+      grSaid.classList.toggle("bad", !ok);
+      grSaid.textContent = ok ? "Copied the gradient CSS." : "Could not copy. Select the CSS and copy it by hand.";
+    });
+    draw();
+  }
 })();

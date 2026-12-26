@@ -74,6 +74,25 @@
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   };
 
+  const decodeHtml = (text) => {
+    const area = document.createElement("textarea");
+    area.innerHTML = text;
+    return area.value;
+  };
+  const wrapLine = (line, width) => {
+    if (line.length <= width) return line;
+    const out = [];
+    let rest = line.trim();
+    while (rest.length > width) {
+      let cut = rest.lastIndexOf(" ", width);
+      if (cut <= 0) cut = width;
+      out.push(rest.slice(0, cut).trimEnd());
+      rest = rest.slice(cut).trimStart();
+    }
+    if (rest) out.push(rest);
+    return out.join("\n");
+  };
+
   const jobs = {
     upper: ["Changed to capitals.", (text) => text.toUpperCase()],
     lower: ["Changed to small letters.", (text) => text.toLowerCase()],
@@ -187,6 +206,67 @@
       const out = window.NebulaMarkdown.render(text).trim();
       if (!out) throw new Error("there is no Markdown to turn into HTML");
       return out;
+    }],
+    "strip-html": ["Stripped the HTML tags and decoded the text.", (text) => {
+      const withoutBlocks = text.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, " ");
+      const stripped = withoutBlocks.replace(/<[^>]*>/g, " ").replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+      const decoded = decodeHtml(stripped);
+      if (!decoded) throw new Error("there is no text left after removing the tags");
+      return decoded;
+    }],
+    "escape-html": ["Escaped the HTML characters.", (text) => text.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]))],
+    "unescape-html": ["Decoded the HTML entities.", (text) => decodeHtml(text)],
+    "extract-hashtags": ["Kept only the hashtags.", (text) => {
+      const seen = new Map();
+      for (const tag of text.match(/(?<![\w&])#[\p{L}\p{N}_]+/gu) || []) {
+        const key = tag.toLowerCase();
+        if (!seen.has(key)) seen.set(key, tag);
+      }
+      if (!seen.size) throw new Error("there are no hashtags like #nebula in the text");
+      return [...seen.values()].join("\n");
+    }],
+    "extract-mentions": ["Kept only the @mentions.", (text) => {
+      const seen = new Map();
+      for (const raw of text.match(/(?<![\w@])@[A-Za-z0-9_.-]{2,}/g) || []) {
+        const handle = raw.replace(/[.]+$/, "");
+        const key = handle.toLowerCase();
+        if (handle.length > 1 && !seen.has(key)) seen.set(key, handle);
+      }
+      if (!seen.size) throw new Error("there are no @mentions in the text");
+      return [...seen.values()].join("\n");
+    }],
+    "extract-md-links": ["Kept the Markdown links as label and address.", (text) => {
+      const seen = new Map();
+      const pattern = /!?\[([^\]]*)\]\(\s*<?([^\s)>]+)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g;
+      let match;
+      while ((match = pattern.exec(text))) {
+        const label = match[1].trim() || match[2];
+        if (!seen.has(match[2])) seen.set(match[2], `${label} — ${match[2]}`);
+      }
+      if (!seen.size) throw new Error("there are no Markdown links like [text](https://example.com) in the text");
+      return [...seen.values()].join("\n");
+    }],
+    "dedupe-words": ["Removed repeated words, keeping the first one.", (text) => {
+      const seen = new Set();
+      let changed = false;
+      const kept = text.split(/(\s+)/).filter((token) => {
+        if (!token || /^\s+$/.test(token)) return true;
+        const key = token.toLowerCase().replace(/[^\p{L}\p{N}']/gu, "");
+        if (!key) return true;
+        if (seen.has(key)) { changed = true; return false; }
+        seen.add(key);
+        return true;
+      });
+      if (!changed) return text;
+      return kept.join("").replace(/[ \t]{2,}/g, " ").replace(/ *\n */g, "\n").replace(/[ \t]+$/gm, "").trim();
+    }],
+    "wrap-80": ["Wrapped the long lines at 80 characters.", (text) => lines(text).map((line) => wrapLine(line, 80)).join("\n")],
+    "unwrap-lines": ["Unwrapped the lines back into paragraphs.", (text) => {
+      function joinOne(block) {
+        return block.split(/\r\n|\r|\n/).map((line) => line.trim()).filter(Boolean).join(" ").replace(/[ \t]+/g, " ");
+      }
+      if (!text.trim()) throw new Error("there is no text to unwrap");
+      return text.split(/\r\n|\r|\n\s*\r?\n/).map(joinOne).filter(Boolean).join("\n\n");
     }],
   };
 

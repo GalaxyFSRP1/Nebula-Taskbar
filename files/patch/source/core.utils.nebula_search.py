@@ -65,6 +65,8 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Pods", "AirPods battery, listening modes and ear detection through librepods", "\ue7f6", "pods airpods battery earbuds noise cancellation anc transparency adaptive librepods listening mode ear detection", "pods"),
     ("Number lab", "Bases, 32-bit bits and character codes", "\ue8ef", "number lab base converter binary octal decimal hex hexadecimal bitwise and or xor shift bits unicode ascii utf-8 character codes", "number"),
     ("Palette lab", "Color harmonies, tints, shades and CSS from one color", "\ue790", "palette lab color colours scheme harmony complementary analogous triadic tetradic split monochromatic tints shades css hex rgb hsl", "palette"),
+    ("Date lab", "Differences, date maths, weekdays and timestamps", "\ue787", "date lab calculator days between difference add subtract business days weekday week number iso timestamp unix leap year age calendar", "datelab"),
+    ("Gradient lab", "Multi-stop gradients, presets and CSS", "\ue8b9", "gradient lab css linear radial conic colors stops presets angle background generator fade", "gradient"),
     ("Weather", "Now, hour by hour, ten days, sun and air", "\ue706", "forecast rain temperature sun wind snow uv air quality", "weather"),
     ("News", "From the websites you pick", "\ue8a5", "rss headlines feed read articles", "news"),
     ("Window layouts", "Puts all windows next to each other", "\ue8a9", "snap tile split arrange side by side fancyzones grid", "layouts"),

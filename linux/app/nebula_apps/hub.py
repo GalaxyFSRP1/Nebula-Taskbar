@@ -67,6 +67,8 @@ WINDOWS = {
     "pods": ("pods", "Pods"),
     "number": ("number", "NumberLab"),
     "palette": ("palette", "PaletteLab"),
+    "datelab": ("datelab", "DateLab"),
+    "gradient": ("gradient", "GradientLab"),
     "music": ("music", "Music"),
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),

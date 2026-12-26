@@ -1,3 +1,27 @@
+﻿13.10
+> Date lab and Gradient lab arrive on Windows and Linux, the website gets its own docs hub and brand logo, and six themes, nine text tools and two browser demos join the collection.
+
+New apps
+- **Date lab** (`datelab`): type or pick two dates and see the difference in days, weeks, weekdays, weekend days, hours and minutes, plus the calendar gap in years, months and days. Each date shows its weekday, ISO week and year, quarter, day of the year, days left, leap year, days in the month and Unix start and end timestamps in UTC. Move the start by days, weeks, months or business days, use the answer as the end date, swap dates, copy the report, the date pair or the moved date, and it remembers your inputs. Accepts 2026-12-26, 26/12/2026, 26 Dec 2026, today, tomorrow and yesterday.
+- **Gradient lab** (`gradient`): build linear, radial and conic gradients from two to six hex colors with an angle, ten presets (Nebula, Sunset, Aurora, Ocean, Ember, Candy, Mint, Midnight, Tie-dye and Halo), a live Qt preview, add and remove stops, reverse, random colors, color dialog pickers per stop, and copy-ready CSS, stops or colors. Remembers your gradient, style and angle.
+- Both apps are registered in All our apps, bar search, the `nebula:` app links, Start menu shortcuts, Windows patch mirrors and new gradient-tile icons.
+
+Website and docs
+- **Docs hub**: new `docs.html` page with nine searchable sections (quick start, the bar and shortcuts, apps, settings files, terminal commands, Pods, website tools, troubleshooting and versions), sticky sidebar, scroll highlighting, click-to-copy code blocks, stats and links into the guide and download pages. Added to the header and footer navigation, sitemap and site finder.
+- **Brand logo**: new 512px `site/logo.png` star logo, matching 64px favicon and 180px apple-touch icon, used in the header and structured data.
+- **Discord webhook**: commit and star embeds now use the logo as the author icon, thumbnail and footer icon, and set the webhook username and avatar to the logo, replacing the generic GitHub avatar thumbnail.
+- **Playground**: Date lab and Gradient lab demos bring the Playground to 21, with live date maths and a live gradient preview plus CSS copy. Tab icons added for Number lab, Palette lab, Date lab and Gradient lab; fixed a stray character in the Palette lab status line.
+- **Text tools**: nine new one-click tools - Strip HTML tags, Escape HTML, Unescape HTML, Keep only #hashtags, Keep only @mentions, Keep only Markdown links, Remove double words, Wrap lines at 80 and Unwrap lines into paragraphs - for 50 tools in all.
+- **Themes**: six new color themes - Starfall, Aurora Ice, Ember Sky, Cyber Lime, Velvet and Horizon - for 66 in total.
+- **Copy and listings**: homepage gets a 13.10 highlights section, two new demo cards, a Docs card and refreshed counts; Apps, Features, Playground, Tools, Themes, Download, Linux and Pods pages updated to 91 apps, 21 demos, 50 tools and 66 themes.
+
+Under the hood
+- `datelab.py` and `gradient.py` keep pure Python helpers (date parsing, month and business day maths, weekday counting, difference breakdowns, timestamp conversion, charts, reports; hex parsing, stops, CSS, random palettes, contrast reports and QImage rendering) alongside their windows.
+- Patch bundle mirrors for `nebula_apps.datelab.py`, `nebula_apps.gradient.py`, `nebula_apps.allapps.py`, `nebula_apps.hub.py` and `nebula_search.py` (both copies) stay byte-identical to the Linux sources.
+- Offscreen test suite extended with Date lab and Gradient lab pure-function and window checks, saved-state checks, copy buttons and the 91-app registry.
+
+13.9
+
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
