@@ -783,6 +783,7 @@ header .name:hover::before { transform: rotate(-6deg) scale(1.06); box-shadow: 0
 .play-tabs button[data-play="datelab"]::before { content: "\e787"; }
 .play-tabs button[data-play="gradient"]::before { content: "\e8b9"; }
 .play-tabs button[data-play="lorem"]::before { content: "\e8e9"; }
+.play-tabs button[data-play="chance"]::before { content: "\e8ef"; }
 .play-tabs button[data-play="theme"]::before { content: "\e790"; }
 .play-tabs button:hover { color: var(--text); background: color-mix(in srgb, var(--b) 16%, transparent); transform: none; box-shadow: none; border-color: transparent; }
 .play-tabs button[aria-selected="true"] { color: #fff; background: linear-gradient(100deg, color-mix(in srgb, var(--a) 30%, #0d1530), color-mix(in srgb, var(--b) 34%, #0d1530)); border-color: color-mix(in srgb, var(--a) 55%, var(--line)); box-shadow: 0 10px 26px -18px color-mix(in srgb, var(--b) 95%, transparent), inset 0 1px 0 rgb(255 255 255 / .08); }
@@ -1076,3 +1077,18 @@ kbd { font: 700 12px/1 "Nebula UI", sans-serif; color: var(--text); background: 
 @media (prefers-reduced-motion: reduce) {
   #docs-nav a, .doc-code { transition: none; }
 }
+
+
+/* 13.12: single-page subdomains with a Home button, and guide mark-all */
+.subdomain-page .menu-toggle { display: none !important; }
+.subdomain-page header .top, .subdomain-page header.menu-ready:not(.open) .top { display: flex !important; }
+.subdomain-page header.menu-ready:not(.open) .top > * { display: inline-flex !important; }
+.subdomain-page header .top .subdomain-home { color: #07102a; border: 1px solid rgb(255 255 255 / .42); background: linear-gradient(100deg, color-mix(in srgb, var(--a) 76%, #fff), color-mix(in srgb, var(--b) 70%, #fff) 52%, color-mix(in srgb, var(--c) 70%, #fff)); box-shadow: 0 12px 28px -16px color-mix(in srgb, var(--b) 85%, transparent); padding: 10px 18px; font-weight: 700; }
+.subdomain-page header .top .subdomain-home:hover { color: #07102a; filter: brightness(1.06); background: linear-gradient(100deg, color-mix(in srgb, var(--a) 76%, #fff), color-mix(in srgb, var(--b) 70%, #fff) 52%, color-mix(in srgb, var(--c) 70%, #fff)); }
+.guide-read button#guide-read-all { border-color: color-mix(in srgb, var(--a) 42%, var(--line)); color: var(--text); }
+
+/* 13.12: Chance lab */
+.try-chance .unit-row > select, .try-chance .unit-row > input[type="number"] { flex: 1 1 140px; }
+.try-chance .unit-row .tool-label { margin: 0; }
+.try-chance textarea { width: 100%; min-height: 96px; font: 15px/1.5 "Nebula UI", "Segoe UI", sans-serif; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; resize: vertical; }
+.try-chance textarea:focus { outline: 2px solid var(--a); outline-offset: 0; border-color: var(--a); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a) 20%, transparent); }

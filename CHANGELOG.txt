@@ -1,3 +1,17 @@
+13.12
+> The docs, guide and download subdomains become true single-page sites with one Home button, Chance lab joins the Playground, and the guide gains Mark all read.
+
+Website and subdomains
+- **One page per subdomain**: `docs.`, `guide.` and `download.nebulataskbar.onyqos.com` now serve only their own page at `/` plus the assets that page needs. Every other path - clean paths like `/apps` and `/guide`, `.html` paths, trailing slashes and unknown addresses - redirects to the matching page on the main site, or to the main home page when there is no match. Entry paths such as `/docs`, `/docs/` and `/docs.html` redirect to that subdomain's root.
+- **Home button**: subdomain pages replace the long header navigation with a single Home button and make the NebulaMapper logo point back to the main site, like a real product subdomain. The site finder still opens with Ctrl+K or `/`.
+- **Chance lab**: new Playground demo rolls one to six dice (d4 to d100), flips a coin, draws a random whole number, picks one option from a list, shuffles lines and makes a random hex color, using browser randomness only. The Playground now has 23 demos.
+- **Guide**: new Mark all read button marks every chapter read in one click; Clear marks still resets them.
+- **Docs**: clarified that each subdomain is one page with a Home button, updated demo counts and refreshed current-version notes.
+
+Under the hood
+- `_worker.js` now maps page paths with or without `.html` and trailing slashes, allows only the entry page plus `/site/`, preview images, maintenance and robots assets on a subdomain, and sends all other subdomain navigation to the main site.
+- `site/site.js` detects the three subdomains, adds a `subdomain-page` class, swaps the header for one Home button and keeps the site finder available from the keyboard.
+
 13.11
 > Lorem lab arrives with placeholder text and UUIDs, docs, guide and download get their own subdomains, and the website gains reading marks, quick search and more tools and themes.
 

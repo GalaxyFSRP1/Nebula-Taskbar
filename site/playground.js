@@ -1,4 +1,4 @@
-// Playground: tabs for the 17 browser demos, including Compare texts, Passwords, Morse lab and Cipher lab.
+// Playground: tabs for the 23 browser demos, from Compare texts and Passwords to Chance lab and Lorem lab.
 (() => {
   const one = (name) => document.querySelector(name);
   const every = (name) => [...document.querySelectorAll(name)];
@@ -2455,5 +2455,94 @@
     });
     lrDraw();
     lrDrawUuids();
+  }
+  // ---- Chance lab
+  const chKind = one("#ch-kind");
+  if (chKind) {
+    const chSides = one("#ch-sides"), chCount = one("#ch-count"), chMin = one("#ch-min"), chMax = one("#ch-max");
+    const chList = one("#ch-list"), chOut = one("#ch-out"), chSaid = one("#ch-said"), chRoll = one("#ch-roll");
+    const chDiceRow = one("#ch-dice-row"), chRangeRow = one("#ch-range-row"), chListRow = one("#ch-list-row");
+    const chRand = (size) => {
+      if (size <= 0) return 0;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const limit = Math.floor(0x100000000 / size) * size, buf = new Uint32Array(1);
+        let value;
+        do { window.crypto.getRandomValues(buf); value = buf[0]; } while (value >= limit);
+        return value % size;
+      }
+      return Math.floor(Math.random() * size);
+    };
+    const chInt = (low, high) => low + chRand(high - low + 1);
+    const chChoices = () => chList.value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    const chTitle = () => ({ dice: "Roll dice", coin: "Flip a coin", number: "Draw a number", pick: "Pick one", shuffle: "Shuffle lines", color: "Make a color" }[chKind.value] || "Roll");
+    const chShow = () => {
+      const kind = chKind.value;
+      chDiceRow.hidden = kind !== "dice";
+      chRangeRow.hidden = kind !== "number";
+      chListRow.hidden = kind !== "pick" && kind !== "shuffle";
+      chRoll.textContent = chTitle();
+    };
+    const chDraw = () => {
+      const kind = chKind.value;
+      chShow();
+      chSaid.classList.remove("bad");
+      try {
+        let result = "", note = "";
+        if (kind === "dice") {
+          const sides = parseInt(chSides.value, 10) || 6, count = Number(chCount.value);
+          if (!Number.isInteger(count) || count < 1 || count > 6) throw new Error("Use 1 to 6 dice.");
+          const rolls = Array.from({ length: count }, () => chInt(1, sides));
+          const total = rolls.reduce((sum, value) => sum + value, 0);
+          result = count > 1 ? `${rolls.join(" + ")} = ${total}` : String(total);
+          note = `${count} d${sides} ${count === 1 ? "die" : "dice"}. Nothing leaves this tab.`;
+        } else if (kind === "coin") {
+          result = chRand(2) ? "Heads" : "Tails";
+          note = "One fair coin, flipped in your browser.";
+        } else if (kind === "number") {
+          const lowRaw = Math.trunc(Number(chMin.value)), highRaw = Math.trunc(Number(chMax.value));
+          if (!Number.isFinite(lowRaw) || !Number.isFinite(highRaw)) throw new Error("Type two whole numbers.");
+          const low = Math.min(lowRaw, highRaw), high = Math.max(lowRaw, highRaw);
+          if (high - low > 1000000000) throw new Error("Keep the range under a billion.");
+          result = String(chInt(low, high));
+          note = `A whole number from ${low} to ${high}.`;
+        } else if (kind === "pick") {
+          const choices = chChoices();
+          if (!choices.length) throw new Error("Type a few choices, one on each line.");
+          if (choices.length > 1000) throw new Error("Use up to 1000 choices.");
+          result = choices[chRand(choices.length)];
+          note = `Picked one from ${choices.length} choices.`;
+        } else if (kind === "shuffle") {
+          const lines = chChoices();
+          if (!lines.length) throw new Error("Type a few lines to shuffle.");
+          if (lines.length > 1000) throw new Error("Use up to 1000 lines.");
+          for (let i = lines.length - 1; i > 0; i -= 1) {
+            const j = chRand(i + 1);
+            [lines[i], lines[j]] = [lines[j], lines[i]];
+          }
+          result = lines.join("\n");
+          note = `Shuffled ${lines.length} lines.`;
+        } else {
+          result = `#${chInt(0, 0xffffff).toString(16).padStart(6, "0").toUpperCase()}`;
+          note = "A random hex color.";
+        }
+        chOut.textContent = result;
+        chSaid.textContent = note;
+      } catch (error) {
+        chOut.textContent = "";
+        chSaid.classList.add("bad");
+        chSaid.textContent = error.message;
+      }
+    };
+    chKind.addEventListener("change", chDraw);
+    [chSides, chCount, chMin, chMax].forEach((field) => field.addEventListener(field.tagName === "SELECT" ? "change" : "input", chDraw));
+    chList.addEventListener("input", () => { chOut.textContent = ""; chSaid.classList.remove("bad"); chSaid.textContent = "Press " + chTitle() + "."; });
+    chRoll.addEventListener("click", chDraw);
+    one("#ch-copy").addEventListener("click", async () => {
+      if (!chOut.textContent.trim()) { chSaid.classList.add("bad"); chSaid.textContent = "Roll or pick something first."; return; }
+      const ok = await copy(chOut.textContent);
+      chSaid.classList.toggle("bad", !ok);
+      chSaid.textContent = ok ? "Copied the result." : "Could not copy. Select the result and copy it by hand.";
+    });
+    chDraw();
   }
 })();

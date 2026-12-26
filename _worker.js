@@ -1,17 +1,33 @@
 // NebulaMapper website Worker.
-// Serves the docs, guide and download pages directly on their own subdomains.
-// Links to other pages of the site leave the subdomain and open on the main site.
-const MAIN = "https://nebulataskbar.onyqos.com";
+// Each subdomain is one page: docs, guide or download at the root, plus the
+// assets that page needs. Every other path opens on the main site instead.
+const MAIN = "https://nebulataskbar.onyqos.com/";
 const PAGES = {
-  "docs.nebulataskbar.onyqos.com": { page: "/docs", path: "/docs" },
-  "guide.nebulataskbar.onyqos.com": { page: "/guide", path: "/guide" },
-  "download.nebulataskbar.onyqos.com": { page: "/download", path: "/download" }
+  "docs.nebulataskbar.onyqos.com": { page: "/docs", name: "docs" },
+  "guide.nebulataskbar.onyqos.com": { page: "/guide", name: "guide" },
+  "download.nebulataskbar.onyqos.com": { page: "/download", name: "download" }
 };
-const OTHER_PAGES = new Set([
-  "/index.html", "/features.html", "/apps.html", "/playground.html", "/tools.html",
-  "/themes.html", "/download.html", "/docs.html", "/guide.html", "/linux.html",
-  "/pods.html", "/changes.html", "/404.html", "/maintenance.html"
+const SITE_PAGES = new Set([
+  "features", "apps", "playground", "tools", "themes", "download", "docs",
+  "guide", "linux", "pods", "changes"
 ]);
+const CLEAN_PAGES = new Set(["docs", "guide", "download"]);
+const ASSET_FILES = new Set([
+  "/maintenance.html", "/maintenance.json", "/robots.txt", "/sitemap.xml", "/favicon.ico"
+]);
+
+function pageName(pathname) {
+  let path = pathname;
+  if (path.length > 1) path = path.replace(/\/+$/, "");
+  if (path === "/" || path === "/index" || path === "/index.html") return "index";
+  const match = path.match(/^\/([a-z0-9-]+)(?:\.html)?$/);
+  return match && SITE_PAGES.has(match[1]) ? match[1] : "";
+}
+
+function isAsset(pathname) {
+  if (pathname.startsWith("/site/") || pathname.startsWith("/preview-")) return true;
+  return ASSET_FILES.has(pathname);
+}
 
 export default {
   async fetch(request, env) {
@@ -25,13 +41,24 @@ export default {
         target.search = url.search;
         return env.ASSETS.fetch(new Request(target.toString(), request));
       }
-      if (url.pathname === entry.path || url.pathname === entry.path + "/" || url.pathname === entry.path + ".html") {
-        return Response.redirect(new URL("/", url.origin).toString(), 301);
+      const name = pageName(url.pathname);
+      if (name === entry.name) {
+        const root = new URL("/", url.origin);
+        root.search = url.search;
+        return Response.redirect(root.toString(), 301);
       }
-      if (OTHER_PAGES.has(url.pathname)) {
-        const target = new URL(url.pathname === "/index.html" ? "/" : url.pathname, MAIN);
+      if (name === "index") {
+        return Response.redirect(MAIN, 301);
+      }
+      if (name) {
+        const target = new URL(CLEAN_PAGES.has(name) ? "/" + name : "/" + name + ".html", MAIN);
         target.search = url.search;
         return Response.redirect(target.toString(), 301);
+      }
+      if (!isAsset(url.pathname)) {
+        const target = new URL(MAIN);
+        target.search = url.search;
+        return Response.redirect(target.toString(), 302);
       }
     }
 

@@ -10,6 +10,25 @@
   const base = script && script.src ? script.src.replace(/site\/site\.js(?:\?.*)?$/, "") : "";
   const stamp = script && script.src ? (new URL(script.src, location.href).searchParams.get("v") || "") : "";
 
+  // ---- subdomains are single pages with one Home button back to the main site
+  const subdomain = location.hostname.toLowerCase().match(/^(docs|guide|download)\.nebulataskbar\.onyqos\.com$/);
+  if (subdomain) {
+    document.documentElement.classList.add("subdomain-page");
+    const mainHome = "https://nebulataskbar.onyqos.com/";
+    const brand = one("header a.name");
+    if (brand) brand.href = mainHome;
+    const nav = one("header .top");
+    if (nav) {
+      nav.replaceChildren();
+      const link = document.createElement("a");
+      link.className = "subdomain-home";
+      link.href = mainHome;
+      link.textContent = "Home";
+      link.title = "Back to NebulaMapper Taskbar";
+      nav.append(link);
+    }
+  }
+
   // ---- colors
   const themes = every(".themes button");
   const wells = every(".wells input");
@@ -497,7 +516,7 @@
       const raw = JSON.parse(localStorage.getItem(key) || "[]");
       if (Array.isArray(raw)) marked = new Set(raw.filter((item) => typeof item === "string"));
     } catch { marked = new Set(); }
-    const fill = one("#guide-read-fill"), said = one("#guide-progress"), reset = one("#guide-reset");
+    const fill = one("#guide-read-fill"), said = one("#guide-progress"), reset = one("#guide-reset"), readAll = one("#guide-read-all");
     const links = new Map(every(".guide nav a[href^='#']").map((link) => [link.hash.slice(1), link]));
     const save = () => { try { localStorage.setItem(key, JSON.stringify([...marked])); } catch { /* private mode */ } };
     const sync = () => {
@@ -516,6 +535,7 @@
       if (fill) fill.style.width = `${total ? Math.round(done * 100 / total) : 0}%`;
       if (said) said.textContent = `${done} of ${total} chapters read`;
       if (reset) reset.hidden = !done;
+      if (readAll) readAll.hidden = done === total;
     };
     readButtons.forEach((button) => button.addEventListener("click", () => {
       const id = button.dataset.target || "";
@@ -524,6 +544,7 @@
       sync();
     }));
     if (reset) reset.addEventListener("click", () => { marked.clear(); save(); sync(); });
+    if (readAll) readAll.addEventListener("click", () => { readButtons.forEach((button) => marked.add(button.dataset.target || "")); save(); sync(); });
     const print = one("#guide-print");
     if (print) print.addEventListener("click", () => window.print());
     sync();
@@ -712,7 +733,7 @@
     trigger.title = "Find on this site (Ctrl+K)";
     trigger.setAttribute("aria-label", "Find on this site");
     const github = top.querySelector('a[href*="github.com"]');
-    if (github) top.insertBefore(trigger, github); else top.append(trigger);
+    if (github) top.insertBefore(trigger, github); else if (!subdomain) top.append(trigger);
     const finder = document.createElement("dialog");
     finder.className = "finder";
     finder.setAttribute("aria-label", "Find on this site");
