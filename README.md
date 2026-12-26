@@ -94,6 +94,8 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Data lab: tidy or compact JSON, convert JSON lists of objects to CSV and CSV back to JSON, encode and decode Base64 and links, decode a JWT header and payload without verifying it, copy or save the result, use it as the next input, and drop a text file
 - Markdown lab: write Markdown on the left and see the page on the right as you type, with headings, bold and italic, lists, task lists, quotes, tables, code blocks and safe links; raw HTML stays as text, open and save .md files, copy the rendered HTML or plain text, drop a file on it, and it remembers what you wrote
 - Typing test: type the words on screen for 15, 30 or 60 seconds with mistakes marked as you go, live words per minute and accuracy, and your best score for each length saved
+- Cron lab: type a five-field cron schedule and read it in plain words, with steps, ranges, lists, month and weekday names, shortcuts, the day-of-month or day-of-week rule and the next five run times; copy the expression or the times, drop a schedule text file, and it remembers your last schedule
+- Subnet lab: type an IPv4 address with a prefix or netmask and see the network, mask, wildcard, broadcast, host range, usable hosts, class and type; split the network into equal smaller subnets, copy the facts, network or subnet list, drop an address text file, and it remembers what you typed
 - Backup: copies of your folders on another drive, by themselves, with what you changed or deleted kept for a while
 - Plans: boards with lists of cards you drag along, with days, colors and steps
 - Diary: a page for every day and how it was, saved as text files in your Documents
