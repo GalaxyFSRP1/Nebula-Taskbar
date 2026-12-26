@@ -122,9 +122,13 @@ PODS AND AIRPODS
   on Windows). The Pods widget is in the default tray island. Left-click opens the popup,
   right-click cycles listening modes, the wheel steps the mode or adaptive level while
   Adaptive is on, middle-click refreshes, and the widget hides while librepods is not
-  running unless hide_when_disconnected is false. Run nebula bar pods to open it from a
-  terminal. The Pods app is in the Tools group and the search (type pods or airpods) on
-  Windows and Linux. Full notes: https://nebulataskbar.onyqos.com/pods
+  running. To keep it visible, start the bar with NEBULA_PODS_ALWAYS_SHOW=1 or set
+  hide_when_disconnected: false in your Linux config (the default config.yaml omits it
+  so YASB on Windows accepts the file). Run nebula bar pods to open it from a terminal.
+  The Pods app is in the Tools group and the search (type pods or airpods) on Windows and
+  Linux. Full notes: https://nebulataskbar.onyqos.com/pods
+  Number lab and Palette lab (added in 13.9) work the same on Linux and Windows and are
+  in the Tools group and the search; the website Playground has browser versions.
 
 IN A TERMINAL
   nebula             starts the bar

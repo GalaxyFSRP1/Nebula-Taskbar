@@ -1,6 +1,7 @@
 """What is on the bar: one small class for each part, with the names config.yaml and styles.css use."""
 
 import logging
+import os
 import re
 import time
 from collections.abc import Callable
@@ -1083,6 +1084,11 @@ class Pods(Part):
                 if isinstance(value, str):
                     return value.strip().lower() not in ("false", "0", "no", "off")
                 return bool(value)
+        # The shared config.yaml must stay valid for YASB on Windows, so the Linux widget
+        # also accepts an environment switch instead of a custom option.
+        always = os.environ.get("NEBULA_PODS_ALWAYS_SHOW", "").strip().lower()
+        if always in ("1", "true", "yes", "on"):
+            return False
         return True
 
     def look(self) -> None:

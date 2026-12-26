@@ -1,6 +1,20 @@
 NEBULAMAPPER TASKBAR: WHAT CHANGED
 You can also read this on the bar: click the heart, then What's new.
 
+13.9
+> Fixes the Windows config.yaml widget error, adds Number lab and Palette lab on Windows and Linux, and brings both to the Playground with a refreshed website.
+Windows config fix
+- **config.yaml validates again**: the default `pods` widget used two optional keys that YASB does not recognise on Windows (`hide_when_disconnected` and `ctl_path`), which made YASB show "Failed to validate widget(s) in config.yaml - invalid options". The default block now uses only YASB's accepted CustomWidget options, exactly like the working Screenshot widget. Updating replaces `config.yaml`, so PCs that installed 13.8 are repaired automatically.
+- **Linux Pods switches**: the live Linux widget still accepts `hide_when_disconnected` and `ctl_path` if you add them to your own Linux config, and now also reads the environment variables `NEBULA_PODS_ALWAYS_SHOW=1` (keep the widget visible when librepods is not running) and `NEBULA_PODS_CTL`/`NEBULA_PODS_STATUS`, so the shared config stays valid on Windows.
+New apps
+- **Number lab**: type a number in binary, octal, decimal or hexadecimal (or with 0x/0o/0b prefixes) and see it in every base, as 32-bit signed and unsigned values, with bits set, bit length and byte size. Do AND, OR, XOR, shift left and shift right on 32-bit values with a second number, put the result back in the number box, and turn any text into Unicode code points, decimal values, UTF-8 bytes and HTML entities. Copy either table, drop into the search with `number lab` or `number`, and it remembers your number, base, operation and text. Available on both Windows and Linux.
+- **Palette lab**: start from any hex color (`#2eb4ff`, `2eb4ff` or `#2bf`) or pick one from a color wheel, then choose Complementary, Analogous, Triadic, Tetradic, Split complementary or Monochromatic. See the scheme swatches, nine tints and shades from dark to light, a live preview with readable text, WCAG contrast on the dark background, and ready CSS variables. Click any swatch to copy its hex, copy the whole palette with contrast ratios, or copy the CSS. Type `palette lab` or `palette` in the search; it remembers your color and scheme. Available on both Windows and Linux.
+Website
+- **Playground**: two new interactive browser demos - Number lab with bases, 32-bit bitwise maths and character codes, and Palette lab with harmonies, tints, shades, preview and CSS - for **19 demos** in all. The tab strip and counts are updated.
+- **Homepage and pages**: a new 13.9 highlight section with both labs, updated Explore cards and browser-demo cards, and homepage, Apps, Features, Playground, Download, Linux and site generator copy now covering **89 apps and tools** and 19 Playground demos. The Linux page gains a 13.9 section about the config fix and new apps.
+- **Guide and search**: Number lab and Palette lab have guide entries and a new number and color labs chapter, All our apps tiles, search keywords, Windows icons and patch bundle files; site search, sitemap and all metadata are refreshed.
+Under the hood
+- Both labs keep pure Python helpers (base parsing and formatting, 32-bit wrapping, character code rows; hex/RGB/HSL conversion, harmonies, tints, contrast and CSS). The offscreen test suite now runs 24 checks, including pure logic, windows, copy buttons, saved state and the 89-app registry.
 13.8
 > Popup placement fixes plus Pods: AirPods battery, listening modes, adaptive noise, ear detection and lid state on the Linux bar and in the Pods app on Windows and Linux.
 Popups

@@ -23,12 +23,12 @@
 <meta name="twitter:description" content="Every version, the newest first.">
 <meta name="twitter:image" content="https://nebulataskbar.onyqos.com/preview-desktop.jpg">
 <meta name="twitter:image:alt" content="NebulaMapper Taskbar with the taskbar, desktop cards and apps">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nebulataskbar.onyqos.com/#website","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","description":"NebulaMapper Taskbar - a fast, private taskbar and 87 apps and tools for Windows and Linux.","inLanguage":"en"},{"@type":"SoftwareApplication","@id":"https://nebulataskbar.onyqos.com/#app","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","image":"https://nebulataskbar.onyqos.com/preview-desktop.jpg","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, Linux","description":"A fast, private taskbar and 87 useful apps and tools for Windows 10, 11 and Linux.","softwareVersion":"13.8","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://nebulataskbar.onyqos.com/#website","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","description":"NebulaMapper Taskbar - a fast, private taskbar and 89 apps and tools for Windows and Linux.","inLanguage":"en"},{"@type":"SoftwareApplication","@id":"https://nebulataskbar.onyqos.com/#app","name":"NebulaMapper Taskbar","url":"https://nebulataskbar.onyqos.com/","image":"https://nebulataskbar.onyqos.com/preview-desktop.jpg","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11, Linux","description":"A fast, private taskbar and 89 useful apps and tools for Windows 10, 11 and Linux.","softwareVersion":"13.9","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 <!-- /nebula:head -->
 <link rel="icon" href="site/icon.png">
 <link rel="preload" href="site/display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="site/ui.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site/style.css?v=47c6fd1262">
+<link rel="stylesheet" href="site/style.css?v=533110d234">
 </head>
 <body>
 <a class="skip" href="#main">Go to the text</a>
@@ -53,10 +53,11 @@
 <h1>What's new</h1>
 <p>Every version, the newest first.</p>
 
-<div class="changes-hero rise"><div><p class="eyebrow">Release notes</p><h2>Version 13.8, the newest</h2><p>Every release, newest first, with plain notes on what changed in the bar, the apps and this website. 11 changes in the newest version, 447 in 47 releases.</p><div class="go"><a class="main" href="download.html">Download the newest version</a><a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases">Releases on GitHub</a></div></div></div>
+<div class="changes-hero rise"><div><p class="eyebrow">Release notes</p><h2>Version 13.9, the newest</h2><p>Every release, newest first, with plain notes on what changed in the bar, the apps and this website. 8 changes in the newest version, 455 in 48 releases.</p><div class="go"><a class="main" href="download.html">Download the newest version</a><a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/releases">Releases on GitHub</a></div></div></div>
 <div class="guide versions"><nav aria-label="Versions">
 <p class="nav-title">Versions</p>
 <p class="seek" hidden><input type="search" placeholder="Find a change" aria-label="Find a change"><span role="status"></span></p>
+<a href="#v13.9">13.9</a>
 <a href="#v13.8">13.8</a>
 <a href="#v13.7">13.7</a>
 <a href="#v13.6">13.6</a>
@@ -105,7 +106,31 @@
 <a href="#v2.0">2.0</a>
 <a href="#v1.0">1.0</a>
 </nav><div class="versions-list">
-<details class="part change" id="v13.8" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.8</h2><span class="ver-badge">Newest</span><span class="ver-meta">11 changes</span></summary>
+<details class="part change" id="v13.9" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.9</h2><span class="ver-badge">Newest</span><span class="ver-meta">8 changes</span></summary>
+<div class="change-body">
+<p class="ver-lead">Fixes the Windows config.yaml widget error, adds Number lab and Palette lab on Windows and Linux, and brings both to the Playground with a refreshed website.</p>
+<h3>Windows config fix</h3>
+<ul>
+<li><strong>config.yaml validates again</strong>: the default <code>pods</code> widget used two optional keys that YASB does not recognise on Windows (<code>hide_when_disconnected</code> and <code>ctl_path</code>), which made YASB show &quot;Failed to validate widget(s) in config.yaml - invalid options&quot;. The default block now uses only YASB's accepted CustomWidget options, exactly like the working Screenshot widget. Updating replaces <code>config.yaml</code>, so PCs that installed 13.8 are repaired automatically.</li>
+<li><strong>Linux Pods switches</strong>: the live Linux widget still accepts <code>hide_when_disconnected</code> and <code>ctl_path</code> if you add them to your own Linux config, and now also reads the environment variables <code>NEBULA_PODS_ALWAYS_SHOW=1</code> (keep the widget visible when librepods is not running) and <code>NEBULA_PODS_CTL</code>/<code>NEBULA_PODS_STATUS</code>, so the shared config stays valid on Windows.</li>
+</ul>
+<h3>New apps</h3>
+<ul>
+<li><strong>Number lab</strong>: type a number in binary, octal, decimal or hexadecimal (or with 0x/0o/0b prefixes) and see it in every base, as 32-bit signed and unsigned values, with bits set, bit length and byte size. Do AND, OR, XOR, shift left and shift right on 32-bit values with a second number, put the result back in the number box, and turn any text into Unicode code points, decimal values, UTF-8 bytes and HTML entities. Copy either table, drop into the search with <code>number lab</code> or <code>number</code>, and it remembers your number, base, operation and text. Available on both Windows and Linux.</li>
+<li><strong>Palette lab</strong>: start from any hex color (<code>#2eb4ff</code>, <code>2eb4ff</code> or <code>#2bf</code>) or pick one from a color wheel, then choose Complementary, Analogous, Triadic, Tetradic, Split complementary or Monochromatic. See the scheme swatches, nine tints and shades from dark to light, a live preview with readable text, WCAG contrast on the dark background, and ready CSS variables. Click any swatch to copy its hex, copy the whole palette with contrast ratios, or copy the CSS. Type <code>palette lab</code> or <code>palette</code> in the search; it remembers your color and scheme. Available on both Windows and Linux.</li>
+</ul>
+<h3>Website</h3>
+<ul>
+<li><strong>Playground</strong>: two new interactive browser demos - Number lab with bases, 32-bit bitwise maths and character codes, and Palette lab with harmonies, tints, shades, preview and CSS - for <strong>19 demos</strong> in all. The tab strip and counts are updated.</li>
+<li><strong>Homepage and pages</strong>: a new 13.9 highlight section with both labs, updated Explore cards and browser-demo cards, and homepage, Apps, Features, Playground, Download, Linux and site generator copy now covering <strong>89 apps and tools</strong> and 19 Playground demos. The Linux page gains a 13.9 section about the config fix and new apps.</li>
+<li><strong>Guide and search</strong>: Number lab and Palette lab have guide entries and a new number and color labs chapter, All our apps tiles, search keywords, Windows icons and patch bundle files; site search, sitemap and all metadata are refreshed.</li>
+</ul>
+<h3>Under the hood</h3>
+<ul>
+<li>Both labs keep pure Python helpers (base parsing and formatting, 32-bit wrapping, character code rows; hex/RGB/HSL conversion, harmonies, tints, contrast and CSS). The offscreen test suite now runs 24 checks, including pure logic, windows, copy buttons, saved state and the 89-app registry.</li>
+</ul>
+</div></details>
+<details class="part change" id="v13.8" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.8</h2><span class="ver-meta">11 changes</span></summary>
 <div class="change-body">
 <p class="ver-lead">Popup placement fixes plus Pods: AirPods battery, listening modes, adaptive noise, ear detection and lid state on the Linux bar and in the Pods app on Windows and Linux.</p>
 <h3>Popups</h3>
@@ -156,7 +181,7 @@
 <li>GitHub Actions workflows and the publish keep-list now carry the Discord commit and star notifications, so releases, website updates and stars all post automatically.</li>
 </ul>
 </div></details>
-<details class="part change" id="v13.6" open><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.6</h2><span class="ver-meta">6 changes</span></summary>
+<details class="part change" id="v13.6"><summary><span class="ver-dot" aria-hidden="true"></span><h2>Version 13.6</h2><span class="ver-meta">6 changes</span></summary>
 <div class="change-body">
 <ul>
 <li>New app: Readability lab. Paste, open or drop any text and see words, characters, sentences, paragraphs, reading and speaking time, six readability scores (Flesch reading ease, Flesch-Kincaid grade, Gunning fog, SMOG, Coleman-Liau and Automated Readability), your most used words and your longest words. Copy the whole report, and it remembers what you wrote. Type readability lab or readability in the search. Available on both Windows and Linux.</li>
@@ -1123,7 +1148,8 @@
 <p>On Windows the bar runs on <a href="https://github.com/amnweb/yasb">YASB</a> by amnweb. Something wrong? <a href="https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues">Tell us on GitHub</a>.</p>
 </div></footer>
 <dialog class="viewer" aria-label="Picture"><img alt=""><div><button type="button" data-step="-1">Back</button><p aria-live="polite"></p><button type="button" data-step="1">Next</button><button type="button" data-step="0">Close</button></div></dialog>
-<script src="site/maintenance.js?v=47c6fd1262"></script>
-<script src="site/site.js?v=47c6fd1262"></script>
+<script src="site/maintenance.js?v=533110d234"></script>
+<script src="site/site.js?v=533110d234"></script>
 </body>
 </html>
+

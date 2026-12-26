@@ -37,6 +37,8 @@ GROUPS: tuple[tuple[str, tuple[tuple[str, str, str, str], ...]], ...] = (
         ("readability", "Readability lab", "Counts, reading time and readability scores", "\ue8c8"), ("contrast", "Contrast lab", "WCAG contrast checks for text and background colors", "\ue790"),
         ("morse", "Morse lab", "Text to Morse code and back, with timing", "\ue8d2"), ("cipher", "Cipher lab", "Caesar, ROT13, Atbash and Vigenere ciphers", "\ue72e"),
         ("pods", "Pods", "AirPods battery and listening modes through librepods", "\ue7f6"),
+        ("number", "Number lab", "Bases, 32-bit bits and character codes", "\ue8ef"),
+        ("palette", "Palette lab", "Harmonies, tints, shades and CSS from one color", "\ue790"),
     )),
 )  # fmt: skip
 

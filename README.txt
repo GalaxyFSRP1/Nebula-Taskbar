@@ -230,6 +230,20 @@ THE APPS (star menu, Start menu, or the shortcut)
                    set the control command, and it remembers both. On Linux the
                    bar also has a live Pods widget and popup. Type pods or
                    airpods in the search of the bar
+  Number lab       Types a number in binary, octal, decimal or hex and shows
+                   every base, the 32-bit signed and unsigned value, bits set,
+                   bit length and bytes. Does AND, OR, XOR and shifts with a
+                   second number, puts the result back, and turns text into
+                   Unicode, decimal, UTF-8 and HTML character codes. Copy
+                   either table, and your number, base, operation and text are
+                   kept. Type number lab or number in the search of the bar
+  Palette lab      Starts from a hex color and makes complementary, analogous,
+                   triadic, tetradic, split complementary or monochromatic
+                   harmonies, plus nine tints and shades, a live preview,
+                   contrast checks and CSS variables. Click a swatch to copy,
+                   copy the palette, pick from a color wheel, and it remembers
+                   your color and scheme. Type palette lab or palette in the
+                   search of the bar
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below
@@ -429,6 +443,23 @@ SEARCH
   Want the Start menu back on the Windows key? Open a terminal in this folder:
     .\Install.bat -WindowsKey start       (-WindowsKey search turns it on again)
 
+NUMBER AND PALETTE LABS
+  Number lab works with one number at a time: type it in binary, octal, decimal or hex
+  (0x, 0o and 0b prefixes and underscores are welcome) and it lists binary, octal,
+  decimal and hex, the 32-bit signed and unsigned values, how many bits are set, the bit
+  length and the byte size. With a second number in the same base it does AND, OR, XOR,
+  Shift left and Shift right on 32-bit values; Use result puts the answer into the number
+  box as decimal. The text box turns characters into Unicode code points, decimal values,
+  UTF-8 bytes and HTML entities. Copy either table and it remembers your number, base,
+  operation, second number and text. Type number lab or number in the search.
+  Palette lab starts from a hex color like #2eb4ff, 2eb4ff or #2bf, or pick one with the
+  color wheel. Pick Complementary, Analogous, Triadic, Tetradic, Split complementary or
+  Monochromatic to see the harmony, nine tints and shades from dark to light, a live
+  preview, WCAG contrast on the dark background and CSS variables. Click any swatch to
+  copy its hex, copy the palette with contrast ratios or copy the CSS. It remembers your
+  last color and scheme. Type palette lab or palette in the search. Both labs work on
+  Windows and Linux, and the website has browser versions in the Playground.
+
 PODS AND AIRPODS
   Pods shows your AirPods or AirPods Max battery and controls on the taskbar. It reads
   the status file and control tool of librepods, the daemon behind the Omarchy Omapods
@@ -441,8 +472,10 @@ PODS AND AIRPODS
   percentage. Left-click opens the popup, right-click cycles Off, Transparency, Adaptive
   and ANC (only the modes the device supports), the wheel steps the mode or changes the
   adaptive level while Adaptive is on, and middle-click refreshes the status file. The
-  widget hides while librepods is not running; set hide_when_disconnected: false in its
-  widget options to keep it visible. Run nebula bar pods to open the popup from a
+  widget hides while librepods is not running; start the bar with NEBULA_PODS_ALWAYS_SHOW=1
+  to keep it visible, or set hide_when_disconnected: false in a Linux-only copy of the
+  widget options (the default config.yaml stays valid for YASB on Windows). Run
+  nebula bar pods to open the popup from a
   terminal. In the popup, O, T, A and N choose a listening mode, C toggles conversational
   awareness, B toggles one-bud ANC, E cycles ear detection, R refreshes, Left and Right
   change the adaptive level and Escape closes it.

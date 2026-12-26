@@ -1754,4 +1754,285 @@
       ciDraw();
     }
   }
+
+  // ---- Number lab
+  const nbEntry = one("#nb-entry");
+  if (nbEntry) {
+    const nbBase = one("#nb-base"), nbOther = one("#nb-other"), nbOp = one("#nb-op"), nbOut = one("#nb-out"), nbBits = one("#nb-bits"), nbText = one("#nb-text"), nbCodes = one("#nb-codes"), nbSaid = one("#nb-said");
+    const digits = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const MASK = 0xFFFFFFFFn, SIGN = 0x80000000n, FULL = 0x100000000n;
+    const parseBig = (text, base) => {
+      let raw = String(text || "").trim().replace(/[_\s]/g, "");
+      if (!raw) throw new Error("Type a number to convert.");
+      let sign = 1n;
+      if (raw[0] === "+" || raw[0] === "-") { if (raw[0] === "-") sign = -1n; raw = raw.slice(1); }
+      if (!raw || raw[0] === "+" || raw[0] === "-") throw new Error("Type digits after the sign.");
+      const prefix = { 2: "0b", 8: "0o", 16: "0x" }[base];
+      if (prefix && raw.toLowerCase().startsWith(prefix)) raw = raw.slice(2);
+      if (base === 16 && raw.length > 1 && raw.toLowerCase().endsWith("h")) raw = raw.slice(0, -1);
+      if (!raw) throw new Error(`Type digits for a base-${base} number.`);
+      let value = 0n;
+      for (const ch of raw.toUpperCase()) {
+        const digit = digits.indexOf(ch);
+        if (digit < 0 || digit >= base) throw new Error(`"${String(text).trim()}" is not a valid base-${base} number.`);
+        value = value * BigInt(base) + BigInt(digit);
+      }
+      return sign * value;
+    };
+    const formatBig = (value, base) => {
+      let left = BigInt(value);
+      if (left === 0n) return "0";
+      let sign = "";
+      if (left < 0n) { sign = "-"; left = -left; }
+      const step = BigInt(base);
+      let out = "";
+      while (left > 0n) { out = digits[Number(left % step)] + out; left /= step; }
+      return sign + out;
+    };
+    const unsigned32 = (value) => { const masked = BigInt(value) & MASK; return masked < 0n ? masked + FULL : masked; };
+    const signed32 = (value) => { const u = unsigned32(value); return u >= SIGN ? u - FULL : u; };
+    const bitwiseBig = (a, b, op) => {
+      const left = unsigned32(a);
+      if (op === "Shift left" || op === "Shift right") {
+        const count = Number(b);
+        if (!Number.isInteger(count) || count < 0 || count > 31) throw new Error("Use a shift count from 0 to 31.");
+        return op === "Shift left" ? unsigned32(left << BigInt(count)) : left >> BigInt(count);
+      }
+      const right = unsigned32(b);
+      if (op === "AND") return left & right;
+      if (op === "OR") return left | right;
+      if (op === "XOR") return left ^ right;
+      throw new Error("Pick AND, OR, XOR, Shift left or Shift right.");
+    };
+    const safeChar = (ch) => ch === "\n" ? "\\n" : ch === "\r" ? "\\r" : ch === "\t" ? "\\t" : ch === " " ? "space" : (/\p{C}/u.test(ch) ? `U+${ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}` : ch);
+    const codesReport = (text) => {
+      if (!text) return "";
+      const chars = [...text].slice(0, 200);
+      const lines = ["Char   Code     Dec     UTF-8            HTML", "-".repeat(52)];
+      for (const ch of chars) {
+        const cp = ch.codePointAt(0);
+        const bytes = [...new TextEncoder().encode(ch)].map((b) => b.toString(16).toUpperCase().padStart(2, "0")).join(" ");
+        const shown = safeChar(ch).padEnd(6);
+        lines.push(`${shown} ${("U+" + cp.toString(16).toUpperCase().padStart(4, "0")).padEnd(8)} ${String(cp).padStart(7)}  ${bytes.padEnd(16)} &#x${cp.toString(16).toUpperCase()};`);
+      }
+      if ([...text].length > 200) lines.push(`... and ${[...text].length - 200} more characters (showing the first 200).`);
+      return lines.join("\n");
+    };
+    let nbCurrent = "";
+    let nbCodeText = "";
+    const draw = () => {
+      const base = Number(nbBase.value);
+      nbOut.classList.remove("bad"); nbBits.classList.remove("bad"); nbSaid.classList.remove("bad");
+      nbCodeText = codesReport(nbText.value);
+      nbCodes.textContent = nbCodeText;
+      if (!nbEntry.value.trim()) {
+        nbOut.textContent = ""; nbBits.textContent = ""; nbCurrent = ""; nbSaid.textContent = "Type a number to convert. Nothing leaves this tab.";
+        return;
+      }
+      try {
+        const value = parseBig(nbEntry.value, base);
+        const u = unsigned32(value), s = signed32(value);
+        const used = value >= -0x80000000n && value <= MASK ? u : (value < 0n ? -value : value);
+        const bits = Math.max(1, used.toString(2).length);
+        const ones = used.toString(2).split("").filter((c) => c === "1").length;
+        const bytes = Math.max(1, Math.ceil(bits / 8));
+        nbCurrent = [
+          `Binary    ${formatBig(value, 2)}`,
+          `Octal     ${formatBig(value, 8)}`,
+          `Decimal   ${formatBig(value, 10)}`,
+          `Hex       ${formatBig(value, 16)}`,
+          "",
+          `32-bit unsigned  ${u}`,
+          `32-bit signed    ${s}`,
+          `Bits set         ${ones} of ${bits}  ·  ${bytes} byte${bytes === 1 ? "" : "s"}`,
+        ].join("\n");
+        nbOut.textContent = nbCurrent;
+        const otherRaw = nbOther.value.trim();
+        if (!otherRaw) { nbBits.textContent = "Type a second number"; }
+        else {
+          const result = bitwiseBig(value, parseBig(otherRaw, base), nbOp.value);
+          const signed = signed32(result);
+          nbBits.textContent = `${result}  (0x${result.toString(16).toUpperCase()})${signed !== result ? `  signed ${signed}` : ""}`;
+        }
+        nbSaid.textContent = `Base ${base}: ${formatBig(value, 10)} in decimal. Nothing leaves this tab.`;
+      } catch (error) {
+        nbCurrent = ""; nbOut.textContent = ""; nbBits.textContent = "";
+        nbOut.classList.add("bad");
+        nbSaid.classList.add("bad");
+        nbSaid.textContent = error.message;
+      }
+    };
+    nbEntry.addEventListener("input", draw);
+    nbOther.addEventListener("input", draw);
+    nbBase.addEventListener("change", draw);
+    nbOp.addEventListener("change", draw);
+    nbText.addEventListener("input", draw);
+    one("#nb-sample").addEventListener("click", () => {
+      nbEntry.value = "172"; nbBase.value = "10"; nbOther.value = "12"; nbOp.value = "AND"; nbText.value = "Hi \u03bb \u{1F30C}";
+      draw(); nbSaid.textContent = "Filled in a sample number and text.";
+    });
+    one("#nb-use").addEventListener("click", () => {
+      try {
+        const value = parseBig(nbEntry.value, Number(nbBase.value));
+        const other = parseBig(nbOther.value, Number(nbBase.value));
+        const result = bitwiseBig(value, other, nbOp.value);
+        nbBase.value = "10"; nbEntry.value = result.toString(); draw();
+      } catch (error) { nbSaid.classList.add("bad"); nbSaid.textContent = error.message; }
+    });
+    one("#nb-copy").addEventListener("click", async () => {
+      if (!nbCurrent) { nbSaid.textContent = "There is nothing to copy yet."; nbSaid.classList.add("bad"); return; }
+      const ok = await copy(nbCurrent);
+      nbSaid.classList.toggle("bad", !ok);
+      nbSaid.textContent = ok ? "Copied the number results." : "Could not copy. Select the results and copy them by hand.";
+    });
+    one("#nb-copy-codes").addEventListener("click", async () => {
+      if (!nbCodeText) { nbSaid.textContent = "There are no character codes to copy yet."; nbSaid.classList.add("bad"); return; }
+      const ok = await copy(nbCodeText);
+      nbSaid.classList.toggle("bad", !ok);
+      nbSaid.textContent = ok ? "Copied the character codes." : "Could not copy. Select the codes and copy them by hand.";
+    });
+    draw();
+  }
+
+  // ---- Palette lab
+  const plHex = one("#pl-hex");
+  if (plHex) {
+    const plColor = one("#pl-color"), plScheme = one("#pl-scheme"), plPreview = one("#pl-preview"), plSwatches = one("#pl-swatches"), plTints = one("#pl-tints"), plCss = one("#pl-css"), plSaid = one("#pl-said");
+    const HEX = /^[0-9a-f]+$/;
+    const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+    const normHex = (text) => {
+      let raw = String(text || "").trim().toLowerCase();
+      if (raw.startsWith("#")) raw = raw.slice(1);
+      if (raw.length === 3 && HEX.test(raw)) raw = [...raw].map((c) => c + c).join("");
+      if (raw.length !== 6 || !HEX.test(raw)) throw new Error("Type a hex color like #2eb4ff or #2bf.");
+      return `#${raw}`;
+    };
+    const hexRgb = (color) => { const text = normHex(color); return [parseInt(text.slice(1, 3), 16), parseInt(text.slice(3, 5), 16), parseInt(text.slice(5, 7), 16)]; };
+    const rgbHex = (rgb) => `#${rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("")}`;
+    const rgbHsl = (rgb) => {
+      const [r, g, b] = rgb.map((v) => v / 255);
+      const hi = Math.max(r, g, b), lo = Math.min(r, g, b), l = (hi + lo) / 2, d = hi - lo;
+      if (d === 0) return [0, 0, l];
+      const denom = 1 - Math.abs(2 * l - 1), s = denom === 0 ? 0 : d / denom;
+      let h = hi === r ? ((g - b) / d) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      return [((h * 60) % 360 + 360) % 360, s, l];
+    };
+    const hslRgb = (h, s, l) => {
+      h = (((h % 360) + 360) % 360) / 360; s = clamp(s); l = clamp(l);
+      if (s === 0) { const v = Math.round(l * 255); return [v, v, v]; }
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+      const part = (t) => {
+        t = ((t % 1) + 1) % 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      return [part(h + 1 / 3), part(h), part(h - 1 / 3)].map((v) => Math.round(v * 255));
+    };
+    const fromHsl = (h, s, l) => rgbHex(hslRgb(h, s, l));
+    const mix = (a, b, amount) => {
+      const x = hexRgb(a), y = hexRgb(b), t = clamp(amount);
+      return rgbHex(x.map((v, i) => v + (y[i] - v) * t));
+    };
+    const lum = (color) => {
+      const parts = hexRgb(color).map((v) => v / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2];
+    };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const textOn = (color) => (ratio(color, "#ffffff") >= ratio(color, "#07102a") ? "#ffffff" : "#07102a");
+    const SCHEME_NAMES = ["Complementary", "Analogous", "Triadic", "Tetradic", "Split complementary", "Monochromatic"];
+    const scheme = (color, kind) => {
+      const base = normHex(color);
+      const wanted = String(kind || "").trim().toLowerCase();
+      const found = SCHEME_NAMES.find((name) => name.toLowerCase() === wanted);
+      if (!found) throw new Error("Pick a color scheme.");
+      const [h, s, l] = rgbHsl(hexRgb(base));
+      const turn = (deg, dl = 0, ds = 0) => fromHsl((h + deg + 360) % 360, clamp(s + ds), clamp(l + dl, 0.04, 0.96));
+      if (found === "Complementary") {
+        const opposite = turn(180);
+        return [base, opposite, mix(base, "#ffffff", 0.25), mix(opposite, "#ffffff", 0.25), mix(base, "#000000", 0.25)];
+      }
+      if (found === "Analogous") return [-30, -15, 0, 15, 30].map((d) => turn(d));
+      if (found === "Triadic") return [0, 120, 240].map((d) => turn(d));
+      if (found === "Tetradic") return [0, 90, 180, 270].map((d) => turn(d));
+      if (found === "Split complementary") return [0, 150, 210].map((d) => turn(d));
+      return [-0.30, -0.15, 0, 0.15, 0.30].map((d) => fromHsl(h, s, clamp(l + d, 0.04, 0.96)));
+    };
+    const shadesOf = (color) => {
+      const base = normHex(color);
+      return [...[0.8, 0.6, 0.4, 0.2].map((k) => mix(base, "#000000", k)), base, ...[0.2, 0.4, 0.6, 0.8].map((k) => mix(base, "#ffffff", k))];
+    };
+    const cssFor = (colors, name) => {
+      const lines = [`/* ${name} */`, ":root {"];
+      colors.slice(0, 8).forEach((c, i) => lines.push(`  --palette-${i + 1}: ${c};`));
+      ["--a", "--b", "--c"].forEach((v, i) => { if (i < colors.length) lines.push(`  ${v}: ${colors[i]};`); });
+      lines.push("}");
+      colors.slice(0, 8).forEach((c, i) => lines.push(`.on-palette-${i + 1} { color: ${textOn(c)}; }`));
+      return lines.join("\n");
+    };
+    let plColors = [], plCurrent = "", plCssText = "";
+    const swatchButton = (color, small = false) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = small ? "pl-swatch small" : "pl-swatch";
+      button.textContent = color.toUpperCase();
+      button.title = `Click to copy ${color.toUpperCase()}`;
+      button.style.backgroundColor = color;
+      button.style.color = textOn(color);
+      button.addEventListener("click", async () => {
+        const ok = await copy(color.toUpperCase());
+        plSaid.classList.toggle("bad", !ok);
+        plSaid.textContent = ok ? `Copied ${color.toUpperCase()}.` : `Select and copy ${color.toUpperCase()} by hand.`;
+      });
+      return button;
+    };
+    const draw = () => {
+      plSaid.classList.remove("bad");
+      plSwatches.replaceChildren(); plTints.replaceChildren();
+      let base;
+      try { base = normHex(plHex.value); } catch (error) {
+        plColors = []; plCurrent = ""; plCssText = ""; plCss.textContent = "";
+        plPreview.removeAttribute("style"); plPreview.style.background = "var(--card)"; plPreview.style.color = "var(--text)";
+        plSaid.classList.add("bad"); plSaid.textContent = error.message; return;
+      }
+      plPreview.style.background = base;
+      plPreview.style.color = textOn(base);
+      let colors;
+      try { colors = scheme(base, plScheme.value); } catch (error) { plSaid.classList.add("bad"); plSaid.textContent = error.message; return; }
+      plColors = colors; plCurrent = base;
+      colors.forEach((color) => plSwatches.append(swatchButton(color)));
+      shadesOf(base).forEach((color) => plTints.append(swatchButton(color, true)));
+      plCssText = cssFor(colors, `${plScheme.value} from ${base.toUpperCase()}`);
+      plCss.textContent = plCssText;
+      plSaid.textContent = `${plScheme.value} · ${colors.length} colors. Base contrast on #04060f is ${ratio(base, "#04060f").toFixed(2)}:1. Click a swatch to copy it.`;
+    };
+    const syncColor = (color) => {
+      plHex.value = color; plColor.value = color; draw();
+    };
+    plHex.addEventListener("input", () => {
+      try { const c = normHex(plHex.value); plColor.value = c; } catch { /* keep the picker */ }
+      draw();
+    });
+    plColor.addEventListener("input", () => syncColor(plColor.value));
+    plScheme.addEventListener("change", draw);
+    one("#pl-random").addEventListener("click", () => {
+      const color = `#${Math.floor(Math.random() * 0x1000000).toString(16).padStart(6, "0")}`;
+      syncColor(color); plSaid.textContent = `New base color ${color.toUpperCase()}.`;
+    });
+    one("#pl-copy").addEventListener("click", async () => {
+      if (!plColors.length) { plSaid.textContent = "Fix the base color first."; plSaid.classList.add("bad"); return; }
+      const text = [`${plScheme.value} from ${plCurrent.toUpperCase()}`, ...plColors.map((c) => `${c.toUpperCase()}  contrast on #04060f ${ratio(c, "#04060f").toFixed(2)}:1`)].join("\n");
+      const ok = await copy(text);
+      plSaid.classList.toggle("bad", !ok);
+      plSaid.textContent = ok ? `Copied ${plColors.length} colors.` : "Could not copy. Select the colors and copy them by hand.";
+    });
+    one("#pl-copy-css").addEventListener("click", async () => {
+      if (!plCssText) { plSaid.textContent = "Fix the base color first."; plSaid.classList.add("bad"); return; }
+      const ok = await copy(plCssText);
+      plSaid.classList.toggle("bad", !ok);
+      plSaid.textContent = ok ? "Copied the CSS variables." : "Could not copy. Select the CSS and copy it by hand.";
+    });
+    draw();
+  }
 })();

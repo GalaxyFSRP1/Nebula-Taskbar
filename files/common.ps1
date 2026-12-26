@@ -113,6 +113,7 @@ $AppsList  = [ordered]@{
     'Nebula Cron Lab' = 'cron'; 'Nebula Subnet Lab' = 'subnet'
     'Nebula Readability Lab' = 'readability'; 'Nebula Contrast Lab' = 'contrast'
     'Nebula Morse Lab' = 'morse'; 'Nebula Cipher Lab' = 'cipher'; 'Nebula Pods' = 'pods'
+    'Nebula Number Lab' = 'number'; 'Nebula Palette Lab' = 'palette'
     'Nebula To-do' = 'todo'; 'Nebula Weather' = 'weather'; 'Nebula News' = 'news'
 }
 

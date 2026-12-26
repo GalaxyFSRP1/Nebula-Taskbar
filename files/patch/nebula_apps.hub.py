@@ -65,6 +65,8 @@ WINDOWS = {
     "morse": ("morse", "MorseLab"),
     "cipher": ("cipher", "CipherLab"),
     "pods": ("pods", "Pods"),
+    "number": ("number", "NumberLab"),
+    "palette": ("palette", "PaletteLab"),
     "music": ("music", "Music"),
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),

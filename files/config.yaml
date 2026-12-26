@@ -651,8 +651,6 @@ widgets:
       exec_options: { run_once: true }
       tooltip: true
       tooltip_label: "AirPods battery and listening modes (librepods)"
-      hide_when_disconnected: true     # only shows on the bar while AirPods are connected (or battery is known)
-      ctl_path: ""                     # optional path or command for librepods-ctl, e.g. "wsl librepods-ctl"
       callbacks:
         on_left: "exec explorer.exe nebula:pods"
         on_middle: "exec explorer.exe nebula:pods"
