@@ -73,6 +73,7 @@ WINDOWS = {
     "chance": ("chance", "ChanceLab"),
     "samplelab": ("samplelab", "SampleLab"),
     "visionlab": ("visionlab", "VisionLab"),
+    "tablelab": ("tablelab", "TableLab"),
     "music": ("music", "Music"),
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),

@@ -1,3 +1,28 @@
+13.15
+> Table lab joins the taskbar apps for CSV and TSV tables, Sample lab and Vision lab get more formats and strength controls, Picture lab becomes the 26th Playground demo, and the website moves to permanent clean addresses with every old redirect fixed.
+
+New app
+- **Table lab** (`tablelab`): paste or open CSV, TSV and text tables. Commas, tabs, semicolons and pipes are detected automatically, and First row is headers can be switched off. Sort by any column in A to Z or Z to A order, with numbers sorted as numbers so 2 comes before 10; Keep only narrows rows to those containing every word you type. Column totals show filled and unique counts and, for number columns, sum, average, minimum and maximum. Copy CSV copies the visible rows, Save CSV writes them to a file, Use sample loads a small sales table, and your last table, sort, order and header choice are remembered. Works on Windows and Linux with a new gradient-tile icon, Ctrl+Alt+Shift+9, Start menu shortcut, bar search and All our apps entry.
+
+App updates
+- **Sample lab** gains three output formats - **TSV**, a **Markdown table** and **JSON Lines** (one JSON object per line) - for seven formats in total. Copy and Save file work with all of them, and Save uses the right extension: csv, json, txt, sql, tsv, md or jsonl.
+- **Vision lab** gains **Full, Moderate (75%) and Mild (50%)** color blindness strength so every version can blend part of the way to the simulated color, plus a **Pick color** button that opens the system color picker. The chosen strength is remembered with the last color, and the browser Playground demo has the same strength choices.
+
+Website and Playground
+- **Picture lab demo**: the 26th Playground demo resizes, turns and converts any picture you choose or drop - width, height, keep shape, quarter turns, PNG, JPG or WebP with a quality slider, preview on canvas and a Download copy button - all inside the browser tab with no upload.
+- **Proper redirects**: `https://nebulataskbar.onyqos.com/docs` and every other page now use a permanent clean address. `.html` addresses, trailing slashes, `index.html` and aliases such as `/changelog` redirect with **301** to the clean address on the main site, and old subdomain paths now redirect straight to clean main addresses in one hop instead of going through `.html` paths. `www.nebulataskbar.onyqos.com` redirects to the main domain. Links in the page are rewritten to clean addresses on Cloudflare by `site.js`, the current page is marked in the header and footer, and old bookmarks keep working.
+- **Counts refreshed**: 96 apps and tools, 26 Playground demos, 80 text tools, 84 themes and a 35-chapter guide across the home, features, apps, playground, tools, themes, docs, download, Linux, Pods and 404 pages.
+
+Guide
+- Added a TABLE LAB chapter between VISION LAB and PODS AND AIRPODS, plus an entry in THE APPS.
+- Expanded SAMPLE LAB with TSV, Markdown table and JSON Lines, and VISION LAB with Pick color and the Full, Moderate and Mild strength choices.
+
+Under the hood
+- New `nebula_apps/tablelab.py` with pure helpers (`detect_sep`, `parse_table`, `number_or_none`, `sort_key`, `sort_table`, `filter_rows`, `column_stats`, `format_number`, `stats_text`, `render_table`, `to_csv`) and byte-identical mirrors in the Windows patch bundle.
+- Updated `nebula_apps/samplelab.py`, `visionlab.py`, `allapps.py`, `hub.py` and `core/utils/nebula_search.py`, plus `start.py`, `files/common.ps1` and `files/shortcuts.txt`.
+- `_worker.js` canonicalises main-site addresses, redirects legacy aliases and www, and sends subdomain page paths directly to clean main addresses.
+- Offscreen tests extended with Table lab pure and window checks, new Sample lab formats, Vision lab strength and saved state, and the 96-app registry; icon `app-tablelab.ico` generated.
+
 13.14
 > Two new apps arrive on Windows and Linux - Sample lab for fake test data and Vision lab for color blindness previews - while Vision lab joins the Playground, Text tools grows to 80, themes grow to 84 and the Windows bar adds a maximized-window switch.
 

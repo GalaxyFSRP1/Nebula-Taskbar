@@ -274,15 +274,21 @@ THE APPS (star menu, Start menu, or the shortcut)
                    settings and last 40 results. Type chance lab, dice or coin
                    in the search
   Sample lab       Fake people, companies, products and places for tests and
-                   mockups, as CSV, JSON, readable lines or SQL inserts. Pick 1
-                   to 200 rows and an optional seed so the same data comes back.
-                   Copy it or save it as a file. Type sample lab, fake data or
-                   mock in the search
+                   mockups, as CSV, JSON, readable lines, SQL inserts, TSV, a
+                   Markdown table or JSON Lines. Pick 1 to 200 rows and an
+                   optional seed so the same data comes back. Copy it or save
+                   it as a file. Type sample lab, fake data or mock in the search
   Vision lab       See any color through color blindness: protanopia,
                    deuteranopia, tritanopia and achromatopsia, with white and
-                   dark text contrast on every version. Copy the original or
-                   all five colors. Type vision lab, color blind or contrast in
-                   the search
+                   dark text contrast on every version. Pick a color or roll a
+                   random one, choose Full, Moderate or Mild strength, and copy
+                   the original or all five colors. Type vision lab, color
+                   blind or contrast in the search
+  Table lab        Open or paste CSV and TSV tables, sort by any column, keep
+                   only the rows that match words, and see filled, unique, sum,
+                   average, minimum and maximum for every column. Copy or save
+                   the rows you see as CSV. Type table lab, csv or tsv in the
+                   search
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below
@@ -565,28 +571,45 @@ FULL SCREEN AND THE BAR
 SAMPLE LAB
   Sample lab makes test data that stays on your PC. Pick People, Companies,
   Products or Places, how many rows (1 to 200) and the format: CSV, JSON,
-  readable lines or SQL INSERT statements. People get names, work email,
+  readable lines, SQL INSERT statements, TSV, a Markdown table or one JSON
+  object per line (JSON Lines). People get names, work email,
   phone, company, city, country and birth date; companies get industry, email,
   phone, city, country, employees and founded year; products get a name, SKU,
   category, price, stock and rating; places get a name, kind, street, city,
   country, postcode and coordinates. Leave Seed empty for fresh data every
   time, or type a word or number so Make new repeats the exact same rows.
   Copy puts everything on the clipboard and Save file writes it where you
-  pick. It remembers your choices and last data, and works on Windows and
-  Linux. Type sample lab, fake data or mock in the search, or use
-  Ctrl+Alt+Shift+7.
+  pick, with the right extension for the format. It remembers your choices and
+  last data, and works on Windows and Linux. Type sample lab, fake data or mock
+  in the search, or use Ctrl+Alt+Shift+7.
 
 VISION LAB
   Vision lab shows how a color looks with four kinds of color blindness:
   protanopia, deuteranopia, tritanopia and achromatopsia. Type a hex color
   like #2eb4ff or 2bf; every row updates as you type, with the original first
   and a swatch, hex code and white and dark text contrast for each version.
-  Random color tries a new one, Copy original copies what you typed and Copy
-  all copies the original plus all four simulated colors. Invalid colors show
-  a clear message instead of guessing. It remembers your last color, works on
-  Windows and Linux, and nothing leaves your PC. Type vision lab, color blind
-  or accessibility in the search, or use Ctrl+Alt+Shift+8. The website has a
-  browser version in the Playground.
+  Pick color opens a color picker, Random color tries a new one, and Strength
+  switches between Full, Moderate (75%) and Mild (50%) so you can see how the
+  same color shifts part of the way. Copy original copies what you typed and
+  Copy all copies the original plus all four simulated colors. Invalid colors
+  show a clear message instead of guessing. It remembers your last color and
+  strength, works on Windows and Linux, and nothing leaves your PC. Type vision
+  lab, color blind or accessibility in the search, or use Ctrl+Alt+Shift+8. The
+  website has a browser version in the Playground with the same strength
+  choices.
+
+TABLE LAB
+  Table lab opens or takes pasted CSV and TSV tables. Commas, tabs, semicolons
+  and pipes are detected by themselves, and First row is headers is on by
+  default. Open file reads CSV, TSV or text files; Use sample puts a small
+  sales table in the box. Sort by any column in A to Z or Z to A order, with
+  numbers sorted as numbers so 2 comes before 10, and Keep only narrows the
+  rows to those that contain every word you type. Column totals show how many
+  cells are filled, how many are unique, and for number columns the sum,
+  average, minimum and maximum. Copy CSV copies the rows you see, Save CSV
+  writes them to a file, and it remembers your last table and settings. It
+  works on Windows and Linux, and nothing leaves your PC. Type table lab, csv
+  or tsv in the search, or use Ctrl+Alt+Shift+9.
 
 PODS AND AIRPODS
   Pods shows your AirPods or AirPods Max battery and controls on the taskbar. It reads

@@ -29,6 +29,34 @@
     }
   }
 
+  // ---- clean addresses on Cloudflare: /docs and /apps, never /docs.html
+  const siteHost = location.hostname.toLowerCase();
+  const onMain = siteHost === "nebulataskbar.onyqos.com" || siteHost === "www.nebulataskbar.onyqos.com";
+  if (onMain || subdomain) {
+    every("a[href]").forEach((link) => {
+      const raw = link.getAttribute("href") || "";
+      const found = /^(?:\.\/|\/)?(index|[a-z0-9-]+)\.html(#[^?]*)?$/i.exec(raw);
+      if (!found) return;
+      let name = found[1].toLowerCase();
+      const hash = found[2] || "";
+      if (name === "index") name = "";
+      if (subdomain) {
+        if (name === subdomain[1]) link.href = hash || "#";
+        else link.href = (name ? `https://nebulataskbar.onyqos.com/${name}` : "https://nebulataskbar.onyqos.com/") + hash;
+      } else {
+        link.href = (name ? `/${name}` : "/") + hash;
+      }
+    });
+    if (onMain) {
+      const current = (location.pathname.replace(/\/+$/, "").replace(/\.html$/i, "").replace(/^\//, "") || "index").toLowerCase();
+      every("header .top a, footer .foot a").forEach((link) => {
+        if (!link.href || !link.href.startsWith(location.origin)) return;
+        const page = new URL(link.href).pathname.replace(/\.html$/i, "").replace(/\/+$/, "").replace(/^\//, "") || "index";
+        if (page === current) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+      });
+    }
+  }
+
   // ---- colors
   const themes = every(".themes button");
   const wells = every(".wells input");

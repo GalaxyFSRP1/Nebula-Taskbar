@@ -4,12 +4,14 @@ import random
 from typing import Any
 
 from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLineEdit, QVBoxLayout
+from PyQt6.QtGui import QColor
+from PyQt6.QtWidgets import QApplication, QColorDialog, QFrame, QHBoxLayout, QLineEdit, QVBoxLayout
 
 from nebula_apps.look import Combo, NebulaWindow, art, button, label, read_json, toast, write_json
 
 DATA = "visionlab.json"
 KINDS = ("Protanopia", "Deuteranopia", "Tritanopia", "Achromatopsia")
+STRENGTHS = (("Full", 1.0), ("Moderate", 0.75), ("Mild", 0.5))
 MATRICES: dict[str, tuple[tuple[float, float, float], ...]] = {
     "Protanopia": ((0.56667, 0.43333, 0.0), (0.55833, 0.44167, 0.0), (0.0, 0.24167, 0.75833)),
     "Deuteranopia": ((0.625, 0.375, 0.0), (0.7, 0.3, 0.0), (0.0, 0.3, 0.7)),
@@ -41,18 +43,26 @@ def rgb_to_hex(rgb: tuple[float, float, float] | list[float]) -> str:
     return "#" + "".join(f"{max(0, min(255, int(round(value)))):02x}" for value in rgb)
 
 
-def simulate(color: str, kind: str) -> str:
-    """Approximates how a color looks with one kind of color blindness."""
+def simulate(color: str, kind: str, strength: float = 1.0) -> str:
+    """Approximates how a color looks with one kind of color blindness. 1.0 is full, 0.5 is mild."""
     if kind not in KINDS:
         raise ValueError(f"Choose one of: {', '.join(KINDS)}.")
+    if not isinstance(strength, (int, float)) or isinstance(strength, bool) or not 0.0 <= float(strength) <= 1.0:
+        raise ValueError("Choose a strength between 0 and 1.")
+    strength = float(strength)
     red, green, blue = hex_to_rgb(color)
     matrix = MATRICES[kind]
-    return rgb_to_hex([matrix[0][0] * red + matrix[0][1] * green + matrix[0][2] * blue, matrix[1][0] * red + matrix[1][1] * green + matrix[1][2] * blue, matrix[2][0] * red + matrix[2][1] * green + matrix[2][2] * blue])
+    original = (red, green, blue)
+    made = []
+    for row in range(3):
+        full = matrix[row][0] * red + matrix[row][1] * green + matrix[row][2] * blue
+        made.append(original[row] + (full - original[row]) * strength)
+    return rgb_to_hex(made)
 
 
-def simulate_all(color: str) -> dict[str, str]:
+def simulate_all(color: str, strength: float = 1.0) -> dict[str, str]:
     clean = normalize_hex(color)
-    return {"Original": clean, **{kind: simulate(clean, kind) for kind in KINDS}}
+    return {"Original": clean, **{kind: simulate(clean, kind, strength) for kind in KINDS}}
 
 
 def _channel(value: int) -> float:
@@ -85,7 +95,7 @@ class VisionLab(NebulaWindow):
     app_name, app_code = "Vision lab", "\ue7b3"
 
     def __init__(self, _: str = ""):
-        super().__init__("Vision lab", (920, 680), (680, 520))
+        super().__init__("Vision lab", (1060, 680), (760, 520))
         saved = read_json(art(DATA), {})
         if not isinstance(saved, dict):
             saved = {}
@@ -111,6 +121,14 @@ class VisionLab(NebulaWindow):
         self.color.setMinimumHeight(36)
         color_row.addWidget(self.color)
         color_row.addWidget(button("Random color", self._random, "", "Try a random hex color"))
+        color_row.addWidget(button("Pick color", self._pick, "", "Pick a color from the color picker"))
+        color_row.addWidget(label("Strength", "dim"))
+        self.strength = Combo()
+        self.strength.setAccessibleName("Color blindness strength")
+        for name, value in STRENGTHS:
+            self.strength.addItem(name, value)
+        self.strength.setMinimumWidth(110)
+        color_row.addWidget(self.strength)
         color_row.addWidget(button("Copy original", self._copy_original, "", "Copy the color you typed"))
         color_row.addWidget(button("Copy all", self._copy_all, "", "Copy the color and every simulated version"))
         color_row.addStretch(1)
@@ -155,12 +173,19 @@ class VisionLab(NebulaWindow):
                 self.color.setText(normalize_hex(stored))
             except ValueError:
                 pass
+        strength = saved.get("strength")
+        if isinstance(strength, (int, float)) and not isinstance(strength, bool):
+            for index, (_, value) in enumerate(STRENGTHS):
+                if abs(float(value) - float(strength)) < 0.01:
+                    self.strength.setCurrentIndex(index)
+                    break
         self.color.textChanged.connect(self._refresh)
+        self.strength.currentIndexChanged.connect(self._refresh)
         self._refresh()
 
     def _refresh(self, _: Any = None) -> None:
         try:
-            colors = simulate_all(self.color.text())
+            colors = simulate_all(self.color.text(), float(self.strength.currentData() or 1.0))
         except ValueError as error:
             self.said.setText(str(error))
             self.said.setStyleSheet("color: #ff8a9a;")
@@ -178,6 +203,12 @@ class VisionLab(NebulaWindow):
 
     def _random(self) -> None:
         self.color.setText(f"#{random.SystemRandom().randrange(0x1000000):06x}")
+
+    def _pick(self) -> None:
+        start = QColor(self.original or "#2eb4ff")
+        chosen = QColorDialog.getColor(start, self, "Pick a color")
+        if chosen.isValid():
+            self.color.setText(chosen.name())
 
     def _copy_original(self) -> None:
         if not self.original:
@@ -200,7 +231,7 @@ class VisionLab(NebulaWindow):
 
     def _remember(self) -> None:
         if self.original:
-            write_json(art(DATA), {"color": self.original})
+            write_json(art(DATA), {"color": self.original, "strength": float(self.strength.currentData() or 1.0)})
 
     def closeEvent(self, a0: Any) -> None:
         self.wait.stop()

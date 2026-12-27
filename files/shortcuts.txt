@@ -86,6 +86,7 @@ ctrl+alt+shift+comma = nebula:contacts   # Contacts
 # ctrl+alt+shift+6 = nebula:chance   # Chance lab
 # ctrl+alt+shift+7 = nebula:samplelab   # Sample lab
 # ctrl+alt+shift+8 = nebula:visionlab   # Vision lab
+# ctrl+alt+shift+9 = nebula:tablelab   # Table lab
 # ctrl+alt+c = nebula:colors   # Colors
 # ctrl+alt+shift+1 = nebula:do layout 1   # Windows: halves
 # ctrl+alt+shift+0 = nebula:do layout back   # Windows as before

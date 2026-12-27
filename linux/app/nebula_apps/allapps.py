@@ -45,6 +45,7 @@ GROUPS: tuple[tuple[str, tuple[tuple[str, str, str, str], ...]], ...] = (
         ("chance", "Chance lab", "Dice, coins, numbers, picks and shuffles", "\ue8ef"),
         ("samplelab", "Sample lab", "Fake people, companies, products and places", "\ue8a5"),
         ("visionlab", "Vision lab", "See colors with color blindness and readable text", "\ue7b3"),
+        ("tablelab", "Table lab", "Open CSV and TSV, sort, filter and sum columns", "\ue80a"),
     )),
 )  # fmt: skip
 

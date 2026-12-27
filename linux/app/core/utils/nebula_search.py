@@ -71,6 +71,7 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Chance lab", "Dice, coins, numbers, picks and shuffles", "\ue8ef", "chance lab dice roll d4 d6 d8 d10 d12 d20 d100 coin flip heads tails random number pick choose shuffle lines hex color", "chance"),
     ("Sample lab", "Fake people, companies, products and places for tests", "\ue8a5", "sample lab fake data mock test people names emails companies products places csv json sql seed generator", "samplelab"),
     ("Vision lab", "How colors look with color blindness and how text reads", "\ue7b3", "vision lab color blindness protanopia deuteranopia tritanopia achromatopsia accessibility contrast simulator", "visionlab"),
+    ("Table lab", "Open CSV and TSV tables, sort, filter and sum columns", "\ue80a", "table lab csv tsv spreadsheet sort filter search column totals sum average min max rows columns data", "tablelab"),
     ("Weather", "Now, hour by hour, ten days, sun and air", "\ue706", "forecast rain temperature sun wind snow uv air quality", "weather"),
     ("News", "From the websites you pick", "\ue8a5", "rss headlines feed read articles", "news"),
     ("Window layouts", "Puts all windows next to each other", "\ue8a9", "snap tile split arrange side by side fancyzones grid", "layouts"),

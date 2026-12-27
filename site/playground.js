@@ -1,4 +1,4 @@
-// Playground: tabs for the 23 browser demos, from Compare texts and Passwords to Chance lab and Lorem lab.
+// Playground: tabs for the 26 browser demos, from Compare texts and Picture lab to Vision lab and Lorem lab.
 (() => {
   const one = (name) => document.querySelector(name);
   const every = (name) => [...document.querySelectorAll(name)];
@@ -2612,7 +2612,7 @@
   // ---- Vision lab
   const vlColor = one("#vl-color");
   if (vlColor) {
-    const vlRows = one("#vl-rows"), vlSaid = one("#vl-said");
+    const vlRows = one("#vl-rows"), vlSaid = one("#vl-said"), vlStrength = one("#vl-strength");
     const vlKinds = ["Protanopia", "Deuteranopia", "Tritanopia", "Achromatopsia"];
     const vlMatrices = {
       Protanopia: [[0.56667, 0.43333, 0], [0.55833, 0.44167, 0], [0, 0.24167, 0.75833]],
@@ -2629,9 +2629,13 @@
     };
     const vlRgb = (hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
     const vlHex = (rgb) => "#" + rgb.map((value) => Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, "0")).join("");
-    const vlSim = (hex, kind) => {
-      const [r, g, b] = vlRgb(hex), m = vlMatrices[kind];
-      return vlHex([m[0][0] * r + m[0][1] * g + m[0][2] * b, m[1][0] * r + m[1][1] * g + m[1][2] * b, m[2][0] * r + m[2][1] * g + m[2][2] * b]);
+    const vlSim = (hex, kind, strength = 1) => {
+      const [r, g, b] = vlRgb(hex), m = vlMatrices[kind], original = [r, g, b];
+      const made = [0, 1, 2].map((row) => {
+        const full = m[row][0] * r + m[row][1] * g + m[row][2] * b;
+        return original[row] + (full - original[row]) * strength;
+      });
+      return vlHex(made);
     };
     const vlChannel = (value) => {
       const c = value / 255;
@@ -2646,8 +2650,9 @@
       let original;
       try { original = vlNormalize(vlColor.value); }
       catch (error) { vlResult = null; vlSaid.classList.add("bad"); vlSaid.textContent = error.message; return; }
+      const strength = vlStrength ? Math.max(0, Math.min(1, Number(vlStrength.value) || 1)) : 1;
       const colors = { Original: original };
-      vlKinds.forEach((kind) => { colors[kind] = vlSim(original, kind); });
+      vlKinds.forEach((kind) => { colors[kind] = vlSim(original, kind, strength); });
       vlResult = colors;
       vlRows.textContent = "";
       ["Original", ...vlKinds].forEach((name) => {
@@ -2671,6 +2676,7 @@
       vlSaid.textContent = "Updated every version of " + original + ".";
     };
     vlColor.addEventListener("input", vlRender);
+    if (vlStrength) vlStrength.addEventListener("change", vlRender);
     one("#vl-random").addEventListener("click", () => {
       vlColor.value = "#" + Math.floor(Math.random() * 0x1000000).toString(16).padStart(6, "0");
       vlRender();
@@ -2683,5 +2689,133 @@
       vlSaid.textContent = ok ? "Copied the original and every simulated color." : "Could not copy. Select the colors and copy them by hand.";
     });
     vlRender();
+  }
+  // ---- Picture lab
+  const plFile = one("#pl-file");
+  if (plFile) {
+    const canvas = one("#pl-canvas"), ctx = canvas && canvas.getContext("2d");
+    const plW = one("#pl-w"), plH = one("#pl-h"), plLock = one("#pl-lock"), plRot = one("#pl-rot"), plFmt = one("#pl-fmt"), plQ = one("#pl-q");
+    const plDownload = one("#pl-download"), plReset = one("#pl-reset"), plSaid = one("#pl-said"), plStage = canvas && canvas.parentElement;
+    let plImage = null, plNatW = 0, plNatH = 0;
+    const plName = () => (plFmt.value === "image/jpeg" ? "JPG" : plFmt.value === "image/webp" ? "WebP" : "PNG");
+    const plTurn = () => ((Number(plRot.value) || 0) % 360 + 360) % 360;
+    const plNatural = () => (plTurn() === 90 || plTurn() === 270 ? [plNatH, plNatW] : [plNatW, plNatH]);
+    const plFit = (w, h, most) => {
+      const side = Math.max(w, h);
+      if (side <= most) return [w, h];
+      const k = most / side;
+      return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))];
+    };
+    const plSay = (text, bad = false) => {
+      if (!plSaid) return;
+      plSaid.classList.toggle("bad", bad);
+      plSaid.textContent = text;
+    };
+    const plDraw = () => {
+      if (!plImage || !ctx) return;
+      const w = Math.max(1, Math.min(4096, Math.round(Number(plW.value) || 1)));
+      const h = Math.max(1, Math.min(4096, Math.round(Number(plH.value) || 1)));
+      canvas.width = w;
+      canvas.height = h;
+      ctx.clearRect(0, 0, w, h);
+      if (plFmt.value === "image/jpeg") {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+      }
+      const turn = plTurn();
+      const [dw, dh] = turn === 90 || turn === 270 ? [h, w] : [w, h];
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(turn * Math.PI / 180);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(plImage, -dw / 2, -dh / 2, dw, dh);
+      ctx.restore();
+      if (plDownload) plDownload.disabled = false;
+      plSay(`Copy ready: ${w} x ${h} ${plName()}. Download it when you like it.`);
+    };
+    const plKeep = (changed) => {
+      if (!plLock.checked || !plImage) return;
+      const [nw, nh] = plNatural();
+      if (changed === "w") {
+        const w = Math.max(1, Math.min(4096, Number(plW.value) || 1));
+        plW.value = String(Math.round(w));
+        plH.value = String(Math.max(1, Math.min(4096, Math.round(w * nh / nw))));
+      } else if (changed === "h") {
+        const h = Math.max(1, Math.min(4096, Number(plH.value) || 1));
+        plH.value = String(Math.round(h));
+        plW.value = String(Math.max(1, Math.min(4096, Math.round(h * nw / nh))));
+      }
+    };
+    const plTake = (file) => {
+      if (!file) return;
+      if (!file.type.startsWith("image/")) { plSay("That file is not a picture this browser can read.", true); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const next = new Image();
+        next.onload = () => {
+          plImage = next;
+          plNatW = next.naturalWidth;
+          plNatH = next.naturalHeight;
+          plRot.value = "0";
+          const [w, h] = plFit(plNatW, plNatH, 2400);
+          plW.value = String(w);
+          plH.value = String(h);
+          plDraw();
+        };
+        next.onerror = () => { plImage = null; if (plDownload) plDownload.disabled = true; plSay("That picture could not be opened.", true); };
+        next.src = reader.result;
+      };
+      reader.onerror = () => plSay("That picture could not be read.", true);
+      reader.readAsDataURL(file);
+    };
+    plFile.addEventListener("change", () => { plTake(plFile.files && plFile.files[0]); plFile.value = ""; });
+    if (plStage) {
+      plStage.addEventListener("dragover", (event) => { event.preventDefault(); plStage.classList.add("over"); });
+      plStage.addEventListener("dragleave", () => plStage.classList.remove("over"));
+      plStage.addEventListener("drop", (event) => {
+        event.preventDefault();
+        plStage.classList.remove("over");
+        const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+        plTake(file);
+      });
+    }
+    plW.addEventListener("input", () => { plKeep("w"); plDraw(); });
+    plH.addEventListener("input", () => { plKeep("h"); plDraw(); });
+    plLock.addEventListener("change", () => { plKeep("w"); plDraw(); });
+    plRot.addEventListener("change", () => {
+      if (plImage && plLock.checked) {
+        const [w, h] = plFit(...plNatural(), 2400);
+        plW.value = String(w);
+        plH.value = String(h);
+      }
+      plDraw();
+    });
+    plFmt.addEventListener("change", () => { if (plQ) plQ.disabled = plFmt.value === "image/png"; plDraw(); });
+    if (plQ) plQ.addEventListener("input", () => { if (plImage) plSay(`Quality ${Math.round(Number(plQ.value) * 100)}% for ${plName()}.`); });
+    if (plReset) plReset.addEventListener("click", () => {
+      if (!plImage) return;
+      const [w, h] = plFit(plNatW, plNatH, 4096);
+      plRot.value = "0";
+      plW.value = String(w);
+      plH.value = String(h);
+      plDraw();
+    });
+    if (plDownload) plDownload.addEventListener("click", () => {
+      if (!plImage) { plSay("Choose a picture first.", true); return; }
+      plDraw();
+      const ext = plFmt.value === "image/jpeg" ? "jpg" : plFmt.value === "image/webp" ? "webp" : "png";
+      let address = "";
+      try { address = canvas.toDataURL(plFmt.value, plFmt.value === "image/png" ? undefined : Number(plQ.value)); }
+      catch (error) { plSay("This browser could not make that copy. Try PNG.", true); return; }
+      const link = document.createElement("a");
+      link.href = address;
+      link.download = `picture-${canvas.width}x${canvas.height}.${ext}`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      plSay(`Saved ${canvas.width} x ${canvas.height} as ${plName()}.`);
+    });
+    plDraw();
   }
 })();

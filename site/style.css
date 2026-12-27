@@ -1108,3 +1108,18 @@ kbd { font: 700 12px/1 "Nebula UI", sans-serif; color: var(--text); background: 
 .try-visionlab .vl-swatch { flex: 0 0 96px; height: 32px; border: 1px solid rgb(255 255 255 / .35); border-radius: 8px; }
 .try-visionlab .vl-code { flex: 0 0 76px; font: 700 14px Consolas, "Cascadia Mono", monospace; color: var(--text); }
 .try-visionlab .vl-info { flex: 1 1 150px; margin: 0; }
+
+/* 13.15: Picture lab demo and stronger Vision lab control */
+.play-tabs button[data-play="picturelab"]::before { content: "\e8b9"; }
+.try-visionlab .unit-row > select { flex: 0 1 170px; }
+.try-picturelab .unit-row > input[type="number"] { flex: 0 1 110px; min-width: 84px; }
+.try-picturelab .unit-row > select { flex: 1 1 140px; }
+.try-picturelab .unit-row > input[type="range"] { flex: 1 1 120px; accent-color: var(--a); }
+.try-picturelab .unit-row > input[type="file"] { flex: 1 1 230px; min-width: 0; font: 13px "Nebula UI", "Segoe UI", sans-serif; color: var(--soft); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; }
+.try-picturelab .unit-row > input[type="file"]::file-selector-button { margin-right: 10px; padding: 6px 12px; border: 1px solid color-mix(in srgb, var(--a) 40%, var(--line)); border-radius: 8px; background: color-mix(in srgb, var(--a) 18%, transparent); color: var(--text); font: 700 12.5px "Nebula UI", sans-serif; cursor: pointer; }
+.try-picturelab .pl-check { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--soft); }
+.try-picturelab .pl-check input { accent-color: var(--a); }
+.try-picturelab .pl-stage { display: grid; place-items: center; min-height: 150px; max-height: 340px; padding: 10px; border: 1px dashed color-mix(in srgb, var(--a) 40%, var(--line)); border-radius: 14px; background: repeating-conic-gradient(rgb(255 255 255 / .04) 0% 25%, transparent 0% 50%) 50% / 22px 22px, color-mix(in srgb, var(--card) 65%, transparent); overflow: auto; }
+.try-picturelab .pl-stage.over { border-color: var(--a); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a) 20%, transparent); }
+.try-picturelab #pl-canvas { max-width: 100%; max-height: 316px; border-radius: 10px; box-shadow: 0 14px 34px -18px rgb(0 0 0 / .8); background: transparent; }
+.try-picturelab button:disabled { opacity: .45; cursor: not-allowed; }

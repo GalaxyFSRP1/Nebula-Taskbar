@@ -17,7 +17,7 @@ from nebula_apps.look import Combo, NebulaWindow, art, button, label, read_json,
 
 DATA = "samplelab.json"
 KINDS = ("People", "Companies", "Products", "Places")
-FORMATS = ("CSV", "JSON", "Lines", "SQL")
+FORMATS = ("CSV", "JSON", "Lines", "SQL", "TSV", "Markdown", "JSON Lines")
 MOST = 200
 MONO = "QPlainTextEdit { font-family: Consolas, 'Courier New', monospace; font-size: 13px; }"
 
@@ -161,8 +161,16 @@ def _sql_value(value: Any) -> str:
     return "'" + str(value).replace("'", "''") + "'"
 
 
+def _cell(value: Any) -> str:
+    return str(value).replace("\t", " ").replace("\r", " ").replace("\n", " ")
+
+
+def _md_cell(value: Any) -> str:
+    return _cell(value).replace("|", "\\|")
+
+
 def format_rows(rows: list[dict[str, Any]], kind: str, fmt: str = "CSV") -> str:
-    """Formats rows as CSV, JSON, readable lines or SQL inserts."""
+    """Formats rows as CSV, JSON, readable lines, SQL inserts, TSV, a Markdown table or JSON Lines."""
     if fmt not in FORMATS:
         raise ValueError(f"Choose one of: {', '.join(FORMATS)}.")
     if not rows:
@@ -178,6 +186,16 @@ def format_rows(rows: list[dict[str, Any]], kind: str, fmt: str = "CSV") -> str:
         return json.dumps(rows, ensure_ascii=False, indent=2)
     if fmt == "Lines":
         return "\n".join(" | ".join(f"{key}: {row[key]}" for key in keys) for row in rows)
+    if fmt == "TSV":
+        lines = ["\t".join(_cell(key) for key in keys)]
+        lines += ["\t".join(_cell(row[key]) for key in keys) for row in rows]
+        return "\n".join(lines)
+    if fmt == "Markdown":
+        lines = ["| " + " | ".join(_md_cell(key) for key in keys) + " |", "| " + " | ".join("---" for _ in keys) + " |"]
+        lines += ["| " + " | ".join(_md_cell(row[key]) for key in keys) + " |" for row in rows]
+        return "\n".join(lines)
+    if fmt == "JSON Lines":
+        return "\n".join(json.dumps(row, ensure_ascii=False) for row in rows)
     table = kind.lower()
     columns = ", ".join(keys)
     values = ",\n  ".join("(" + ", ".join(_sql_value(row[key]) for key in keys) + ")" for row in rows)
@@ -337,8 +355,8 @@ class SampleLab(NebulaWindow):
         if not text:
             toast(self, "There is nothing to save yet.")
             return
-        ext = {"CSV": "csv", "JSON": "json", "Lines": "txt", "SQL": "sql"}[FORMATS[self.format.currentIndex()]]
-        file, _ = QFileDialog.getSaveFileName(self, "Save sample data", os.path.join(win.known_folder("Documents"), f"sample-{KINDS[self.kind.currentIndex()].lower()}.{ext}"), "Data files (*.csv *.json *.txt *.sql);;All files (*)")
+        ext = {"CSV": "csv", "JSON": "json", "Lines": "txt", "SQL": "sql", "TSV": "tsv", "Markdown": "md", "JSON Lines": "jsonl"}[FORMATS[self.format.currentIndex()]]
+        file, _ = QFileDialog.getSaveFileName(self, "Save sample data", os.path.join(win.known_folder("Documents"), f"sample-{KINDS[self.kind.currentIndex()].lower()}.{ext}"), "Data files (*.csv *.json *.txt *.sql *.tsv *.md *.jsonl);;All files (*)")
         if not file:
             return
         try:
