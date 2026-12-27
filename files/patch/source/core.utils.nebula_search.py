@@ -69,6 +69,8 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Gradient lab", "Multi-stop gradients, presets and CSS", "\ue8b9", "gradient lab css linear radial conic colors stops presets angle background generator fade", "gradient"),
     ("Lorem lab", "Placeholder text, lists and UUIDs", "\ue8e9", "lorem lab ipsum placeholder filler dummy text paragraphs sentences words bullet numbered list uuid guid random id", "lorem"),
     ("Chance lab", "Dice, coins, numbers, picks and shuffles", "\ue8ef", "chance lab dice roll d4 d6 d8 d10 d12 d20 d100 coin flip heads tails random number pick choose shuffle lines hex color", "chance"),
+    ("Sample lab", "Fake people, companies, products and places for tests", "\ue8a5", "sample lab fake data mock test people names emails companies products places csv json sql seed generator", "samplelab"),
+    ("Vision lab", "How colors look with color blindness and how text reads", "\ue7b3", "vision lab color blindness protanopia deuteranopia tritanopia achromatopsia accessibility contrast simulator", "visionlab"),
     ("Weather", "Now, hour by hour, ten days, sun and air", "\ue706", "forecast rain temperature sun wind snow uv air quality", "weather"),
     ("News", "From the websites you pick", "\ue8a5", "rss headlines feed read articles", "news"),
     ("Window layouts", "Puts all windows next to each other", "\ue8a9", "snap tile split arrange side by side fancyzones grid", "layouts"),

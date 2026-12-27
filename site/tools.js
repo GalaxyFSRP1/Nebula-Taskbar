@@ -454,6 +454,48 @@
       try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
       catch { throw new Error("those bytes are not valid UTF-8 text"); }
     }],
+    "swap-case": ["Swapped upper and lower case.", (text) => Array.from(text).map((ch) => ch === ch.toUpperCase() ? ch.toLowerCase() : ch.toUpperCase()).join("")],
+    "remove-digits": ["Removed every digit.", (text) => {
+      const out = text.replace(/[0-9]/g, "");
+      if (out === text) throw new Error("there are no digits in the text");
+      return out;
+    }],
+    "extract-quoted": ["Kept the text inside quotes.", (text) => {
+      const found = [];
+      const pattern = /"([^"\n]*)"|'([^'\n]*)'|“([^”\n]*)”/g;
+      let match;
+      while ((match = pattern.exec(text))) found.push(match[1] ?? match[2] ?? match[3]);
+      if (!found.length) throw new Error("there are no quoted words or sentences in the text");
+      return found.join("\n");
+    }],
+    "json-escape": ["Escaped the text for a JSON string.", (text) => JSON.stringify(text)],
+    "json-unescape": ["Read a JSON string back into text.", (text) => {
+      const clean = text.trim();
+      if (!clean) throw new Error("paste an escaped JSON string first");
+      const input = clean.startsWith('"') && clean.endsWith('"') ? clean : `"${clean}"`;
+      try {
+        const out = JSON.parse(input);
+        if (typeof out !== "string") throw new Error("not a string");
+        return out;
+      } catch (error) {
+        throw new Error("that is not a valid escaped JSON string");
+      }
+    }],
+    "unicode-escape": ["Escaped every non-ASCII or control character as \\uXXXX.", (text) => Array.from(text).map((ch) => {
+      const code = ch.codePointAt(0);
+      if (code > 0xffff) {
+        const high = Math.floor((code - 0x10000) / 0x400) + 0xd800;
+        const low = ((code - 0x10000) % 0x400) + 0xdc00;
+        return "\\u" + high.toString(16).padStart(4, "0") + "\\u" + low.toString(16).padStart(4, "0");
+      }
+      if (code < 0x20 || code > 0x7e) return "\\u" + code.toString(16).padStart(4, "0");
+      return ch;
+    }).join("")],
+    "unicode-unescape": ["Turned \\uXXXX escapes back into characters.", (text) => {
+      if (!/\\u\{[0-9a-fA-F]+\}|\\u[0-9a-fA-F]{4}/.test(text)) throw new Error("there is no \\u escape like \\u00e9 in the text");
+      return text.replace(/\\u\{([0-9a-fA-F]+)\}|\\u([0-9a-fA-F]{4})/g, (_, braced, short) => String.fromCodePoint(parseInt(braced ?? short, 16)));
+    }],
+    "natural-sort": ["Sorted the lines naturally, so 2 comes before 10.", (text) => lines(text).map((line, i) => ({ line, i })).sort((a, b) => a.line.localeCompare(b.line, undefined, { numeric: true, sensitivity: "base" }) || a.i - b.i).map((one) => one.line).join("\n")],
   };
 
   box.addEventListener("input", stats);

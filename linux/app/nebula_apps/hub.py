@@ -71,6 +71,8 @@ WINDOWS = {
     "gradient": ("gradient", "GradientLab"),
     "lorem": ("lorem", "LoremLab"),
     "chance": ("chance", "ChanceLab"),
+    "samplelab": ("samplelab", "SampleLab"),
+    "visionlab": ("visionlab", "VisionLab"),
     "music": ("music", "Music"),
     "news": ("news", "News"),
     "notes": ("notes", "Notes"),

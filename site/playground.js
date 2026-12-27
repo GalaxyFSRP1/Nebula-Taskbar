@@ -2609,4 +2609,79 @@
     });
     dlRunNow();
   }
+  // ---- Vision lab
+  const vlColor = one("#vl-color");
+  if (vlColor) {
+    const vlRows = one("#vl-rows"), vlSaid = one("#vl-said");
+    const vlKinds = ["Protanopia", "Deuteranopia", "Tritanopia", "Achromatopsia"];
+    const vlMatrices = {
+      Protanopia: [[0.56667, 0.43333, 0], [0.55833, 0.44167, 0], [0, 0.24167, 0.75833]],
+      Deuteranopia: [[0.625, 0.375, 0], [0.7, 0.3, 0], [0, 0.3, 0.7]],
+      Tritanopia: [[0.95, 0.05, 0], [0, 0.43333, 0.56667], [0, 0.475, 0.525]],
+      Achromatopsia: [[0.2126, 0.7152, 0.0722], [0.2126, 0.7152, 0.0722], [0.2126, 0.7152, 0.0722]],
+    };
+    const vlNormalize = (text) => {
+      let raw = String(text || "").trim().toLowerCase();
+      if (raw.startsWith("#")) raw = raw.slice(1);
+      if (/^[0-9a-f]{3}$/.test(raw)) raw = raw.split("").map((ch) => ch + ch).join("");
+      if (!/^[0-9a-f]{6}$/.test(raw)) throw new Error("Type a hex color like #2eb4ff.");
+      return "#" + raw;
+    };
+    const vlRgb = (hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+    const vlHex = (rgb) => "#" + rgb.map((value) => Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, "0")).join("");
+    const vlSim = (hex, kind) => {
+      const [r, g, b] = vlRgb(hex), m = vlMatrices[kind];
+      return vlHex([m[0][0] * r + m[0][1] * g + m[0][2] * b, m[1][0] * r + m[1][1] * g + m[1][2] * b, m[2][0] * r + m[2][1] * g + m[2][2] * b]);
+    };
+    const vlChannel = (value) => {
+      const c = value / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    const vlLum = (hex) => { const [r, g, b] = vlRgb(hex); return 0.2126 * vlChannel(r) + 0.7152 * vlChannel(g) + 0.0722 * vlChannel(b); };
+    const vlRatio = (a, b) => { const high = Math.max(vlLum(a), vlLum(b)), low = Math.min(vlLum(a), vlLum(b)); return (high + 0.05) / (low + 0.05); };
+    const vlSummary = (hex) => `white ${vlRatio(hex, "#ffffff").toFixed(1)} · dark ${vlRatio(hex, "#0b1124").toFixed(1)}`;
+    let vlResult = null;
+    const vlRender = () => {
+      vlSaid.classList.remove("bad");
+      let original;
+      try { original = vlNormalize(vlColor.value); }
+      catch (error) { vlResult = null; vlSaid.classList.add("bad"); vlSaid.textContent = error.message; return; }
+      const colors = { Original: original };
+      vlKinds.forEach((kind) => { colors[kind] = vlSim(original, kind); });
+      vlResult = colors;
+      vlRows.textContent = "";
+      ["Original", ...vlKinds].forEach((name) => {
+        const row = document.createElement("div");
+        row.className = "vl-row";
+        const label = document.createElement("span");
+        label.className = "vl-name";
+        label.textContent = name;
+        const swatch = document.createElement("span");
+        swatch.className = "vl-swatch";
+        swatch.style.background = colors[name];
+        const code = document.createElement("code");
+        code.className = "vl-code";
+        code.textContent = colors[name];
+        const info = document.createElement("span");
+        info.className = "small vl-info";
+        info.textContent = vlSummary(colors[name]);
+        row.append(label, swatch, code, info);
+        vlRows.append(row);
+      });
+      vlSaid.textContent = "Updated every version of " + original + ".";
+    };
+    vlColor.addEventListener("input", vlRender);
+    one("#vl-random").addEventListener("click", () => {
+      vlColor.value = "#" + Math.floor(Math.random() * 0x1000000).toString(16).padStart(6, "0");
+      vlRender();
+    });
+    one("#vl-copy").addEventListener("click", async () => {
+      if (!vlResult) { vlSaid.classList.add("bad"); vlSaid.textContent = "Type a valid hex color first."; return; }
+      const text = ["Original: " + vlResult.Original, ...vlKinds.map((kind) => kind + ": " + vlResult[kind])].join("\n");
+      const ok = await copy(text);
+      vlSaid.classList.toggle("bad", !ok);
+      vlSaid.textContent = ok ? "Copied the original and every simulated color." : "Could not copy. Select the colors and copy them by hand.";
+    });
+    vlRender();
+  }
 })();

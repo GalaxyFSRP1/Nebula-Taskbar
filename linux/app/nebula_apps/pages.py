@@ -244,7 +244,7 @@ def _bar() -> list[Row]:
         if island == "launcher_island":
             rows.append(part("desktops", "Desktop numbers", ""))
     if not win.LINUX:
-        rows.append(head("Full screen"))
+        rows.append(head("Full screen and windows"))
         rows.append(
             Row(
                 "Hide the bar in full-screen apps",
@@ -253,6 +253,16 @@ def _bar() -> list[Row]:
                 choices.hide_on_fullscreen,
                 choices.set_hide_on_fullscreen,
                 words="fullscreen full screen game video hide auto taskbar clicks",
+            )
+        )
+        rows.append(
+            Row(
+                "Maximized windows stop above the bar",
+                "On keeps a maximized window from covering the bar. Off lets it use the whole screen and slip under the bar.",
+                "switch",
+                choices.windows_app_bar,
+                choices.set_windows_app_bar,
+                words="maximize maximized appbar reserve space windows bar full screen",
             )
         )
     rows += [head("All of them"), Row("Everything back on the bar", "If the screen is too narrow, the bar still leaves out what does not fit.", "button", set=choices.back_to_all, more="Show all", words="reset")]

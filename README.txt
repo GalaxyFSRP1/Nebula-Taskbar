@@ -273,6 +273,16 @@ THE APPS (star menu, Start menu, or the shortcut)
                    Copy the newest result or all history, and it keeps your
                    settings and last 40 results. Type chance lab, dice or coin
                    in the search
+  Sample lab       Fake people, companies, products and places for tests and
+                   mockups, as CSV, JSON, readable lines or SQL inserts. Pick 1
+                   to 200 rows and an optional seed so the same data comes back.
+                   Copy it or save it as a file. Type sample lab, fake data or
+                   mock in the search
+  Vision lab       See any color through color blindness: protanopia,
+                   deuteranopia, tritanopia and achromatopsia, with white and
+                   dark text contrast on every version. Copy the original or
+                   all five colors. Type vision lab, color blind or contrast in
+                   the search
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below
@@ -313,8 +323,9 @@ THE APPS (star menu, Start menu, or the shortcut)
 
 YOUR CHOICES (in Settings)
   The bar          Switch parts of the bar off and on, 24-hour clock, date, Celsius,
-                   and on Windows hide the bar in full-screen apps. What
-                   you switch off stays off, also after an update
+                   and on Windows hide the bar in full-screen apps and keep
+                   maximized windows above it. What you switch off stays off,
+                   also after an update
   My setups        Save everything you chose under a name and go back to it later. One is
                    made by itself before each update. Can also change with day and night
   Open windows     Every window and why it is on the bar or not. Is a game missing? Start
@@ -544,9 +555,38 @@ FULL SCREEN AND THE BAR
   when Windows sends no full-screen notification. As soon as the covering window
   is closed, minimised or resized, the bar comes back on its own. The option is
   hide_on_fullscreen in the window_flags block of config.yaml and is on by
-  default. On Windows you can also switch it in Settings > The bar > Full screen
-  > Hide the bar in full-screen apps. On Linux the bar already hides on a
-  whole-screen window when the desktop uses loose or native mode.
+  default. On Windows you can also switch it in Settings > The bar > Full
+  screen and windows > Hide the bar in full-screen apps. Next to it, Maximized
+  windows stop above the bar writes windows_app_bar in config.yaml: on keeps
+  a maximized window from covering the bar, off lets it use the whole screen.
+  On Linux the bar already hides on a whole-screen window when the desktop uses
+  loose or native mode.
+
+SAMPLE LAB
+  Sample lab makes test data that stays on your PC. Pick People, Companies,
+  Products or Places, how many rows (1 to 200) and the format: CSV, JSON,
+  readable lines or SQL INSERT statements. People get names, work email,
+  phone, company, city, country and birth date; companies get industry, email,
+  phone, city, country, employees and founded year; products get a name, SKU,
+  category, price, stock and rating; places get a name, kind, street, city,
+  country, postcode and coordinates. Leave Seed empty for fresh data every
+  time, or type a word or number so Make new repeats the exact same rows.
+  Copy puts everything on the clipboard and Save file writes it where you
+  pick. It remembers your choices and last data, and works on Windows and
+  Linux. Type sample lab, fake data or mock in the search, or use
+  Ctrl+Alt+Shift+7.
+
+VISION LAB
+  Vision lab shows how a color looks with four kinds of color blindness:
+  protanopia, deuteranopia, tritanopia and achromatopsia. Type a hex color
+  like #2eb4ff or 2bf; every row updates as you type, with the original first
+  and a swatch, hex code and white and dark text contrast for each version.
+  Random color tries a new one, Copy original copies what you typed and Copy
+  all copies the original plus all four simulated colors. Invalid colors show
+  a clear message instead of guessing. It remembers your last color, works on
+  Windows and Linux, and nothing leaves your PC. Type vision lab, color blind
+  or accessibility in the search, or use Ctrl+Alt+Shift+8. The website has a
+  browser version in the Playground.
 
 PODS AND AIRPODS
   Pods shows your AirPods or AirPods Max battery and controls on the taskbar. It reads

@@ -298,6 +298,34 @@ def set_hide_on_fullscreen(on: bool) -> None:
     _change(lambda text: _to_hide_fullscreen(text, on))
 
 
+def windows_app_bar() -> bool:
+    """Whether maximized windows stop above the bar instead of covering it."""
+    found = re.search(r"(?m)^[ \t]+windows_app_bar:[ \t]*(true|false)\b", _read(_config()))
+    return found is None or found[1] == "true"
+
+
+def _to_windows_app_bar(text: str, on: bool) -> str:
+    value = "true" if on else "false"
+    line = re.compile(r"(?m)^([ \t]+windows_app_bar:[ \t]*)(true|false)([^\r\n]*)$")
+    if line.search(text):
+        return line.sub(lambda m: m[1] + value + m[3], text, count=1)
+    anchor = re.search(r"(?m)^([ \t]+)hide_on_fullscreen:[ \t]*(?:true|false)[^\r\n]*(\r?\n)", text)
+    if anchor:
+        newline = anchor[2] or ("\r\n" if "\r\n" in text else "\n")
+        insert = f"{anchor[1]}windows_app_bar: {value}{newline}"
+        return text[: anchor.end()] + insert + text[anchor.end() :]
+    block = re.search(r"(?m)^([ \t]+)window_flags:[ \t]*\r?\n", text)
+    if not block:
+        return text
+    newline = "\r\n" if "\r\n" in text else "\n"
+    insert = f"{block[1]}  windows_app_bar: {value}{newline}"
+    return text[: block.end()] + insert + text[block.end() :]
+
+
+def set_windows_app_bar(on: bool) -> None:
+    _change(lambda text: _to_windows_app_bar(text, on))
+
+
 def music_style() -> str:
     found = re.search(r'(?m)^      style: "(bars|waves|dots)"', _read(_config()))
     return found[1] if found else "bars"

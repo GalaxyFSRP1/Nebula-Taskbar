@@ -1,3 +1,31 @@
+13.14
+> Two new apps arrive on Windows and Linux - Sample lab for fake test data and Vision lab for color blindness previews - while Vision lab joins the Playground, Text tools grows to 80, themes grow to 84 and the Windows bar adds a maximized-window switch.
+
+New apps
+- **Sample lab** (`samplelab`): make fake people, companies, products or places for tests, mockups and demos. Pick 1 to 200 rows and CSV, JSON, readable lines or SQL INSERT output; leave Seed empty for fresh data or type a word or number so Make new repeats the exact same rows. Copy puts it all on the clipboard, Save file writes it where you choose, and the app remembers your kind, count, format, seed and last data. People get first and last name, email, phone, company, city, country and birth date; companies get industry, email, phone, city, country, employees and founded year; products get name, SKU, category, price, stock and rating; places get name, kind, street, city, country, postcode, latitude and longitude.
+- **Vision lab** (`visionlab`): type a hex color to see the original plus protanopia, deuteranopia, tritanopia and achromatopsia versions in one view, each with a live swatch, hex code and white and dark text contrast ratios. Random color picks a new hex, Copy original copies what you typed, Copy all copies the original and every simulated color, invalid input shows a clear message, and the last color is remembered. Works on Windows and Linux.
+- Both apps are registered in All our apps, bar search, the `nebula:` app links, the Windows hub kinds, Start menu shortcuts, Linux help, `files/shortcuts.txt` (Ctrl+Alt+Shift+7 and Ctrl+Alt+Shift+8), the Windows patch mirrors, offscreen tests and new gradient-tile icons.
+
+Settings and Windows bar
+- **Maximized windows switch**: Settings > The bar > Full screen and windows on Windows gains Maximized windows stop above the bar, which toggles `windows_app_bar` in `config.yaml` directly. On keeps maximized windows from covering the bar; off lets them use the whole screen and slip under it.
+- **Grouped section**: the full-screen hiding and new maximized-window switches now sit together under Full screen and windows, still writing `hide_on_fullscreen` and `windows_app_bar` in place with sensible true defaults.
+
+Website and Playground
+- **Vision lab demo**: the 25th Playground demo shows any hex color through protanopia, deuteranopia, tritanopia and achromatopsia with swatches, hex codes and contrast text, plus Random color and Copy all, all in the browser tab.
+- **Text tools**: eight new one-click actions - swap upper and lower case, remove digits, extract quoted text, escape for JSON, unescape a JSON string, Unicode escape, Unicode unescape and natural line sorting (so 2 comes before 10) - for 80 tools in total.
+- **Themes**: six new colour themes - Lavender Haze, Frostbite, Sunset Strip, Neon Lime, Obsidian Gold and Rosewood - for 84 themes in total.
+- **Site refresh**: updated home highlights for 13.14, refreshed counts (95 apps, 25 demos, 80 tools, 84 themes), new app entries and a 34-chapter guide across the home, features, apps, playground, tools, themes, docs, download, Linux and Pods pages.
+
+Guide
+- Added SAMPLE LAB and VISION LAB chapters with entries in THE APPS, and documented the new Maximize windows switch and `windows_app_bar` option in FULL SCREEN AND THE BAR.
+
+Under the hood
+- New `nebula_apps/samplelab.py` and `nebula_apps/visionlab.py` with pure helpers (`parse_count`, `seed_number`, `make_rows`, `format_rows`, `generate`; `normalize_hex`, `simulate`, `simulate_all`, `contrast_ratio`, `best_text`, `contrast_summary`) and byte-identical mirrors in the Windows patch bundle.
+- Updated `nebula_apps/allapps.py`, `hub.py`, `pages.py`, `choices.py`, `themes.py` and `core/utils/nebula_search.py`, with matching `files/patch` and `files/patch/source` copies.
+- Added `windows_app_bar` / `set_windows_app_bar` config helpers and tests covering defaults, in-place edits and insertion.
+- Offscreen test suite extended with Sample lab pure and window checks (repeatable seed, formats, saved state), Vision lab pure and window checks (matrix results, contrast, copy buttons, saved color), the settings toggles and the 95-app registry.
+- New gradient-tile icons `app-samplelab.ico` and `app-visionlab.ico`.
+
 13.13
 > The taskbar now hides itself in full-screen apps on Windows so every click reaches the app, Chance lab arrives as a real app on Windows and Linux, and the website gains Data lab, twelve more text tools, six themes and a refreshed look at 13.13.
 

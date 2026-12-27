@@ -43,6 +43,8 @@ GROUPS: tuple[tuple[str, tuple[tuple[str, str, str, str], ...]], ...] = (
         ("gradient", "Gradient lab", "Multi-stop gradients, presets and CSS", "\ue8b9"),
         ("lorem", "Lorem lab", "Placeholder text, lists and UUIDs", "\ue8e9"),
         ("chance", "Chance lab", "Dice, coins, numbers, picks and shuffles", "\ue8ef"),
+        ("samplelab", "Sample lab", "Fake people, companies, products and places", "\ue8a5"),
+        ("visionlab", "Vision lab", "See colors with color blindness and readable text", "\ue7b3"),
     )),
 )  # fmt: skip
 

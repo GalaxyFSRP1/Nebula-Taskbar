@@ -1099,3 +1099,12 @@ kbd { font: 700 12px/1 "Nebula UI", sans-serif; color: var(--text); background: 
 .try-datalab textarea { width: 100%; min-height: 120px; resize: vertical; font: 14px/1.55 Consolas, "Cascadia Mono", monospace; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 .try-datalab textarea:focus { outline: 2px solid var(--a); outline-offset: 0; border-color: var(--a); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a) 20%, transparent); }
 .try-datalab .rx-list { max-height: 220px; white-space: pre; overflow: auto; }
+
+/* 13.14: Vision lab demo */
+.play-tabs button[data-play="visionlab"]::before { content: "\e7b3"; }
+.try-visionlab .vl-rows { display: flex; flex-direction: column; gap: 7px; }
+.try-visionlab .vl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--card) 70%, transparent); }
+.try-visionlab .vl-name { flex: 0 0 120px; font: 700 14px "Nebula UI", sans-serif; color: var(--soft); }
+.try-visionlab .vl-swatch { flex: 0 0 96px; height: 32px; border: 1px solid rgb(255 255 255 / .35); border-radius: 8px; }
+.try-visionlab .vl-code { flex: 0 0 76px; font: 700 14px Consolas, "Cascadia Mono", monospace; color: var(--text); }
+.try-visionlab .vl-info { flex: 1 1 150px; margin: 0; }

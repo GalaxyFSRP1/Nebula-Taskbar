@@ -36,7 +36,7 @@ It is the same bar with the same apps, and only for your own account. You need P
 | labwc, river, Wayfire, COSMIC | The bar, windows, apps and popups. For the shortcuts, `nebula keys` shows lines for the settings of your desktop |
 | niri | Everything. The full bar and its popups are native Wayland layer-shell surfaces: anchored above the bar, with pointer and keyboard input, native hover previews, automatic Wayland reconnect and fullscreen hiding. Waybar is optional and never changed by the installer |
 
-Version 13.13 fixes the taskbar swallowing clicks in full-screen apps: a new polling check hides the Windows bar whenever any visible top-level window covers the whole monitor, so clicks reach F11, borderless games and browser full-screen video, and the bar returns as soon as the app leaves full screen. It also adds Chance lab as a real desktop app on Windows and Linux (dice, coins, random numbers, list picks, shuffles and random colors, with history and copy buttons), a Data lab browser demo with JSON, Base64, links and JWT tokens, ten more text tools for a total of 72, six new colour themes for 78, and a Hide the bar in full-screen apps switch in Settings. Version 13.12 made docs., guide. and download.nebulataskbar.onyqos.com single-page subdomains with one Home button, added Chance lab to the Playground and Mark all read to the guide. Version 13.11 added Lorem lab to Windows, Linux and the Playground, the subdomains, 72 themes and 60 text tools. Full documentation lives at [docs.nebulataskbar.onyqos.com](https://docs.nebulataskbar.onyqos.com/).
+Version 13.14 adds two new desktop apps on Windows and Linux: Sample lab makes fake people, companies, products and places as CSV, JSON, readable lines or SQL inserts with an optional seed so data repeats, and Vision lab shows any color through protanopia, deuteranopia, tritanopia and achromatopsia with contrast checks and copy buttons. Vision lab also joins the Playground as its 25th browser demo, Text tools gains eight more clean-ups for 80 in total, six new themes bring the collection to 84, and the Windows Settings gains a Maximized windows stop above the bar switch next to full-screen hiding. Version 13.13 hid the Windows bar in full-screen apps so clicks reach F11, borderless games and browser videos, added Chance lab as a desktop app, Data lab to the Playground, 12 text tools and 6 themes. Full documentation lives at [docs.nebulataskbar.onyqos.com](https://docs.nebulataskbar.onyqos.com/).
 
 Since version 13.2 the niri bar popups are no longer XWayland application windows: they are anchored layer-shell surfaces painted from the same Qt widgets, with text input, Tab focus and Escape, plus deleted-popup and broken-Wayland-connection fixes. Other Wayland desktops still need your reports, please [say so](https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues) if something is wrong. See the [Linux & niri page](https://nebulataskbar.onyqos.com/linux).
 
@@ -61,7 +61,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 ## What you get
 
 - A bar with desktops 1 to 5, weather, live CPU, GPU, memory and disk rings, internet speed, music controls, to-do list, notes, focus timer and more
-- A brighter bar: glowing glass islands, gradient desktop and app buttons, and 78 colour themes (6 new: Paper Lantern, Sea Glass, Purple Rain, Mango, Midnight Mint and Cinder)
+- A brighter bar: glowing glass islands, gradient desktop and app buttons, and 84 colour themes (6 new: Lavender Haze, Frostbite, Sunset Strip, Neon Lime, Obsidian Gold and Rosewood)
 - Tap the Windows key to search apps, files, every setting and the web, or type `remind 10 min pizza` or `remind every day at 8 pills`
 - Game mode: quiet, fast and awake, with one click or by itself
 - Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown, pictures, quick switches, internet speed, battery, drives, clocks of the world, screen time, last screenshots, time that is over, speed test, habits, the moon, the year in dots, news, rain and air, diary, calm sounds, plans, backup, birthdays and quick texts
@@ -108,6 +108,9 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Date lab: days, weeks, weekdays and business days between dates, calendar gap, moving a date by days, weeks, months or business days, ISO weeks, quarters, leap years and Unix timestamps, with saved dates and copy buttons
 - Gradient lab: two to six stop linear, radial and conic gradients with ten presets, angle control, live preview, random colors, add and remove stops, copy-ready CSS and saved colors
 - Lorem lab: lorem ipsum paragraphs, sentences, words, bullet and numbered lists, plain text or HTML output, up to 50 random v4 UUIDs with uppercase and brace options, saved settings and copy buttons
+- Chance lab: dice (d4 to d100, 1 to 20 dice with a modifier), coins, random numbers in a range, list picks, line shuffles and random hex colors with a live swatch, history, copy result or history, and saved settings
+- Sample lab: fake people, companies, products and places as CSV, JSON, readable lines or SQL inserts, 1 to 200 rows, an optional seed for repeatable data, copy and save file, and saved choices
+- Vision lab: see any hex color with protanopia, deuteranopia, tritanopia and achromatopsia, with white and dark text contrast for each version, random color, copy original or all, and saved last color
 - Backup: copies of your folders on another drive, by themselves, with what you changed or deleted kept for a while
 - Plans: boards with lists of cards you drag along, with days, colors and steps
 - Diary: a page for every day and how it was, saved as text files in your Documents
@@ -173,7 +176,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 
 ![All the popups](preview-popups.jpg)
 
-[README.txt](README.txt) explains every button, all the shortcuts, and exactly what it changes on your PC. [CHANGELOG.txt](CHANGELOG.txt) lists what is new. The website has a [Docs hub](https://docs.nebulataskbar.onyqos.com/), a [Guide](https://guide.nebulataskbar.onyqos.com/), a [Download page](https://download.nebulataskbar.onyqos.com/), a [24-demo Playground](https://nebulataskbar.onyqos.com/playground), [72 text tools](https://nebulataskbar.onyqos.com/tools) and [78 themes](https://nebulataskbar.onyqos.com/themes).
+[README.txt](README.txt) explains every button, all the shortcuts, and exactly what it changes on your PC. [CHANGELOG.txt](CHANGELOG.txt) lists what is new. The website has a [Docs hub](https://docs.nebulataskbar.onyqos.com/), a [Guide](https://guide.nebulataskbar.onyqos.com/), a [Download page](https://download.nebulataskbar.onyqos.com/), a [25-demo Playground](https://nebulataskbar.onyqos.com/playground), [80 text tools](https://nebulataskbar.onyqos.com/tools) and [84 themes](https://nebulataskbar.onyqos.com/themes).
 
 ## Credits
 

@@ -94,6 +94,12 @@ THEMES = (
     ("Mango", "#ffe05a", "#ff9a2e", "#ff4a6a"),
     ("Midnight Mint", "#7affd8", "#2aa8c8", "#2a3a8a"),
     ("Cinder", "#ffb07a", "#ff4a4a", "#5a1a3a"),
+    ("Lavender Haze", "#e0b8ff", "#a47aff", "#6a5ae0"),
+    ("Frostbite", "#c8f0ff", "#62c8ff", "#3a6ae0"),
+    ("Sunset Strip", "#ffcf5a", "#ff7a5a", "#c83a9a"),
+    ("Neon Lime", "#d8ff4a", "#5aff8a", "#1ec8c8"),
+    ("Obsidian Gold", "#ffd77a", "#c88a3a", "#4a2a6a"),
+    ("Rosewood", "#ffb8c8", "#d85a7a", "#6a2a5a"),
 )
 # How big the bar is. The files are made for the second one.
 SIZES = (("Small", 0.89), ("Normal", 1.0), ("Big", 1.13), ("Huge", 1.27))
