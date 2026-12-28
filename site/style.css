@@ -1123,3 +1123,29 @@ kbd { font: 700 12px/1 "Nebula UI", sans-serif; color: var(--text); background: 
 .try-picturelab .pl-stage.over { border-color: var(--a); box-shadow: 0 0 0 3px color-mix(in srgb, var(--a) 20%, transparent); }
 .try-picturelab #pl-canvas { max-width: 100%; max-height: 316px; border-radius: 10px; box-shadow: 0 14px 34px -18px rgb(0 0 0 / .8); background: transparent; }
 .try-picturelab button:disabled { opacity: .45; cursor: not-allowed; }
+
+
+/* 13.16 Playground: demo finder, Table lab and Chart lab */
+.play-find { margin: 0 0 14px; max-width: 460px; }
+.play-find input { flex: 1 1 auto; min-width: 0; }
+.play-find span { flex: 0 0 auto; font-size: 12.5px; color: var(--soft); white-space: nowrap; }
+.play-tabs button[data-play="tablelab"]::before { content: "\e80a"; }
+.play-tabs button[data-play="chartlab"]::before { content: "\e9d2"; }
+.play-tabs button[hidden] { display: none; }
+.try-tablelab textarea { width: 100%; min-height: 132px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--card) 70%, #050818); color: var(--text); font: 13px/1.55 "Cascadia Code", "Consolas", ui-monospace, monospace; resize: vertical; }
+.try-tablelab .unit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.try-tablelab select, .try-tablelab input[type="text"] { min-width: 0; flex: 1 1 150px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--card) 70%, #050818); color: var(--text); font: 13px "Nebula UI", sans-serif; }
+.try-tablelab .pl-check { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--soft); }
+.try-tablelab .pl-check input { accent-color: var(--a); }
+.try-tablelab .rx-list { max-height: 230px; margin-top: 10px; overflow: auto; white-space: pre; }
+.try-tablelab #tl-stats { max-height: 160px; color: var(--soft); }
+.try-chartlab .unit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.try-chartlab select, .try-chartlab input[type="text"] { min-width: 0; flex: 1 1 150px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--card) 70%, #050818); color: var(--text); font: 13px "Nebula UI", sans-serif; }
+.try-chartlab .pl-stage { margin-top: 10px; padding: 0; border: 1px solid color-mix(in srgb, var(--a) 35%, var(--line)); border-radius: 14px; overflow: hidden; background: #060a1a; box-shadow: 0 18px 40px -24px rgb(0 0 0 / .9); }
+.try-chartlab #cl-canvas { display: block; width: 100%; height: auto; aspect-ratio: 800 / 460; background: #060a1a; }
+.try-chartlab .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+@media (max-width: 640px) {
+  .play-find { max-width: none; }
+  .play-find span { display: none; }
+  .try-chartlab .unit-row > * { flex: 1 1 100%; }
+}

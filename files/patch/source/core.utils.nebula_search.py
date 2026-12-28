@@ -72,6 +72,7 @@ COMMANDS: tuple[tuple[str, str, str, str, str], ...] = (
     ("Sample lab", "Fake people, companies, products and places for tests", "\ue8a5", "sample lab fake data mock test people names emails companies products places csv json sql seed generator", "samplelab"),
     ("Vision lab", "How colors look with color blindness and how text reads", "\ue7b3", "vision lab color blindness protanopia deuteranopia tritanopia achromatopsia accessibility contrast simulator", "visionlab"),
     ("Table lab", "Open CSV and TSV tables, sort, filter and sum columns", "\ue80a", "table lab csv tsv spreadsheet sort filter search column totals sum average min max rows columns data", "tablelab"),
+    ("Chart lab", "Turn rows of labels and numbers into bar, line or pie charts", "\ue9d2", "chart lab bar line pie graph plot data numbers labels save png chart", "chartlab"),
     ("Weather", "Now, hour by hour, ten days, sun and air", "\ue706", "forecast rain temperature sun wind snow uv air quality", "weather"),
     ("News", "From the websites you pick", "\ue8a5", "rss headlines feed read articles", "news"),
     ("Window layouts", "Puts all windows next to each other", "\ue8a9", "snap tile split arrange side by side fancyzones grid", "layouts"),

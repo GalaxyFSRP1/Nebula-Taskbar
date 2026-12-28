@@ -36,7 +36,7 @@ It is the same bar with the same apps, and only for your own account. You need P
 | labwc, river, Wayfire, COSMIC | The bar, windows, apps and popups. For the shortcuts, `nebula keys` shows lines for the settings of your desktop |
 | niri | Everything. The full bar and its popups are native Wayland layer-shell surfaces: anchored above the bar, with pointer and keyboard input, native hover previews, automatic Wayland reconnect and fullscreen hiding. Waybar is optional and never changed by the installer |
 
-Version 13.15 adds Table lab as a real desktop app on Windows and Linux: paste or open CSV and TSV tables, sort by any column, filter rows, see filled, unique, sum, average, minimum and maximum for every column, and copy or save the rows you see as CSV. Sample lab gains TSV, Markdown table and JSON Lines output, Vision lab gains Full, Moderate and Mild strength plus a color picker, and the Playground gains Picture lab as its 26th demo to resize, turn and convert a picture in the browser. The website now uses permanent clean addresses, /docs and /apps instead of .html redirects, fixes old subdomain redirects, rewrites links to clean URLs in modern browsers and keeps old addresses working with 301 redirects. Version 13.14 added Sample lab and Vision lab, the 25th Playground demo, 8 text tools for 80 and 6 themes for 84. Full documentation lives at [docs.nebulataskbar.onyqos.com](https://docs.nebulataskbar.onyqos.com/).
+Version 13.16 adds Chart lab as a real desktop app on Windows and Linux: turn rows of labels and numbers into bar, line or pie charts, with a title, total, average, largest and smallest, a summary to copy, PNG saving and remembered rows and settings. The Playground gains Table lab and Chart lab as the 27th and 28th demos plus a Find a demo box, ten new text tools bring Text tools to 90, and six new themes (Tidal Glass, Copper Sky, Candy Pop, Forest Night, Golden Hour, Blueberry Milk) bring Themes to 90. Version 13.15 added Table lab, Sample lab formats, Vision lab strength and picker, Picture lab demo, clean addresses and 301 redirects. Full documentation lives at [docs.nebulataskbar.onyqos.com](https://docs.nebulataskbar.onyqos.com/).
 
 Since version 13.2 the niri bar popups are no longer XWayland application windows: they are anchored layer-shell surfaces painted from the same Qt widgets, with text input, Tab focus and Escape, plus deleted-popup and broken-Wayland-connection fixes. Other Wayland desktops still need your reports, please [say so](https://github.com/GalaxyFSRP1/Nebula-Taskbar/issues) if something is wrong. See the [Linux & niri page](https://nebulataskbar.onyqos.com/linux).
 
@@ -61,7 +61,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 ## What you get
 
 - A bar with desktops 1 to 5, weather, live CPU, GPU, memory and disk rings, internet speed, music controls, to-do list, notes, focus timer and more
-- A brighter bar: glowing glass islands, gradient desktop and app buttons, and 84 colour themes (6 new: Lavender Haze, Frostbite, Sunset Strip, Neon Lime, Obsidian Gold and Rosewood)
+- A brighter bar: glowing glass islands, gradient desktop and app buttons, and 90 colour themes (6 new in 13.16: Tidal Glass, Copper Sky, Candy Pop, Forest Night, Golden Hour and Blueberry Milk)
 - Tap the Windows key to search apps, files, every setting and the web, or type `remind 10 min pizza` or `remind every day at 8 pills`
 - Game mode: quiet, fast and awake, with one click or by itself
 - Desktop cards: clock, weather, music, your PC, calendar, to-do list, notes, countdown, pictures, quick switches, internet speed, battery, drives, clocks of the world, screen time, last screenshots, time that is over, speed test, habits, the moon, the year in dots, news, rain and air, diary, calm sounds, plans, backup, birthdays and quick texts
@@ -112,6 +112,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 - Sample lab: fake people, companies, products and places as CSV, JSON, readable lines, SQL inserts, TSV, Markdown table or JSON Lines, 1 to 200 rows, an optional seed for repeatable data, copy and save file, and saved choices
 - Vision lab: see any hex color with protanopia, deuteranopia, tritanopia and achromatopsia, with white and dark text contrast for each version, Full, Moderate and Mild strength, a color picker, random color, copy original or all, and saved last color and strength
 - Table lab: open or paste CSV and TSV tables, detect the separator, sort numbers as numbers, filter rows, see per-column totals and copy or save the visible rows as CSV
+- Chart lab: paste rows of labels and numbers or open a file, switch bar, line and pie charts, add a title, read total, average, largest and smallest, copy the summary, save a PNG and keep your last chart
 - Backup: copies of your folders on another drive, by themselves, with what you changed or deleted kept for a while
 - Plans: boards with lists of cards you drag along, with days, colors and steps
 - Diary: a page for every day and how it was, saved as text files in your Documents
@@ -177,7 +178,7 @@ On Linux: `nebula --uninstall`. On Windows, go to **Windows Settings > Apps > In
 
 ![All the popups](preview-popups.jpg)
 
-[README.txt](README.txt) explains every button, all the shortcuts, and exactly what it changes on your PC. [CHANGELOG.txt](CHANGELOG.txt) lists what is new. The website has a [Docs hub](https://docs.nebulataskbar.onyqos.com/), a [Guide](https://guide.nebulataskbar.onyqos.com/), a [Download page](https://download.nebulataskbar.onyqos.com/), a [26-demo Playground](https://nebulataskbar.onyqos.com/playground), [80 text tools](https://nebulataskbar.onyqos.com/tools) and [84 themes](https://nebulataskbar.onyqos.com/themes).
+[README.txt](README.txt) explains every button, all the shortcuts, and exactly what it changes on your PC. [CHANGELOG.txt](CHANGELOG.txt) lists what is new. The website has a [Docs hub](https://docs.nebulataskbar.onyqos.com/), a [Guide](https://guide.nebulataskbar.onyqos.com/), a [Download page](https://download.nebulataskbar.onyqos.com/), a [26-demo Playground](https://nebulataskbar.onyqos.com/playground), [90 text tools](https://nebulataskbar.onyqos.com/tools) and [90 themes](https://nebulataskbar.onyqos.com/themes).
 
 ## Credits
 

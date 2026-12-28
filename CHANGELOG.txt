@@ -1,3 +1,26 @@
+13.16
+> Chart lab joins the taskbar apps for bar, line and pie charts, Table lab and Chart lab come to the Playground, the website gains 10 text tools and 6 themes, and the Playground adds a Find a demo box.
+
+New app
+- **Chart lab** (`chartlab`): paste rows of labels and numbers or open a text, CSV or TSV file. Commas, tabs, semicolons, pipes and spaces all work, plain numbers get line numbers as labels, and up to 24 rows fit. Switch between **Bar**, **Line** and **Pie** charts, add a title, and see total, average, largest and smallest in the summary. **Use sample** fills a fruit basket, **Copy summary** copies the full report, **Save PNG** writes a 1000x620 chart image, and your rows, chart type, title and last file are remembered. Pie charts need numbers above zero. Works on Windows and Linux with a new gradient-tile icon, Ctrl+Alt+Shift+minus, Start menu shortcut, bar search and All our apps entry.
+
+App update
+- **Themes**: 6 new themes for 90 in all - **Tidal Glass**, **Copper Sky**, **Candy Pop**, **Forest Night**, **Golden Hour** and **Blueberry Milk** - ready in Settings, the Theme maker, the Playground and the Themes page.
+
+Website and Playground
+- **Table lab demo** and **Chart lab demo**: the 27th and 28th Playground demos. Table lab detects separators, sorts numbers as numbers, filters rows, shows column totals and copies CSV. Chart lab draws bar, line and pie charts on canvas from pasted rows, copies a summary and downloads a PNG. Neither uploads anything.
+- **Find a demo**: a search box above the Playground tabs filters the 28 demos by name as you type, with a live count and keyboard-friendly hidden tabs.
+- **10 new text tools for 90**: Sort lines by last word, Reverse each line, Remove leading spaces, Keep only ASCII, Keep only times, To Base32, From Base32, CSV to Markdown table, Text to binary and Binary to text, with live counts and copy and download still working.
+- **Counts refreshed**: 97 apps and tools, 28 Playground demos, 90 text tools, 90 themes and a 36-chapter guide across the home, features, apps, playground, tools, themes, docs, download, Linux, Pods and 404 pages.
+
+Guide
+- Added a CHART LAB chapter between TABLE LAB and PODS AND AIRPODS, plus an entry in THE APPS.
+
+Under the hood
+- New `nebula_apps/chartlab.py` with pure helpers (`parse_series`, `format_number`, `series_summary`, `shares`, `chart_colors`, `nice_max`, `paint_chart`, `render_chart_image`) and byte-identical mirrors in the Windows patch bundle.
+- Updated `nebula_apps/themes.py`, `allapps.py`, `hub.py` and `core/utils/nebula_search.py`, plus `start.py`, `files/common.ps1` and `files/shortcuts.txt`.
+- Offscreen tests extended with Chart lab pure and window checks, PNG rendering for all three chart kinds, saved state and the 97-app registry; icon `app-chartlab.ico` generated.
+
 13.15
 > Table lab joins the taskbar apps for CSV and TSV tables, Sample lab and Vision lab get more formats and strength controls, Picture lab becomes the 26th Playground demo, and the website moves to permanent clean addresses with every old redirect fixed.
 

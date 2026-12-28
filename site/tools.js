@@ -496,6 +496,94 @@
       return text.replace(/\\u\{([0-9a-fA-F]+)\}|\\u([0-9a-fA-F]{4})/g, (_, braced, short) => String.fromCodePoint(parseInt(braced ?? short, 16)));
     }],
     "natural-sort": ["Sorted the lines naturally, so 2 comes before 10.", (text) => lines(text).map((line, i) => ({ line, i })).sort((a, b) => a.line.localeCompare(b.line, undefined, { numeric: true, sensitivity: "base" }) || a.i - b.i).map((one) => one.line).join("\n")],
+    "sort-last-word": ["Sorted the lines by their last word.", (text) => lines(text).map((line, i) => {
+      const bits = line.trim().split(/\s+/);
+      const last = bits.length ? bits[bits.length - 1] : "";
+      return { line, last, i };
+    }).sort((a, b) => a.last.localeCompare(b.last, undefined, { sensitivity: "base" }) || a.i - b.i).map((one) => one.line).join("\n")],
+    "reverse-each-line": ["Reversed every line on its own.", (text) => lines(text).map((line) => Array.from(line).reverse().join("")).join("\n")],
+    "trim-start": ["Removed leading spaces from every line.", (text) => lines(text).map((line) => line.replace(/^[ \t]+/g, "")).join("\n")],
+    "strip-ascii": ["Kept only plain ASCII characters and line breaks.", (text) => text.replace(/[^\x09\x0A\x0D\x20-\x7E]/g, "")],
+    "extract-times": ["Kept only the times, like 13:45 or 9:30 PM.", (text) => {
+      const found = text.match(/\b(?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?(?:\s?[ap]\.?m\.?)?\b/gi) || [];
+      if (!found.length) throw new Error("there are no times like 13:45 in the text");
+      return found.join("\n");
+    }],
+    "base32-encode": ["Encoded the text as Base32.", (text) => {
+      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+      const bytes = new TextEncoder().encode(text);
+      let buffer = 0, bits = 0, out = "";
+      for (const byte of bytes) {
+        buffer = (buffer << 8) | byte;
+        bits += 8;
+        while (bits >= 5) {
+          bits -= 5;
+          out += alphabet[(buffer >> bits) & 31];
+        }
+        buffer &= (1 << bits) - 1;
+      }
+      if (bits > 0) out += alphabet[(buffer << (5 - bits)) & 31];
+      while (out.length % 8) out += "=";
+      return out;
+    }],
+    "base32-decode": ["Decoded the Base32 back into text.", (text) => {
+      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+      const clean = text.replace(/\s+/g, "").replace(/=+$/, "").toUpperCase();
+      if (!clean || !/^[A-Z2-7]+$/.test(clean)) throw new Error("use Base32 letters A to Z and 2 to 7");
+      let buffer = 0, bits = 0;
+      const bytes = [];
+      for (const ch of clean) {
+        buffer = (buffer << 5) | alphabet.indexOf(ch);
+        bits += 5;
+        if (bits >= 8) {
+          bits -= 8;
+          bytes.push((buffer >> bits) & 255);
+        }
+        buffer &= (1 << bits) - 1;
+      }
+      return new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(bytes));
+    }],
+    "csv-md": ["Turned the CSV into a Markdown table.", (text) => {
+      const raw = text.trim();
+      if (!raw) throw new Error("paste some CSV with a header row first");
+      const firstLine = raw.split(/\r?\n/)[0];
+      const sep = firstLine.includes("\t") ? "\t" : firstLine.includes(";") && !firstLine.includes(",") ? ";" : ",";
+      const rows = [];
+      let row = [], field = "", quoted = false;
+      for (let i = 0; i < raw.length; i += 1) {
+        const ch = raw[i];
+        if (quoted) {
+          if (ch === '"') {
+            if (raw[i + 1] === '"') { field += '"'; i += 1; } else quoted = false;
+          } else field += ch;
+        } else if (ch === '"' && field === "") quoted = true;
+        else if (ch === sep) { row.push(field.trim()); field = ""; }
+        else if (ch === "\n" || ch === "\r") {
+          if (ch === "\r" && raw[i + 1] === "\n") i += 1;
+          row.push(field.trim()); field = "";
+          if (row.some((cell) => cell !== "")) rows.push(row);
+          row = [];
+        } else field += ch;
+      }
+      if (quoted) throw new Error("there is an unclosed quote");
+      row.push(field.trim());
+      if (row.some((cell) => cell !== "")) rows.push(row);
+      if (rows.length < 2) throw new Error("include a header row and at least one data row");
+      const width = Math.max(...rows.map((r) => r.length));
+      const cell = (value) => String(value ?? "").trim().replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>");
+      const padded = rows.map((r) => [...r, ...Array(width - r.length).fill("")].map(cell));
+      const out = [`| ${padded[0].join(" | ")} |`, `| ${padded[0].map(() => "---").join(" | ")} |`];
+      padded.slice(1).forEach((r) => out.push(`| ${r.join(" | ")} |`));
+      return out.join("\n");
+    }],
+    "binary-encode": ["Turned the text into 8-bit binary bytes.", (text) => Array.from(new TextEncoder().encode(text)).map((byte) => byte.toString(2).padStart(8, "0")).join(" ")],
+    "binary-decode": ["Turned the binary back into text.", (text) => {
+      const bits = text.replace(/\s+/g, "");
+      if (!bits || !/^[01]+$/.test(bits) || bits.length % 8) throw new Error("use groups of 8 bits, like 01001110 01100101");
+      const bytes = new Uint8Array(bits.length / 8);
+      for (let i = 0; i < bytes.length; i += 1) bytes[i] = parseInt(bits.slice(i * 8, i * 8 + 8), 2);
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    }],
   };
 
   box.addEventListener("input", stats);

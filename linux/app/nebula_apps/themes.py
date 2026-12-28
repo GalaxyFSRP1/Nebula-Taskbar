@@ -100,6 +100,12 @@ THEMES = (
     ("Neon Lime", "#d8ff4a", "#5aff8a", "#1ec8c8"),
     ("Obsidian Gold", "#ffd77a", "#c88a3a", "#4a2a6a"),
     ("Rosewood", "#ffb8c8", "#d85a7a", "#6a2a5a"),
+    ("Tidal Glass", "#43d6c9", "#2f7bff", "#1e3a8a"),
+    ("Copper Sky", "#ff9e64", "#4aa8ff", "#8f4bd8"),
+    ("Candy Pop", "#ff7ac8", "#ffd166", "#7c6cff"),
+    ("Forest Night", "#7bd88f", "#2a9d8f", "#274690"),
+    ("Golden Hour", "#ffd166", "#ff7b54", "#d7263d"),
+    ("Blueberry Milk", "#b8c8ff", "#7aa2ff", "#ff9ecb"),
 )
 # How big the bar is. The files are made for the second one.
 SIZES = (("Small", 0.89), ("Normal", 1.0), ("Big", 1.13), ("Huge", 1.27))

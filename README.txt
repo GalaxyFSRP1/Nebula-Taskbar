@@ -289,6 +289,11 @@ THE APPS (star menu, Start menu, or the shortcut)
                    average, minimum and maximum for every column. Copy or save
                    the rows you see as CSV. Type table lab, csv or tsv in the
                    search
+  Chart lab        Turn rows of labels and numbers into bar, line or pie charts,
+                   with a summary of total, average, largest and smallest. Open
+                   a file, use the sample, copy the summary, save a PNG, and it
+                   remembers your chart. Type chart lab, chart, graph or plot in
+                   the search
   Beats            Your own music from drums, melody and bass. Space plays, A to D change
                    the part, a right-click on a name makes it louder or quieter
   Connection       Is it the Wi-Fi, the router or the line? See CONNECTION below
@@ -610,6 +615,19 @@ TABLE LAB
   writes them to a file, and it remembers your last table and settings. It
   works on Windows and Linux, and nothing leaves your PC. Type table lab, csv
   or tsv in the search, or use Ctrl+Alt+Shift+9.
+
+CHART LAB
+  Chart lab turns rows of labels and numbers into a bar, line or pie chart.
+  Paste rows like Apples, 12 - commas, tabs, semicolons, pipes and spaces all
+  work, plain numbers get line numbers as labels, and up to 24 rows fit. Open
+  file reads a text, CSV or TSV file, Use sample fills a fruit basket, and the
+  chart type and title can be changed at any time. The summary gives the row
+  count, total, average, largest and smallest values, and Copy summary puts it
+  on the clipboard. Save PNG writes a picture of the chart, and it remembers
+  your rows, chart type, title and last file between visits. Pie charts need
+  numbers above zero. It works on Windows and Linux, and nothing leaves your PC.
+  Type chart lab, chart, graph, plot or pie in the search, or use
+  Ctrl+Alt+Shift+minus.
 
 PODS AND AIRPODS
   Pods shows your AirPods or AirPods Max battery and controls on the taskbar. It reads

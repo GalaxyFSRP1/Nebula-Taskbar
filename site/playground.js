@@ -1,4 +1,4 @@
-// Playground: tabs for the 26 browser demos, from Compare texts and Picture lab to Vision lab and Lorem lab.
+// Playground: tabs for the 28 browser demos, from Compare texts and Picture lab to Table lab, Chart lab, Vision lab and Lorem lab.
 (() => {
   const one = (name) => document.querySelector(name);
   const every = (name) => [...document.querySelectorAll(name)];
@@ -24,15 +24,17 @@
     };
     tabs.forEach((tab) => tab.addEventListener("click", () => show(tab)));
     tabs.forEach((tab, i) => tab.addEventListener("keydown", (event) => {
+      const open = tabs.filter((item) => !item.hidden);
+      const here = open.indexOf(tab);
       let next = -1;
-      if (event.key === "ArrowRight") next = (i + 1) % tabs.length;
-      else if (event.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
-      else if (event.key === "Home") next = 0;
-      else if (event.key === "End") next = tabs.length - 1;
-      if (next < 0) return;
+      if (event.key === "ArrowRight") next = open[(here + 1) % open.length];
+      else if (event.key === "ArrowLeft") next = open[(here - 1 + open.length) % open.length];
+      else if (event.key === "Home") next = open[0];
+      else if (event.key === "End") next = open[open.length - 1];
+      if (!next || next === tab) return;
       event.preventDefault();
-      tabs[next].focus();
-      show(tabs[next]);
+      next.focus();
+      show(next);
     }));
     const fromHash = location.hash.replace(/^#play-/, "");
     pick(tabs.some((tab) => tab.dataset.play === fromHash) ? fromHash : tabs[0].dataset.play);
@@ -2817,5 +2819,461 @@
       plSay(`Saved ${canvas.width} x ${canvas.height} as ${plName()}.`);
     });
     plDraw();
+  }
+
+
+  // ---- Table lab
+  {
+    const tlSource = one("#tl-source");
+    if (tlSource) {
+      const tlOut = one("#tl-out"), tlStats = one("#tl-stats"), tlSaid = one("#tl-said");
+      const tlSort = one("#tl-sort"), tlOrder = one("#tl-order"), tlKeep = one("#tl-keep"), tlHeader = one("#tl-header"), tlCopy = one("#tl-copy");
+      const tlSeps = [",", "\t", ";", "|"];
+      const tlDetect = (text) => {
+        const sample = text.split(/\r?\n/).filter((line) => line.trim()).slice(0, 5);
+        let best = ",", bestCount = 0;
+        for (const sep of tlSeps) {
+          const count = sample.reduce((sum, line) => sum + line.split(sep).length - 1, 0);
+          if (count > bestCount) { best = sep; bestCount = count; }
+        }
+        return best;
+      };
+      const tlSplit = (text, sep) => {
+        const rows = [];
+        let row = [], field = "", quoted = false;
+        for (let i = 0; i < text.length; i += 1) {
+          const ch = text[i];
+          if (quoted) {
+            if (ch === '"') {
+              if (text[i + 1] === '"') { field += '"'; i += 1; } else quoted = false;
+            } else field += ch;
+          } else if (ch === '"' && field === "") quoted = true;
+          else if (ch === sep) { row.push(field.trim()); field = ""; }
+          else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && text[i + 1] === "\n") i += 1;
+            row.push(field.trim()); field = "";
+            if (row.some((cell) => cell !== "")) rows.push(row);
+            row = [];
+          } else field += ch;
+        }
+        if (quoted) throw new Error("Could not read that table: there is an unclosed quote.");
+        if (field !== "" || row.length) {
+          row.push(field.trim());
+          if (row.some((cell) => cell !== "")) rows.push(row);
+        }
+        return rows;
+      };
+      const tlParse = (text, useHeader) => {
+        if (!text.trim()) throw new Error("Paste a table first, or open a CSV or TSV file.");
+        const sep = tlDetect(text);
+        const lines = tlSplit(text, sep);
+        if (!lines.length) throw new Error("Paste a table first, or open a CSV or TSV file.");
+        const width = Math.max(...lines.map((r) => r.length));
+        const padded = lines.map((r) => [...r, ...Array(width - r.length).fill("")]);
+        let headers, rows;
+        if (useHeader) {
+          headers = padded[0].map((cell, i) => cell.trim() || `Column ${i + 1}`);
+          rows = padded.slice(1);
+        } else {
+          headers = Array.from({ length: width }, (_, i) => `Column ${i + 1}`);
+          rows = padded;
+        }
+        if (!rows.length) throw new Error("That table has a header but no rows yet.");
+        return { headers, rows, sep };
+      };
+      const tlNumber = (value) => {
+        const raw = String(value ?? "").trim().replace(/[, $€£%]/g, "");
+        if (!raw) return null;
+        const num = Number(raw);
+        return Number.isFinite(num) ? num : null;
+      };
+      const tlCompare = (a, b) => {
+        const na = tlNumber(a), nb = tlNumber(b);
+        if (na !== null && nb !== null) return na - nb;
+        if (na !== null) return -1;
+        if (nb !== null) return 1;
+        return String(a ?? "").trim().toLowerCase().localeCompare(String(b ?? "").trim().toLowerCase());
+      };
+      const tlFmt = (value) => Math.abs(value - Math.round(value)) < 1e-9
+        ? Math.round(value).toLocaleString("en-US")
+        : value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+      const tlRender = (headers, rows) => {
+        const widths = headers.map((name, i) => Math.max(name.length, ...rows.map((r) => (r[i] || "").length)));
+        const lines = [
+          headers.map((name, i) => name.padEnd(widths[i])).join("  "),
+          widths.map((w) => "-".repeat(w)).join("  "),
+        ];
+        rows.forEach((row) => lines.push(headers.map((_, i) => (row[i] || "").padEnd(widths[i])).join("  ")));
+        return lines.join("\n");
+      };
+      const tlCsv = (headers, rows) => {
+        const cell = (value) => /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+        return [headers, ...rows].map((row) => row.map(cell).join(",")).join("\n");
+      };
+      let tlCurrent = "";
+      const tlFill = (names) => {
+        const previous = tlSort.value;
+        tlSort.innerHTML = "";
+        for (const name of names) {
+          const option = document.createElement("option");
+          option.value = name; option.textContent = name;
+          tlSort.append(option);
+        }
+        if (names.includes(previous)) tlSort.value = previous;
+      };
+      const tlUpdate = () => {
+        try {
+          const { headers, rows, sep } = tlParse(tlSource.value, tlHeader.checked);
+          tlFill(["Nothing", ...headers]);
+          const picked = tlSort.value;
+          let visible = rows.map((row) => [...row]);
+          if (picked && picked !== "Nothing" && headers.includes(picked)) {
+            const col = headers.indexOf(picked), dir = tlOrder.value === "1" ? -1 : 1;
+            visible = visible.map((row, i) => ({ row, i }))
+              .sort((a, b) => tlCompare(a.row[col], b.row[col]) * dir || a.i - b.i)
+              .map((one) => one.row);
+          }
+          const words = tlKeep.value.toLowerCase().split(/\s+/).filter(Boolean);
+          if (words.length) visible = visible.filter((row) => words.every((word) => row.some((cell) => cell.toLowerCase().includes(word))));
+          tlCurrent = tlCsv(headers, visible);
+          tlOut.textContent = tlRender(headers, visible);
+          tlStats.textContent = headers.map((name, i) => {
+            const filled = visible.map((row) => (row[i] || "").trim()).filter(Boolean);
+            const nums = filled.map(tlNumber).filter((value) => value !== null);
+            let line = `${name}: ${filled.length} filled, ${new Set(filled).size} unique`;
+            if (filled.length && nums.length === filled.length) {
+              const sum = nums.reduce((a, b) => a + b, 0);
+              line += ` - sum ${tlFmt(sum)} - avg ${tlFmt(sum / nums.length)} - min ${tlFmt(Math.min(...nums))} - max ${tlFmt(Math.max(...nums))}`;
+            }
+            return line;
+          }).join("\n");
+          const extra = tlKeep.value.trim() ? ` Showing ${visible.length} after Keep only.` : "";
+          const sepName = sep === "\t" ? "Tab" : sep === ";" ? "Semicolon" : sep === "|" ? "Pipe" : "Comma";
+          tlSaid.classList.remove("bad");
+          tlSaid.textContent = `${visible.length} rows, ${headers.length} columns.${extra} ${sepName} separated. Nothing leaves this tab.`;
+        } catch (error) {
+          tlCurrent = "";
+          tlOut.textContent = ""; tlStats.textContent = "";
+          tlFill(["Nothing"]);
+          tlSaid.classList.add("bad");
+          tlSaid.textContent = error.message;
+        }
+      };
+      [tlSource, tlKeep].forEach((field) => field.addEventListener("input", tlUpdate));
+      [tlSort, tlOrder, tlHeader].forEach((field) => field.addEventListener("change", tlUpdate));
+      tlCopy.addEventListener("click", async () => {
+        if (!tlCurrent) { tlSaid.classList.add("bad"); tlSaid.textContent = "There is no table to copy yet."; return; }
+        const ok = await copy(tlCurrent);
+        tlSaid.classList.toggle("bad", !ok);
+        tlSaid.textContent = ok ? "Copied the rows you see as CSV." : "Could not copy. Select the preview and copy it by hand.";
+      });
+      tlUpdate();
+    }
+  }
+
+  // ---- Chart lab
+  {
+    const clSource = one("#cl-source");
+    if (clSource) {
+      const clKind = one("#cl-kind"), clTitle = one("#cl-title"), clCanvas = one("#cl-canvas"), clSaid = one("#cl-said");
+      const clDownload = one("#cl-download"), clCopy = one("#cl-copy");
+      const clCtx = clCanvas ? clCanvas.getContext("2d") : null;
+      const clColors = () => {
+        const style = getComputedStyle(document.documentElement);
+        return ["--a", "--b", "--c"].map((name, i) => (style.getPropertyValue(name).trim() || ["#2eb4ff", "#8a5ae0", "#ff2a55"][i]));
+      };
+      const clRgb = (hex) => {
+        let value = String(hex).trim().replace("#", "");
+        if (value.length === 3) value = value.split("").map((ch) => ch + ch).join("");
+        if (!/^[0-9a-f]{6}$/i.test(value)) value = "2eb4ff";
+        return [parseInt(value.slice(0, 2), 16), parseInt(value.slice(2, 4), 16), parseInt(value.slice(4, 6), 16)];
+      };
+      const clMix = (a, b, t) => {
+        const x = clRgb(a), y = clRgb(b);
+        return `rgb(${Math.round(x[0] + (y[0] - x[0]) * t)}, ${Math.round(x[1] + (y[1] - x[1]) * t)}, ${Math.round(x[2] + (y[2] - x[2]) * t)})`;
+      };
+      const clPalette = (count) => {
+        const base = clColors();
+        const recipe = [...base];
+        for (const [i, j] of [[0, 1], [1, 2], [2, 0]]) for (const t of [0.25, 0.5, 0.75]) recipe.push(clMix(base[i], base[j], t));
+        const out = [];
+        while (out.length < Math.max(1, count)) out.push(...recipe);
+        return out.slice(0, Math.max(1, count));
+      };
+      const clParseNum = (raw) => {
+        let text = String(raw ?? "").trim().replace(/[_\s]/g, "");
+        if (!text) return null;
+        if (/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(text)) text = text.replace(/,/g, "");
+        else if (/^[-+]?\d+,\d+$/.test(text)) text = text.replace(",", ".");
+        if (!/^[-+]?(\d+(\.\d+)?|\.\d+)$/.test(text)) return null;
+        const num = Number(text);
+        return Number.isFinite(num) ? num : null;
+      };
+      const clParse = (text) => {
+        const points = [];
+        for (const raw of text.split(/\r?\n/)) {
+          const line = raw.trim();
+          if (!line || line.startsWith("#")) continue;
+          let name = "", value = null;
+          const alone = clParseNum(line);
+          if (alone !== null) { name = String(points.length + 1); value = alone; }
+          else {
+            const split = line.match(/^(.*?)[,;\t|]\s*([-+]?\d[\d,_ ]*(?:\.\d+)?)\s*$/);
+            if (split && split[1].trim()) { name = split[1].trim(); value = clParseNum(split[2]); }
+            if (value === null) {
+              const parts = line.match(/^(.*\S)\s+(\S+)$/);
+              if (parts) { const num = clParseNum(parts[2]); if (parts[1].trim() && num !== null) { name = parts[1].trim(); value = num; } }
+            }
+          }
+          if (value === null) throw new Error(`'${line}' does not end with a number, like Apples, 12.`);
+          if (points.length >= 24) throw new Error("Use up to 24 rows so the chart stays readable.");
+          points.push({ name, value });
+        }
+        if (!points.length) throw new Error("Paste at least one row, like Apples, 12.");
+        return points;
+      };
+      const clFmt = (value) => Math.abs(value - Math.round(value)) < 1e-9
+        ? Math.round(value).toLocaleString("en-US")
+        : value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+      const clNice = (value) => {
+        if (value <= 0) return 1;
+        const step = 10 ** Math.floor(Math.log10(value));
+        for (const size of [1, 2, 2.5, 5, 10]) if (size * step >= value) return size * step;
+        return 10 * step;
+      };
+      const clElide = (ctx, text, width) => {
+        if (ctx.measureText(text).width <= width) return text;
+        let out = text;
+        while (out.length > 1 && ctx.measureText(out + "...").width > width) out = out.slice(0, -1);
+        return out + "...";
+      };
+      const clSummary = (points, kind, title) => {
+        const total = points.reduce((sum, p) => sum + p.value, 0);
+        const avg = total / points.length;
+        const biggest = points.reduce((a, b) => (b.value > a.value ? b : a));
+        const smallest = points.reduce((a, b) => (b.value < a.value ? b : a));
+        const text = `${kind} chart - ${points.length} point${points.length === 1 ? "" : "s"} - total ${clFmt(total)} - average ${clFmt(avg)} - largest ${biggest.name} (${clFmt(biggest.value)}) - smallest ${smallest.name} (${clFmt(smallest.value)})`;
+        return title.trim() ? `${title.trim()} - ${text}` : text;
+      };
+      let clPoints = [], clSummaryText = "";
+      const clDraw = () => {
+        if (!clCtx || !clCanvas) return;
+        const ctx = clCtx, W = clCanvas.width, H = clCanvas.height;
+        const kind = clKind.value;
+        const title = clTitle.value;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#060a1a";
+        ctx.fillRect(0, 0, W, H);
+        try {
+          const points = clParse(clSource.value);
+          if (kind === "Pie" && points.some((p) => p.value <= 0)) {
+            const bad = points.find((p) => p.value <= 0);
+            throw new Error(`Pie charts need numbers above zero, and ${bad.name} is ${clFmt(bad.value)}.`);
+          }
+          clPoints = points;
+          clSummaryText = clSummary(points, kind, title);
+          clSaid.classList.remove("bad");
+          clSaid.textContent = `${points.length} rows ready. Nothing leaves this tab.`;
+          const colors = clPalette(points.length);
+          const left = 72, top = title.trim() ? 62 : 26, right = W - 28, bottom = H - 54;
+          ctx.textBaseline = "middle";
+          if (title.trim()) {
+            ctx.fillStyle = "#f2f6ff";
+            ctx.font = "700 22px 'Nebula UI', 'Segoe UI', sans-serif";
+            ctx.textAlign = "left";
+            ctx.fillText(clElide(ctx, title.trim(), W - 48), 24, 30);
+          }
+          if (kind === "Pie") {
+            const parts = points.map((p) => ({ ...p }));
+            const total = parts.reduce((sum, p) => sum + p.value, 0);
+            const legendW = Math.min(260, (right - left) * 0.42);
+            const areaW = right - left - legendW - 18;
+            const side = Math.max(80, Math.min(areaW, bottom - top));
+            const cx = left + areaW / 2, cy = top + (bottom - top) / 2;
+            let angle = -Math.PI / 2;
+            parts.forEach((p, i) => {
+              const span = (p.value / total) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.arc(cx, cy, side / 2, angle, angle + span);
+              ctx.closePath();
+              ctx.fillStyle = colors[i % colors.length];
+              ctx.fill();
+              ctx.strokeStyle = "rgba(6,10,26,.8)";
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+              angle += span;
+            });
+            ctx.beginPath();
+            ctx.arc(cx, cy, side * 0.21, 0, Math.PI * 2);
+            ctx.fillStyle = "#060a1a";
+            ctx.fill();
+            ctx.font = "12px 'Nebula UI', 'Segoe UI', sans-serif";
+            const lx = right - legendW + 4, rowH = Math.min(26, Math.max(17, (bottom - top) / Math.max(1, parts.length)));
+            let ly = top + 4;
+            parts.slice(0, 10).forEach((p, i) => {
+              ctx.fillStyle = colors[i % colors.length];
+              ctx.fillRect(lx, ly + 2, 11, 11);
+              ctx.fillStyle = "#dce6ff";
+              ctx.textAlign = "left";
+              const share = ((p.value / total) * 100).toFixed(1);
+              ctx.fillText(clElide(ctx, `${p.name}  ${share}%`, legendW - 26), lx + 17, ly + 8);
+              ly += rowH;
+            });
+            if (parts.length > 10) {
+              ctx.fillStyle = "#9bb0d8";
+              ctx.fillText(`+ ${parts.length - 10} more`, lx + 17, ly + 8);
+            }
+          } else {
+            const values = points.map((p) => p.value);
+            let highest = Math.max(0, ...values), lowest = Math.min(0, ...values);
+            if (highest === lowest) highest = lowest + 1;
+            if (highest > 0) highest = clNice(highest);
+            if (lowest < 0) lowest = -clNice(-lowest);
+            const plot = { x: left, y: top + 8, w: right - left - 6, h: bottom - top - 16 };
+            const yOf = (value) => plot.y + plot.h - ((value - lowest) / (highest - lowest)) * plot.h;
+            ctx.font = "11px 'Nebula UI', 'Segoe UI', sans-serif";
+            for (let i = 0; i <= 4; i += 1) {
+              const value = lowest + ((highest - lowest) * i) / 4;
+              const y = yOf(value);
+              ctx.strokeStyle = "rgba(255,255,255,.12)";
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(plot.x, y); ctx.lineTo(plot.x + plot.w, y); ctx.stroke();
+              ctx.fillStyle = "#a5b4d7";
+              ctx.textAlign = "right";
+              ctx.fillText(clFmt(value), plot.x - 8, y);
+            }
+            const zero = yOf(0);
+            ctx.strokeStyle = "rgba(255,255,255,.32)";
+            ctx.beginPath(); ctx.moveTo(plot.x, zero); ctx.lineTo(plot.x + plot.w, zero); ctx.stroke();
+            const slot = plot.w / points.length;
+            const showValues = points.length <= 12;
+            if (kind === "Bar") {
+              const barW = Math.max(6, Math.min(72, slot * 0.62));
+              ctx.font = "11px 'Nebula UI', 'Segoe UI', sans-serif";
+              points.forEach((p, i) => {
+                const cx = plot.x + slot * (i + 0.5);
+                const topY = Math.min(yOf(p.value), zero);
+                const height = Math.max(2, Math.abs(yOf(p.value) - zero));
+                const grad = ctx.createLinearGradient(0, topY, 0, topY + height);
+                grad.addColorStop(0, colors[i % colors.length]);
+                grad.addColorStop(1, "rgba(6,10,26,.35)");
+                ctx.fillStyle = grad;
+                const x = cx - barW / 2, r = Math.min(7, barW / 3);
+                ctx.beginPath();
+                ctx.moveTo(x + r, topY);
+                ctx.arcTo(x + barW, topY, x + barW, topY + height, r);
+                ctx.lineTo(x + barW, topY + height);
+                ctx.lineTo(x, topY + height);
+                ctx.lineTo(x, topY + r);
+                ctx.arcTo(x, topY, x + barW, topY, r);
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = "#96a6cc";
+                ctx.textAlign = "center";
+                ctx.fillText(clElide(ctx, p.name, slot - 4), cx, bottom + 16);
+                if (showValues) {
+                  ctx.fillStyle = "#dce6ff";
+                  ctx.fillText(clFmt(p.value), cx, p.value >= 0 ? topY - 10 : topY + height + 10);
+                }
+              });
+            } else {
+              const centers = points.map((p, i) => ({ x: plot.x + slot * (i + 0.5), y: yOf(p.value) }));
+              if (centers.length > 1) {
+                const fill = ctx.createLinearGradient(0, plot.y, 0, plot.y + plot.h);
+                fill.addColorStop(0, "rgba(46,180,255,.28)");
+                fill.addColorStop(1, "rgba(46,180,255,0)");
+                ctx.beginPath();
+                ctx.moveTo(centers[0].x, zero);
+                centers.forEach((c) => ctx.lineTo(c.x, c.y));
+                ctx.lineTo(centers[centers.length - 1].x, zero);
+                ctx.closePath();
+                ctx.fillStyle = fill;
+                ctx.fill();
+                ctx.beginPath();
+                centers.forEach((c, i) => (i ? ctx.lineTo(c.x, c.y) : ctx.moveTo(c.x, c.y)));
+                ctx.strokeStyle = colors[0];
+                ctx.lineWidth = 3;
+                ctx.lineJoin = "round";
+                ctx.lineCap = "round";
+                ctx.stroke();
+              }
+              centers.forEach((c, i) => {
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, 5, 0, Math.PI * 2);
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.fill();
+                ctx.strokeStyle = "#060a1a";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+              });
+              ctx.font = "11px 'Nebula UI', 'Segoe UI', sans-serif";
+              points.forEach((p, i) => {
+                ctx.fillStyle = "#96a6cc";
+                ctx.textAlign = "center";
+                ctx.fillText(clElide(ctx, p.name, slot - 4), centers[i].x, bottom + 16);
+                if (showValues) {
+                  ctx.fillStyle = "#dce6ff";
+                  ctx.fillText(clFmt(p.value), centers[i].x, centers[i].y - 16);
+                }
+              });
+            }
+          }
+        } catch (error) {
+          clPoints = []; clSummaryText = "";
+          ctx.fillStyle = "#b4c3e6";
+          ctx.font = "15px 'Nebula UI', 'Segoe UI', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(clElide(ctx, error.message, W - 60), W / 2, H / 2);
+          clSaid.classList.add("bad");
+          clSaid.textContent = error.message;
+        }
+      };
+      clSource.addEventListener("input", clDraw);
+      clKind.addEventListener("change", clDraw);
+      clTitle.addEventListener("input", clDraw);
+      clDownload.addEventListener("click", () => {
+        if (!clPoints.length) { clSaid.classList.add("bad"); clSaid.textContent = "There is no chart to save yet."; return; }
+        const link = document.createElement("a");
+        link.href = clCanvas.toDataURL("image/png");
+        link.download = "chart.png";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        clSaid.classList.remove("bad");
+        clSaid.textContent = "Saved chart.png.";
+      });
+      clCopy.addEventListener("click", async () => {
+        if (!clSummaryText) { clSaid.classList.add("bad"); clSaid.textContent = "There is no chart to describe yet."; return; }
+        const ok = await copy(clSummaryText);
+        clSaid.classList.toggle("bad", !ok);
+        clSaid.textContent = ok ? "Copied the chart summary." : "Could not copy. Select the summary and copy it by hand.";
+      });
+      clDraw();
+    }
+  }
+
+  // ---- Find a demo
+  {
+    const find = one("#play-find");
+    if (find) {
+      const count = one("#play-find-count");
+      const list = every(".play-tabs [data-play]");
+      const filterTabs = () => {
+        const query = find.value.trim().toLowerCase();
+        let shown = 0;
+        list.forEach((tab) => {
+          const hit = !query || tab.textContent.toLowerCase().includes(query);
+          tab.hidden = !hit;
+          if (hit) shown += 1;
+        });
+        if (count) count.textContent = query ? `${shown} of ${list.length} demos` : `${list.length} demos`;
+        const open = list.filter((tab) => !tab.hidden);
+        const selected = open.find((tab) => tab.getAttribute("aria-selected") === "true");
+        if (open.length && !selected) open[0].click();
+      };
+      find.addEventListener("input", filterTabs);
+      filterTabs();
+    }
   }
 })();
